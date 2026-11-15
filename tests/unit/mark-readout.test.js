@@ -45,4 +45,26 @@ describe("one metric, one correctly named readout", () => {
     ctx.state.candidate = "未提名";
     expect(markReadout(ctx, r).formatted).toBe("—");
   });
+  it.each([
+    ["concentration", "", 0.34, "0.34"],
+    ["enp", "位", 2.94, "2.94 位"],
+    ["validVotes", "票", 123456, "123,456 票"],
+    ["leadVotes", "票", 18, "18 票"],
+    ["advantage", "pp", -2.15, "-2.15 個百分點"],
+    ["competitive", "pp", 4.72, "4.72 個百分點"],
+    ["bivariate", "%", 27.42, "27.42%"],
+  ])(
+    "preserves the configured unit for %s",
+    (metric, unit, value, formatted) => {
+      const ctx = context(metric);
+      ctx.EXTRA_METRICS[metric] = { unit };
+      ctx.extraMetricValue = () => value;
+      const result = markReadout(ctx, r);
+      expect(result.formatted).toBe(formatted);
+      if (metric === "concentration") {
+        expect(result.unit).toBe("");
+        expect(result.text).not.toContain("%");
+      }
+    },
+  );
 });

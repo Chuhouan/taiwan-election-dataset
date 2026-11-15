@@ -250,7 +250,9 @@ export function install(ctx) {
     ctx.presentPaneLayout?.();
     const options = ctx.$("#chart-options");
     if (options) {
-      if (ctx.dualMode) options.append(ctx.$("#brush-toggle"));
+      const menu=ctx.goToProductMode && ctx.$(".workspace-more > div");
+      if(menu)menu.append(ctx.$("#brush-toggle"));
+      else if (ctx.dualMode) options.append(ctx.$("#brush-toggle"));
       else ctx.$(".map-workspace").append(ctx.$("#brush-toggle"));
     }
     const workspace = ctx.$(".map-workspace"),
@@ -849,6 +851,7 @@ export function install(ctx) {
   };
   let dualOrigin;
   ctx.$("#dual-view").onclick = () => {
+    ctx.chartRequestId++;
     if (!ctx.dualMode) dualOrigin = { chart: ctx.state.chart, options: {...ctx.chartOptions}, camera: ctx.transform, ternary: [...(ctx.ternaryCamera || [1,0,0])] };
     ctx.dualMode = !ctx.dualMode;
     ctx.dualFocus = "both";

@@ -26,9 +26,7 @@ export function install(ctx) {
     const cs = ctx.records["00000/000"].candidates,
       rs = ctx.scoped(),
       top = publication ? 35 : ctx.chartToolsBottom() + 42,
-      bottom = ch - (!publication && ctx.dualMode && !ctx.chartOptions.ternaryFocus
-        ? cw < 600 ? 116 : 96
-        : 75),
+      bottom = ch - (!publication && ctx.dualMode ? cw < 600 ? 116 : 96 : 75),
       side = Math.min(
         cw - 120,
         (Math.max(100, bottom - top - 25) * 2) / Math.sqrt(3),
@@ -507,23 +505,45 @@ export function install(ctx) {
     svg.attr("data-focus", String(ctx.chartOptions.ternaryFocus));
     if (oldContent && oldFocus !== String(ctx.chartOptions.ternaryFocus) && motionDuration()) {
       const targetTransform = g.attr("transform");
-      g.attr("transform", oldContent).transition("camera")
-        .duration(motionDuration("layout")).ease(ctx.d3.easeCubicInOut).attr("transform", targetTransform);
+      g.attr("transform", oldContent);
       animateMotion(svg.select(".ternary-screen-callouts").node(), "annotations", [{opacity:0},{opacity:1}], "layout");
-      let viewport = svg.select(".ternary-overview rect");
       if (!ctx.chartOptions.ternaryFocus && oldMini) {
+        oldMini.setAttribute("pointer-events","none");
         svg.node().append(oldMini);
-        viewport = ctx.d3.select(oldMini).select("rect");
-        viewport.transition("camera").duration(motionDuration("layout"))
-          .attr("x",0).attr("y",0).attr("width",70).attr("height",61);
         animateMotion(oldMini, "minimap", [{opacity:1},{opacity:0}], "layout")?.finished.then(() => oldMini.remove()).catch(() => {});
-      } else if (oldViewport && !viewport.empty()) {
-        const attributes = ["x","y","width","height"];
-        const target = Object.fromEntries(attributes.map(key => [key, viewport.attr(key)]));
-        for (const key of attributes) viewport.attr(key, oldViewport.getAttribute(key));
-        const transition = viewport.transition("camera").duration(motionDuration("layout"));
-        for (const key of attributes) transition.attr(key, target[key]);
       }
+      const viewport=svg.select(".ternary-overview rect");
+      const updateMini=()=>{
+        if(viewport.empty())return;
+        const m=g.node().transform.baseVal.consolidate()?.matrix;
+        if(!m)return;
+        const mx=x=>Math.max(0,Math.min(70,((x-m.e)/m.a-(cx-side/2))/side*70));
+        const my=y=>Math.max(0,Math.min(61,((y-m.f)/m.d-top)/th*61));
+        const x0=mx(25),x1=mx(cw-25),y0=my(top-15),y1=my(bottom);
+        viewport.attr("x",x0).attr("y",y0).attr("width",Math.max(0,x1-x0)).attr("height",Math.max(0,y1-y0));
+      };
+      const clipParent=g.node().parentNode;
+      clipParent.setAttribute("clip-path","url(#"+clipId+")");
+      let readable=[];
+      const finalScale=baseK*camera[0];
+      const syncCamera=()=>{
+        updateMini();
+        const scale=g.node().transform.baseVal.consolidate()?.matrix.a || 1;
+        for(const item of readable) {
+          if(item.radius!==null)item.node.setAttribute("r",item.radius/scale);
+          if(item.font!==null)item.node.style.fontSize=item.font/scale+"px";
+        }
+      };
+      updateMini();
+      g.transition("camera").duration(motionDuration("layout")).ease(ctx.d3.easeCubicInOut)
+        .on("start.readability",()=>{
+          readable=g.selectAll("circle,text").nodes().map(node=>({node,
+            radius:node.tagName==="circle"?+node.getAttribute("r")*finalScale:null,
+            font:node.tagName==="text"?parseFloat(getComputedStyle(node).fontSize)*finalScale:null}));
+          syncCamera();
+        })
+        .attr("transform",targetTransform).tween("minimap",()=>syncCamera)
+        .on("end.clip",()=>{if(!ctx.chartOptions.ternaryFocus && camera.every((v,i)=>v===(i?0:1)))clipParent.removeAttribute("clip-path");});
     }
     ctx.$("#legend").innerHTML =
       '<div class="legend-title">三方得票率 · 每點一' +

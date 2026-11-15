@@ -49,6 +49,7 @@ export function installDesktopExperience(ctx) {
     more.lastElementChild.append(node);
   }
   $(".workspace-actions").append(more);
+  more.lastElementChild.append($("#brush-toggle"));
   more.addEventListener("click", event => { if (event.target.closest("button")) more.open = false; });
   document.addEventListener("pointerdown", event => { if (!more.contains(event.target)) more.open = false; });
   $("#dual-view").textContent = "並排查看";

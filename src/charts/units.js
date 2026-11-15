@@ -1,3 +1,4 @@
+import { compactUnitName, textFitsHex } from "./unit-labels.js";
 import { markReadout } from "../data/mark-readout.js";
 /** src/charts/units.js — explicit visualization service dependencies. */
 export function install(ctx) {
@@ -309,7 +310,7 @@ export function install(ctx) {
     const stage = svg.select(".alternative-stage");
     let nodes = [];
     const top = ctx.chartToolsBottom() + 30,
-      bot = ch - 55,
+      bot = ch - (ctx.dualMode ? 95 : 55),
       layout = ctx.layoutHexUnits(rs, cw, ch, top, bot);
     nodes = layout.nodes;
     if (layout.summary) ctx.drawHexRanking(svg, rs, cw, top, bot);
@@ -365,10 +366,8 @@ export function install(ctx) {
       .select(".unit-halo")
       .attr("r", (d) => Math.max(12, d.radius + 3))
       .attr("display", ctx.state.chart === "bubble" ? null : "none");
-    all
-      .select(".unit-shape")
-      .transition()
-      .duration(ctx.motionCross ? 0 : ctx.duration())
+    const shapes=all.select(".unit-shape");
+    (ctx.motionCross ? shapes.interrupt() : shapes.transition().duration(ctx.duration()))
       .attr("d", (d) =>
         ctx.state.chart === "hex" ? ctx.hexPath(d.radius) : null,
       )
@@ -465,6 +464,17 @@ export function install(ctx) {
           ? 1
           : 0,
       );
+    if (ctx.state.chart === "hex" && ctx.dualMode && cw < 760) {
+      all.select(".unit-value").style("opacity",0);
+      all.select(".unit-candidate").style("opacity",0);
+      all.select(".unit-name").text(d=>compactUnitName(d.r,ctx.areaName(d.r)))
+        .attr("y",4).style("font-size","12px")
+        .style("opacity",ctx.state.labels ? 1 : 0);
+      all.each(function(d) {
+        const label=this.querySelector(".unit-name");
+        if(!textFitsHex(label.getBBox(),d.radius)) label.style.opacity="0";
+      });
+    }
     all.each(function (d) {
       if (ctx.state.chart !== "bubble") return;
       for (const cls of [".unit-name", ".unit-value"]) {
@@ -475,7 +485,7 @@ export function install(ctx) {
     });
     svg.selectAll(".hex-selection-callout").remove();
     const selected = nodes.find((d) => d.key === ctx.state.key);
-    if (selected)
+    if (selected && !ctx.dualMode)
       svg.append("text")
         .attr("class", "hex-selection-callout")
         .attr("x", 28)
@@ -487,21 +497,13 @@ export function install(ctx) {
       "light-fill",
       (d) => !["winner", "runner"].includes(ctx.state.metric),
     );
-    all
-      .interrupt()
-      .transition()
-      .duration(ctx.motionCross ? 0 : ctx.duration())
-      .delay((d, i) => ctx.motionCross ? 0 : Math.min(i * 3, 80))
-      .ease(ctx.d3.easeCubicInOut)
-      .attr("transform", (d) => `translate(${d.x},${d.y}) scale(1)`)
-      .style("opacity", 1)
-      .on("end.ready", function (d, i) {
-        if (
-          i === nodes.length - 1 &&
-          Number(svg.attr("data-generation")) === generation
-        )
-          svg.attr("data-render-ready", "true");
-      });
+    const positioned=ctx.motionCross ? all.interrupt() : all.interrupt().transition()
+      .duration(ctx.duration()).delay((d,i)=>Math.min(i*3,80)).ease(ctx.d3.easeCubicInOut);
+    positioned.attr("transform",d=>`translate(${d.x},${d.y}) scale(1)`).style("opacity",1);
+    if(ctx.motionCross)svg.attr("data-render-ready","true");
+    else positioned.on("end.ready",function(d,i){
+      if(i===nodes.length-1 && Number(svg.attr("data-generation"))===generation)svg.attr("data-render-ready","true");
+    });
     ctx.altPositions = new Map(nodes.map((d) => [d.key, [d.x, d.y]]));
   }
 }

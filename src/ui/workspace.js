@@ -14,8 +14,13 @@ export function installWorkspace(ctx) {
     "afterbegin",
     '<header id="right-pane-head" class="pane-head" hidden><div class="pane-title-row"><select id="pane-chart-type" aria-label="右側圖表"><option value="ternary">三方競爭</option><option value="hex">等格圖</option><option value="bubble">票數規模</option><option value="small">並列比較</option><option value="scatter">分布分析</option></select><div id="right-pane-tools"></div></div><div id="right-pane-controls"></div></header>',
   );
-  $("#pane-chart-type").onchange = (event) => {
-    ctx.state.chart = event.target.value;
+  $("#pane-chart-type").onchange = async (event) => {
+    const request=++ctx.chartRequestId, chart=event.target.value;
+    if(chart==="bubble") {
+      try { await ctx.ensureFeature("bubbles"); } catch { return; }
+      if(request!==ctx.chartRequestId)return;
+    }
+    ctx.state.chart=chart;
     ctx.updateUI();
   };
   pane.insertAdjacentHTML(

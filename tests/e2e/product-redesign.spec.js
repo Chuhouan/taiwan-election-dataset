@@ -109,8 +109,7 @@ test("homepage shows computed administrative groups and comparable national chan
   await expect(historical.locator("tbody tr").filter({ hasText: "台灣民眾黨" }))
     .toContainText(/未提名.*26\.46%.*不可比/);
   await page.locator('[data-home-discover="history"]').click();
-  await expect(page).toHaveURL(/#home-change$/);
-  await historical.getByRole("link").click();
+  await expect(page).toHaveURL(/history-county=10018/);
   await expect(page.locator("#county-history-dialog")).toBeVisible();
   await expect(page.locator("#county-history-a")).toHaveValue("2020");
 });

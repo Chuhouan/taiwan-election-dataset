@@ -1,4 +1,3 @@
-import { animateMotion } from "../core/motion.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -83,11 +82,7 @@ export function install(ctx) {
         : ctx.state.county
           ? ctx.data.counties[ctx.state.county] + " · " + rs.length + " 鄉鎮"
           : "22 縣市 · 368 鄉鎮";
-    const before = new Map(
-      ctx
-        .$$(".region-row")
-        .map((el) => [el.dataset.region, el.getBoundingClientRect().top]),
-    );
+    const before = ctx.captureRankRows?.(ctx.$$(".region-row")) || new Map();
     const rows = ctx.d3
       .select("#region-list")
       .selectAll(".region-row")
@@ -95,7 +90,7 @@ export function install(ctx) {
       .join(
         (enter) => enter.append("button").attr("class", "region-row"),
         (update) => update,
-        (exit) => exit.remove(),
+        (exit) => { ctx.fadeRankExit?.(exit.nodes()); return exit.remove(); },
       )
       .order()
       .attr("data-region", ctx.keyOf)
@@ -159,20 +154,7 @@ export function install(ctx) {
       .on("pointerleave", () =>
         ctx.world?.selectAll(".geo").classed("hovering", false),
       );
-    if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
-      rows.each(function (r) {
-        const previous = before.get(ctx.keyOf(r)),
-          delta =
-            previous == null ? 0 : previous - this.getBoundingClientRect().top;
-        if (Math.abs(delta) > 1)
-          animateMotion(this, "rank",
-            [
-              { transform: "translateY(" + delta + "px)" },
-              { transform: "translateY(0)" },
-            ],
-            "layout",
-          );
-      });
+    ctx.animateRankRows?.(rows.nodes(),before);
     if (!ctx.goToProductMode || ctx.state.drawer === "table") ctx.renderTable();
   }
   // Add the metric sort to the shared route contract.

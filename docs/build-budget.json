@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-11-12T15:33:19.973Z",
-  "initialJSgzip": 182842,
+  "generatedAt": "2026-11-15T07:02:09.280Z",
+  "initialJSgzip": 183181,
   "budgetBytes": 184320,
   "withinBudget": true,
   "files": [
     {
-      "file": "assets/index-8OdIrcDW.js",
+      "file": "assets/index-DjADQ1JQ.js",
       "entry": true,
       "initial": true,
       "qa": false,
-      "raw": 366225,
-      "gzip": 118303
+      "raw": 367199,
+      "gzip": 118642
     },
     {
       "file": "assets/vendor-d3-CKzz6uFk.js",
@@ -29,20 +29,20 @@
       "gzip": 7241
     },
     {
-      "file": "assets/units-C9XGdogP.js",
+      "file": "assets/units-pobhM5m9.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 11407,
-      "gzip": 4157
+      "raw": 12448,
+      "gzip": 4595
     },
     {
-      "file": "assets/visual-motion-CAP3QvdF.js",
+      "file": "assets/visual-motion-Cs9nH5jg.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 12771,
-      "gzip": 5000
+      "raw": 18390,
+      "gzip": 6915
     },
     {
       "file": "assets/chart-captions-C8ekusME.js",
@@ -61,12 +61,12 @@
       "gzip": 1945
     },
     {
-      "file": "assets/desktop-experience-CAjfNTTD.js",
+      "file": "assets/desktop-experience-OhhZ3NBE.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 11777,
-      "gzip": 5204
+      "raw": 11823,
+      "gzip": 5215
     },
     {
       "file": "assets/scope-CMX4eFMD.js",
@@ -101,12 +101,12 @@
       "gzip": 611
     },
     {
-      "file": "assets/home-findings-CDitedMG.js",
+      "file": "assets/home-findings-XUV1fH01.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 6230,
-      "gzip": 3020
+      "raw": 8179,
+      "gzip": 3676
     },
     {
       "file": "assets/t2cn-Bi0MwlQs.js",
@@ -117,12 +117,12 @@
       "gzip": 53998
     },
     {
-      "file": "assets/bubbles-BIfj6NjE.js",
+      "file": "assets/bubbles-Df_pvdl-.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 13115,
-      "gzip": 5496
+      "raw": 13029,
+      "gzip": 5478
     },
     {
       "file": "assets/vote-scale-CSaZIf2F.js",

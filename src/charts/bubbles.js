@@ -1,4 +1,4 @@
-import { motionDuration, animateMotion } from "../core/motion.js";
+import { motionDuration } from "../core/motion.js";
 import "../styles/bubbles.css";
 import { packVoteGroups } from "./bubble-layout.js";
 import { rankVoteRegions } from "../data/vote-scale.js";
@@ -99,7 +99,7 @@ export function installBubbles(ctx) {
     ctx.$("#bubble-query-state").textContent = query
       ? `找到 ${visible.length}／${ranking.rows.length} 地區 · 圖表範圍不變`
       : "按票數由多至少 · 搜尋只影響列表";
-    const rowBefore = new Map([...ctx.$$(".bubble-rank-row")].map(n => [n.dataset.regionKey, n.getBoundingClientRect().top]));
+    const rowBefore = ctx.captureRankRows?.(ctx.$$(".bubble-rank-row")) || new Map();
     const list = ctx.d3.select("#bubble-rank-list"),
       rows = list
         .selectAll("button")
@@ -119,7 +119,7 @@ export function installBubbles(ctx) {
           values.append("b");
           values.append("small");
           return row;
-        })
+        }, update=>update, exit=>{ctx.fadeRankExit?.(exit.nodes());return exit.remove();})
         .attr("data-region-key", (d) => ctx.keyOf(d.r))
         .attr("aria-pressed", (d) => String(ctx.state.key === ctx.keyOf(d.r)))
         .attr(
@@ -185,12 +185,7 @@ export function installBubbles(ctx) {
       .join("p")
       .attr("class", "bubble-search-empty")
       .text("未找到符合地區；圖表範圍不變。可清除搜尋查看完整排行。");
-    rows.order().each(function (d) {
-      const before = rowBefore.get(ctx.keyOf(d.r));
-      if (before == null) return;
-      const delta = before - this.getBoundingClientRect().top;
-      if (Math.abs(delta) > 1) animateMotion(this, "rank", [{transform:`translateY(${delta}px)`},{transform:"none"}], "layout");
-    });
+    ctx.animateRankRows?.(rows.order().nodes(),rowBefore);
     syncPinnedRow();
     ctx.refreshLinkedMarks?.();
   }
@@ -296,6 +291,7 @@ export function installBubbles(ctx) {
     }
     ranking = rankVoteRegions(records);
     const previousLayout = layoutSignature;
+    svg.selectAll(".unit.moving").classed("moving", false);
     const nodes = layout(records, rect, ctx.chartOptions.bubbleLayout),
       units = svg
         .select(".bubble-stage")
@@ -329,7 +325,7 @@ export function installBubbles(ctx) {
         : units;
     if (previousLayout !== layoutSignature && !ctx.motionCross) {
       units.classed("moving", true);
-      positions.on("end.labels", function () { this.classList.remove("moving"); });
+      positions.on("end.labels interrupt.labels cancel.labels", function () { this.classList.remove("moving"); });
     }
     positions.attr("transform", (d) => `translate(${d.x},${d.y})`);
     units

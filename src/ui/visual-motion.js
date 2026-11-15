@@ -1,3 +1,6 @@
+import { installRankMotion } from "./rank-motion.js";
+import { installLinkedReading } from "./linked-reading.js";
+import { screenGlyph, glyphMatrix } from "../core/screen-glyph.js";
 import {
   MOTION,
   animateMotion,
@@ -9,18 +12,30 @@ import "../styles/visual-motion.css";
 /** Presentation only. Geometry, numbers and route state are committed before motion starts. */
 export function installVisualMotion(ctx) {
   ctx.visualMotion = true;
+  installRankMotion(ctx);
   for (const [kind, ms] of Object.entries(MOTION))
     document.documentElement.style.setProperty("--motion-" + kind, ms + "ms");
   let previous,
     before,
     overlay,
+    activeTransfer,
     frame,
     epoch = 0;
   const transient = new Set();
   const $ = ctx.$;
+  ctx.candidateOrder = (r) =>
+    ctx.isLeg()
+      ? r.candidates
+      : ctx
+          .national()
+          .candidates.map((reference) =>
+            r.candidates.find((c) => c.name === reference.name),
+          )
+          .filter(Boolean);
   ctx.chartReading = (r) => {
     if (["ternary", "small"].includes(ctx.state.chart) && !ctx.isLeg())
-      return r.candidates
+      return ctx
+        .candidateOrder(r)
         .slice(0, 3)
         .map((c) => c.name + " " + ctx.pct((c.votes / r.total) * 100))
         .join("　");
@@ -109,26 +124,32 @@ export function installVisualMotion(ctx) {
         node.closest('[display="none"]')
       )
         continue;
-      let p;
+      let glyph;
       if (meta.chart === "map") {
-        const geo = ctx.geoByKey[key];
-        if (!geo || !node.parentNode.getScreenCTM()) continue;
+        const geo = ctx.geoByKey[key],
+          matrix = node.parentNode.getScreenCTM();
+        if (!geo || !matrix) continue;
         const [x, y] = geo.path.centroid(geo.f);
-        p = new DOMPoint(x, y).matrixTransform(node.parentNode.getScreenCTM());
-      } else if (final) {
-        if (!d || !node.parentNode.getScreenCTM()) continue;
-        p = new DOMPoint(d.x, d.y).matrixTransform(
-          node.parentNode.getScreenCTM(),
-        );
+        const center = screenGlyph(matrix, x, y, 0);
+        // Six CSS pixels is a geographic anchor, never an encoding of county area.
+        glyph = { ...center, linear: [6, 0, 0, 6], radiusX: 6, radiusY: 6 };
       } else {
-        p = new DOMPoint(0, 0).matrixTransform(node.getScreenCTM());
+        const shape = node.querySelector(".unit-shape");
+        const matrix = final
+          ? node.parentNode.getScreenCTM()
+          : node.getScreenCTM();
+        if (!d || !shape || !matrix) continue;
+        const radius = final
+          ? d.radius
+          : shape.tagName === "circle"
+            ? +shape.getAttribute("r")
+            : shape.getBBox().height / 2;
+        glyph = screenGlyph(matrix, final ? d.x : 0, final ? d.y : 0, radius);
       }
-      if (!Number.isFinite(p.x + p.y)) continue;
+      if (!Number.isFinite(glyph.x + glyph.y)) continue;
       const r = ctx.records[key];
       result.set(key, {
-        x: p.x,
-        y: p.y,
-        radius: meta.chart === "map" ? 6 : d.radius,
+        ...glyph,
         fill: ctx.fill(r, key),
         label: ctx.areaName(r),
         key,
@@ -141,6 +162,7 @@ export function installVisualMotion(ctx) {
     cancelAnimationFrame(frame);
     overlay?.remove();
     overlay = null;
+    activeTransfer = null;
     for (const node of transient) node.remove();
     transient.clear();
     for (const node of ctx.$$(".motion-receiving"))
@@ -151,6 +173,41 @@ export function installVisualMotion(ctx) {
         animation.id === "atlas-view-enter"
       )
         animation.cancel();
+  }
+  function settleTransfer() {
+    if (!activeTransfer) return;
+    const { svg, receiver } = activeTransfer;
+    epoch++;
+    cancelAnimationFrame(frame);
+    overlay = null;
+    activeTransfer = null;
+    for (const group of svg.querySelectorAll("[data-motion-region]")) {
+      const style = getComputedStyle(group),
+        transform = style.transform,
+        opacity = style.opacity;
+      for (const animation of group.getAnimations()) animation.cancel();
+      group.style.transform = transform;
+      group.style.opacity = opacity;
+    }
+    receiver?.classList.remove("motion-receiving");
+    animateMotion(
+      receiver,
+      "spatial-reveal",
+      [{ opacity: 0.2 }, { opacity: 1 }],
+      "press",
+    );
+    transient.add(svg);
+    animateMotion(
+      svg,
+      "spatial-settle",
+      [{ opacity: 1 }, { opacity: 0 }],
+      "press",
+    )
+      ?.finished.finally(() => {
+        svg.remove();
+        transient.delete(svg);
+      })
+      .catch(() => {});
   }
   ctx.beginVisualUpdate = () => {
     // Sample in-flight positions before cancellation so a new operation can take over.
@@ -176,12 +233,10 @@ export function installVisualMotion(ctx) {
         }));
     if (overlay) {
       for (const node of overlay.querySelectorAll("[data-motion-region]")) {
-        const box = node.getBoundingClientRect(),
-          item = before.points.get(node.dataset.motionRegion);
-        if (item) {
-          item.x = box.x + box.width / 2;
-          item.y = box.y + box.height / 2;
-        }
+        const item = before.points.get(node.dataset.motionRegion),
+          shape = node.querySelector(".transfer-mark");
+        if (item && shape?.getScreenCTM())
+          Object.assign(item, screenGlyph(shape.getScreenCTM(), 0, 0, 1));
       }
     }
     if (
@@ -199,6 +254,9 @@ export function installVisualMotion(ctx) {
       };
     }
     cancel();
+    ctx
+      .$$("#scatter .unit.moving")
+      .forEach((node) => node.classList.remove("moving"));
     ctx.motionCross =
       !!previous && previous.chart !== ctx.state.chart && !ctx.dualMode;
   };
@@ -208,6 +266,8 @@ export function installVisualMotion(ctx) {
       next.dual ||
       old.meta.election !== next.election ||
       old.meta.level !== next.level ||
+      old.meta.metric !== next.metric ||
+      old.meta.candidate !== next.candidate ||
       old.meta.keys !== next.keys ||
       old.meta.chart === next.chart ||
       !["map", "hex", "bubble"].includes(old.meta.chart) ||
@@ -230,7 +290,10 @@ export function installVisualMotion(ctx) {
     const duration = motionDuration("transform"),
       token = epoch;
     document.body.append(svg);
+    const overlayBox = svg.getBoundingClientRect();
+    svg.setAttribute("viewBox", `0 0 ${overlayBox.width} ${overlayBox.height}`);
     overlay = svg;
+    activeTransfer = { svg, receiver };
     const caption = document.createElementNS(svg.namespaceURI, "text");
     caption.textContent = "同一地區 · 改變排列，範圍與票數不變";
     const host = $(
@@ -257,53 +320,87 @@ export function installVisualMotion(ctx) {
       animateMotion(
         outlines,
         "spatial-outline",
-        [{ opacity: 0.45 }, { opacity: 0 }],
+        [{ opacity: 0.65 }, { opacity: 0.65, offset: 0.2 }, { opacity: 0 }],
         "panel",
-        { fill: "forwards" },
+        { duration: duration * 0.48, fill: "forwards" },
       );
     }
-    const jobs = [];
+    const jobs = [],
+      anchors = new Set([
+        "63000/000",
+        "66000/000",
+        "64000/000",
+        "09007/000",
+        "09020/000",
+        "10016/000",
+      ]);
+    svg.dataset.stage = "geography";
+    const reveal = animateMotion(
+      receiver,
+      "spatial-reveal",
+      [{ opacity: 0.13 }, { opacity: 1 }],
+      "data",
+      { delay: duration * 0.72, duration: duration * 0.28, fill: "both" },
+    );
     for (const key of keys) {
       const a = old.points.get(key),
         b = target.get(key);
       const group = document.createElementNS(svg.namespaceURI, "g");
       group.dataset.motionRegion = key;
+      const mark = document.createElementNS(svg.namespaceURI, "g");
+      mark.setAttribute("class", "transfer-mark");
       const shape = document.createElementNS(
         svg.namespaceURI,
         next.chart === "hex" ? "path" : "circle",
       );
-      const radius = next.chart === "map" ? 6 : b.radius;
-      if (next.chart === "hex") shape.setAttribute("d", ctx.hexPath(radius));
-      else shape.setAttribute("r", radius);
+      if (next.chart === "hex") shape.setAttribute("d", ctx.hexPath(1));
+      else shape.setAttribute("r", 1);
       shape.setAttribute("fill", b.fill);
       shape.setAttribute("fill-opacity", ".78");
-      group.append(shape);
+      mark.append(shape);
+      group.append(mark);
       svg.append(group);
-      // Keep geographic names readable while the data marks travel. No arrows or trails.
-      if (keys.length <= 30 || key === next.key) {
+      const fixed = key === next.key;
+      if (fixed || anchors.has(key)) {
         const text = document.createElementNS(svg.namespaceURI, "text");
         text.textContent = b.label;
-        text.setAttribute("y", -Math.min(radius, 22) - 8);
+        text.setAttribute("y", -Math.min(b.radiusY, 22) - 8);
         text.setAttribute("text-anchor", "middle");
-        text.setAttribute("class", "transfer-label");
+        text.setAttribute(
+          "class",
+          "transfer-label" + (fixed ? " transfer-fixed-label" : ""),
+        );
         group.append(text);
+        if (!fixed)
+          animateMotion(
+            text,
+            "spatial-label",
+            [
+              { opacity: 1 },
+              { opacity: 1, offset: 0.18 },
+              { opacity: 0, offset: 0.3 },
+              { opacity: 0 },
+            ],
+            "transform",
+            { duration, fill: "both" },
+          );
       }
-      const startScale = Math.max(
-        0.12,
-        Math.min(1.8, a.radius / Math.max(1, radius)),
-      );
-      const animation = group.animate(
+      const hold = 0.18,
+        land = 0.78;
+      const travel = group.animate(
         [
+          { transform: `translate(${a.x}px,${a.y}px)`, opacity: 1 },
           {
-            transform: `translate(${a.x}px,${a.y}px) scale(${startScale})`,
-            opacity: 0.8,
+            transform: `translate(${a.x}px,${a.y}px)`,
+            opacity: 1,
+            offset: hold,
           },
           {
-            transform: `translate(${b.x}px,${b.y}px) scale(1)`,
-            opacity: 0.9,
-            offset: 0.8,
+            transform: `translate(${b.x}px,${b.y}px)`,
+            opacity: 1,
+            offset: land,
           },
-          { transform: `translate(${b.x}px,${b.y}px) scale(1)`, opacity: 0 },
+          { transform: `translate(${b.x}px,${b.y}px)`, opacity: 0 },
         ],
         {
           duration,
@@ -312,13 +409,29 @@ export function installVisualMotion(ctx) {
           id: "atlas-spatial-" + key,
         },
       );
-      jobs.push(animation.finished.catch(() => {}));
+      mark.animate(
+        [
+          { transform: glyphMatrix(a) },
+          { transform: glyphMatrix(a), offset: hold },
+          { transform: glyphMatrix(b), offset: land },
+          { transform: glyphMatrix(b) },
+        ],
+        {
+          duration,
+          easing: motionEase,
+          fill: "both",
+          id: "atlas-spatial-size-" + key,
+        },
+      );
+      jobs.push(travel.finished.catch(() => {}));
     }
     Promise.all(jobs).then(() => {
       if (token !== epoch) return;
       receiver?.classList.remove("motion-receiving");
+      reveal?.cancel();
       svg.remove();
       overlay = null;
+      activeTransfer = null;
     });
     return true;
   }
@@ -489,43 +602,8 @@ export function installVisualMotion(ctx) {
       }
     });
   };
-  // Keep the one shared readout in a stable location, including for both linked panes.
-  if (document.documentElement.dataset.page === "explore") {
-    $(".map-bottom").insertAdjacentHTML(
-      "beforebegin",
-      '<div id="linked-reading" aria-live="off" hidden></div>',
-    );
-    ctx.showLinkedReading = (r) => {
-      const host = $("#linked-reading");
-      host.hidden = !r;
-      document.body.classList.toggle("has-linked-reading", !!r);
-      if (!r) return;
-      const reading = ctx.chartReading(r);
-      host.textContent =
-        ctx.areaName(r, true) +
-        "　" +
-        (ctx.dualMode
-          ? "地圖：" + ctx.markReadout(r).text + "　｜　圖表："
-          : "") +
-        reading +
-        "　· 有效票 " +
-        ctx.fmt(r.total);
-    };
-    const selector =
-      "#map .geo,#scatter [data-region-key],.bubble-rank-row,.region-row,.district-geo";
-    document.addEventListener("pointerover", (event) => {
-      const node = event.target.closest?.(selector);
-      const key =
-        node?.dataset.regionKey || node?.dataset.key || node?.dataset.region;
-      if (key) ctx.showLinkedReading(ctx.records?.[key]);
-    });
-    document.addEventListener("pointerout", (event) => {
-      const node = event.target.closest?.(selector);
-      if (node && !node.contains(event.relatedTarget))
-        ctx.showLinkedReading(ctx.records?.[ctx.state.key]);
-    });
-    ctx.showLinkedReading();
-  }
+  if (document.documentElement.dataset.page === "explore")
+    installLinkedReading(ctx);
   // Panels enter and leave in the same direction. Exit snapshots never contain controls.
   const panelRects = new WeakMap(),
     ghosts = new Map();
@@ -605,7 +683,7 @@ export function installVisualMotion(ctx) {
   addEventListener(
     "scroll",
     () => {
-      if (overlay) cancel();
+      if (overlay) settleTransfer();
     },
     { passive: true },
   );

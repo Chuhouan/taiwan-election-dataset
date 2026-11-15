@@ -39,13 +39,13 @@ export function markReadout(ctx, r) {
     ? "個百分點"
     : ["leadVotes", "validVotes"].includes(metric)
       ? "票"
-      : ctx.EXTRA_METRICS[metric]?.unit || "%";
+      : ctx.EXTRA_METRICS[metric]?.unit ?? "%";
   const formatted =
     value == null || !Number.isFinite(value)
       ? "—"
       : unit === "票"
         ? ctx.fmt(value) + " 票"
-        : value.toFixed(2) + (unit === "%" ? "%" : " " + unit);
+        : value.toFixed(2) + (unit === "%" ? "%" : unit ? " " + unit : "");
   const label =
     metric === "difference"
       ? candidate + " − " + (otherCandidate || "侯友宜")

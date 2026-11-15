@@ -272,6 +272,9 @@ export function install(ctx) {
       ctx.hydrateRoute();
       ctx.normalizeWorkbenchState();
       const hasResults = ctx.prepareAnalysisState();
+      // Measure and draw in the requested layout, before any chart reads its canvas.
+      document.body.dataset.chart=ctx.state.chart;
+      document.body.dataset.election=ctx.state.e;
       ctx.renderNationalStable();
       if (hasResults) {
         ctx.renderPrimaryUI();
@@ -1284,12 +1287,20 @@ export function install(ctx) {
         ctx.updateUI();
       }),
   );
+  ctx.chartRequestId=0;
   ctx.$$("button[data-chart]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        ctx.state.chart = b.dataset.chart;
-        ctx.visualScheduler.schedule("chart");
-      }),
+    (b) => (b.onclick = async () => {
+      const request=++ctx.chartRequestId, chart=b.dataset.chart;
+      if(chart==="bubble") {
+        b.setAttribute("aria-busy","true");
+        try { await ctx.ensureFeature("bubbles"); }
+        catch { return; }
+        finally { b.removeAttribute("aria-busy"); }
+        if(request!==ctx.chartRequestId)return;
+      }
+      ctx.state.chart=chart;
+      ctx.visualScheduler.schedule("chart");
+    }),
   );
   ctx.$$("[data-level]").forEach(
     (b) =>

@@ -83,7 +83,7 @@ export function install(ctx) {
     );
     const pr = ctx.d3.geoMercator().fitExtent(
       [
-        [ctx.w * 0.22, compactMap ? Math.max(330, paneTop) : paneTop],
+        [ctx.w * 0.22, paneTop],
         [ctx.w * 0.87, ctx.h - 18],
       ],
       fc(main),
@@ -93,13 +93,10 @@ export function install(ctx) {
     // Insets are separately projected, then participate in the same zoomable scene.
     // Frame size follows geographic complexity (island count × extent), not equal boxes.
     const ix = 24,
-      iyBase = compactMap ? Math.max(330, paneTop) : ctx.dualMode ? paneTop + 15 : singleMap ? 40 : 180,
+      iyBase = ctx.dualMode ? paneTop + 15 : singleMap ? 40 : 180,
       iwBase = Math.min(190, ctx.w * 0.22),
-      availH = compactMap
-        ? Math.max(192, ctx.h - 380)
-        : ctx.dualMode
-          ? Math.max(192, ctx.h - 245)
-          : Math.max(246, ctx.h - (singleMap ? 90 : 210));
+      availH = ctx.dualMode ? Math.max(210,ctx.h-iyBase-64)
+        : Math.max(246, ctx.h - (singleMap ? 90 : 210));
     const insetMeta = islandIds.map((id) => {
       const f = ctx.counties.find((x) => x.properties.COUNTYCODE === id),
         bounds = ctx.d3.geoBounds(f),
@@ -121,8 +118,9 @@ export function install(ctx) {
     const insetBox = {};
     let iyCursor = iyBase;
     for (const m of insetMeta) {
-      const ih = Math.max(
-          compactMap ? 64 : 90,
+      const minimum = ctx.dualMode ? Math.min(82,(availH-20)/3) : compactMap ? 64 : 90,
+        ih = ctx.dualMode ? minimum + Math.max(0,availH-20-minimum*3)*m.weight/weightSum : Math.max(
+          minimum,
           Math.min(150, (availH * m.weight) / weightSum),
         ),
         iw = Math.max(
