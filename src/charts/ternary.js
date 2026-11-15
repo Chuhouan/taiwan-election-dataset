@@ -315,10 +315,19 @@ export function install(ctx) {
         [vs[2][0] + 10, top + th + 10],
       ];
     if (ctx.chartOptions.ternaryFocus && nodes.length) {
-      let k = 2.3;
+      // Fit the central data region inside a deliberate plotting area. The legend
+      // and overview keep their own gutters; the original simplex remains intact.
+      const gutter = !publication && cw >= 950 ? 210 : 25,
+        endGutter = !publication && cw >= 950 ? 120 : 25,
+        plotWidth = cw - gutter - endGutter,
+        xs = nodes.map((d) => d.x).sort((a,b) => a-b),
+        ys = nodes.map((d) => d.y).sort((a,b) => a-b);
+      let k = Math.max(1.35, Math.min(3.2,
+        plotWidth / Math.max(side * .28, ctx.d3.quantileSorted(xs,.96) - ctx.d3.quantileSorted(xs,.04)),
+        (bottom - top - 15) / Math.max(th * .28, ctx.d3.quantileSorted(ys,.96) - ctx.d3.quantileSorted(ys,.04))));
       const meanX = ctx.d3.mean(nodes, (d) => d.x),
         meanY = ctx.d3.mean(nodes, (d) => d.y),
-        targetX = cw / 2,
+        targetX = gutter + plotWidth / 2,
         targetY = top + (bottom - top) / 2;
       let tx = targetX - k * meanX,
         ty = targetY - k * meanY;

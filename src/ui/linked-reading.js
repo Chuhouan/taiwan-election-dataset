@@ -56,7 +56,8 @@ export function installLinkedReading(ctx) {
     const key = ctx.keyOf(r);
     place.textContent = ctx.areaName(r, true);
     votes.textContent =
-      (key === ctx.state.key ? "固定查看 · " : "游標讀數 · ") +
+      (key === ctx.state.key ? "固定查看 · " : ctx.records[ctx.state.key]
+        ? "游標讀數 · 固定：" + ctx.areaName(ctx.records[ctx.state.key]) + "（移開還原） · " : "游標讀數 · ") +
       "有效票 " +
       ctx.fmt(r.total);
     const candidates = ctx

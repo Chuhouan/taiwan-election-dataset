@@ -1,3 +1,5 @@
+import { interiorThresholds } from "../data/distributions.js";
+
 export function installReadingPage(ctx) {
   const esc = ctx.esc;
   const main = ctx.$(".analysis-layout");
@@ -72,12 +74,14 @@ export function installReadingPage(ctx) {
     const val=d=>metric==='votes'?d.candidates[0].votes-(d.candidates[1]?.votes||0):metric==='share'?d.candidates[0].votes/d.total*100:ctx.marginOf(d);
     const max=metric==='share'?100:Math.max(metric==='votes'?10:5,ctx.d3.max(rs,val)||0);
     const x=ctx.d3.scaleLinear().domain([0,max]).nice().range([56,1100]);
-    const bins=ctx.d3.bin().value(val).domain(x.domain()).thresholds(x.ticks(20))(rs);
+    const bins=ctx.d3.bin().value(val).domain(x.domain()).thresholds(interiorThresholds(x.domain(), x.ticks(20)))(rs);
     const y=ctx.d3.scaleLinear().domain([0,Math.max(1,ctx.d3.max(bins,b=>b.length)||0)]).nice().range([270,25]);
     const svg=ctx.d3.create('svg').attr('viewBox','0 0 1140 320').attr('role','img').attr('aria-label',metric==='votes'?'地區領先票數分布':metric==='share'?'第一名得票率分布':'地區領先百分點分布');
     svg.append('g').attr('class','reading-grid').attr('transform','translate(56,0)').call(ctx.d3.axisLeft(y).ticks(4).tickSize(-1044));
+    svg.attr('data-count', rs.length);
     for(const bin of bins){ let count=0; for(const [party,n] of ctx.d3.rollups(bin,v=>v.length,d=>d.candidates[0].party)){
-      svg.append('rect').attr('x',x(bin.x0)+1).attr('y',y(count+n)).attr('width',Math.max(0,x(bin.x1)-x(bin.x0)-2)).attr('height',y(count)-y(count+n)).attr('fill',ctx.color(party)).attr('opacity',.85).append('title').text(`${bin.x0.toLocaleString()}–${bin.x1.toLocaleString()} ${metric==='votes'?'票':metric==='share'?'%':'個百分點'} · ${party} ${n} 個地區`);count+=n;
+      const closed = bin.x1 === x.domain()[1];
+      svg.append('rect').attr('class','competition-bin').attr('data-count',n).attr('data-lo',bin.x0).attr('data-hi',bin.x1).attr('x',x(bin.x0)+1).attr('y',y(count+n)).attr('width',Math.max(0,x(bin.x1)-x(bin.x0)-2)).attr('height',y(count)-y(count+n)).attr('fill',ctx.color(party)).attr('opacity',.85).append('title').text(`${bin.x0.toLocaleString()} ≤ 數值 ${closed?'≤':'<'} ${bin.x1.toLocaleString()} ${metric==='votes'?'票':metric==='share'?'%':'個百分點'} · ${party} ${n} 個地區`);count+=n;
     }}
     svg.append('g').attr('transform','translate(0,270)').call(ctx.d3.axisBottom(x).ticks(8).tickFormat(d=>metric==='votes'?ctx.d3.format('~s')(d):d+(metric==='share'?'%':' pp')));
     svg.append('text').attr('x',56).attr('y',14).text('地區數');

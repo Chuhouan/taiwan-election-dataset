@@ -33,7 +33,9 @@ export function productAddress(path, params, fragment = "") {
 
 export function productMode() {
   const mode = new URLSearchParams(location.search).get("mode");
-  return ["chart", "history", "filter"].includes(mode) ? mode : "map";
+  if (["map", "chart", "history", "filter"].includes(mode)) return mode;
+  const chart = new URLSearchParams(location.search).get("chart");
+  return chart && chart !== "map" ? "chart" : "map";
 }
 
 const defaults = {

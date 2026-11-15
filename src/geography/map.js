@@ -647,6 +647,7 @@ export function install(ctx) {
   function renderMapTooltip(ev, r, key) {
     if (!r || ctx.isLeg()) return;
     const tip = ctx.$("#map-tooltip");
+    if (ctx.presentHomeObservation) { ctx.presentHomeObservation(r); tip.hidden = true; return; }
     if (ctx.dualMode && ctx.showLinkedReading) { ctx.showLinkedReading(r); tip.hidden = true; return; }
     tip.innerHTML =
       '<div class="tip-place">' +

@@ -65,7 +65,8 @@ export function install(ctx) {
   };
   ctx.evaluateConditions = (first = ctx.filterSpec, second = ctx.filterSpec2, relation = ctx.filterInter) => {
     const { g1, g2 } = ctx.conditionGroups(first, second);
-    const rs = Object.values(ctx.records).filter(r => ctx.valid(r) && r.town !== "000" &&
+    const countyLevel = ctx.state.level === "county" && !ctx.state.county;
+    const rs = Object.values(ctx.records).filter(r => ctx.valid(r) && (countyLevel ? r.town === "000" : r.town !== "000") &&
       (!ctx.state.county || r.county === ctx.state.county));
     const matches = rs.filter(r => {
       const a = g1 ? g1(r) : null, b = g2 ? g2(r) : null;
@@ -212,11 +213,12 @@ export function install(ctx) {
   }
   function chartToolsBottom() {
     if (ctx.dualMode) {
-      const workspace = ctx.$(".map-workspace").getBoundingClientRect(),
+      const workspace = ctx.$("#chart-pane").getBoundingClientRect(),
         header = ctx.$("#right-pane-head").getBoundingClientRect();
       return Math.max(0, header.bottom - workspace.top);
     }
-    const origin = ctx.$(".map-workspace").getBoundingClientRect().top,
+    const workspaceTop = ctx.$(".map-workspace").getBoundingClientRect().top,
+      origin = ctx.goToProductMode ? ctx.$("#chart-pane").getBoundingClientRect().top : workspaceTop,
       selectors =
         ctx.state.chart === "small" && ctx.isLeg()
           ? ["#seat-mode-control"]
@@ -225,11 +227,16 @@ export function install(ctx) {
             : ctx.state.chart === "scatter"
               ? ["#distribution-filter", "#axes-control", "#stat-template-controls"]
               : ["#chart-options", "#relative-control"];
-    selectors.push("#brush-toggle");
+    if (ctx.goToProductMode) ctx.$(".map-workspace").style.setProperty("--chart-controls-top",
+      (ctx.$(".map-toolbar").getBoundingClientRect().bottom - workspaceTop + 8) + "px");
+    if (!ctx.goToProductMode) selectors.push("#brush-toggle");
     const bottom = Math.max(
+      0,
       ctx.dualMode
         ? ctx.$("#right-pane-head").getBoundingClientRect().bottom - origin
-        : document.body.classList.contains("focus-mode") ? 70 : 170,
+        : ctx.goToProductMode
+          ? ctx.$(".map-toolbar").getBoundingClientRect().bottom - origin
+          : document.body.classList.contains("focus-mode") ? 70 : 170,
       ...selectors.map((id) => {
         const el = ctx.$(id);
         return el && !el.hidden && el.getClientRects().length
@@ -610,7 +617,8 @@ export function install(ctx) {
             "</details>",
         )
         .join("");
-    ctx.renderGroupChart(a, b, national);
+    if (ctx.presentGroupOnboarding) ctx.presentGroupOnboarding(a, b, national);
+    else ctx.renderGroupChart(a, b, national);
     ctx.$$("[data-group-remove]").forEach(
       (button) =>
         (button.onclick = () => {
@@ -669,6 +677,7 @@ export function install(ctx) {
         ["A", c.share, 10, "#d59224"],
         ["B", other.share, 26, "#842cb1"],
       ]) {
+        if (value == null) continue;
         svg
           .append("text")
           .attr("x", 0)
@@ -761,6 +770,7 @@ export function install(ctx) {
       index = list.indexOf(key);
     if (index >= 0) list.splice(index, 1);
     else {
+      if (ctx.groupSelection[other].includes(key)) ctx.toast(ctx.areaName(r) + "已從 " + other.toUpperCase() + " 組移至 " + ctx.activeGroup.toUpperCase() + " 組");
       list.push(key);
       ctx.groupSelection[other] = ctx.groupSelection[other].filter(
         (k) => k !== key,
@@ -783,13 +793,13 @@ export function install(ctx) {
     ctx.conditionHighlight = [];
     if (capture)
       ctx.conditionBase = ctx.state.brushed.filter(
-        (k) => ctx.valid(ctx.records[k]) && ctx.records[k].town !== "000",
+        (k) => ctx.valid(ctx.records[k]),
       );
     if (!g1 && !g2) {
       ctx.state.brushed = ctx.filterSpec.mode === "highlight" ? ctx.conditionBase.slice() : [];
       return;
     }
-    ctx.state.level = "town";
+    if (ctx.state.county) ctx.state.level = "town";
     const { rs, matches, base, result: evaluated } = ctx.evaluateConditions();
     if (ctx.filterSpec.mode === "highlight") {
       ctx.conditionHighlight = matches;
@@ -818,7 +828,8 @@ export function install(ctx) {
   ctx.$("#conditions-open").onclick = () =>
     ctx.setConditionsOpen(ctx.$("#conditions").hidden);
   ctx.$("#conditions-close").onclick = () => ctx.setConditionsOpen(false);
-  ctx.$("#filter-apply").onclick = () => {
+  ctx.applyConditionInputs = (mode) => {
+    if (mode) ctx.$("#filter-mode").value = mode;
     const invalid = [...ctx.$("#conditions").querySelectorAll('input[type="number"]')].find(input => !input.validity.valid);
     if (invalid) { invalid.reportValidity(); return; }
     const startNewFilter = !ctx.hasConditions();
@@ -831,6 +842,7 @@ export function install(ctx) {
     ctx.lastDetail = "";
     ctx.updateUI();
   };
+  ctx.$("#filter-apply").onclick = () => ctx.applyConditionInputs();
   ctx.$("#filter-reset").onclick = () => {
     const previousSelection = ctx.hasConditions() ? ctx.conditionBase.slice() : ctx.state.brushed;
     for (const k of ["share", "turnout", "margin"]) {
@@ -925,7 +937,7 @@ export function install(ctx) {
     ctx.conditionBase = (p.get("f-base") || "")
       .split(",")
       .filter(
-        (k) => ctx.valid(ctx.records[k]) && ctx.records[k].town !== "000",
+        (k) => ctx.valid(ctx.records[k]),
       );
     for (const k of Object.keys(ctx.filterSpec))
       ctx.$("#filter-" + k).value = ctx.filterSpec[k];

@@ -51,7 +51,7 @@ export async function writeProductPages() {
   const escape = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const fmt = (value) => Number(value).toLocaleString("en-US");
   const winner = national.candidates[0];
-  const snapshot = `<div class="home-kicker">總統選舉 <span>2024.01.13</span></div>
+  const snapshot = `<div class="home-kicker">全國總統選舉 <span>2024.01.13</span></div>
     <h1 id="home-title">${escape(winner.name)}當選總統</h1>
     <p class="home-deck">以 ${percent(winner.votes)}% 得票率勝出，領先 ${margin(national).toFixed(2)} 個百分點。</p>
     <dl class="home-kpis">

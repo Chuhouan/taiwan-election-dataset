@@ -63,6 +63,8 @@ export function installWorkspace(ctx) {
       if (dual) {
         if (node.parentElement !== $("#right-pane-controls"))
           $("#right-pane-controls").append(node);
+      } else if (ctx.primaryChartControls) {
+        if (node.parentElement !== ctx.primaryChartControls) ctx.primaryChartControls.append(node);
       } else if (node.previousSibling !== chartHomes[i]) chartHomes[i].after(node);
     });
     $("#left-pane-head").hidden = !dual || ctx.dualFocus === "chart";
@@ -77,7 +79,7 @@ export function installWorkspace(ctx) {
     $("#pane-chart-type").value = ctx.state.chart;
     if (dual) {
       const workspace = $(".map-workspace"),
-        top = $(".workspace-heading").getBoundingClientRect().bottom -
+        top = ctx.goToProductMode ? 12 : $(".workspace-heading").getBoundingClientRect().bottom -
           workspace.getBoundingClientRect().top + 12;
       workspace.style.setProperty("--pane-head-top", top + "px");
     }

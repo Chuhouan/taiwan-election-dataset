@@ -467,7 +467,7 @@ export function install(ctx) {
     } = seatLayout(
       cw,
       ch,
-      Math.max(170, ctx.chartToolsBottom()),
+      Math.max(ctx.goToProductMode ? 12 : 170, ctx.chartToolsBottom()),
       rs.length === 73 ? [10, 13, 15, 17, 18] : [rs.length],
     );
     const nodes = rs.map((r, i) => ({ r, key: ctx.keyOf(r), ...slots[i] }));

@@ -1,4 +1,5 @@
 import { motionDuration, animateMotion } from "../core/motion.js";
+import { cumulativeRegions } from "../data/distributions.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -209,15 +210,8 @@ export function install(ctx) {
     ctx.$("#stats-other-label").hidden = mode !== "dumbbell";
     ctx.$("#relative-control").hidden = true;
     if (mode === "ecdf") {
-      const ordered = rs
-        .slice()
-        .sort((a, b) => ctx.shareOf(a, candidate) - ctx.shareOf(b, candidate));
-      const nodes = ordered.map((r, i) => ({
-        r,
-        key: ctx.keyOf(r),
-        x: ctx.shareOf(r, candidate),
-        y: ((i + 1) / ordered.length) * 100,
-      }));
+      const nodes = cumulativeRegions(rs, (r) => ctx.shareOf(r, candidate), ctx.keyOf);
+      ctx.ecdfValues = new Map(nodes.map((d) => [d.key, d]));
       const y = ctx.d3.scaleLinear().domain([0, 100]).range([bottom, top]);
       svg
         .append("g")
@@ -269,7 +263,7 @@ export function install(ctx) {
         .attr("x", left)
         .attr("y", top - 20)
         .attr("class", "scatter-label")
-        .text("縱軸：得票率不高於橫軸值的地區比例 · n=" + nodes.length);
+        .text("累積地區比例（%） · n=" + nodes.length);
       ctx.$("#legend").innerHTML =
         '<div class="legend-title">' +
         ctx.esc(candidate) +

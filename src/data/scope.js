@@ -8,7 +8,7 @@ export function describeScope(ctx) {
   const rs = ctx.scoped(),
     legislator = ctx.isLeg(),
     countyUnits = !legislator && (rs.length ? rs[0].town === "000" :
-      !ctx.filterActive && !ctx.state.county &&
+      !ctx.state.county &&
       ((!ctx.goToProductMode && !ctx.dualMode && ["hex", "bubble"].includes(ctx.state.chart)) || ctx.state.level === "county")),
     universe = Object.values(ctx.records).filter((r) => ctx.valid(r) &&
       (legislator ? r.town === "000" : countyUnits ? r.town === "000" : r.town !== "000") &&

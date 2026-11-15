@@ -60,10 +60,10 @@ test("candidate, metric, accessible label and hover agree", async ({
   await expect(mark.locator(".unit-candidate")).toHaveText("賴清德");
   await mark.hover();
   await expect(page.locator("#linked-reading")).toContainText("賴清德 27.42%");
-  await page.locator('[data-map-mode="territory"]').click();
-  await expect(mark).toHaveAttribute("aria-label", /侯友宜 37\.03%/);
   await page.locator(".workspace-more > summary").click();
   await page.locator("#workspace-options").click();
+  await page.locator("#metric-mode").selectOption("winner");
+  await expect(mark).toHaveAttribute("aria-label", /侯友宜 37\.03%/);
   await page.locator("#metric-mode").selectOption("turnout");
   await expect(mark).toHaveAttribute("aria-label", /投票率/);
   expect(await mark.getAttribute("aria-label")).not.toContain("侯友宜");

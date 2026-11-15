@@ -420,10 +420,7 @@ export function install(ctx) {
         .select(".unit-name")
         .attr(
           "y",
-          ctx.chartOptions.hexLabels === "simple" &&
-            ["winner", "runner"].includes(ctx.state.metric)
-            ? -7
-            : ctx.chartOptions.hexLabels === "simple"
+          ctx.chartOptions.hexLabels === "simple"
               ? 4
               : -8,
         )
@@ -435,9 +432,7 @@ export function install(ctx) {
         .select(".unit-value")
         .attr("y", 15)
         .text((d) =>
-          ctx.chartOptions.hexLabels === "simple"
-            ? ctx.chartWinner(d.r).name.slice(0, 1)
-            : ctx.tileMetric(d.r),
+          ctx.chartOptions.hexLabels === "simple" ? "" : ctx.tileMetric(d.r),
         )
         .style(
           "font-size",
@@ -445,8 +440,7 @@ export function install(ctx) {
         )
         .style("opacity", (d) =>
           d.radius >= 20 &&
-          (ctx.chartOptions.hexLabels !== "simple" ||
-            ["winner", "runner"].includes(ctx.state.metric))
+          ctx.chartOptions.hexLabels !== "simple"
             ? 1
             : 0,
         );

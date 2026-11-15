@@ -235,8 +235,7 @@ test("condition previews leave the population unchanged until applied", async ({
   await expect(page.locator("#selection-bar")).toContainText("1,896,160");
   await page.locator("#filter-reset").click();
   await page.locator("#filter-share").fill("30");
-  await page.locator("#filter-mode").selectOption("highlight");
-  await page.locator("#filter-apply").click();
+  await page.locator("#filter-highlight").click();
   await expect(page.locator("#scope-summary")).toContainText("368／368");
   await expect(page.locator("#scope-summary .scope-highlight")).toContainText("合計不變");
 });

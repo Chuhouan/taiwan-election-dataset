@@ -192,6 +192,10 @@ export function installProductPage(ctx) {
       <div id="home-evidence"></div>
       <footer><span id="home-geographic-result"></span><a href="${url("about/")}">關於本網 · 資料來源與術語 ↗</a></footer>
     </section>`);
+  import("./home-observation.js").then(({ installHomeObservation }) => {
+    installHomeObservation(ctx);
+    ctx.presentHomeObservation();
+  });
   const homeStatus = $("#home-map-status");
   function showMapReadoutKey() {
     const legend = $("#legend");
@@ -289,6 +293,7 @@ export function installProductPage(ctx) {
       showTowns(ctx.records[key]);
       renderedDetail = key;
     }
+    ctx.presentHomeObservation?.();
     if (discovered) return;
     discovered = true;
     const closest = ctx.homeHighlights?.closest ||

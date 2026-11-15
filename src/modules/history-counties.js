@@ -225,9 +225,7 @@ export function install(ctx) {
     const readout = ctx.$("#county-history-readout");
     const matrix = ctx.countyHistory.view === "matrix";
     const detailsOpen = !!readout.querySelector("details")?.open;
-    const detail = (label, content) => matrix
-      ? '<details' + (detailsOpen ? ' open' : '') + '><summary>' + label + '</summary>' + content + '</details>'
-      : content;
+    const detail = (label, content) => '<details' + (detailsOpen ? ' open' : '') + '><summary>' + label + '</summary>' + content + '</details>';
     if (!ctx.countyHistoryAvailable(u)) {
       readout.innerHTML =
         "<strong>" +
@@ -271,7 +269,7 @@ export function install(ctx) {
           " · 投票率 " +
           ctx.countyHistoryPct(u.turnout) +
           "</span>"
-        : matrix && metric === "winner" ? "" : "<span>" +
+        : metric === "winner" ? "" : "<span>" +
           ctx.countyHistoryLabel() +
           " " +
           (ctx.countyHistoryValue(u) == null
@@ -299,7 +297,7 @@ export function install(ctx) {
         : "") +
       detail("統計範圍與歷屆趨勢", originalUnits);
     const sequence = ctx.countyHistoryAsset.elections.map((e) => ({ year: e.year, value: ctx.countyHistoryValue(e.units[code], metric) })),
-      spark = ctx.d3.select(matrix ? readout.querySelector("details") : readout).append("svg").attr("class", "history-sparkline")
+      spark = ctx.d3.select(readout.querySelector("details")).append("svg").attr("class", "history-sparkline")
         .attr("width", 190).attr("height", 46).attr("viewBox", "0 0 190 46").attr("role", "img")
         .attr("aria-label", u.name + "歷屆同一指標趨勢；缺資料保留斷點"),
       sx = ctx.d3.scalePoint().domain(sequence.map((r) => r.year)).range([6, 184]),

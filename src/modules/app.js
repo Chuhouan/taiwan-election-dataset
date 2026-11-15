@@ -275,6 +275,7 @@ export function install(ctx) {
       // Measure and draw in the requested layout, before any chart reads its canvas.
       document.body.dataset.chart=ctx.state.chart;
       document.body.dataset.election=ctx.state.e;
+      const layoutBeforeControls = canvasLayoutSignature();
       ctx.renderNationalStable();
       if (hasResults) {
         ctx.renderPrimaryUI();
@@ -299,6 +300,16 @@ export function install(ctx) {
       ctx.presentProductPage?.();
       ctx.presentWorkspaceDock?.();
       ctx.presentDesktopExperience?.();
+      // Labels, view controls and contextual actions can change a pane's size.
+      // Commit that layout before capturing motion endpoints or serving a reading.
+      if (ctx.goToProductMode && hasResults && layoutBeforeControls !== canvasLayoutSignature()) {
+        if (ctx.state.chart === "map" || ctx.dualMode) ctx.buildMap();
+        if (ctx.state.chart !== "map") ctx.drawScatter();
+        ctx.updateGroupMarks();
+        ctx.refreshLinkedMarks?.();
+        ctx.presentStage?.();
+      }
+      ctx.canvasLayoutSignature = canvasLayoutSignature();
       ctx.finishVisualUpdate?.();
       ctx.store.commit();
       requestAnimationFrame(ctx.updateChartTabStops);

@@ -58,6 +58,11 @@ export function installVisualMotion(ctx) {
         );
       if (ctx.state.distribution === "swarm")
         return "前兩名差距 " + ctx.marginOf(r).toFixed(2) + " 個百分點";
+      if (ctx.state.distribution === "ecdf") {
+        const point = ctx.ecdfValues?.get(ctx.keyOf(r));
+        return ctx.state.candidate + "得票率 " + ctx.pct(ctx.shareOf(r, ctx.state.candidate)) +
+          (point ? "　得票率不高於此值的地區 " + ctx.pct(point.y) : "　此地區不在目前分布內") + "　每個地區等權";
+      }
       return (
         ctx.state.candidate +
         " " +

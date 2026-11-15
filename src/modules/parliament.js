@@ -160,7 +160,7 @@ export function install(ctx) {
     const { radius, cx, cy, slots } = seatLayout(
       cw,
       ch,
-      Math.max(170, ctx.chartToolsBottom()),
+      Math.max(ctx.goToProductMode ? 12 : 170, ctx.chartToolsBottom()),
       [15, 19, 23, 26, 30],
     );
     const isSelected = (d) =>
@@ -214,7 +214,7 @@ export function install(ctx) {
     gate
       .append("text")
       .attr("x", cx + Math.cos(gateAngle) * radius * 1.16)
-      .attr("y", cy - Math.sin(gateAngle) * radius * 1.16 + 4)
+      .attr("y", Math.max(22, cy - Math.sin(gateAngle) * radius * 1.16 + 4))
       .attr("text-anchor", "middle")
       .attr("font-size", 12)
       .attr("fill", "#8b734a")
@@ -307,7 +307,7 @@ export function install(ctx) {
           const reading = "本屆 " + seats + " 席 · " + (ctx.previousParliament
             ? "上屆 " + prior + " 席，增減 " + (delta > 0 ? "+" : "") + delta + " 席"
             : "無可比數據") + " · " + (seats >= 57 ? "達全院過半" : "距全院過半 " + (57 - seats) + " 席");
-          return '<span title="' + ctx.esc(reading) + '"><i style="background:' +
+          return '<span data-seat-party="' + ctx.esc(p) + '" title="' + ctx.esc(reading) + '"><i style="background:' +
             ctx.color(p) +
             '"></i>' +
             p +
@@ -316,7 +316,7 @@ export function install(ctx) {
             "</span>";
         })
         .join("") +
-      '</div><div class="seat-types-key"><span><i class="seat-kind-regional"></i>區域73</span><span><i class="seat-kind-list"></i>不分區34</span><span><i class="seat-kind-indigenous"></i>原住民6</span></div><div class="legend-foot">每點一名2024當選人，非實際座次；57席為完整113席的過半門檻。</div>';
+      '</div><div class="seat-types-key"><span data-seat-kind-key="區域"><i class="seat-kind-regional"></i>區域73</span><span data-seat-kind-key="不分區"><i class="seat-kind-list"></i>不分區34</span><span data-seat-kind-key="原住民"><i class="seat-kind-indigenous"></i>原住民6</span></div><div class="legend-foot">每點一名2024當選人，非實際座次；57席為完整113席的過半門檻。</div>';
     ctx.$("#finding").classList.remove("selection-active");
     ctx.$("#finding").textContent =
       ctx.seatFocus === "all"

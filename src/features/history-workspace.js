@@ -6,7 +6,11 @@ export function install(ctx) {
       "county",
       "縣市比較",
       "county-history-dialog",
-      () => ctx.openCountyHistory(),
+      () => {
+        const row = ctx.records?.[ctx.state.key];
+        if (row && !ctx.isLeg()) ctx.countyHistory.county = row.county;
+        ctx.openCountyHistory();
+      },
     ],
     ["archive", "原始資料", "archive-dialog", () => ctx.openArchive()],
   ];
