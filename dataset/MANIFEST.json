@@ -61,5 +61,18 @@
       "rows": 1672,
       "sha256": "895c8c852a12683acfd588fdf2531b6d03c433fbfcf3373ff57b4093e817c2f7"
     }
-  ]
+  ],
+  "global_dataset": {
+    "database": "taiwan_elections.sqlite",
+    "tables": [
+      "elections",
+      "contests",
+      "candidates"
+    ],
+    "contests_csv": "elections_contests.csv",
+    "candidates_csv": "elections_candidates.csv",
+    "stations_csv_gz": "elections_stations.csv.gz",
+    "coverage": "1994–2024；總統、立委（區域/原住民/政黨票）、縣市長、直轄市長、議員、鄉鎮市長、代表、國大、省長、補選；村里長除外",
+    "generated_at": "2026-12-12T02:06:59+08:00"
+  }
 }

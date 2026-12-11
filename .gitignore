@@ -16,3 +16,6 @@ test-results/
 tests/artifacts/*
 !tests/artifacts/release-gate.json
 dist/assets/*.map
+
+# Extraction intermediates (regenerable from raw CSVs)
+scripts/_work/

@@ -4,7 +4,7 @@
 
 線上版本：<https://chuhouan.github.io/taiwan-election-dataset/>（推送到 `main` 後由 GitHub Actions 自動建置、核驗並發佈）。不需安裝任何環境即可直接在瀏覽器使用。
 
-乾淨資料集：[`dataset/`](dataset/README.md) —— 已核驗、可直接下載與引用的 CSV（2024 總統／立委、1996–2024 總統、縣市長、立委政黨票），每份檔案附 SHA256，授權與欄位說明見該目錄 README。
+乾淨資料集：[`dataset/`](dataset/README.md) —— **1994–2024 全量選舉**（村里長除外），含可直接 SQL 查詢的 `taiwan_elections.sqlite`（7,592 個選舉區、43,033 筆候選人結果）、投開票所明細 `elections_stations.csv.gz`（725,526 列，含鄉鎮村里與各候選人票數），以及 2024 總統／立委、歷屆縣市長等主題 CSV。全部與原始中選會核驗對帳（可比對票數 0 不符），每份檔案附 SHA256。
 
 桌面選舉資料視覺化工作台，使用2024總統及第11屆立委結果。本地網址：http://127.0.0.1:4173
 

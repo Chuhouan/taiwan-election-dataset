@@ -1,50 +1,86 @@
-# 臺灣選舉觀測 · 乾淨資料集（Clean Dataset）
+# 臺灣選舉觀測 · 全量選舉查詢資料集
 
-本目錄是 [臺灣選舉觀測](../README.md) 的**可直接引用、可被其他研究者下載**的資料發布點。所有檔案由已核驗的 `dist/*.json` 匯出，匯出前會重新執行票數、有效票與分母的算術檢查（與 `scripts/verify_all.py` 相同的不變量），任何一項不通過就中止輸出。
-
-- 編碼：UTF-8 with BOM（UTF-8-SIG），Excel 可直接開啟
-- 授權：本專案整理與衍生欄位採 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)；原始票數與當選結果來自中央選舉委員會開放資料
-- 完整性：每份檔案的大小與 SHA256 記於 [MANIFEST.json](MANIFEST.json)
-- 重新產生：`python scripts/export_dataset.py`
+本目錄是 [臺灣選舉觀測](../README.md) 的可直接下載、可 SQL/CSV 查詢的**全量資料發布點**。涵蓋 **1994–2024** 中央與地方選舉（村里長除外），由已核驗的原始中選會 CSV 匯出，匯出時逐選舉區與 `dist/archive` 的核驗總數對帳——**6,808 個可比對選舉區票數全部一致（0 不符）**。
 
 ## 檔案
 
-| 檔案 | 內容 | 列數 | 粒度 |
-|---|---|---|---|
-| `president_2024_town.csv` | 2024 總統與副總統 | 1,173 | 全國／縣市／鄉鎮市區 |
-| `legislator_2024_district_town.csv` | 2024 第 11 屆區域立委 | 1,891 | 選區合計／鄉鎮市區分部 |
-| `legislator_2024_seats_113.csv` | 2024 當選 113 席名單 | 113 | 每席一列 |
-| `president_national_1996-2024.csv` | 歷屆總統全國結果 | 25 | 每候選人一列 |
-| `president_county_1996-2024.csv` | 歷屆總統縣市結果 | 550 | 每候選人×縣市一列 |
-| `mayor_county_history.csv` | 2014／2018／2022 縣市長 | 266 | 每候選人×縣市一列（缺資料省略） |
-| `legislator_party_list_county_history.csv` | 2008–2024 立委政黨票 | 1,672 | 每政黨×縣市一列 |
+| 檔案 | 內容 | 規模 |
+|---|---|---|
+| **`taiwan_elections.sqlite`** | SQLite 資料庫：`elections`／`contests`／`candidates` | 6.2 MB |
+| `elections_contests.csv` | 選舉區清單（每區一列，含分母與總票） | 7,592 區 |
+| `elections_candidates.csv` | 候選人結果（每人每區一列） | 43,033 列 |
+| `elections_stations.csv.gz` | **投開票所明細**（每所每候選人票數，含鄉鎮、村里） | 725,526 列 / 15 MB |
+| `president_*.csv`、`mayor_*.csv`、`legislator_*.csv` | 2024 總統／立委、歷屆縣市長等主題切片 | — |
+| `MANIFEST.json` | 檔案清單、SHA256、來源與可比性說明 | — |
+| `reconcile-report.json` | 匯出時的票數對帳結果 | — |
 
-## 欄位說明
+編碼一律 **UTF-8 with BOM**（Excel 可直接開啟）。授權：本專案整理與衍生欄位 [CC BY 4.0]；原始票數來自中央選舉委員會開放資料。
 
-| 欄位 | 意義 |
-|---|---|
-| `county_code` / `county_name` | 內政部縣市代碼與名稱（如 `63000`＝臺北市）；`00000`／`000` 為全國 |
-| `town_code` / `town_name` | 鄉鎮市區代碼與名稱；`000` 為縣市合計 |
-| `district_no` | 區域立委選區編號（每縣市自 `01` 起） |
-| `level` | `全國` / `縣市` / `鄉鎮市區` / `選區合計` / `鄉鎮市區分部` |
-| `original_units` | 歷史統計範圍在 2010 年改制前的原始行政單位（`代碼:名稱`，多個以 `;` 分隔） |
-| `votes` | 該候選人（或政黨）得票數，原始整數 |
-| `vote_share_pct` | 得票數 ÷ 有效票 × 100 |
-| `elected` | 是否當選（`1`／`0`） |
-| `rank` | 同一統計單位內的得票名次 |
-| `valid_votes` / `invalid_votes` | 有效票／無效票 |
-| `cast_votes` / `eligible_voters` | 投票數／選舉人數 |
-| `turnout_pct` | 投票數 ÷ 選舉人數 × 100 |
-| `margin_pp` |（第一名票數 − 第二名票數）÷ 有效票 × 100 |
+## 涵蓋範圍
 
-## 可比性提醒（節錄自專案 metadata）
+- **中央**：1996–2024 總統副總統（8 屆）、第 3–11 屆區域／原住民立法委員、立委政黨票、國大代表（含 2005 任務型政黨票）。
+- **地方**：縣市長、直轄市長、縣市議員（區域／平地原住民／山地原住民）、直轄市議員、鄉鎮市長、鄉鎮市民代表、原住民區長／區民代表、臺灣省長、臺灣省議員。
+- **補選**：2009 年起的立委補選。
+- **未含**：村里長（依需求排除）。
 
-- **歷屆總統縣市**：依內政部整縣市改制沿革統一為 22 個統計範圍；2010 年前臺中、臺南、高雄縣市先**加總**再計算比率（`original_units` 保留原始單位）；現今縣市形狀僅示意統計範圍，**非歷史測量界線**。
-- **縣市長**：限 2014 之後；2022 嘉義市重行選舉不在本批來源，**保留缺資料、不以 0 填充**。
-- **立委政黨票**：未提名政黨保留 NA，不當作 0% 支持率。
-- 鄉鎮村里與歷史區域立委選區的跨屆地理對應**尚未核驗**，本資料集不提供跨屆鄉鎮／村里差值。
-- 全部為選舉結果的描述統計，**不推論個別選民轉投或因果關係**。
+## 資料庫結構（SQLite）
 
-## 引用
+```
+elections   (id, year, office, category, title)                 -- 144 個選舉批次
+contests    (id, election_id, year, office, category, county, county_code,
+             town, town_code, district, scope, name, national,
+             valid_votes, invalid_votes, cast, eligible,
+             candidates, total_votes, stations, station_reconciled, level)
+candidates  (contest_id, ballot, name, party, votes, share, elected, rank)
+```
 
-> 臺灣選舉觀測（Taiwan Election Observatory），2024 總統與立委暨歷屆縣市結果乾淨資料集，版本見 `MANIFEST.json` 的 `generated_at`。原始資料來源：中央選舉委員會選舉資料庫（https://db.cec.gov.tw）。
+- `contests.level`：`全國` / `縣市` / `鄉鎮`。
+- `candidates.elected`：`1` 表示當選（依來源 `*` 標記，非由名次推定）。
+- `contests.id` 可與 `elections_stations.csv.gz` 的 `contest_id` 對接查投開票所。
+
+## 查詢範例
+
+```sql
+-- 2024 總統全國各候選人
+SELECT c.name, c.votes, ROUND(c.share,2) AS pct
+FROM candidates c JOIN contests ct ON ct.id = c.contest_id
+WHERE ct.year = 2024 AND ct.office = '總統副總統' AND ct.level = '全國'
+ORDER BY c.votes DESC;
+
+-- 某候選人歷屆在指定縣市得票率
+SELECT ct.year, c.name, ROUND(c.share,2) AS pct, c.elected
+FROM candidates c JOIN contests ct ON ct.id = c.contest_id
+WHERE ct.office = '縣市長' AND ct.name = '臺北市' AND c.name LIKE '%候選人%'
+ORDER BY ct.year;
+
+-- 民進黨/國民黨歷屆縣市長當選席次
+SELECT ct.year, c.party, COUNT(*) AS seats
+FROM candidates c JOIN contests ct ON ct.id = c.contest_id
+WHERE ct.office IN ('縣市長','直轄市長') AND ct.level = '縣市' AND c.elected = 1
+GROUP BY ct.year, c.party ORDER BY ct.year, seats DESC;
+```
+
+Python（pandas）直接讀取：
+
+```python
+import pandas as pd, sqlite3
+con = sqlite3.connect("dataset/taiwan_elections.sqlite")
+df = pd.read_sql("SELECT * FROM candidates", con)
+st = pd.read_csv("dataset/elections_stations.csv.gz")  # 投開票所明細
+```
+
+## 誠實標註
+
+- 22 個早期選舉區（1994–2011 年）的投開票所明細加總與官方總票有差異，屬原始資料瑕疵，`station_reconciled=0`；**總票以官方核驗值為準**，勿以投開票所明細反推該區總數。
+- 跨屆行政區沿革與鄉鎮村里跨年對應未在此資料集內做歸戶；`scope`/`code` 保留原始代碼。
+- 縣市行政區形狀與歷史界線不在本資料集；本資料集只有票數與名稱。
+
+## 重新產生
+
+```
+python scripts/extract_all.py      # 從原始 CSV 提取（scripts/_work/ 中間檔）
+python scripts/build_election_db.py # 產出 SQLite 與 CSV
+python scripts/export_dataset.py    # 產出主題切片 CSV
+```
+
+需要 `votedata/` 原始 CSV 置於專案同層目錄；直接下載本目錄不需重跑。
