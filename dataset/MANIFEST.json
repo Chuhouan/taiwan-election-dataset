@@ -1,0 +1,65 @@
+{
+  "dataset": "臺灣選舉觀測 · clean release",
+  "generated_at": "2026-12-12T00:09:01+08:00",
+  "license": "CC BY 4.0（本專案整理與衍生欄位）；原始票數與當選結果依中央選舉委員會 Open Data 授權",
+  "encoding": "UTF-8 with BOM (UTF-8-SIG)；可直接用 Excel 開啟",
+  "unit_notes": {
+    "county_code": "內政部縣市代碼（如 63000=臺北市）",
+    "town_code": "鄉鎮市區代碼；000=縣市合計",
+    "district_no": "區域立委選區編號（每縣市自 01 起）",
+    "level": "全國 / 縣市 / 鄉鎮市區 / 選區合計 / 鄉鎮市區分部",
+    "original_units": "歷史統計範圍在改制前的原始行政單位（code:name）"
+  },
+  "comparability": {
+    "national_history": "全國統計可比，保留各屆分母",
+    "historical_subnational": "八屆總統、五屆立委政黨票依整縣市改制沿革統一22範圍；縣市長限2014後，2022嘉義市缺資料；未提名為NA。鄉鎮村里及歷史區域選區未核驗，不推算跨屆變化"
+  },
+  "sources": [
+    "https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=159&pid=8",
+    "https://db.cec.gov.tw/ElecTable/Election/ElecTickets?areaCode=00&cityCode=000&dataLevel=N&dataType=tickets&deptCode=000&legisId=L4&liCode=0000&prvCode=00&subjectId=L0&themeId=e753a8e7a7bcc09fa51d1aea0024a843&typeId=ELC",
+    "https://www.moi.gov.tw/News_toggle3.aspx?n=174&sms=9015",
+    "https://pysal.org/esda/v2.9.0/source/generated/esda.Moran.html",
+    "https://db.cec.gov.tw/ElecTable",
+    "https://web.cec.gov.tw/central/article/41421",
+    "https://data.gov.tw/dataset/170247",
+    "https://data.gov.tw/dataset/130549",
+    "https://data.gov.tw/dataset/13119"
+  ],
+  "files": [
+    {
+      "file": "president_2024_town.csv",
+      "rows": 1173,
+      "sha256": "99ef9fce61b75b03559ef53b2a16a37b6d6ba83a0271b3292bc579a1cce37689"
+    },
+    {
+      "file": "legislator_2024_district_town.csv",
+      "rows": 1891,
+      "sha256": "76549e7e02a4f7489560f57b042c57564007c08ddcfeeb5368bc75af700a9e4e"
+    },
+    {
+      "file": "legislator_2024_seats_113.csv",
+      "rows": 113,
+      "sha256": "a0b334cc45cc975a1b2806b332e4fce85055275a74907a69830e27849c3c25e5"
+    },
+    {
+      "file": "president_national_1996-2024.csv",
+      "rows": 25,
+      "sha256": "d79b022ee9474f89c3a371d0db54d342135fc8bc02c3a8d9c66e917ad333ecc1"
+    },
+    {
+      "file": "president_county_1996-2024.csv",
+      "rows": 550,
+      "sha256": "1a4509875c11e1ac40613c57fde2d0be0d2616366f8cc0a311f49a2921552822"
+    },
+    {
+      "file": "mayor_county_history.csv",
+      "rows": 266,
+      "sha256": "bc6b6a0adb803bd9cc83b0ae93f1f4eedd6bfb7a90ccd472d3e0d244e0cfa266"
+    },
+    {
+      "file": "legislator_party_list_county_history.csv",
+      "rows": 1672,
+      "sha256": "895c8c852a12683acfd588fdf2531b6d03c433fbfcf3373ff57b4093e817c2f7"
+    }
+  ]
+}

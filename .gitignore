@@ -11,3 +11,8 @@ node_modules/
 coverage/
 playwright-report/
 test-results/
+
+# Generated test/export artifacts (recreated each run; kept out of version control)
+tests/artifacts/*
+!tests/artifacts/release-gate.json
+dist/assets/*.map

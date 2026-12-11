@@ -2,7 +2,11 @@
 
 目前版本 **4.7.0**。桌面、本地優先；本輪完成現有資料上的功能改造，未增加選舉批次。最新工作與資料依賴見 [4.7交付清單](docs/Sol-4.7交付清单.md)，視覺案例規則見 [視覺驗收規則](docs/视觉验收规则.md)。
 
-桌面選舉資料視覺化工作台，使用2024總統及第11屆立委結果。網址：http://127.0.0.1:4173
+線上版本：<https://chuhouan.github.io/taiwan-election-dataset/>（推送到 `main` 後由 GitHub Actions 自動建置、核驗並發佈）。不需安裝任何環境即可直接在瀏覽器使用。
+
+乾淨資料集：[`dataset/`](dataset/README.md) —— 已核驗、可直接下載與引用的 CSV（2024 總統／立委、1996–2024 總統、縣市長、立委政黨票），每份檔案附 SHA256，授權與欄位說明見該目錄 README。
+
+桌面選舉資料視覺化工作台，使用2024總統及第11屆立委結果。本地網址：http://127.0.0.1:4173
 
 ## 本地啟動
 
@@ -50,7 +54,7 @@ Windows可雙擊`Start-Local.cmd`，自動啟動本地服務並開啟瀏覽器�
 
 「歷史選舉 → 縣市歷史」亦有2008–2024五屆立委政黨票、2014／2018／2022縣市長，可切換矩陣、同尺度雙年地圖、擦除比較、走勢與共同縣市空間關聯。縣市長不合併不同地方選舉的候選人；2022嘉義市重行選舉缺資料，政黨未提名保留NA。空間關聯固定共同可用集合及Rook拓撲，不補造離島鄰接。150組中央／地方原始結果另在資料室按需查詢，保留來源狀態、舊行政碼和公告校正。
 
-資料更新時，依需要執行prepare_villages.py、prepare_legislator_villages.py、prepare_district_membership.py、history_counties.py和parliament.py，最後執行metadata.py、build_static.py。這些整理腳本需要原始CSV保留在來源目錄；直接本地預覽不需重新整理資料。parliament.py同時重建四類票席資料；parliament_history.py另建2008–2024五屆席次組成，逐屆核對113席與各類別席次。
+資料更新時，依需要執行prepare_villages.py、prepare_legislator_villages.py、prepare_district_membership.py、history_counties.py和parliament.py，最後執行metadata.py、build_static.py以及 `python scripts/export_dataset.py`（重建 `dataset/` 乾淨 CSV）。這些整理腳本需要原始CSV保留在來源目錄；直接本地預覽不需重新整理資料。parliament.py同時重建四類票席資料；parliament_history.py另建2008–2024五屆席次組成，逐屆核對113席與各類別席次。
 
 歷史資料流程：archive.py整理原始選區，archive_evidence.py保留官方日期及公告校正；history_elections.py建立縣市長／政黨票系列；history_adjacency.py由已核驗鄉鎮共邊產生固定縣市拓撲。verify_history_series.py獨立重讀原始CSV核票數、分母和SHA256，verify_history_browser.py及verify_history_spatial.py核對原生瀏覽器紀錄，verify_history_publication.py檢查實際下載。歷史鄉鎮村里及區域立委的地理對應仍需逐項官方證據，不能僅按同名同碼直接比較。
 
