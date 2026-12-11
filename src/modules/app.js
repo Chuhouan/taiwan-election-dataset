@@ -82,8 +82,19 @@ export function install(ctx) {
     president: { year: 2024, title: "總統副總統", date: "01.13", pres: true },
     legislator: { year: 2024, title: "區域立法委員", date: "01.13" },
   };
-  // County-level historical elections are loaded on demand from elections-history.json
-  // (its own year/title/pres fields populate ctx.CFG), merged into ctx.data by id.
+  // Historical elections live in a large dist/elections-history.json that is fetched
+  // lazily (on first use), never on a plain 2024 page load. This tiny static index
+  // gives each id its year/title/pres/level so controls work before records arrive.
+  ctx.HISTORY_META = {};
+  const HIST_META = [
+    ...[1996, 2000, 2004, 2008, 2012, 2016, 2020].map((y) => [`president_${y}`, y, "總統副總統", true]),
+    ...[2014, 2018, 2022].map((y) => [`mayor_${y}`, y, "縣市長", false]),
+    ...[2008, 2012, 2016, 2020, 2024].map((y) => [`partylist_${y}`, y, "立委政黨票", false]),
+  ];
+  for (const [id, year, title, pres] of HIST_META) {
+    ctx.HISTORY_META[id] = { year, title, pres, level: "town", history: true };
+    ctx.CFG[id] = ctx.HISTORY_META[id];
+  }
   ctx.data = undefined;
   ctx.topology = undefined;
   ctx.counties = undefined;
@@ -162,7 +173,10 @@ export function install(ctx) {
     ctx.updateUI();
     ctx.zoomTo(ctx.d3.zoomIdentity);
   }
-  function setElection(e) {
+  async function setElection(e) {
+    if (/_\d{4}$/.test(e) && !ctx.data[e]) {
+      try { await ensureHistory(); } catch (_) { return; }
+    }
     ctx.resetElectionAnalysis();
     ctx.state.e = e;
     if (ctx.isLeg()) ctx.loadDistrictScopes?.();
@@ -1180,18 +1194,28 @@ export function install(ctx) {
     ctx.$(".map-workspace").dataset.layoutReady = "false";
     ctx.canvasScheduler.schedule("canvas-size");
   }
-  async function loadHistoryElections() {
-    try {
-      const res = await ctx.loadJSON("elections-history.json");
-      for (const [id, e] of Object.entries(res.elections)) {
-        ctx.CFG[id] = { year: e.year, title: e.title, pres: !!e.pres, level: "county", history: true };
-        ctx.data[id] = e.records;
-      }
-      ctx.historyReady = true;
-    } catch (err) {
-      console.warn("歷史選舉資料載入失敗", err);
+  // Lazily fetch the large history records once, on first use (selection or deep link).
+  function ensureHistory() {
+    if (ctx.historyReady) return Promise.resolve();
+    if (!ctx._historyPromise) {
+      ctx._historyPromise = ctx.loadJSON("elections-history.json")
+        .then((res) => {
+          for (const [id, e] of Object.entries(res.elections)) {
+            ctx.data[id] = e.records;
+            ctx.HISTORY_META[id] = { year: e.year, title: e.title, pres: !!e.pres, level: e.level || "town", history: true };
+            ctx.CFG[id] = ctx.HISTORY_META[id];
+          }
+          ctx.historyReady = true;
+        })
+        .catch((err) => {
+          console.warn("歷史選舉資料載入失敗", err);
+          ctx._historyPromise = null;
+          throw err;
+        });
     }
+    return ctx._historyPromise;
   }
+  ctx.ensureHistory = ensureHistory;
 
   async function init() {
     try {
@@ -1203,7 +1227,8 @@ export function install(ctx) {
           .map(ctx.loadJSON),
       );
       ctx.homeHighlights = ctx.data.highlights;
-      if (!ctx.homeCompact) await loadHistoryElections();
+      // History records are a large file: only fetch when the route opens one.
+      if (!ctx.homeCompact && /_\d{4}$/.test(p.get("e") || "")) await ensureHistory();
       ctx.counties = ctx.topojson.feature(
         ctx.topology,
         ctx.topology.objects.counties,
@@ -1215,7 +1240,7 @@ export function install(ctx) {
       ctx.lodFeatures[0] = new Map(
         [...ctx.counties, ...ctx.towns].map((f) => [ctx.geoKey(f), f]),
       );
-      if (ctx.CFG[p.get("e")]) ctx.state.e = p.get("e");
+      if (ctx.CFG[p.get("e")] && ctx.data[p.get("e")]) ctx.state.e = p.get("e");
       ctx.records = ctx.data[ctx.state.e];
       ctx.state.brushed = (p.get("selection") || "")
         .split(",")

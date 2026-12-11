@@ -14,11 +14,14 @@ export const electionCapabilities = {
   },
 };
 
-// County-level historical elections: county geography only, comparable within a year only.
-// President-style history reuses the president views minus ternary; others drop conditions/dual.
+// Historical elections: county + township geography. Records are exported at both
+// levels; township polygons are the modern boundary used as a schematic location for
+// each era's town, so cross-era township comparison is not asserted.
+// President-style history reuses the president views minus ternary; local races drop
+// conditions/dual.
 const HIST_VIEWS = ["map", "hex", "bubble", "small", "scatter"];
-const HISTORY_PRES = { geography: ["county"], views: HIST_VIEWS, conditions: true, dual: true };
-const HISTORY_LOCAL = { geography: ["county"], views: HIST_VIEWS, conditions: false, dual: false };
+const HISTORY_PRES = { geography: ["county", "town"], views: HIST_VIEWS, conditions: true, dual: true };
+const HISTORY_LOCAL = { geography: ["county", "town"], views: HIST_VIEWS, conditions: false, dual: false };
 
 export function capabilitiesFor(election) {
   if (electionCapabilities[election]) return electionCapabilities[election];
@@ -29,7 +32,7 @@ export function capabilitiesFor(election) {
 
 export function capabilityNote(election) {
   if (/_\d{4}$/.test(election)) {
-    return "歷屆縣市層級結果，以統一 22 縣市統計範圍呈現；跨屆候選人與政黨組成不同，僅供同屆內比較，不直接以顏色或差值推算選民轉移。";
+    return "歷屆結果以現行縣市／鄉鎮市區邊界作示意定位；各屆行政區改制與村里調整存在，跨屆鄉鎮差值不據此直接推算。僅供同屆內比較。";
   }
   return election === "legislator"
     ? "區域立委以 73 個選區計票。全臺候選人得票率地圖與三方圖適用於各地使用同一組候選人的選舉。"

@@ -26,6 +26,7 @@ Windows可雙擊`Start-Local.cmd`，自動啟動本地服務並開啟瀏覽器�
 - 地區／選區／候選人／功能分類搜尋；分析收藏、最近檢視與配方只存本瀏覽器；專注模式保留完整分析狀態。
 - 來源證據鏈可查詢檔案、SHA、邊界版本與可比性；歷史統計單位變更、變化箭頭、矩陣排序和趨勢縮圖可查。
 - 「歷屆席次」以原始CEC名單核對2008–2024五屆立委113席，提供議會半圓跨屆動畫與五屆組成對照色帶；只描述政黨席次組成，不推論選民轉移。
+- 地圖探索可切換歷屆總統（1996–2024）、縣市長（2014／2018／2022）與立委政黨票（2008–2024），並細到鄉鎮市區層級，與 2024 同一張地圖呈現；各屆逐鄉鎮核對票數（有效票＝候選人票數合計＝縣市加總＝全國），改制鄉鎮（如臺南中區＋西區→中西區）依沿革併入，未對應者另列。
 - 地圖指標在底部資訊列附公式與單位；條件篩選以可讀DSL顯示並可單鍵清除；國會半圓標示57席過半門檻。
 - 村里與鄉鎮／縣市對照，多尺度有效票加權分位數；IQR／Z離群探索及具種子、條件排列、多重檢定校正的局部空間分析。這些都是地區描述統計，不推論個人或因果。
 - CSV先明確選集合；出版氣泡有矢量排行；三位總統候選人的同集合、共同0–65%色階地圖可批次輸出ZIP。SVG保留完整排行metadata和來源版本。
@@ -56,6 +57,6 @@ Windows可雙擊`Start-Local.cmd`，自動啟動本地服務並開啟瀏覽器�
 
 資料更新時，依需要執行prepare_villages.py、prepare_legislator_villages.py、prepare_district_membership.py、history_counties.py和parliament.py，最後執行metadata.py、build_static.py以及 `python scripts/export_dataset.py`（重建 `dataset/` 乾淨 CSV）。這些整理腳本需要原始CSV保留在來源目錄；直接本地預覽不需重新整理資料。parliament.py同時重建四類票席資料；parliament_history.py另建2008–2024五屆席次組成，逐屆核對113席與各類別席次。
 
-歷史資料流程：archive.py整理原始選區，archive_evidence.py保留官方日期及公告校正；history_elections.py建立縣市長／政黨票系列；history_adjacency.py由已核驗鄉鎮共邊產生固定縣市拓撲。verify_history_series.py獨立重讀原始CSV核票數、分母和SHA256，verify_history_browser.py及verify_history_spatial.py核對原生瀏覽器紀錄，verify_history_publication.py檢查實際下載。歷史鄉鎮村里及區域立委的地理對應仍需逐項官方證據，不能僅按同名同碼直接比較。
+歷史資料流程：archive.py整理原始選區，archive_evidence.py保留官方日期及公告校正；history_elections.py建立縣市長／政黨票系列；history_adjacency.py由已核驗鄉鎮共邊產生固定縣市拓撲。地圖探索的歷屆縣市／鄉鎮記錄由 `scripts/export_explorer_history.py` 從原始CEC CSV直接彙整至鄉鎮層並輸出 `dist/elections-history.json`（含逐屆 reconcile 對帳）。verify_history_series.py獨立重讀原始CSV核票數、分母和SHA256，verify_history_browser.py及verify_history_spatial.py核對原生瀏覽器紀錄，verify_history_publication.py檢查實際下載。歷史鄉鎮村里及區域立委的地理對應仍需逐項官方證據，不能僅按同名同碼直接比較。
 
 新增統計核驗：verify_multiscale.py、verify_vote_seats.py；瀏覽器實際下載的測試CSV路徑記錄於對應docs驗收JSON。尚未完成項目與最新證據以docs/新版深度审计项目表.md為準。
