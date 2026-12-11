@@ -27,7 +27,11 @@ const candidates = ["賴清德", "侯友宜", "柯文哲"];
 export function validateRoute(input, { records, counties, extraMetrics = [] } = {}) {
   const p = new URLSearchParams(input), corrected = new Set();
   const remove = (key) => { p.delete(key); corrected.add(key); };
-  const enums = { ...routeEnums, m: ["winner", "runner", "margin", "turnout", "share", ...extraMetrics] };
+  const enums = {
+    ...routeEnums,
+    e: [...new Set([...routeEnums.e, ...Object.keys(records || {})])],
+    m: ["winner", "runner", "margin", "turnout", "share", ...extraMetrics],
+  };
   if (!p.has("m") && p.has("v") && enums.m.includes(p.get("v"))) { p.set("m", p.get("v")); p.delete("v"); }
   for (const [key, allowed] of Object.entries(enums)) if (p.has(key) && !allowed.includes(p.get(key))) remove(key);
   for (const key of binary) if (p.has(key) && !["0", "1"].includes(p.get(key))) remove(key);

@@ -1,4 +1,5 @@
 import { motionDuration } from "../core/motion.js";
+import { capabilitiesFor } from "../core/capabilities.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 import { readRoute } from "../core/product-route.js";
 export function install(ctx) {
@@ -81,6 +82,8 @@ export function install(ctx) {
     president: { year: 2024, title: "總統副總統", date: "01.13", pres: true },
     legislator: { year: 2024, title: "區域立法委員", date: "01.13" },
   };
+  // County-level historical elections are loaded on demand from elections-history.json
+  // (its own year/title/pres fields populate ctx.CFG), merged into ctx.data by id.
   ctx.data = undefined;
   ctx.topology = undefined;
   ctx.counties = undefined;
@@ -182,7 +185,7 @@ export function install(ctx) {
     )
       ctx.state.metric = "winner";
     ctx.state.candidate = ctx.CFG[e].pres ? ctx.rec().candidates[0].name : "";
-    ctx.state.level = "town";
+    ctx.state.level = ctx.CFG[e].level === "county" ? "county" : "town";
     ctx.$("#search").value = "";
     ctx.updateUI();
     ctx.buildMap();
@@ -369,14 +372,17 @@ export function install(ctx) {
     });
     ctx.$$("[data-level]").forEach((b) => {
       b.classList.toggle("active", ctx.state.level === b.dataset.level);
+      const geo = capabilitiesFor(ctx.state.e).geography || [];
       b.disabled =
         ctx.isLeg() ||
+        !geo.includes(b.dataset.level) ||
         (!ctx.goToProductMode && !ctx.dualMode &&
           (ctx.state.chart === "hex" || ctx.state.chart === "bubble"));
     });
     ctx.$$("button[data-chart]").forEach((b) => {
       b.classList.toggle("active", ctx.state.chart === b.dataset.chart);
-      b.disabled = b.dataset.chart === "ternary" && !ctx.CFG[ctx.state.e].pres;
+      const views = capabilitiesFor(ctx.state.e).views || [];
+      b.disabled = !views.includes(b.dataset.chart);
     });
     ctx.$("#distribution-filter").hidden = ctx.state.chart !== "scatter";
     ctx.$("#distribution-style").value = ctx.state.distribution;
@@ -1174,6 +1180,19 @@ export function install(ctx) {
     ctx.$(".map-workspace").dataset.layoutReady = "false";
     ctx.canvasScheduler.schedule("canvas-size");
   }
+  async function loadHistoryElections() {
+    try {
+      const res = await ctx.loadJSON("elections-history.json");
+      for (const [id, e] of Object.entries(res.elections)) {
+        ctx.CFG[id] = { year: e.year, title: e.title, pres: !!e.pres, level: "county", history: true };
+        ctx.data[id] = e.records;
+      }
+      ctx.historyReady = true;
+    } catch (err) {
+      console.warn("歷史選舉資料載入失敗", err);
+    }
+  }
+
   async function init() {
     try {
       const p = readRoute();
@@ -1184,6 +1203,7 @@ export function install(ctx) {
           .map(ctx.loadJSON),
       );
       ctx.homeHighlights = ctx.data.highlights;
+      if (!ctx.homeCompact) await loadHistoryElections();
       ctx.counties = ctx.topojson.feature(
         ctx.topology,
         ctx.topology.objects.counties,

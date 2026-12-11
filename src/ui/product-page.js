@@ -1,5 +1,5 @@
 import { productAddress, productMode, productQuery, readRoute } from "../core/product-route.js";
-import { capabilityNote, electionCapabilities } from "../core/capabilities.js";
+import { capabilityNote, electionCapabilities, capabilitiesFor } from "../core/capabilities.js";
 
 const pageNames = { map: "地圖探索", chart: "圖表比較", history: "歷史與席次", filter: "條件與 A/B" };
 
@@ -151,7 +151,7 @@ export function installProductPage(ctx) {
         else link.removeAttribute("aria-current");
       }
       $(".research-menu #research-summary").textContent = "更多分析";
-      const capabilities = electionCapabilities[ctx.state.e];
+      const capabilities = capabilitiesFor(ctx.state.e);
       $("#product-capability-note").textContent = capabilityNote(ctx.state.e);
       $("#product-capability-note").hidden = !ctx.isLeg();
       $("#product-parallel").disabled = ctx.isLeg();
