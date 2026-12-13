@@ -14,6 +14,22 @@ export function install(ctx) {
     ],
     ["archive", "原始資料", "archive-dialog", () => ctx.openArchive()],
   ];
+  ctx.showHistoryPage = dialog => {
+    if(dialog.open)return;
+    if (!ctx.goToProductMode) { dialog.showModal(); return; }
+    dialog.classList.add("atlas-history-page");
+    const scroll = window.scrollY;
+    dialog.show();
+    if (scroll !== window.scrollY) window.scrollTo({top:scroll,behavior:"instant"});
+    dialog.scrollTop = 0;
+    // Opening a routed page should not move the explorer's scroll position.
+    dialog.setAttribute("tabindex","-1");
+    dialog.focus({preventScroll:true});
+  };
+  document.addEventListener("keydown",event=>{
+    if (event.key!=="Escape" || event.defaultPrevented || document.querySelector("dialog:modal")) return;
+    document.querySelector(".atlas-history-page[open] .return-exploration")?.click();
+  });
   ctx.presentHistoryNavigation = (active) => {
     for (const [name, , id] of entries) {
       const dialog = document.getElementById(id);
@@ -34,7 +50,7 @@ export function install(ctx) {
         }
         const back = document.createElement("button");
         back.className = "return-exploration";
-        back.textContent = "返回探索 ↗";
+        back.textContent = "← 返回地圖與圖表";
         back.onclick = () => {
           for (const [, , target] of entries)
             document.getElementById(target)?.close();
@@ -42,7 +58,14 @@ export function install(ctx) {
         };
         nav.append(back);
         dialog.querySelector("header").after(nav);
+        dialog.addEventListener("close",()=>{
+          if (!document.querySelector(".atlas-history-page[open]")) {
+            document.title = ctx.$("#view-title").textContent+"｜臺灣選舉觀測";
+            ctx.scheduleCanvasReflow?.();
+          }
+        });
       }
+      if(name===active) document.title=dialog.querySelector("h2").textContent+"｜臺灣選舉觀測";
       for (const button of nav.querySelectorAll("[data-history-workspace]")) {
         const selected = button.dataset.historyWorkspace === active;
         button.classList.toggle("active", selected);

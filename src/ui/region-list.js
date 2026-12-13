@@ -36,7 +36,7 @@ export function install(ctx) {
         ? ctx.marginOf(r)
         : c
           ? (c.votes / r.total) * 100
-          : -1;
+          : null;
   }
   function formatListMetric(r) {
     const v = ctx.listMetric(r);

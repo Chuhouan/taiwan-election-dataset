@@ -173,7 +173,8 @@ test("historical playback speed can change while playing and a direct year selec
     "aria-pressed",
     "false",
   );
-  await page.locator("#county-history-close").click();
+  await page.locator("#county-history-dialog .return-exploration").click();
+  await expect(page.locator("#county-history-dialog")).toBeHidden();
   await page.goto(
     "/explore/?mode=history&e=legislator&chart=small&parliament-history=2024",
   );

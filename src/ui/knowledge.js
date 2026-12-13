@@ -170,13 +170,24 @@ export function installKnowledge(ctx) {
   if (index) {
     index.insertAdjacentHTML("beforebegin", '<div class="knowledge-index-search"><label for="knowledge-index-query">搜尋術語</label><input id="knowledge-index-query" type="search" autocomplete="off"><span id="knowledge-index-count" role="status"></span></div>');
     const buttons = new Map();
+    const sections = [
+      ["如何讀懂開票結果？","valid_votes turnout share margin_pp percentage_point winner_party lead_votes"],
+      ["選票怎麼換成席次？","vote_seats district party_list indigenous majority two_ballots village_head"],
+      ["地區和範圍怎麼選？","village town unit boundary no_data comparison filter groups"],
+      ["如何比較分布與差異？","equal weighted quantile median iqr zscore outlier enp contribution"],
+      ["鄰近地區有何關聯？","moran rook lisa"]
+    ].map(([title,keys])=>{
+      const group=document.createElement("section"), h=document.createElement("h3");
+      h.textContent=title;group.append(h);index.append(group);
+      return {group, keys:keys.split(" ")};
+    });
     for (const item of knowledge.values()) {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.term = item.id;
       button.textContent = item.label;
       buttons.set(item, button);
-      index.append(button);
+      (sections.find(s=>s.keys.includes(item.id)) || sections[0]).group.append(button);
     }
     const query = ctx.$("#knowledge-index-query");
     const count = ctx.$("#knowledge-index-count");
@@ -188,6 +199,7 @@ export function installKnowledge(ctx) {
         button.hidden = !normalize(item.label + " " + item.definition + " " + item.method).includes(term);
         if (!button.hidden) matches++;
       }
+      for (const {group} of sections) group.hidden = !group.querySelector("button:not([hidden])");
       count.textContent = matches ? matches + " 個相符術語" : "找不到相符的術語";
     });
   }

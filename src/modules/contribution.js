@@ -18,7 +18,7 @@ export function install(ctx) {
     );
   document.body.insertAdjacentHTML(
     "beforeend",
-    '<dialog id="contribution-dialog"><div class="dialog-header"><h2>選票貢獻分析</h2><button id="contribution-close" aria-label="關閉貢獻分析">×</button></div><div class="dialog-body"><div class="contribution-options"><label>候選人 A<select id="contribution-a"></select></label><label>比較候選人 B<select id="contribution-b"></select></label></div><p>全國貢獻＝地區A票數÷A全國票數；淨領先＝A票數−B票數；相對優勢＝A地區得票率−A全國得票率。累積比例依A票數由大至小加總。</p><div id="contribution-table"></div></div></dialog>',
+    '<dialog id="contribution-dialog"><div class="dialog-header"><div><small id="contribution-range"></small><h2>選票貢獻分析</h2></div><button id="contribution-close" aria-label="關閉貢獻分析">×</button></div><div class="dialog-body"><div class="contribution-options"><label>候選人 A<select id="contribution-a"></select></label><label>比較候選人 B<select id="contribution-b"></select></label></div><p>全國貢獻＝地區A票數÷A全國票數；淨領先＝A票數−B票數；相對優勢＝A地區得票率−A全國得票率。累積比例依A票數由大至小加總。</p><div id="contribution-table"></div></div></dialog>',
   );
   ctx
     .$("#contribution-dialog .contribution-options")
@@ -58,6 +58,10 @@ export function install(ctx) {
   }
   function renderContribution() {
     const rs = ctx.contributionRows();
+    const region = ctx.state.county ? ctx.data.counties[ctx.state.county] : "全臺";
+    const units = rs[0]?.r.town === "000" ? "縣市" : "鄉鎮市區";
+    const source = ctx.filterActive ? "條件篩選" : ctx.state.brushed.length ? "選取範圍" : region;
+    ctx.$("#contribution-range").textContent = "2024 總統　／　"+source+" · "+rs.length+" 個"+units;
     ctx.$("#contribution-table").innerHTML =
       '<table class="analysis-table"><thead><tr><th>地區</th><th>A票數</th><th>全國貢獻</th><th>累積貢獻</th><th>A−B票數</th><th>相對全國優勢</th></tr></thead><tbody>' +
       rs
@@ -111,7 +115,7 @@ export function install(ctx) {
         .append("g")
         .attr("class", "scatter-axis")
         .attr("transform", `translate(0,${bottom})`)
-        .call(ctx.d3.axisBottom(x).ticks(7).tickFormat(ctx.d3.format("d")));
+        .call(ctx.d3.axisBottom(x).ticks(Math.min(7,rs.length)).tickFormat(ctx.d3.format("d")));
       svg
         .append("g")
         .attr("class", "scatter-axis")
@@ -123,38 +127,28 @@ export function install(ctx) {
             .tickFormat((d) => d + "%")
             .tickSize(-(right - left)),
         );
-      svg
-        .append("path")
-        .datum(points)
-        .attr("fill", "none")
-        .attr(
-          "stroke",
-          ctx.color(
-            ctx.records["00000/000"].candidates.find((c) => c.name === a).party,
-          ),
-        )
-        .attr("stroke-width", 3)
-        .attr(
-          "d",
-          ctx.d3
-            .line()
-            .x((d) => x(d.index))
-            .y((d) => y(d.cumulative)),
-        );
       const last = points.at(-1);
-      svg
-        .append("circle")
-        .attr("cx", x(last.index))
-        .attr("cy", y(last.cumulative))
-        .attr("r", 5)
-        .attr("fill", "#172331");
-      svg
-        .append("text")
-        .attr("class", "scatter-label")
-        .attr("x", right)
-        .attr("y", Math.max(top + 12, y(last.cumulative) - 10))
-        .attr("text-anchor", "end")
-        .text(ctx.pct(last.cumulative) + " 全國得票");
+      const color=ctx.color(ctx.records["00000/000"].candidates.find(c=>c.name===a).party);
+      const path = ctx.d3.line().x(d=>x(d.index)).y(d=>y(d.cumulative))(points);
+      const tint=svg.append("defs").append("linearGradient").attr("id","contribution-tint")
+        .attr("x2","0%").attr("y2","100%");
+      tint.append("stop").attr("stop-color",color).attr("stop-opacity",.24);
+      tint.append("stop").attr("offset",1).attr("stop-color",color).attr("stop-opacity",.015);
+      svg.append("path").attr("d",path+"L"+right+","+bottom+"Z").attr("fill","url(#contribution-tint)");
+      svg.append("path").attr("d",path).attr("stroke",color).attr("fill","none").attr("stroke-width",2.6);
+      const half = points.find(d=>d.cumulative>=50);
+      if (half && half.index<rs.length*.7 && rs.length>5) {
+        const px=x(half.index),py=y(half.cumulative);
+        svg.append("path").attr("d","M"+px+","+py+"V"+bottom).attr("stroke",color).attr("stroke-dasharray","3 4");
+        svg.append("circle").attr("cx",px).attr("cy",py).attr("r",9).attr("fill",color).attr("opacity",.18);
+        svg.append("circle").attr("cx",px).attr("cy",py).attr("r",4).attr("fill",color);
+        svg.append("text").attr("x",px+14).attr("y",py+24).attr("fill","var(--ink)").style("font-weight",600)
+          .text("前 "+half.index+" 個地區達全國一半票源");
+      }
+      svg.append("circle").attr("cx",right).attr("cy",y(last.cumulative)).attr("r",4).attr("fill",color);
+      svg.append("text").attr("class","scatter-label").attr("x",right-4)
+        .attr("y",last.cumulative > 75 ? y(last.cumulative)+29 : y(last.cumulative)-15)
+        .attr("text-anchor","end").text(ctx.pct(last.cumulative)+" 全國得票");
       note.textContent =
         "依 " +
         a +
@@ -318,7 +312,7 @@ export function install(ctx) {
   function parseComparisonRoute(p) {
     ctx.compareBaseline = p.get("baseline") !== "0";
     ctx.comparisonView =
-      p.has("comparison-view") ? p.get("comparison-view") === "dumbbell" ? "dumbbell" : "bars" : ctx.state.pins.length === 2 && !ctx.isLeg() ? "dumbbell" : "bars";
+      p.has("comparison-view") ? p.get("comparison-view") === "dumbbell" ? "dumbbell" : "bars" : ctx.state.pins.length === 2 && ctx.hasSharedBallot() ? "dumbbell" : "bars";
     ctx.comparisonAutoSignature = ctx.state.pins.join(",");
     ctx.comparisonMetric = ["turnout", "valid", "margin"].includes(
       p.get("comparison-metric"),
@@ -336,7 +330,7 @@ export function install(ctx) {
     const aggregate = ctx.aggregateCurrentSelection();
     const signature = ctx.state.pins.join(",");
     if (signature !== ctx.comparisonAutoSignature) {
-      if (!ctx.isLeg()) ctx.comparisonView = ctx.state.pins.length === 2 ? "dumbbell" : "bars";
+      if (ctx.hasSharedBallot()) ctx.comparisonView = ctx.state.pins.length === 2 ? "dumbbell" : "bars";
       ctx.comparisonPair = [0, 1];
       ctx.comparisonAutoSignature = signature;
     }
@@ -345,7 +339,7 @@ export function install(ctx) {
       (!ctx.state.pins.length && !aggregate)
     )
       return;
-    const baseline = !ctx.isLeg() ? ctx.records["00000/000"] : null,
+    const baseline = ctx.hasSharedBallot() ? ctx.records["00000/000"] : null,
       rs = ctx.comparisonRecords();
     const names = [
       ...new Set(rs.flatMap((r) => r.candidates.map((c) => c.name))),
@@ -428,10 +422,10 @@ export function install(ctx) {
         '<div class="comparison-chart-controls"><label>圖形<select id="comparison-view"><option value="bars">並列橫條</option><option value="dumbbell">兩地區啞鈴</option></select></label><label id="comparison-metric-label">指標<select id="comparison-metric"><option value="share">候選人得票率</option><option value="turnout">投票率</option><option value="valid">有效票</option><option value="margin">前兩名差距</option></select></label><label id="comparison-pair-a-label">地區A<select id="comparison-pair-a"></select></label><label id="comparison-pair-b-label">地區B<select id="comparison-pair-b"></select></label><button id="comparison-svg">圖表 SVG</button></div><div class="comparison-visuals"><svg id="comparison-chart" role="img" aria-label="多地區選舉統計比較"></svg><div class="comparison-table-wrap"></div></div>',
       );
     ctx.$(".comparison-table-wrap").append(ctx.$(".compare-matrix"));
-    if (ctx.isLeg()) ctx.comparisonView = "bars";
+    if (!ctx.hasSharedBallot()) ctx.comparisonView = "bars";
     ctx.$("#comparison-view").value = ctx.comparisonView;
     ctx.$("#comparison-view option[value=dumbbell]").disabled =
-      ctx.isLeg() || rs.length < 2;
+      !ctx.hasSharedBallot() || rs.length < 2;
     ctx.$("#comparison-metric").value = ctx.comparisonMetric;
     for (const [id, index] of [
       ["a", 0],
@@ -479,7 +473,7 @@ export function install(ctx) {
           [
             ctx.standaloneSVGPanel(
               ctx.$("#comparison-chart"),
-              "2024 " + (ctx.isLeg() ? "區域立委" : "總統") + " · 地區比較",
+              ctx.CFG[ctx.state.e].year+" "+ctx.CFG[ctx.state.e].title + " · 地區比較",
               "依原始票數計算；比率先加總再計算；資料來源為中選會最終結果",
             ),
           ],
@@ -509,7 +503,7 @@ export function install(ctx) {
       right = 588,
       top = 35,
       bottom = height - 42;
-    if (ctx.comparisonView === "dumbbell" && !ctx.isLeg()) {
+    if (ctx.comparisonView === "dumbbell" && ctx.hasSharedBallot()) {
       const a = rs[ctx.comparisonPair[0]],
         b = rs[ctx.comparisonPair[1]],
         cs = ctx.records["00000/000"].candidates,
@@ -639,7 +633,7 @@ export function install(ctx) {
     rs.forEach((r, i) => {
       const cy = row(i),
         cs = byCandidate
-          ? ctx.isLeg()
+          ? !ctx.hasSharedBallot()
             ? r.candidates.slice(0, 1)
             : ctx.records["00000/000"].candidates.map((c) => ({
                 ...c,
@@ -696,7 +690,7 @@ export function install(ctx) {
           );
       });
     });
-    if (byCandidate && !ctx.isLeg())
+    if (byCandidate && ctx.hasSharedBallot())
       ctx.records["00000/000"].candidates.forEach((c, i) => {
         svg
           .append("rect")

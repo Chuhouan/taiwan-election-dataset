@@ -26,7 +26,7 @@ export function install(ctx) {
     const cs = ctx.records["00000/000"].candidates,
       rs = ctx.scoped(),
       top = publication ? 35 : ctx.chartToolsBottom() + 42,
-      bottom = ch - (!publication && ctx.dualMode ? cw < 600 ? 116 : 96 : 75),
+      bottom = ch - (!publication && ctx.dualMode ? cw < 600 ? 116 : 96 : ctx.chartOptions.ternaryFocus ? 32 : 56),
       side = Math.min(
         cw - 120,
         (Math.max(100, bottom - top - 25) * 2) / Math.sqrt(3),
@@ -48,9 +48,9 @@ export function install(ctx) {
         .attr("class", "ternary-axis-key")
         .attr("pointer-events", "none");
       for (const [index, x, anchor, arrow] of [
-        [1, 28, "start", "↙"],
+        [1, Math.max(28,cw*.5-side*.7), "start", "↙"],
         [0, cw / 2, "middle", "↑"],
-        [2, cw - 28, "end", "↘"],
+        [2, Math.min(cw-28,cw*.5+side*.7), "end", "↘"],
       ]) {
         key
           .append("text")
@@ -59,7 +59,7 @@ export function install(ctx) {
           .attr("text-anchor", anchor)
           .attr("font-size", 13)
           .attr("font-weight", 600)
-          .attr("fill", "#344f60")
+          .attr("fill", ctx.color(cs[index].party))
           .text(cs[index].name + " " + arrow);
       }
     }
@@ -85,8 +85,19 @@ export function install(ctx) {
       g = viewport.append("g").attr("class", "ternary-content");
     g.append("path")
       .attr("d", "M" + vs.map((v) => v.join(",")).join("L") + "Z")
-      .attr("fill", "#fff")
-      .attr("stroke", "#cad7e5");
+      .attr("fill", "var(--paper)")
+      .attr("stroke", "var(--line)");
+    // A faint wash goes from each corner to its opposite edge.
+    const defs=svg.select("defs");
+    vs.forEach(([x,y],i)=>{
+      const a=vs[(i+1)%3], b=vs[(i+2)%3],id=clipId+"-wash-"+i;
+      const gradient=defs.append("linearGradient").attr("id",id).attr("gradientUnits","userSpaceOnUse")
+        .attr("x1",x).attr("y1",y).attr("x2",(a[0]+b[0])/2).attr("y2",(a[1]+b[1])/2);
+      gradient.append("stop").attr("stop-color",ctx.color(cs[i].party)).attr("stop-opacity",.17);
+      gradient.append("stop").attr("offset","70%").attr("stop-color",ctx.color(cs[i].party)).attr("stop-opacity",0);
+      g.append("path").attr("d","M"+vs.map(v=>v.join(",")).join("L")+"Z")
+        .attr("fill","url(#"+id+")").attr("pointer-events","none");
+    });
     for (let i = 1; i < 10; i++) {
       let t = i / 10;
       [
@@ -97,7 +108,7 @@ export function install(ctx) {
         g
           .append("path")
           .attr("d", "M" + p.map((v) => v.join(",")).join("L"))
-          .attr("stroke", "#e3eaf2")
+          .attr("stroke", "var(--ink-2)").attr("stroke-opacity",.16).attr("vector-effect","non-scaling-stroke")
           .attr("stroke-width", 0.8),
       );
       g.append("text")
@@ -189,6 +200,26 @@ export function install(ctx) {
             "%",
         );
     }
+    // Constant-share segments, cyclically projected onto the three scales.
+    // The viewport clips the guides in exactly the same space as the points.
+    const focus = nodes.find(d => d.key === ctx.state.key);
+    if (focus) {
+      const projections = g.append("g").attr("class","ternary-projections").attr("pointer-events","none");
+      cs.forEach((c,i) => {
+        const fraction = ctx.shareOf(focus.r,c.name) / 100;
+        const target = point(...cs.map((_,j)=> j===i ? fraction : j===(i+1)%3 ? 1-fraction : 0));
+        projections.append("path")
+          .attr("d", "M"+focus.x+","+focus.y+"L"+target.join(","))
+          .attr("data-candidate",c.name).attr("data-share",fraction*100)
+          .attr("fill","none").attr("stroke",ctx.color(c.party))
+          .attr("stroke-dasharray","5 3").attr("stroke-opacity",.95)
+          .attr("stroke-width",1.6).attr("vector-effect","non-scaling-stroke");
+      });
+      svg.selectAll(".ternary-axis-key text").each(function(_,i) {
+        const c = cs[[1,0,2][i]];
+        if(cw>660) this.textContent += "  "+ctx.pct(ctx.shareOf(focus.r,c.name));
+      });
+    }
     const dots = g
       .selectAll(".ternary-dot")
       .data(nodes)
@@ -225,41 +256,10 @@ export function install(ctx) {
         .attr("stroke", "#172331")
         .attr("stroke-width", 1.5)
         .attr("pointer-events", "none");
-      g.append("text")
-        .attr("class", "balanced-label")
-        .attr("x", balanced.x + 12)
-        .attr("y", balanced.y - 10)
-        .attr("font-size", 12)
-        .attr("fill", "#172331")
-        .attr("pointer-events", "none")
-        .text("最接近均勢");
     }
     if (ctx.chartOptions.ternaryExtremes && nodes.length) {
-      const occupied = [];
-      for (const element of g
-        .selectAll(".balanced-label,.ternary-reference-label")
-        .nodes()) {
-        const x = Number(element.getAttribute("x")),
-          y = Number(element.getAttribute("y")),
-          width = element.getComputedTextLength();
-        occupied.push({
-          x:
-            x -
-            (element.getAttribute("text-anchor") === "middle" ? width / 2 : 0),
-          y: y - 12,
-          w: width,
-          h: 16,
-        });
-      }
       for (const c of cs) {
-        const best = ctx.d3.greatest(nodes, (d) => ctx.shareOf(d.r, c.name)),
-          label =
-            ctx.areaName(best.r) +
-            " · " +
-            c.name +
-            " " +
-            ctx.pct(ctx.shareOf(best.r, c.name)),
-          width = label.length * 10;
+        const best = ctx.d3.greatest(nodes, (d) => ctx.shareOf(d.r, c.name));
         const marker = g
           .append("circle")
           .datum(best)
@@ -272,41 +272,6 @@ export function install(ctx) {
           .attr("stroke-width", 1.5)
           .attr("vector-effect", "non-scaling-stroke");
         ctx.wireChart(marker);
-        for (const dy of [-18, 24, -36, 40]) {
-          const tx = Math.max(30, Math.min(cw - width - 20, best.x + 12)),
-            ty = best.y + dy,
-            box = { x: tx, y: ty - 12, w: width, h: 16 };
-          if (
-            ty < top - 10 ||
-            ty > ch - 40 ||
-            occupied.some(
-              (b) =>
-                box.x < b.x + b.w &&
-                box.x + box.w > b.x &&
-                box.y < b.y + b.h &&
-                box.y + box.h > b.y,
-            )
-          )
-            continue;
-          occupied.push(box);
-          g.append("line")
-            .attr("x1", best.x)
-            .attr("y1", best.y)
-            .attr("x2", tx)
-            .attr("y2", ty + 2)
-            .attr("stroke", ctx.color(c.party))
-            .attr("stroke-width", 0.8)
-            .attr("vector-effect", "non-scaling-stroke");
-          g.append("text")
-            .attr("class", "ternary-extreme-label")
-            .attr("x", tx)
-            .attr("y", ty)
-            .attr("font-size", 12)
-            .attr("fill", ctx.color(c.party))
-            .attr("pointer-events", "none")
-            .text(label);
-          break;
-        }
       }
     }
     let brushNodes = nodes,
@@ -358,11 +323,10 @@ export function install(ctx) {
         }
       });
       g.selectAll(".ternary-corner").style("font-size", 16 / k + "px");
-      g.selectAll(".ternary-extreme-label,.ternary-reference-label")
+      g.selectAll(".ternary-reference-label")
         .style("font-size", 12 / k + "px")
         .style("stroke-width", 3 / k + "px");
       g.selectAll(".ternary-extreme").attr("r", 7 / k);
-      g.selectAll(".balanced-label").style("font-size", 12 / k + "px");
       g.selectAll(".balanced-marker")
         .attr("r", 9 / k)
         .attr("stroke-width", 1.5 / k);
@@ -447,46 +411,9 @@ export function install(ctx) {
     const visibleCount = brushNodes.filter(
       (d) => d.x >= 25 && d.x <= cw - 25 && d.y >= top - 15 && d.y <= bottom,
     ).length;
-    if (!publication && ctx.state.key) {
-      const selected = brushNodes.find((d) => d.key === ctx.state.key);
-      if (selected) {
-        const label = ctx.areaName(selected.r, true),
-          width = Math.min(cw - 70, label.length * 13 + 24),
-          x = Math.max(30, Math.min(cw - width - 30, selected.x + 16)),
-          y = Math.max(top + 8, Math.min(bottom - 40, selected.y - 42)),
-          callout = svg
-            .append("g")
-            .attr("class", "ternary-selection-label")
-            .attr("pointer-events", "none");
-        callout
-          .append("path")
-          .attr("d", `M${selected.x},${selected.y}L${x + 10},${y + 25}`)
-          .attr("fill", "none")
-          .attr("stroke", "#203e50")
-          .attr("stroke-width", 1);
-        callout
-          .append("rect")
-          .attr("x", x)
-          .attr("y", y)
-          .attr("width", width)
-          .attr("height", 28)
-          .attr("rx", 3)
-          .attr("fill", "#fff")
-          .attr("stroke", "#b6c4cc");
-        callout
-          .append("text")
-          .attr("x", x + 12)
-          .attr("y", y + 19)
-          .attr("font-size", 13)
-          .attr("font-weight", 600)
-          .attr("fill", "#203e50")
-          .text(label);
-      }
-    }
     if (ctx.state.brushEnabled && !publication)
       ctx.attachTernaryBrush(svg, brushNodes, brushExtent);
     // Annotations live in screen coordinates so zooming never clips or shrinks their text.
-    svg.selectAll(".ternary-extreme-label,.balanced-label,.ternary-selection-label").attr("display", "none");
     const inView = (d) => d && d.x >= 25 && d.x <= cw - 25 && d.y >= top + 8 && d.y <= bottom - 8,
       annotated = [], selectedNode = brushNodes.find((d) => d.key === ctx.state.key);
     if (inView(selectedNode)) annotated.push({ ...selectedNode, label: ctx.areaName(selectedNode.r, true) });
@@ -501,9 +428,11 @@ export function install(ctx) {
       ...(balancedNode ? [{ key: balancedNode.key, label: ctx.areaName(balancedNode.r, true) + " · 最接近三方均勢" }] : []),
       ...extremes.map(({ key, label }) => ({ key, label })),
     ];
-    const extreme = extremes.find(d => d.candidate === ctx.state.candidate);
-    if (ctx.chartOptions.ternaryExtremes && inView(extreme) && !annotated.some(n => n.key === extreme.key))
-      annotated.push(extreme);
+    if (ctx.chartOptions.ternaryExtremes) {
+      for (const extreme of extremes) {
+        if (inView(extreme) && !annotated.some(n => n.key === extreme.key)) annotated.push(extreme);
+      }
+    }
     ctx.drawCallouts(svg, annotated, { left: 26, right: cw - 26, top: top + 12, bottom: bottom - 10,
       obstacles: ctx.chartOptions.ternaryFocus ? [{ x: cw - 112, y: top, w: 100, h: 90 }] : [],
     }, "ternary-screen-callouts");
@@ -555,9 +484,7 @@ export function install(ctx) {
         .on("end.clip",()=>{if(!ctx.chartOptions.ternaryFocus && camera.every((v,i)=>v===(i?0:1)))clipParent.removeAttribute("clip-path");});
     }
     ctx.$("#legend").innerHTML =
-      '<div class="legend-title">三方得票率 · 每點一' +
-      (ctx.state.level === "town" ? "鄉鎮市區" : "縣市") +
-      '</div><div class="legend-foot">三位候選人的有效票占比合計 100%。' +
+      '<div class="legend-title">三方得票率</div><div class="legend-foot">三人得票率合計 100%。' +
       (ctx.chartOptions.ternaryReferences
         ? "虛線表示兩兩等票及指定得票率。"
         : "") +
@@ -601,7 +528,7 @@ export function install(ctx) {
             }));
           symbols = g.selectAll(".accessible-symbol").nodes().map((node) => ({ node, radius: +node.dataset.symbolRadius * camera[0], party: node.__data__.r.candidates[0].party }));
           svg
-            .selectAll(".ternary-selection-label,.ternary-overview,.ternary-screen-callouts")
+            .selectAll(".ternary-overview,.ternary-screen-callouts")
             .attr("visibility", "hidden");
           ctx.$("#map-tooltip").hidden = true;
         })
@@ -625,7 +552,7 @@ export function install(ctx) {
           // A pointer press alone must leave marks mounted until their click fires.
           // Rebuilding here would remove the click target before pointerup/click.
           if (gestureMoved) ctx.updateUI();
-          else svg.selectAll(".ternary-selection-label,.ternary-overview,.ternary-screen-callouts").attr("visibility", null);
+          else svg.selectAll(".ternary-overview,.ternary-screen-callouts").attr("visibility", null);
         });
       svg
         .call(zoom)

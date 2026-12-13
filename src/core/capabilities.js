@@ -14,20 +14,30 @@ export const electionCapabilities = {
   },
 };
 
-// Historical elections: county + township geography. Records are exported at both
-// levels; township polygons are the modern boundary used as a schematic location for
-// each era's town, so cross-era township comparison is not asserted.
-// President-style history reuses the president views minus ternary; local races drop
-// conditions/dual.
-const HIST_VIEWS = ["map", "hex", "bubble", "small", "scatter"];
-const HISTORY_PRES = { geography: ["county", "town"], views: HIST_VIEWS, conditions: true, dual: true };
-const HISTORY_LOCAL = { geography: ["county", "town"], views: HIST_VIEWS, conditions: false, dual: false };
-
-export function capabilitiesFor(election) {
-  if (electionCapabilities[election]) return electionCapabilities[election];
-  if (/^president_\d{4}$/.test(election)) return HISTORY_PRES;
-  if (/^(mayor|partylist)_\d{4}$/.test(election)) return HISTORY_LOCAL;
+const geography = ["county", "town"];
+const common = ["map", "hex", "bubble", "scatter"];
+const localMetrics = ["winner","runner","margin","turnout","validVotes","leadVotes","competitive","enp","concentration"];
+export function capabilitiesFor(id) {
+  if (Object.hasOwn(electionCapabilities,id)) return electionCapabilities[id];
+  if (/^president_/.test(id)) {
+    // Keep the original triangle only for a shared, complete three-way ballot.
+    const three = ["president_2012","president_2016","president_2020"].includes(id);
+    return {geography, views: [...common,...(three ? ["ternary"] : []), ...(!["president_1996","president_2000"].includes(id) ? ["small"] : [])], conditions:true,dual:true};
+  }
+  if (/^mayor_/.test(id)) return {geography,views:common,metrics:localMetrics,conditions:false,dual:false};
+  if (/^partylist_/.test(id)) return {geography,views:common,conditions:false,dual:false};
   return electionCapabilities.president;
+}
+export const chartDefault = id => capabilitiesFor(id).views.includes("ternary") ? "ternary" : "hex";
+export const commonBallot = id => id !== "legislator" && !id.startsWith("mayor_");
+export function metricAllowed(id,metric) {
+  const {metrics}=capabilitiesFor(id);
+  if(id==="partylist_2008" && ["turnout","bivariate"].includes(metric)) return false;
+  if(metric==="swing" && id!=="president") return false;
+  return !metrics || metrics.includes(metric);
+}
+export function ballotNames(records,id) {
+  return commonBallot(id) ? records?.["00000/000"]?.candidates?.map(c=>c.name) || [] : [];
 }
 
 export function capabilityNote(election) {

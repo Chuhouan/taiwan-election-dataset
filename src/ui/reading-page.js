@@ -32,7 +32,7 @@ export function installReadingPage(ctx) {
     if (more.hidden) more.open = false;
     readouts.hidden = !more.open;
   };
-  main.insertAdjacentHTML("afterend", `<div class="reading-page"><section id="region-results" class="reading-section"><header><span class="section-number">02 / RESULTS</span><div><h2 id="reading-result-title">結果比較</h2><p id="reading-result-note"></p></div></header><div id="reading-results"></div></section><section id="competition-section" class="reading-section"><header><span class="section-number">03 / COMPETITION</span><div><h2>勝負之間，差了多少？</h2><p id="reading-distribution-note"></p></div><div class="reading-modes"><button data-reading-metric="margin" class="active">領先百分點</button><button data-reading-metric="votes">領先票數</button><button data-reading-metric="share">第一名得票率</button></div></header><div id="reading-distribution-legend" class="reading-parties"></div><div id="reading-distribution"></div><p class="reading-method">每一柱為同一區間的地區數，依地區第一名政黨堆疊；地區等權，並非選票規模。懸浮可讀取精確數量。</p><div id="reading-close-races"></div></section><section id="region-directory" class="reading-section"><header><span class="section-number">04 / REGIONS</span><div><h2>從一個地方開始</h2><p>進入縣市結果，查看當地候選人與競爭結構。</p></div></header><div id="reading-counties"></div></section><footer class="reading-source">資料：中央選舉委員會 · 2024 最終結果。比率依原始票數計算，地區統計不推論個別選民行為。<button id="reading-methods">資料與方法 ↗</button></footer></div>`);
+  main.insertAdjacentHTML("afterend", `<div class="reading-page"><section id="region-results" class="reading-section"><header><span class="section-number">02 / RESULTS</span><div><h2 id="reading-result-title">結果比較</h2><p id="reading-result-note"></p></div></header><div id="reading-results"></div></section><section id="competition-section" class="reading-section"><header><span class="section-number">03 / COMPETITION</span><div><h2>勝負之間，差了多少？</h2><p id="reading-distribution-note"></p></div><div class="reading-modes"><button data-reading-metric="margin" class="active">領先百分點</button><button data-reading-metric="votes">領先票數</button><button data-reading-metric="share">第一名得票率</button></div></header><div id="reading-distribution-legend" class="reading-parties"></div><div id="reading-distribution"></div><p class="reading-method">每一柱為同一區間的地區數，依地區第一名政黨堆疊；地區等權，並非選票規模。懸浮可讀取精確數量。</p><div id="reading-close-races"></div></section><section id="region-directory" class="reading-section"><header><span class="section-number">04 / REGIONS</span><div><h2>從一個地方開始</h2><p>進入縣市結果，查看當地候選人與競爭結構。</p></div></header><div id="reading-counties"></div></section><footer class="reading-source">資料：中央選舉委員會 · <span id="source-election"></span>。比率依原始票數計算，地區統計不推論個別選民行為。<button id="reading-methods">資料與方法 ↗</button></footer></div>`);
   let metric = "margin";
   for (const button of ctx.$$("[data-section]")) button.onclick = () => {
     ctx.$(".chapter-menu").open = false;
@@ -52,14 +52,24 @@ export function installReadingPage(ctx) {
     const area = ctx.state.county ? ctx.data.counties[ctx.state.county] : "全臺";
     const title = selected ? ctx.areaName(selected, true) :
       ctx.filterActive || ctx.state.brushed.length ? area + "目前分析範圍" : area;
-    ctx.$('#reading-result-title').textContent=title+' · '+(ctx.isLeg()?'立委結果':'總統選舉結果');
-    const hasBenchmark = !ctx.isLeg() && r && r !== national;
+    const local=ctx.state.e.startsWith("mayor_"), party=ctx.state.e.startsWith("partylist_");
+    const cfg=ctx.CFG[ctx.state.e];
+    ctx.$('#source-election').textContent=cfg.year+" "+cfg.title;
+    ctx.$('#reading-result-title').textContent=title+' · '+(ctx.isLeg()?'區域立委結果':local?'縣市長選舉結果':party?'立委政黨票':'總統選舉結果');
+    const hasBenchmark = ctx.hasSharedBallot() && r && r !== national;
     ctx.$('#reading-result-note').textContent = ctx.isLeg() && !selected
       ? "區域選區按當選席次統計；各選區候選人分開計票。"
       : hasBenchmark
         ? "實線：目前結果 · 細線：全國。差值以同一候選人的得票率相減。"
         : "得票率以候選人票數除以有效票。";
-    if (ctx.isLeg()&&!selected) {
+    if (local && !selected && !ctx.state.county) {
+      const list=Object.values(ctx.records).filter(row=>ctx.valid(row)&&row.town==="000");
+      ctx.$("#reading-result-note").textContent="分縣市列出當選人與當地得票率，已收錄 "+list.length+" 個縣市。"+(ctx.state.e==="mayor_2022"?"嘉義市另行選舉未收錄。":"");
+      ctx.$("#reading-results").innerHTML='<div class="mayor-list">'+list.map(c=>{
+        const a=c.candidates[0];
+        return '<button data-reading-region="'+ctx.keyOf(c)+'"><b>'+esc(ctx.areaName(c))+'</b><span>'+esc(a.name)+' · '+esc(a.party)+'</span><strong>'+ctx.pct(a.votes/c.total*100)+'</strong></button>';
+      }).join("")+'</div>';
+    } else if (ctx.isLeg()&&!selected) {
       const parties=ctx.d3.rollups(rs,v=>v.length,d=>d.candidates[0].party).sort((a,b)=>b[1]-a[1]);
       ctx.$('#reading-results').innerHTML=parties.map(([p,n])=>`<div class="reading-result-row"><div><b>${esc(p)}</b><small>區域選區當選席次</small></div><div class="reading-track"><i style="width:${rs.length?n/rs.length*100:0}%;background:${ctx.color(p)}"></i></div><strong>${n}<small>席 / ${rs.length}</small></strong></div>`).join('');
     } else ctx.$('#reading-results').innerHTML=(r?.candidates||[]).map(c=>{
@@ -67,8 +77,21 @@ export function installReadingPage(ctx) {
       const nationalCandidate = hasBenchmark ? national.candidates.find((entry) => entry.name === c.name) : null;
       const base = nationalCandidate ? 100 * nationalCandidate.votes / national.total : null;
       const comparison = base === null ? "" : `<small class="reading-benchmark">全國 ${ctx.pct(base)} · ${ctx.sign(share - base)} 個百分點</small>`;
-      return `<div class="reading-result-row"><div><b>${esc(c.name)}</b><small>${esc(c.party)}</small></div><div class="reading-track"><i style="width:${share}%;background:${ctx.color(c.party)}"></i>${base===null?'':`<em style="left:${base}%" title="全國 ${ctx.pct(base)}"></em>`}</div><strong>${ctx.pct(share)}<small>${ctx.fmt(c.votes)} 票</small>${comparison}</strong></div>`;
+      return `<div class="reading-result-row"><div><b>${esc(c.name)}</b>${c.name===c.party?"":"<small>"+esc(c.party)+"</small>"}</div><div class="reading-track"><i style="width:${share}%;background:${ctx.color(c.party)}"></i>${base===null?'':`<em style="left:${base}%" title="全國 ${ctx.pct(base)}"></em>`}</div><strong>${ctx.pct(share)}<small>${ctx.fmt(c.votes)} 票</small>${comparison}</strong></div>`;
     }).join('') || '<p>目前範圍沒有可用結果。</p>';
+    if(party)ctx.$("#reading-result-note").textContent=hasBenchmark?"同一政黨的本地得票率與全國基準（細線）":"各政黨票數占全國有效政黨票的比率";
+    const rows = ctx.$$("#reading-results .reading-result-row");
+    if (rows.length) {
+      const axis = document.createElement("div");
+      axis.className = "reading-scale";
+      axis.setAttribute("aria-hidden","true");
+      for (const tick of [0,25,50,75,100]) {
+        const label = document.createElement("span");
+        label.textContent = tick+"%";
+        axis.append(label);
+      }
+      ctx.$("#reading-results").prepend(axis);
+    }
     ctx.$('#reading-distribution-note').textContent = "目前分析範圍 · " + rs.length + (ctx.isLeg() ? " 個選區" : " 個地區");
     ctx.$('#reading-distribution-legend').innerHTML=[...new Set(rs.map(d=>d.candidates[0].party))].map(p=>`<span><i style="background:${ctx.color(p)}"></i>${esc(p)}</span>`).join('');
     const val=d=>metric==='votes'?d.candidates[0].votes-(d.candidates[1]?.votes||0):metric==='share'?d.candidates[0].votes/d.total*100:ctx.marginOf(d);
@@ -79,9 +102,9 @@ export function installReadingPage(ctx) {
     const svg=ctx.d3.create('svg').attr('viewBox','0 0 1140 320').attr('role','img').attr('aria-label',metric==='votes'?'地區領先票數分布':metric==='share'?'第一名得票率分布':'地區領先百分點分布');
     svg.append('g').attr('class','reading-grid').attr('transform','translate(56,0)').call(ctx.d3.axisLeft(y).ticks(4).tickSize(-1044));
     svg.attr('data-count', rs.length);
-    for(const bin of bins){ let count=0; for(const [party,n] of ctx.d3.rollups(bin,v=>v.length,d=>d.candidates[0].party)){
+    for(const bin of bins){ let count=0; for(const [party,n] of ctx.d3.rollups(bin,v=>v.length,d=>d.candidates[0].party).sort(([a],[b])=>a.localeCompare(b,'zh-Hant'))){
       const closed = bin.x1 === x.domain()[1];
-      svg.append('rect').attr('class','competition-bin').attr('data-count',n).attr('data-lo',bin.x0).attr('data-hi',bin.x1).attr('x',x(bin.x0)+1).attr('y',y(count+n)).attr('width',Math.max(0,x(bin.x1)-x(bin.x0)-2)).attr('height',y(count)-y(count+n)).attr('fill',ctx.color(party)).attr('opacity',.85).append('title').text(`${bin.x0.toLocaleString()} ≤ 數值 ${closed?'≤':'<'} ${bin.x1.toLocaleString()} ${metric==='votes'?'票':metric==='share'?'%':'個百分點'} · ${party} ${n} 個地區`);count+=n;
+      svg.append('rect').attr('class','competition-bin').attr('data-count',n).attr('data-lo',bin.x0).attr('data-hi',bin.x1).attr('x',x(bin.x0)+Math.min(3,(x(bin.x1)-x(bin.x0))*.08)).attr('y',y(count+n)).attr('width',Math.max((x(bin.x1)-x(bin.x0))*.84,x(bin.x1)-x(bin.x0)-6)).attr('height',y(count)-y(count+n)).attr('fill',ctx.color(party)).attr('opacity',.85).append('title').text(`${bin.x0.toLocaleString()} ≤ 數值 ${closed?'≤':'<'} ${bin.x1.toLocaleString()} ${metric==='votes'?'票':metric==='share'?'%':'個百分點'} · ${party} ${n} 個地區`);count+=n;
     }}
     svg.append('g').attr('transform','translate(0,270)').call(ctx.d3.axisBottom(x).ticks(8).tickFormat(d=>metric==='votes'?ctx.d3.format('~s')(d):d+(metric==='share'?'%':' pp')));
     svg.append('text').attr('x',56).attr('y',14).text('地區數');
@@ -97,8 +120,8 @@ export function installReadingPage(ctx) {
       ctx.updateUI();
       ctx.$("#exploration").scrollIntoView({ behavior: "smooth", block: "start" });
     };
-    ctx.$('#reading-counties').innerHTML=Object.entries(ctx.data.counties).map(([code,name])=>`<button data-reading-county="${code}"><span>${esc(name)}</span><span>↗</span></button>`).join('');
+    ctx.$('#reading-counties').innerHTML=Object.entries(ctx.data.counties).filter(([code])=>ctx.isLeg()||ctx.valid(ctx.records[code+"/000"])).map(([code,name])=>`<button data-reading-county="${code}"><span>${esc(name)}</span><span>↗</span></button>`).join('');
     for(const b of ctx.$$('[data-reading-region]')) b.onclick=()=>{ctx.selectRegion(b.dataset.readingRegion,false);ctx.$('#region-results').scrollIntoView({behavior:'smooth'});};
-    for(const b of ctx.$$('[data-reading-county]')) b.onclick=()=>{const code=b.dataset.readingCounty; if(ctx.isLeg()){ctx.state.county=code;ctx.state.key='';ctx.updateUI();}else{ctx.state.county=code;ctx.state.level='town';ctx.selectRegion(code+'/000',false);}ctx.$('#exploration').scrollIntoView({behavior:'smooth'});};
+    for(const b of ctx.$$('[data-reading-county]')) b.onclick=()=>{const code=b.dataset.readingCounty; if(ctx.isLeg()){ctx.state.county=code;ctx.state.key='';ctx.updateUI();}else{ctx.useCountyScope(code);}ctx.$('#exploration').scrollIntoView({behavior:'smooth'});};
   }
 }

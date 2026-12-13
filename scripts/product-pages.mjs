@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homeFindings } from "./home-findings.mjs";
 
 export async function writeProductPages() {
+  await writeFile("dist/fonts-LICENSE.txt", await readFile("src/fonts/Noto-Serif-TC-OFL.txt"));
   const json = async (file) => JSON.parse(await readFile("dist/" + file, "utf8"));
   const [data, topology, metadata, history, historyCounties, builtIndex] = await Promise.all([
     json("data.json"), json("towns-lod0.json"), json("metadata.json"), json("history.json"), json("history-counties.json"),
@@ -51,22 +52,22 @@ export async function writeProductPages() {
   const escape = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const fmt = (value) => Number(value).toLocaleString("en-US");
   const winner = national.candidates[0];
-  const snapshot = `<div class="home-kicker">全國總統選舉 <span>2024.01.13</span></div>
+  const snapshot = `<div class="home-kicker"><span>1 月 13 日開票</span></div>
     <h1 id="home-title">${escape(winner.name)}當選總統</h1>
-    <p class="home-deck">以 ${percent(winner.votes)}% 得票率勝出，領先 ${margin(national).toFixed(2)} 個百分點。</p>
+    <p class="home-deck">領先${escape(national.candidates[1].name)} <strong>${margin(national).toFixed(2)}</strong> 個百分點</p>
     <dl class="home-kpis">
-      <div><dt><button data-term="margin_pp">領先差距</button></dt><dd data-term="margin_pp">${margin(national).toFixed(2)}<small>百分點</small></dd></div>
-      <div><dt><button data-term="valid_votes">有效票</button></dt><dd data-term="valid_votes">${fmt(national.total)}<small>票</small></dd></div>
+      <div><dt>前兩名票差</dt><dd>${fmt(winner.votes-national.candidates[1].votes)}<small>票</small></dd></div>
+
       <div><dt><button data-term="turnout">投票率</button></dt><dd data-term="turnout">${(100 * national.cast / national.eligible).toFixed(2)}<small>%</small></dd></div>
     </dl>
     <table class="home-results"><caption>全國候選人結果</caption>
       <thead><tr><th scope="col">候選人</th><th scope="col">得票率</th><th scope="col">票數</th></tr></thead>
-      <tbody>${national.candidates.map((candidate) => `<tr><th scope="row" class="home-candidate-name">${escape(candidate.name)}<i class="home-candidate-bar" aria-hidden="true" style="--share:${percent(candidate.votes)}%;--party:${candidate.party === "民進黨" ? "#16804f" : candidate.party === "國民黨" ? "#2758b5" : "#267b84"}"></i></th><td data-term="share">${percent(candidate.votes)}%</td><td data-term="valid_votes">${fmt(candidate.votes)}</td></tr>`).join("")}</tbody>
+      <tbody>${national.candidates.map((candidate) => `<tr><th scope="row" class="home-candidate-name">${escape(candidate.name)}<small>${escape(candidate.party)}</small><i class="home-candidate-bar" aria-hidden="true" style="--share:${percent(candidate.votes)}%;--party:${candidate.party === "民進黨" ? "#16804f" : candidate.party === "國民黨" ? "#2758b5" : "#267b84"}"></i></th><td data-term="share">${percent(candidate.votes)}%</td><td data-term="valid_votes">${fmt(candidate.votes)}</td></tr>`).join("")}</tbody>
     </table>
     <p class="home-source">中央選舉委員會 · 資料整理 ${escape(metadata.data_updated_at)}</p>
     <button class="home-how" type="button" data-term="winner_party">這張圖怎麼看 <span aria-hidden="true">↗</span></button>`;
   const home = index
-    .replace("<title>臺灣選舉觀測</title>", "<title>臺灣選舉數據分析集成網</title>")
+
     .replace("<!-- HOME_SNAPSHOT -->", snapshot);
   const subpage = (page) => index
     .replace('data-page="home"', 'data-page="' + page + '"')

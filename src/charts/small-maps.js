@@ -188,7 +188,7 @@ export function install(ctx) {
                 (panels[i].difference || ctx.relativeMaps ? " pp" : "%")
             : publication
               ? "離島獨立比例 · 同尺度比較"
-              : "離島分幅比例不同 · 三圖同步縮放",
+              : "離島分幅比例不同 · 各圖同步縮放",
         );
       }
     }
@@ -213,7 +213,7 @@ export function install(ctx) {
         .attr("class", "small-name")
         .attr("fill", p.difference ? "#326d85" : ctx.color(p.party))
         .style("font-size", p.difference ? "15px" : null)
-        .text(p.difference ? p.name : p.name + " · 全國 " + ctx.pct(ctx.shareOf(national, p.name)));
+        .text(p.name);
       g.append("text")
         .attr("x", x + pw / 2)
         .attr("y", header + 50)

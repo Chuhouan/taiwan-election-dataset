@@ -25,7 +25,13 @@ export function installOutliers(ctx) {
     }
   }
   ctx.$("#outliers-open").onclick = () => {
-    const leg = ctx.isLeg();
+    const leg = !ctx.hasSharedBallot();
+    const menu=ctx.$("#outlier-candidate");
+    menu.replaceChildren(...ctx.ballotNames().map(name=>new Option(name,name)));
+    const metric=ctx.$("#outlier-metric");
+    const turnout=metric.querySelector('[value="turnout"]');
+    if (turnout) turnout.disabled=!ctx.canUseMetric("turnout");
+    if (turnout?.disabled && metric.value==="turnout") metric.value="margin";
     ctx.$('#outlier-metric option[value="share"]').disabled = leg;
     if (leg && ctx.$("#outlier-metric").value === "share") ctx.$("#outlier-metric").value = "margin";
     ctx.$("#outlier-candidate").closest("label").hidden = leg;

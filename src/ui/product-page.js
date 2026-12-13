@@ -31,10 +31,59 @@ export function installProductPage(ctx) {
   $(".brand").title = "返回首頁";
   mainLink.href = page === "home" ? exploreURL("map") : url("./");
   if (page !== "home") mainLink.textContent = "返回首頁";
-  const title = "臺灣選舉數據分析集成網";
+  const title = "臺灣選舉觀測";
   const heading = page === "about" ? "關於本網" : page === "explore" ? pageNames[productMode()] : "";
   document.title = heading ? heading + "｜" + title : title;
-  $(".brand b").textContent = "選舉集成網";
+  $(".brand b").textContent = title;
+  const nav = document.createElement("div");
+  nav.className = "atlas-nav";
+  nav.setAttribute("role","navigation");
+  nav.setAttribute("aria-label","全站導覽");
+  for (const [key,label,path] of [
+    ["home","全國結果","./"],["explore","地圖與圖表","explore/"],
+    ["history","歷屆比較","explore/?mode=history&national-history=2024"],["about","資料與方法","about/"],
+  ]) {
+    const link = document.createElement("a");
+    link.href = url(path);
+    link.textContent = label;
+    if (key === page) link.setAttribute("aria-current","page");
+    if (key === "history" && page === "explore") {
+      link.onclick = event => {
+        if (event.metaKey || event.ctrlKey || !ctx.data) return;
+        event.preventDefault();
+        const r = ctx.records[ctx.state.key];
+        if (r?.town === "000" && !$("#inspection-history")?.hidden && $("#inspection-history")) {
+          $("#inspection-history").click();
+        } else ctx.openNationalHistory();
+      };
+    }
+    nav.append(link);
+  }
+  $(".brand").after(nav);
+  $("#theme-toggle").title = "切換日間與夜間配色";
+  if (page !== "about") {
+    $("#theme-toggle").before($(".search-wrap"));
+    $("#search").placeholder = "搜尋地區、候選人";
+  }
+  if (page === "explore") $(".search-wrap").before($(".election-select"));
+  else if (page === "home") {
+    $(".home-kicker").prepend($(".election-select"));
+    $("#election").onchange = event => {
+      const e = event.target.value;
+      event.target.value = "president";
+      if (e !== "president") location.assign(url("explore/", new URLSearchParams({e,l:"county"})));
+    };
+    $("#search").addEventListener("focus", async () => {
+      if (ctx.homeCompact && await ctx.ensureHomeTowns() && $("#search").value) $("#search").oninput();
+    });
+    ctx.openSearchRegion = r => location.assign(exploreURL("map",{
+      l:r.town==="000"?"county":"town", r:ctx.keyOf(r), inspect:"1", detail:"1", camera:null
+    }));
+    ctx.openSearchCandidate = c => location.assign(exploreURL("map",{m:"share", candidate:c.name, r:null, inspect:null}));
+    $(".home-kpis").insertAdjacentHTML("afterend", '<div class="home-actions"><a href="'+url("explore/?mode=history&national-history=2024")+'">看歷屆變化　↗</a></div>');
+    $(".home-actions").prepend(mainLink);
+    mainLink.textContent = "探索鄉鎮市區　→";
+  }
   $(".brand > span").textContent = "TAIWAN ELECTION DATA ATLAS";
   $(".app-header").insertAdjacentHTML("afterend", '<div class="desktop-note" role="status">分析介面適用於寬度 1024 像素以上的視窗。</div>');
   ctx.presentPageArrival = () => {
@@ -143,7 +192,7 @@ export function installProductPage(ctx) {
       for (const link of ctx.$$("[data-product-mode]")) {
         const mode = link.dataset.productMode;
         const election = ctx.state.e;
-        const patch = mode === "chart" ? { chart: ctx.state.chart === "map" ? election === "legislator" ? "hex" : "ternary" : ctx.state.chart }
+        const patch = mode === "chart" ? { chart: ctx.state.chart === "map" ? ctx.defaultChart() : ctx.state.chart }
           : mode === "history" ? election === "legislator" ? { chart: "small", dual: null } : { "national-history": "2024", dual: null }
             : { chart: "map", dual: null, "national-history": null, "history-region": null, "parliament-history": null, archive: null };
         link.href = exploreURL(mode, patch);
@@ -154,7 +203,7 @@ export function installProductPage(ctx) {
       const capabilities = capabilitiesFor(ctx.state.e);
       $("#product-capability-note").textContent = capabilityNote(ctx.state.e);
       $("#product-capability-note").hidden = !ctx.isLeg();
-      $("#product-parallel").disabled = ctx.isLeg();
+      $("#product-parallel").disabled = !ctx.canShow("small") || ctx.isLeg();
       for (const id of ["product-conditions", "product-groups"]) {
         $("#" + id).disabled = !capabilities.conditions;
         $("#" + id).title = capabilities.conditions ? "" : "此工具適用於總統選舉的共同候選人結果。";
@@ -169,7 +218,7 @@ export function installProductPage(ctx) {
 
   const stage = $(".map-workspace");
   stage.setAttribute("aria-label", "全國選舉版圖");
-  stage.insertAdjacentHTML("afterbegin", '<p class="home-map-label"><span>01 / 全國版圖<strong id="home-map-title">各縣市第一名</strong></span><span>地理面積不等於票數 · <a id="home-map-votes">按票數看 ↗</a></span></p>');
+  stage.insertAdjacentHTML("afterbegin", '<p class="home-map-label"><span><strong id="home-map-title">各縣市第一名</strong></span><span>顏色代表第一名政黨 · <a id="home-map-votes">按票數看 ↗</a></span></p>');
   stage.insertAdjacentHTML("beforeend", '<div id="home-map-status" class="home-map-status" role="status">正在載入縣市版圖…</div>');
   $(".detail-sidebar").insertAdjacentHTML("beforeend", `
     <div class="home-detail-actions">
@@ -179,8 +228,8 @@ export function installProductPage(ctx) {
     <div id="home-detail-towns"></div>`);
   $(".analysis-layout").insertAdjacentHTML("afterend", `
     <section class="home-discover" aria-labelledby="home-discover-title">
-      <p class="home-kicker">02 / 深入選舉結果</p>
-      <h2 id="home-discover-title">從全國結果走到每一個地區</h2>
+      <p class="home-kicker">2024　／　總統選舉</p>
+      <h2 id="home-discover-title">從一個問題開始</h2>
       <div class="home-discover-grid">
         <a data-home-discover="closest"><span>01 · 競爭</span><strong>哪裡競爭最接近？</strong><p id="home-closest"></p><small>查看地區結果 ↗</small></a>
         <a data-home-discover="distribution"><span>02 · 三方</span><strong>哪裡最接近三方均勢？</strong><p id="home-ternary-preview"></p><small>在三方圖查看 ↗</small></a>
@@ -196,10 +245,11 @@ export function installProductPage(ctx) {
     installHomeObservation(ctx);
     ctx.presentHomeObservation();
   });
+  $(".home-discover footer").before($(".home-source"), $(".home-how"));
   const homeStatus = $("#home-map-status");
   function showMapReadoutKey() {
     const legend = $("#legend");
-    if (legend.querySelector(".atlas-legend-no-data")) return;
+    if (legend.querySelector(".atlas-legend-no-data,.legend-na")) return;
     legend.insertAdjacentHTML("beforeend", '<div class="atlas-legend-no-data"><i aria-hidden="true"></i><button type="button" data-term="no_data">無資料</button></div>');
   }
   const closeDetails = () => {
@@ -283,10 +333,11 @@ export function installProductPage(ctx) {
   let discovered = false;
   ctx.presentProductPage = () => {
     homeStatus.hidden = true;
-    $("#home-map-title").textContent = ctx.state.level === "town" ? "各鄉鎮市區第一名" : "各縣市第一名";
+    $("#home-map-title").textContent = ctx.state.level === "town" ? "誰在各鄉鎮市區領先？" : "誰在各縣市領先？";
     showMapReadoutKey();
-    mainLink.href = exploreURL("map", { detail: ctx.state.key ? "1" : null });
-    $("#home-detail-explore").href = mainLink.href;
+    mainLink.href = exploreURL("map", {l:"town", r:null, inspect:null, camera:null, detail:null});
+    $("#home-detail-explore").href = exploreURL("map",{inspect:"1",detail:"1"});
+    if ($("#legend").parentElement !== $(".home-map-label")) $(".home-map-label").append($("#legend"));
     const key = ctx.state.key;
     document.body.classList.toggle("home-has-detail", !!key);
     if (renderedDetail !== key) {
@@ -304,7 +355,7 @@ export function installProductPage(ctx) {
     for (const [region, row] of closest) {
       const li = document.createElement("li");
       const link = document.createElement("a");
-      link.href = exploreURL("map", { r: region, l: "town", inspect: "1" });
+      link.href = exploreURL("map", { r: region, l: "town", inspect: "1", detail:"1", m:"margin",camera:null });
       link.textContent = ctx.areaName(row, true) + " · " + ctx.marginOf(row).toFixed(2) + " 個百分點";
       li.append(link);
       $("#home-close-races ol").append(li);
@@ -313,7 +364,7 @@ export function installProductPage(ctx) {
     const otherCount = Object.values(ctx.records).filter((row) =>
       ctx.valid(row) && row.county !== "00000" && row.town === "000" && row.candidates[0].name !== nationalWinner.name).length;
     $("#home-geographic-result").textContent = otherCount + " 個縣市由其他候選人領先。";
-    $('[data-home-discover="closest"]').href = exploreURL("map", { r: closest[0]?.[0], inspect: "1", l: "town", sort: "margin" });
+    $('[data-home-discover="closest"]').href = exploreURL("map", { r: closest[0]?.[0], inspect: "1", detail:"1", l: "town", m:"margin", camera:null, sort: "margin" });
     $('[data-home-discover="votes"]').href = exploreURL("chart", { chart: "bubble" });
     $("#home-map-votes").href = $('[data-home-discover="votes"]').href;
     import("./home-findings.js").then(({ presentHomeFindings }) => presentHomeFindings(ctx, exploreURL));

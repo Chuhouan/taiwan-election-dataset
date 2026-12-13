@@ -231,21 +231,30 @@ export function install(ctx) {
             .tickSize(-(right - left))
             .tickFormat((v) => v + "%"),
         );
-      svg
-        .append("path")
-        .datum([{ x: 0, y: 0 }, ...nodes, { x: 100, y: 100 }])
-        .attr("class", "ecdf-line")
-        .attr(
-          "d",
-          ctx.d3
-            .line()
-            .curve(ctx.d3.curveStepAfter)
-            .x((d) => x(d.x))
-            .y((d) => y(d.y)),
-        )
-        .attr("fill", "none")
-        .attr("stroke", "#326d85")
-        .attr("stroke-width", 2);
+      // Keep a true right-continuous step, including ties and the two tails.
+      const staircase = ctx.d3.line().curve(ctx.d3.curveStepAfter)
+        .x(d => x(d.x)).y(d => y(d.y))([{x:0,y:0},...nodes,{x:100,y:100}]);
+      const wash = svg.append("defs").append("linearGradient").attr("id","ecdf-wash")
+        .attr("x2","0%").attr("y2","100%");
+      wash.append("stop").attr("stop-color","var(--ink)").attr("stop-opacity",.105);
+      wash.append("stop").attr("offset",1).attr("stop-color","var(--ink)").attr("stop-opacity",.015);
+      svg.append("path").attr("d",staircase+"L"+right+","+bottom+"Z")
+        .attr("fill","url(#ecdf-wash)").attr("pointer-events","none");
+      svg.append("path").attr("class","ecdf-line").attr("d",staircase)
+        .attr("fill","none").attr("stroke","var(--ink)").attr("stroke-width",1.8);
+      const mid = nodes.find(d => d.y >= 50);
+      if (mid && cw > 490 && bottom - top > 175) {
+        const tx=x(mid.x),ty=y(50);
+        const note = svg.append("g").attr("class","ecdf-half").attr("pointer-events","none");
+        note.append("path").attr("d","M"+left+","+ty+"H"+tx+"V"+bottom)
+          .attr("stroke","var(--accent)").attr("stroke-dasharray","4 4").attr("fill","none");
+        const onRight = mid.x < 58;
+        note.append("text").attr("x",tx+(onRight?18:-18)).attr("y",ty+(onRight?29:-18))
+          .attr("text-anchor",onRight?"start":"end").text("累積達 50%").attr("fill","var(--muted)");
+        note.append("text").attr("x",tx+(onRight?18:-18)).attr("y",ty+(onRight?60:-42))
+          .attr("text-anchor",onRight?"start":"end").text(ctx.pct(mid.x))
+          .attr("fill","var(--ink)").style("font","26px Georgia,serif");
+      }
       const dots = svg
         .selectAll(".ecdf-dot")
         .data(nodes)
@@ -267,7 +276,7 @@ export function install(ctx) {
       ctx.$("#legend").innerHTML =
         '<div class="legend-title">' +
         ctx.esc(candidate) +
-        ' · 地區累積分布</div><div class="legend-foot">橫軸為候選人得票率；縱軸為地區累積比例。每個地區等權，不是累積選票貢獻。</div>';
+        ' · 累積分布</div><div class="legend-foot">點色為各地第一名政黨，階梯保留同票率地區。</div>';
     } else if (mode === "histogram") {
       const bins = ctx.d3
           .bin()
@@ -431,22 +440,26 @@ export function install(ctx) {
             ctx.selectRegion(d.county + "/000", false);
           }
         });
-      marks
+      marks.filter(d=>d.n===1).append("circle").attr("class","singleton-observation")
+        .attr("cx",bx.bandwidth()/2).attr("cy",d=>y(d.median)).attr("r",5)
+        .attr("fill","var(--ink)");
+      const boxes=marks.filter(d=>d.n>1);
+      boxes
         .append("line")
         .attr("x1", bx.bandwidth() / 2)
         .attr("x2", bx.bandwidth() / 2)
         .attr("y1", (d) => y(d.min))
         .attr("y2", (d) => y(d.max))
-        .attr("stroke", "#526575");
-      marks
+        .attr("stroke", "var(--ink-2)");
+      boxes
         .append("rect")
         .attr("x", 0)
         .attr("width", bx.bandwidth())
         .attr("y", (d) => y(d.q3))
         .attr("height", (d) => Math.max(1, y(d.q1) - y(d.q3)))
-        .attr("fill", "#b5d2d4")
-        .attr("stroke", "#526575");
-      marks
+        .attr("fill", "#73a7a9")
+        .attr("stroke", "var(--ink-2)");
+      boxes
         .append("line")
         .attr("x1", 0)
         .attr("x2", bx.bandwidth())
@@ -471,7 +484,7 @@ export function install(ctx) {
       ctx.$("#legend").innerHTML =
         '<div class="legend-title">' +
         ctx.esc(candidate) +
-        ' · 各縣市地區分布</div><div class="legend-foot">盒為Q1–Q3，線為中位數，鬚為最小與最大值。地區等權，非選民分布；單一地區不形成分散程度。</div>';
+        ' · 各縣市地區分布</div><div class="legend-foot">盒為Q1–Q3，線為中位數，鬚為最小與最大值。地區等權，非選民分布；單點表示僅一個地區。</div>';
     } else {
       const limit = Math.max(1, Math.min(20, Math.floor((bottom - top) / 20))),
         visible = rs
@@ -583,30 +596,31 @@ export function install(ctx) {
     const template =
       ["histogram", "ecdf", "box", "dumbbell"].includes(
         ctx.state.distribution,
-      ) && !ctx.isLeg();
+      ) && !!ctx.hasSharedBallot();
     ctx.$("#stat-template-controls").hidden =
       ctx.state.chart !== "scatter" || !template;
     for (const option of ctx.$("#distribution-style").options)
       if (["histogram", "ecdf", "box", "dumbbell"].includes(option.value))
-        option.disabled = ctx.isLeg();
+        option.disabled = !ctx.hasSharedBallot();
     if (
-      ctx.isLeg() &&
+      !ctx.hasSharedBallot() &&
       ["histogram", "ecdf", "box", "dumbbell"].includes(ctx.state.distribution)
     )
       ctx.state.distribution = "swarm";
     if (ctx.state.chart === "scatter" && template)
       ctx.$("#axes-control").hidden = true;
-    if (ctx.isLeg()) {
+    if (!ctx.hasSharedBallot()) {
       if (ctx.axes.x === "share") ctx.axes.x = "turnout";
       if (ctx.axes.y === "share") ctx.axes.y = "margin";
     }
     for (const key of ["x", "y"]) {
+      ctx.$("#axis-"+key).querySelector("option[value=turnout]").disabled=ctx.state.e==="partylist_2008";
       ctx.$("#axis-" + key).value = ctx.axes[key];
       ctx.$("#axis-" + key).querySelector("option[value=share]").disabled =
-        ctx.isLeg();
+        !ctx.hasSharedBallot();
     }
     ctx.$("#axis-candidate-label").hidden =
-      ctx.isLeg() ||
+      !ctx.hasSharedBallot() ||
       !["share"].some((v) => ctx.axes.x === v || ctx.axes.y === v);
     ctx.$("#axis-candidate").value = ctx.state.candidate;
     ctx.$("#axes-control").hidden =
@@ -651,7 +665,8 @@ export function install(ctx) {
     values.forEach((value, i) => {
       svg
         .append("line")
-        .attr("class", "swarm-quantile-line")
+        .attr("class", "swarm-quantile-line swarm-quantile")
+        .attr("data-q", [0.25,0.5,0.75][i])
         .attr("data-quantile", [0.25, 0.5, 0.75][i])
         .attr("data-value", value)
         .attr("x1", x(value))
@@ -665,9 +680,9 @@ export function install(ctx) {
       svg
         .append("text")
         .attr("class", "swarm-quantile-label")
-        .attr("x", 78 + ((cw - 123) * i) / 2)
+        .attr("x", values[2]-values[0] > 0 && x(values[1])-x(values[0])>115 && x(values[2])-x(values[1])>115 ? Math.max(130,Math.min(cw-100,x(value))) : 78 + ((cw - 123) * i) / 2)
         .attr("y", top - 22)
-        .attr("text-anchor", i === 0 ? "start" : i === 1 ? "middle" : "end")
+        .attr("text-anchor", x(values[1])-x(values[0])>115 && x(values[2])-x(values[1])>115 ? "middle" : i===0?"start":i===1?"middle":"end")
         .attr("font-size", 13)
         .attr("fill", i === 1 ? "#76501f" : "#536575")
         .text(["Q1 ", "中位數 ", "Q3 "][i] + value.toFixed(2) + " pp");
@@ -696,7 +711,7 @@ export function install(ctx) {
       left = 70,
       right = cw - 38,
       top = publication ? 65 : ctx.chartToolsBottom() + 62 + legendSpacing,
-      bottom = ch - 65,
+      bottom = ch - 78,
       settings = ctx.scatterSettings;
     const eligible = rs.filter((r) =>
       ["x", "y"].every(
@@ -755,10 +770,10 @@ export function install(ctx) {
       .append("clipPath")
       .attr("id", clipId)
       .append("rect")
-      .attr("x", left)
-      .attr("y", top)
-      .attr("width", right - left)
-      .attr("height", Math.max(1, bottom - top));
+      .attr("x", left-21)
+      .attr("y", top-21)
+      .attr("width", right-left+42)
+      .attr("height", Math.max(1,bottom-top+42));
     const plot = svg
       .append("g")
       .attr("class", "scatter-plot")
@@ -771,7 +786,7 @@ export function install(ctx) {
       .attr("transform", `translate(0,${bottom})`)
       .call(
         ctx.d3
-          .axisBottom(x)
+          .axisBottom(x).tickPadding(18)
           .ticks(6, settings.xScale === "log" ? "~g" : undefined),
       );
     svg
@@ -800,7 +815,7 @@ export function install(ctx) {
       .append("text")
       .attr("class", "scatter-label")
       .attr("x", right)
-      .attr("y", bottom + 40)
+      .attr("y", bottom + 57)
       .attr("text-anchor", "end")
       .text(
         ctx.labels[ctx.axes.x] +
@@ -1042,9 +1057,9 @@ export function install(ctx) {
         if (v !== "") p.set("plot-" + k, String(v));
   }
   function parseStatisticsRoute(p) {
-    ctx.statsOther = ["賴清德", "侯友宜", "柯文哲"].includes(p.get("other"))
+    ctx.statsOther = ctx.ballotNames().includes(p.get("other"))
       ? p.get("other")
-      : "侯友宜";
+      : ctx.ballotNames()[1] || "";
     for (const k of ["x", "y"])
       ctx.axes[k] = ctx.labels[p.get("axis-" + k)]
         ? p.get("axis-" + k)

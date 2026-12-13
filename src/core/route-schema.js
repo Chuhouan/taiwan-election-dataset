@@ -1,5 +1,5 @@
 import { cameraFromRoute } from "./router.js";
-import { electionCapabilities } from "./capabilities.js";
+import { capabilitiesFor, ballotNames, metricAllowed } from "./capabilities.js";
 
 export const routeEnums = {
   e: ["president", "legislator"], chart: ["map", "hex", "bubble", "ternary", "small", "scatter"],
@@ -23,19 +23,21 @@ export const routeEnums = {
 };
 const binary = ["dual", "detail", "list", "labels", "groups", "relative", "difference", "small-reverse", "inspect", "ternary-focus", "density", "focus-mode"];
 const booleans = ["ternary-references", "ternary-extremes", ...["quadrants", "trend", "labels", "brush", "neutral"].map((k) => "plot-" + k)];
-const candidates = ["賴清德", "侯友宜", "柯文哲"];
+
 export function validateRoute(input, { records, counties, extraMetrics = [] } = {}) {
   const p = new URLSearchParams(input), corrected = new Set();
   const remove = (key) => { p.delete(key); corrected.add(key); };
   const enums = {
     ...routeEnums,
-    e: [...new Set([...routeEnums.e, ...Object.keys(records || {})])],
+    e: [...new Set([...routeEnums.e, ...Object.keys(records || {}).filter(id=>/^(president|mayor|partylist)_\d{4}$/.test(id))])],
     m: ["winner", "runner", "margin", "turnout", "share", ...extraMetrics],
   };
   if (!p.has("m") && p.has("v") && enums.m.includes(p.get("v"))) { p.set("m", p.get("v")); p.delete("v"); }
   for (const [key, allowed] of Object.entries(enums)) if (p.has(key) && !allowed.includes(p.get(key))) remove(key);
   for (const key of binary) if (p.has(key) && !["0", "1"].includes(p.get(key))) remove(key);
   for (const key of booleans) if (p.has(key) && !["true", "false"].includes(p.get(key))) remove(key);
+  const id = p.get("e") || "president";
+  const candidates = records?.[id]?.["00000/000"]?.candidates ? ballotNames(records[id],id) : ["賴清德","侯友宜","柯文哲"];
   for (const key of ["candidate", "candidate-b", "other", "f-candidate", "reference-candidate"])
     if (p.has(key) && !candidates.includes(p.get(key))) remove(key);
   for (const key of ["f-share", "f-turnout", "f-margin", "reference-share", "f2-share", "f2-turnout", "f2-margin"])
@@ -51,12 +53,11 @@ export function validateRoute(input, { records, counties, extraMetrics = [] } = 
       .filter((k) => rs[k]?.total > 0 && counties?.[rs[k].county]).slice(0, key === "pins" ? 3 : 368).join(",");
     if (clean !== original) { if (clean) p.set(key, clean); else p.delete(key); corrected.add(key); }
   }
-  if (election === "legislator") {
-    const { views, metrics } = electionCapabilities.legislator;
-    if (p.has("chart") && !views.includes(p.get("chart"))) { p.set("chart", "hex"); corrected.add("chart"); }
-    if (p.has("m") && !metrics.includes(p.get("m"))) { p.set("m", "winner"); corrected.add("m"); }
-    if (p.get("dual") === "1") { p.delete("dual"); corrected.add("dual"); }
-  }
+  const {views,dual,conditions} = capabilitiesFor(election);
+  if (p.has("chart") && !views.includes(p.get("chart"))) { p.set("chart","hex"); corrected.add("chart"); }
+  if (p.has("m") && !metricAllowed(election,p.get("m"))) { p.set("m","winner"); corrected.add("m"); }
+  if (!dual && p.has("dual")) remove("dual");
+  if (!conditions) for(const k of [...p.keys()]) if (/^(f2?-|group-|groups$)/.test(k)) remove(k);
   for (const key of ["group-name-a", "group-name-b"])
     if (p.has(key)) p.set(key, p.get(key).trim().slice(0, 24));
   return { params: p, corrected: [...corrected] };

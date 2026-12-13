@@ -1,3 +1,4 @@
+import { ballotNames, commonBallot, capabilitiesFor, metricAllowed, chartDefault } from "../core/capabilities.js";
 /** src/data/selectors.js — explicit visualization service dependencies. */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -16,6 +17,27 @@ export function install(ctx) {
     partyShare,
     swing,
   });
+  ctx.hasSharedBallot = () => commonBallot(ctx.state.e);
+  ctx.ballotNames = () => ballotNames(ctx.records,ctx.state.e);
+  ctx.canShow = view => capabilitiesFor(ctx.state.e).views.includes(view);
+  ctx.canFilter = () => capabilitiesFor(ctx.state.e).conditions;
+  ctx.canUseMetric = metric => metricAllowed(ctx.state.e,metric);
+  ctx.defaultChart = () => chartDefault(ctx.state.e);
+  let last;
+  ctx.bindBallot = () => {
+    if (last===ctx.state.e) return;
+    last=ctx.state.e;
+    const names=ctx.ballotNames();
+    for(const id of ["filter-candidate","dual-candidate","dual-other","metric-other","small-a","small-b","axis-candidate","stats-candidate","stats-other","ternary-reference-candidate"]) {
+      const field=ctx.$("#"+id);
+      if(field) field.replaceChildren(...names.map(n=>new Option(n,n)));
+    }
+    ctx.smallMaps.a=names[0];ctx.smallMaps.b=names[1];
+    ctx.statsOther=names[1];
+    ctx.filterSpec.candidate=names.includes("柯文哲")?"柯文哲":names[0]||"";
+    ctx.$("#filter-candidate").value=ctx.filterSpec.candidate;
+    ctx.bivariateHighlightCell="";
+  };
   function isLeg() {
     return ctx.state.e === "legislator";
   }

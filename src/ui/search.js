@@ -30,18 +30,22 @@ export function installSearch(ctx) {
         box.append(button);
       }
     };
+    const exact = s => (ctx.normalizeSearchText?.(s) || s).replaceAll("臺","台").replace(/\s/g,"");
+    const raw = exact(input.value);
+    const rank = r => exact(ctx.areaName(r,true))===raw ? 3 : exact(ctx.areaName(r))===raw ? 2 : r.town==="000"?1:0;
     const records = Object.values(ctx.records).filter((r) => ctx.valid(r) && (!ctx.isLeg() || r.town === "000"));
     section("地區", records.filter((r) => searchText(ctx.areaName(r, true)).includes(query))
-      .sort((a, b) => Number(b.town === "000") - Number(a.town === "000"))
-      .map((r) => ({ label: ctx.areaName(r, true), detail: "檢視結果", action: () => ctx.selectRegion(ctx.keyOf(r)) })));
+      .sort((a, b) => rank(b)-rank(a))
+      .map((r) => ({ label: ctx.areaName(r, true), detail: "檢視結果", action: () => ctx.openSearchRegion ? ctx.openSearchRegion(r) : ctx.selectRegion(ctx.keyOf(r)) })));
     const seen = new Set(), candidateItems = [];
     for (const r of records) for (const c of r.candidates) {
-      const id = c.name + (ctx.isLeg() ? ctx.keyOf(r) : "");
+      const id = c.name + (!ctx.hasSharedBallot() ? r.county+(r.district||"") : "");
       if (!searchText(c.name).includes(query) || seen.has(id)) continue;
       seen.add(id);
-      candidateItems.push({ label: c.name, detail: ctx.isLeg() ? ctx.areaName(r) : c.party, action: () => {
-        if (ctx.isLeg()) ctx.selectRegion(ctx.keyOf(r));
-        else { ctx.state.candidate = c.name; ctx.state.metric = "share"; ctx.updateUI(); }
+      candidateItems.push({ label: c.name, detail: !ctx.hasSharedBallot() ? ctx.areaName(r) : c.party, action: () => {
+        if (ctx.openSearchCandidate) ctx.openSearchCandidate(c);
+        else if (!ctx.hasSharedBallot()) ctx.selectRegion(ctx.isLeg()?ctx.keyOf(r):r.county+"/000");
+        else { ctx.state.chart="map"; ctx.mapEncoding="area";ctx.state.candidate = c.name; ctx.state.metric = "share"; ctx.updateUI(); }
       } });
     }
     section("候選人", candidateItems);
@@ -71,9 +75,9 @@ export function installSearch(ctx) {
             }
           },
         }));
-    section("分析工具", [
+    if(!ctx.openSearchRegion) section("分析工具", [
       ...modeItems,
-      ...actions.filter(([label, chart]) => searchText(label).includes(query) && (!ctx.isLeg() || chart !== "ternary")).map(([label, chart, detail]) => ({ label, detail, action: () => {
+      ...actions.filter(([label, chart]) => searchText(label).includes(query) && ctx.canShow(chart)).map(([label, chart, detail]) => ({ label, detail, action: () => {
         if (ctx.goToProductMode) ctx.goToProductMode(chart === "map" ? "map" : "chart", { chart });
         else { ctx.state.chart = chart; ctx.updateUI(); }
       } })),

@@ -43,6 +43,7 @@ export {
   quantileSorted,
   randomLcg,
   range,
+  rgb,
   rollups,
   scaleBand,
   scaleLinear,

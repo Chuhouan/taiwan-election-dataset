@@ -28,6 +28,38 @@ export function installExperienceWorkflow(ctx) {
   $(".workspace-heading").insertAdjacentHTML("beforeend", '<div id="context-next" class="context-next" hidden><span>換個角度</span></div>');
   $(".map-toolbar").insertAdjacentHTML("afterend", '<div id="primary-chart-controls"></div><div id="chart-legend-slot"></div>');
   ctx.primaryChartControls = $("#primary-chart-controls");
+  const tabs = $(".map-toolbar .view-switch").parentElement;
+  const legendSlot = $("#chart-legend-slot");
+  $(".workspace-heading > div:first-child").append(legendSlot);
+  tabs.classList.add("atlas-tabs");
+  const actions = $(".workspace-actions");
+  shell.append(tabs,actions);
+  actions.prepend($("#conditions-open"));
+  actions.append($(".research-menu"));
+  $("#compare-open").before($("#copy-link"));
+  $(".workspace-more > summary").textContent = "顯示設定";
+  $("#copy-link").textContent = "分享";
+  $("#copy-link").title = "複製目前視圖連結";
+  $("#conditions-open").textContent = "篩選";
+  $("#groups-open").textContent = "A/B 分組";
+  $(".workspace-heading").append($(".map-toolbar"));
+  $(".map-toolbar").prepend($(".metric-selector"),$("#candidate-filter"));
+  $("#region-results").before($("#context-next"));
+  const resetArea=document.createElement("button");
+  resetArea.id="restore-area";
+  resetArea.type="button";
+  resetArea.textContent="返回全臺";
+  resetArea.onclick=()=>{
+    ctx.saveRange();
+    ctx.state.county="";
+    ctx.state.brushed=[];
+    if(ctx.hasConditions()) ctx.applyConditions(false);
+    ctx.updateUI();
+  };
+  const undo = document.createElement("button");
+  undo.type="button"; undo.id="undo-range"; undo.textContent="↶ 復原範圍";
+  undo.onclick=ctx.undoRange;
+  $("#scope-summary").after(resetArea,undo);
   const legendHome = document.createComment("experience-legend-home"), legend = $("#legend");
   legend.before(legendHome);
   ctx.presentPaneLayout();
@@ -48,9 +80,9 @@ export function installExperienceWorkflow(ctx) {
   setActions.append(relation, relation.nextElementSibling?.matches("p") ? relation.nextElementSibling : document.createTextNode(""));
   $("#filter-summary").before($("#filter-preview"));
   $("#filter-preview").before(Object.assign(document.createElement("p"), { id: "filter-sentence" }));
-  const actions = $("#filter-apply").parentElement;
-  actions.before($("#filter-sentence"), $("#filter-preview"));
-  actions.insertAdjacentHTML("beforeend", '<button id="filter-highlight" type="button">僅高亮</button>');
+  const applyRow = $("#filter-apply").parentElement;
+  applyRow.before($("#filter-sentence"), $("#filter-preview"));
+  applyRow.insertAdjacentHTML("beforeend", '<button id="filter-highlight" type="button">僅高亮</button>');
   $("#filter-highlight").onclick = () => ctx.applyConditionInputs("highlight");
   $("#filter-apply").textContent = "設為分析範圍";
   $("#filter-apply").onclick = () => ctx.applyConditionInputs(["intersection", "union"].includes($("#filter-mode").value) ? $("#filter-mode").value : "replace");
@@ -59,14 +91,21 @@ export function installExperienceWorkflow(ctx) {
 
   return {
     present(scope, encoding, mapEncoding) {
+      resetArea.hidden = !ctx.state.county;
+      undo.hidden = !ctx.previousRange || ctx.previousRange.e!==ctx.state.e || ctx.isLeg();
       $("#research-summary").textContent = "分析工具";
-      if (ctx.state.chart === "scatter" && !ctx.dualMode) {
+      const {chart} = ctx.state;
+      $(".metric-selector").hidden = ctx.dualMode || !["map","hex","bubble"].includes(chart);
+      const inline = chart==="map" && ["winner","runner"].includes(ctx.state.metric) && ctx.mapEncoding==="area";
+      if(inline && legendSlot.parentElement!==$(".workspace-heading > div:first-child")) $(".workspace-heading > div:first-child").append(legendSlot);
+      if(!inline && legendSlot.parentElement!==$(".map-workspace")) $("#primary-chart-controls").after(legendSlot);
+      if ((["scatter","map","hex"].includes(chart) || (chart==="small" && !ctx.isLeg())) && !ctx.dualMode) {
         if (legend.parentElement !== $("#chart-legend-slot")) $("#chart-legend-slot").append(legend);
       } else if (ctx.state.chart !== "bubble" && legend.parentElement === $("#chart-legend-slot")) legendHome.after(legend);
       const n = ctx.national();
       $("#national-baseline-values").textContent = ctx.isLeg()
         ? "2024 立法委員選舉 · 區域與全院席次分開統計"
-        : n.candidates.map((c) => c.name + " " + ctx.pct(c.votes / n.total * 100)).join("　");
+        : n.candidates.map((c) => c.name + " " + (ctx.hasSharedBallot() ? ctx.pct(c.votes / n.total * 100) : c.votes + " 縣市")).join("　");
       $("#dual-left-encoding").textContent = ctx.dualMode ? mapEncoding : "";
       $("#dual-right-encoding").textContent = ctx.dualMode ? encoding : "";
       const next = $("#context-next");

@@ -1,3 +1,4 @@
+import {chartDefault} from "./capabilities.js";
 export function readRoute() {
   const fragment = new URLSearchParams(location.hash.slice(1));
   const query = new URLSearchParams(location.search);
@@ -17,7 +18,7 @@ export function readRoute() {
   if ((page === "home" || page === "explore") && query.has("r") && !query.has("inspect"))
     query.set("inspect", "1");
   if (query.get("mode") === "chart" && !query.has("chart"))
-    query.set("chart", query.get("e") === "legislator" ? "hex" : "ternary");
+    query.set("chart", chartDefault(query.get("e") || "president"));
   return query;
 }
 
@@ -61,7 +62,7 @@ export function productQuery(input, page, mode = "map") {
     return home;
   }
   const expectedChart = mode === "chart"
-    ? params.get("e") === "legislator" ? "hex" : "ternary"
+    ? chartDefault(params.get("e") || "president")
     : params.get("e") === "legislator" ? "hex" : "map";
   if (params.get("chart") === expectedChart) params.delete("chart");
   if (params.get("l") === "town") params.delete("l");

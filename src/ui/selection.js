@@ -1,6 +1,6 @@
 export function installSelection(ctx) {
   const targetSelector =
-    "#map .geo,#scatter [data-region-key],#scatter [data-region-keys],.bubble-rank-row,.region-row,.district-geo";
+    "#map .geo,#scatter [data-region-key],#scatter [data-region-keys],.bubble-rank-row,#map-notes [data-region-key],.region-row,.district-geo";
   let index = new Map(),
     marked = new Set(),
     hover = [];
@@ -82,6 +82,16 @@ export function installSelection(ctx) {
   document.addEventListener("focusout", (event) => {
     if (event.target.closest?.(targetSelector)) ctx.setRegionHover("");
   });
+  ctx.useCountyScope = code => {
+    if(!ctx.valid(ctx.records[code+"/000"]))return;
+    if([...ctx.groupSelection.a,...ctx.groupSelection.b].some(k=>ctx.records[k]?.town==="000")){
+      ctx.toast("A/B 目前比較縣市，請先清除分組再切到鄉鎮"); return;
+    }
+    ctx.saveRange?.();
+    ctx.state.county=code;ctx.state.level="town";
+    if (!ctx.hasConditions()) ctx.state.brushed=[];
+    ctx.selectRegion(code+"/000",false);
+  };
   ctx.clearInspection = () => {
     ctx.state.key = "";
     ctx.state.inspection = false;
@@ -104,7 +114,7 @@ export function installSelection(ctx) {
     host.append(title);
     const candidates = document.createElement("div");
     candidates.className = "selection-candidates";
-    const reference = ctx.isLeg()
+    const reference = !ctx.hasSharedBallot()
       ? r.candidates
       : ctx.records["00000/000"].candidates;
     for (const ref of reference.slice(0, 3)) {

@@ -36,6 +36,35 @@ export function install(ctx) {
   ctx.markReadout = r => markReadout(ctx, r);
   function tileMetric(r) { return ctx.markReadout(r).formatted; }
 
+  // Solve a shared cell radius across all county panels so each town carries equal weight.
+  function groupedTowns(rows, width, top, bottom) {
+    const groups = [...ctx.d3.group(rows, d=>d.county)]
+      .sort(([a],[b])=>ctx.COUNTY_ORDER.indexOf(a)-ctx.COUNTY_ORDER.indexOf(b));
+    const maxCount = Math.max(...groups.map(([,items])=>items.length));
+    let best;
+    for(let columns=3; columns<=Math.min(11,groups.length);columns++){
+      const w=(width-56)/columns,h=(bottom-top)/Math.ceil(groups.length/columns);
+      for(let across=3;across<=maxCount;across++){
+        const down=Math.ceil(maxCount/across);
+        const r=Math.min((w-18)/(Math.sqrt(3)*(across+.5)),(h-38)/(1.5*down+.5));
+        const score=r*(.95+.05*groups.length/(columns*Math.ceil(groups.length/columns)));
+        if (!best || score>best.score) best={w,h,across,columns,r,score};
+      }
+    }
+    if(!best || best.r<5) return null;
+    const {w,h,across,columns,r}=best, nodes=[], headings=[];
+    groups.forEach(([code,items],i)=>{
+      const x=28+(i%columns)*w, y=top+Math.floor(i/columns)*h;
+      headings.push({x,y,name:ctx.data.counties[code],count:items.length,width:w-17});
+      items.forEach((row,j)=>{
+        const line=Math.floor(j/across);
+        nodes.push({r:row,key:ctx.keyOf(row),radius:r-.8,
+          x:x+r*(1+Math.sqrt(3)*(j%across+.5*(line%2))),y:y+28+r*(1+line*1.5)});
+      });
+    });
+    return {nodes,headings};
+  }
+
   function layoutHexUnits(input, cw, ch, top, bottom) {
     let rs = input.slice();
     const countyLayout =
@@ -45,6 +74,13 @@ export function install(ctx) {
         rs.every((r) => r.town === "000"),
       summary = countyLayout && cw >= 900,
       plotWidth = summary ? cw * 0.57 : cw;
+    if (!countyLayout && !ctx.isLeg() && ctx.chartOptions.hexLayout==="geo" && !ctx.state.county &&
+        rs.length>30 && cw>=765 && rs.every(r=>r.town!=="000")) {
+      const grouped = groupedTowns(rs,cw,top,bottom);
+      if (grouped) return grouped;
+    }
+    if (ctx.chartOptions.hexLayout === "geo" && !countyLayout)
+      rs.sort((a,b)=>ctx.COUNTY_ORDER.indexOf(a.county)-ctx.COUNTY_ORDER.indexOf(b.county));
     if (ctx.chartOptions.hexLayout !== "geo")
       rs.sort((a, b) =>
         ctx.chartOptions.hexLayout === "party"
@@ -97,6 +133,16 @@ export function install(ctx) {
     };
   }
 
+  function drawCountyNames(svg, layout) {
+    const caption=svg.selectAll(".hex-county-title").data(layout.headings || []).join("g")
+      .attr("class","hex-county-title").attr("pointer-events","none")
+      .attr("transform",d=>"translate("+d.x+","+d.y+")");
+    caption.selectAll("*").remove();
+    caption.append("line").attr("x2",d=>d.width).attr("stroke","var(--line)");
+    caption.append("text").attr("y",18).attr("font-size",13).attr("font-weight",650).attr("fill","var(--ink)").text(d=>d.name);
+    caption.append("text").attr("y",18).attr("x",d=>d.width).attr("text-anchor","end")
+      .attr("font-size",12).attr("fill","var(--muted)").text(d=>d.count);
+  }
   function drawHexRanking(svg, rs, cw, top, bottom, publication = false) {
     const g = svg.selectAll(".hex-ranking").data([null]).join("g").attr("class", "hex-ranking"),
       left = cw * 0.62,
@@ -276,6 +322,10 @@ export function install(ctx) {
         .style("font-size", "12px")
         .style("opacity", (d) => (d.radius > 40 ? 1 : 0))
         .text((d) => ctx.markReadout(d.r).candidate);
+    if(layout.headings){
+      units.selectAll("text").remove();
+      drawCountyNames(svg,layout);
+    }
     if (layout.summary)
       ctx.drawHexRanking(svg, rs, width, 24, height - 30, true);
   }
@@ -310,9 +360,12 @@ export function install(ctx) {
     const stage = svg.select(".alternative-stage");
     let nodes = [];
     const top = ctx.chartToolsBottom() + 30,
-      bot = ch - (ctx.dualMode ? 95 : 55),
+      bot = ch - (ctx.dualMode ? 95 : 12),
       layout = ctx.layoutHexUnits(rs, cw, ch, top, bot);
     nodes = layout.nodes;
+    drawCountyNames(svg,layout);
+    const geo = ctx.$("#hex-layout option[value=geo]");
+    if (geo) geo.textContent = layout.summary || (!ctx.isLeg() && rs.every(r=>r.town==="000")) ? "相對地理位置" : "依縣市排列";
     if (layout.summary) ctx.drawHexRanking(svg, rs, cw, top, bot);
     else svg.selectAll(".hex-ranking").remove();
     const joining = stage.selectAll(".unit").data(nodes, (d) => d.key);
@@ -458,7 +511,7 @@ export function install(ctx) {
           ? 1
           : 0,
       );
-    if (ctx.state.chart === "hex" && ctx.dualMode && cw < 760) {
+    if (ctx.state.chart === "hex" && (nodes.length>55 || ctx.dualMode && cw < 760)) {
       all.select(".unit-value").style("opacity",0);
       all.select(".unit-candidate").style("opacity",0);
       all.select(".unit-name").text(d=>compactUnitName(d.r,ctx.areaName(d.r)))
@@ -466,7 +519,7 @@ export function install(ctx) {
         .style("opacity",ctx.state.labels ? 1 : 0);
       all.each(function(d) {
         const label=this.querySelector(".unit-name");
-        if(!textFitsHex(label.getBBox(),d.radius)) label.style.opacity="0";
+        if(layout.headings || !textFitsHex(label.getBBox(),d.radius)) label.style.opacity="0";
       });
     }
     all.each(function (d) {

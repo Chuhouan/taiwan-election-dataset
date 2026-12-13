@@ -4,7 +4,7 @@ export function installHomeObservation(ctx) {
   const area = document.createElement("section");
   area.className = "home-observation";
   area.setAttribute("aria-label", "全國與地區結果");
-  table.before(area);
+  $(".home-kpis").before(area);
   area.innerHTML = '<header><span id="home-observation-state">全國結果</span><button id="home-observation-reset" hidden type="button">返回全國 ×</button></header>';
   area.append(table, $(".home-detail-actions"), $("#home-detail-towns"));
   const caption = table.querySelector("caption"), body = table.querySelector("tbody");
@@ -19,7 +19,7 @@ export function installHomeObservation(ctx) {
     area.dataset.region = local ? key : "national";
     area.dataset.state = fixed ? "pinned" : local ? "hover" : "national";
     caption.textContent = local ? ctx.areaName(r, true) + "候選人結果" : "全國候選人結果";
-    $("#home-observation-state").textContent = local ? (fixed ? "固定查看" : "游標觀察") + " · 有效票 " + ctx.fmt(r.total) : "全國結果 · 指向地圖讀取地方";
+    $("#home-observation-state").textContent = (local ? ctx.areaName(r,true) : "全國") + "得票率　 ·　有效票 " + ctx.fmt(r.total);
     ctx.national().candidates.forEach((ref, index) => {
       const c = r.candidates.find((c) => c.name === ref.name), share = c.votes / r.total * 100;
       const row = body.rows[index], bar = row.querySelector(".home-candidate-bar");

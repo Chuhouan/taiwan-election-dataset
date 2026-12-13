@@ -144,7 +144,7 @@ export function install(ctx) {
     if (title)
       title.textContent =
         title.textContent.split(" · 密度：")[0] +
-        (ctx.chartOptions.densityMode === "points"
+        (ctx.chartOptions.densityMode !== "hexbin"
           ? ""
           : " · 密度：" +
             (ctx.chartOptions.densityWeight === "votes"
@@ -465,7 +465,7 @@ export function install(ctx) {
     }
     if (ctx.state.chart === "small" && !ctx.isLeg() && ctx.relativeMaps)
       ctx.$("#finding").textContent =
-        "比較各地與該候選人全國平均的差異，三圖共用±25百分點色階。";
+        "比較各地與該候選人全國平均的差異，各圖共用 ±25 百分點色階。";
     if (ctx.state.chart === "small" && !ctx.isLeg() && ctx.smallMaps.difference)
       ctx.$("#finding").textContent =
         ctx.smallMaps.a +
@@ -502,6 +502,30 @@ export function install(ctx) {
       target = ctx.d3.greatest(rs, (r) => ctx.shareOf(r, ctx.state.candidate));
     else if (["map", "hex", "scatter"].includes(ctx.state.chart))
       target = ctx.d3.least(rs, (r) => ctx.marginOf(r));
+    const {metric,chart,candidate,otherCandidate} = ctx.state;
+    if (["map","hex"].includes(chart) && !["winner","margin","competitive","swing"].includes(metric)) {
+      const rows = rs.filter(r => Number.isFinite(ctx.listMetric(r)));
+      const best = ctx.d3.greatest(rows, ctx.listMetric);
+      if (best) {
+        const v=ctx.listMetric(best), amount=ctx.fmt(v);
+        const label = {
+          runner:"第二名 "+(best.candidates[1]?.name || "")+" 得票率 "+ctx.pct(v),
+          share:candidate+" 得票率最高，達 "+ctx.pct(v),
+          turnout:"投票率最高，達 "+ctx.pct(v),
+          validVotes:"有效票最多，共 "+amount+" 票",
+          leadVotes:"前兩名票差最大，相差 "+amount+" 票",
+          difference:candidate+" − "+otherCandidate+" 為 "+ctx.sign(v)+" 個百分點（範圍內最高）",
+          advantage:candidate+" 得票率相對全國 "+ctx.sign(v)+" 個百分點（範圍內最高）",
+          bivariate:candidate+" 得票率 "+ctx.pct(v)+"，當地投票率 "+ctx.pct(ctx.turnoutOf(best)),
+          enp:"有效候選人數最高，為 "+v.toFixed(2),
+          concentration:"得票集中度最高，HHI "+v.toFixed(2),
+        }[metric];
+        if(label) {
+          target=best;
+          ctx.$("#finding").textContent=ctx.areaName(best,true)+"　"+label;
+        }
+      }
+    }
     if (target) {
       const container = ctx.$("#finding"),
         name = ctx.areaName(target, true),

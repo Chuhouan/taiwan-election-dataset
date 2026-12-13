@@ -156,7 +156,7 @@ export function install(ctx) {
     .$("#contribution-dialog .dialog-header")
     .insertAdjacentHTML(
       "beforeend",
-      '<button id="export-contribution">匯出貢獻CSV</button>',
+      '<button id="export-contribution">匯出貢獻 CSV</button>',
     );
   ctx.$("#export-contribution").onclick = () =>
     ctx.csvTable(
@@ -261,7 +261,13 @@ export function install(ctx) {
   }
 
   function resetElectionAnalysis() {
+    ctx.previousRange=null;
+    ctx.bivariateHighlightCell="";
     ctx.$("#filter-summary").textContent = "尚未套用條件";
+    ctx.mapEncoding="area";
+    for (const k of ["share","turnout","margin"]) {
+      ctx.filterSpec2[k]="";ctx.$("#filter2-"+k).value="";
+    }
     ctx.selectedMember = "";
     ctx.filterActive = false;
     ctx.conditionBase = [];

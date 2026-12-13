@@ -1,3 +1,9 @@
+// Choose the higher contrast ink against the actual cell colour, including missing cells.
+export function matrixInk({r,g,b}) {
+  const [red,green,blue]=[r,g,b].map(n=>n/255).map(x=>x<=.04045 ? x/12.92 : ((x+.055)/1.055)**2.4);
+  const luminance=.2126*red+.7152*green+.0722*blue;
+  return luminance>.179 ? "#000" : "#fff";
+}
 import { animateMotion } from "../core/motion.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
@@ -297,7 +303,7 @@ export function install(ctx) {
         : "") +
       detail("統計範圍與歷屆趨勢", originalUnits);
     const sequence = ctx.countyHistoryAsset.elections.map((e) => ({ year: e.year, value: ctx.countyHistoryValue(e.units[code], metric) })),
-      spark = ctx.d3.select(readout.querySelector("details")).append("svg").attr("class", "history-sparkline")
+      spark = ctx.d3.select(matrix ? readout : readout.querySelector("details")).append("svg").attr("class", "history-sparkline")
         .attr("width", 190).attr("height", 46).attr("viewBox", "0 0 190 46").attr("role", "img")
         .attr("aria-label", u.name + "歷屆同一指標趨勢；缺資料保留斷點"),
       sx = ctx.d3.scalePoint().domain(sequence.map((r) => r.year)).range([6, 184]),
@@ -306,7 +312,23 @@ export function install(ctx) {
       .attr("fill", "none").attr("stroke", "#385d73").attr("stroke-width", 1.8);
     spark.selectAll("circle").data(sequence.filter((d) => Number.isFinite(d.value))).join("circle")
       .attr("cx", (d) => sx(d.year)).attr("cy", (d) => sy(d.value)).attr("r", (d) => d.year === year ? 4 : 2)
-      .attr("fill", "#385d73").append("title").text((d) => d.year + " · " + ctx.pct(d.value));
+      .attr("fill", d=>d.year===year?"var(--accent)":"var(--ink)").append("title").text((d) =>
+        d.year + " · " + (metric==="margin" ? d.value.toFixed(2)+" 個百分點" : ctx.pct(d.value)));
+    if (matrix) {
+      const i=sequence.findIndex(d=>d.year===year);
+      const prior=sequence[i-1], now=sequence[i];
+      const pair=document.createElement("span");
+      pair.className="matrix-pair";
+      const label = metric==="winner" ? "第一名得票率" : "";
+      const previous = prior && ctx.countyHistoryElection(prior.year).units[code];
+      const lastValue = prior && Number.isFinite(prior.value)
+        ? (metric==="winner" ? previous.candidates[0].name+" " : "")+ctx.countyHistoryFormat(prior.value)
+        : prior ? ctx.countyHistoryStatus(previous,metric) : "";
+      const diff = prior && Number.isFinite(prior.value) && Number.isFinite(now.value) && metric!=="winner"
+        ? "　"+ctx.sign(now.value-prior.value)+" 個百分點" : "";
+      pair.textContent = prior ? "上屆 "+prior.year+"　"+label+lastValue+diff : "首屆資料";
+      readout.querySelector("details").before(pair,spark.node());
+    }
   }
   function countyHistoryPct(v) {
     return v == null ? "—" : ctx.pct(v);
@@ -465,7 +487,7 @@ export function install(ctx) {
       .append("rect")
       .attr("width", x.bandwidth())
       .attr("height", y.bandwidth())
-      .attr("rx", 2)
+      .attr("rx", 1.5)
       .attr("fill", (d) => ctx.countyHistoryColor(d.u))
       .attr("stroke", (d) =>
         d.code === ctx.countyHistory.county && d.year === ctx.countyHistory.b
@@ -480,10 +502,7 @@ export function install(ctx) {
       .attr("text-anchor", "middle")
       .attr("font-size", 14)
       .attr("fill", (d) =>
-        ctx.countyHistoryValue(d.u) != null &&
-        ctx.d3.lab(ctx.countyHistoryColor(d.u)).l < 58
-          ? "#fff"
-          : "#273e4a",
+        ctx.countyHistoryAvailable(d.u) ? matrixInk(ctx.d3.rgb(ctx.countyHistoryColor(d.u))) : "#142f40",
       )
       .text((d) =>
         ctx.countyHistoryValue(d.u) == null
@@ -1323,7 +1342,7 @@ export function install(ctx) {
     for (const id of ["history-dialog", "archive-dialog"])
       if (ctx.$("#" + id)?.open) ctx.$("#" + id).close();
     const dialog = ctx.$("#county-history-dialog");
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) ctx.showHistoryPage ? ctx.showHistoryPage(dialog) : dialog.showModal();
     ctx.countyHistoryEnsureYears();
     ctx.countyHistoryControls();
     const request = ++ctx.countyHistoryRequest,

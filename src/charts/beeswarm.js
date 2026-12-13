@@ -89,35 +89,6 @@ export function install(ctx) {
         .attr("fill", ctx.color(p))
         .text(p);
     });
-    const margins = nodes.map((d) => ctx.marginOf(d.r)).sort(ctx.d3.ascending);
-    for (const [q, label] of [
-      [0.25, "Q1"],
-      [0.5, "中位"],
-      [0.75, "Q3"],
-    ]) {
-      const v = ctx.d3.quantileSorted(margins, q);
-      svg
-        .append("line")
-        .attr("class", "swarm-quantile")
-        .attr("data-q", q)
-        .attr("data-value", v.toFixed(2))
-        .attr("x1", x(v))
-        .attr("x2", x(v))
-        .attr("y1", top - 6)
-        .attr("y2", bottom)
-        .attr("stroke", "#93a6b8")
-        .attr("stroke-width", 1)
-        .attr("stroke-dasharray", "2 3");
-      svg
-        .append("text")
-        .attr("class", "swarm-quantile-label")
-        .attr("x", x(v))
-        .attr("y", top - 10)
-        .attr("text-anchor", "middle")
-        .attr("font-size", 11)
-        .attr("fill", "#687d89")
-        .text(label + " " + v.toFixed(1));
-    }
     const circles = svg
       .selectAll(".swarm-dot")
       .data(nodes)
@@ -134,7 +105,7 @@ export function install(ctx) {
       chosen = nodes.find((d) => d.key === ctx.state.key),
       annotations = [
         ...new Map(
-          [closest, chosen].filter(Boolean).map((d) => [d.key, d]),
+          [closest, ctx.d3.greatest(nodes,d=>ctx.marginOf(d.r)), chosen].filter(Boolean).map((d) => [d.key, d]),
         ).values(),
       ];
     ctx.drawCallouts(
@@ -145,7 +116,7 @@ export function install(ctx) {
           ...d,
           x: x(ctx.marginOf(d.r)),
           label:
-            (d.key === ctx.state.key ? "檢視 · " : "最接近 · ") +
+            (d.key === ctx.state.key ? "檢視 · " : d===closest ? "最接近 · " : "最大差距 · ") +
             ctx.areaName(d.r, true) +
             " " +
             ctx.marginOf(d.r).toFixed(2) +

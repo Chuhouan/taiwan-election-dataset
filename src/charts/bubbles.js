@@ -235,7 +235,13 @@ export function installBubbles(ctx) {
           ctx.d3.forceCollide((d) => d.radius + 4).iterations(3),
         )
         .stop()
-        .tick(120);
+        .tick(120)
+        // Finish with collisions alone: the geographic tethers still push
+        // small towns inside their larger neighbours at the end of settling.
+        .force("x", null)
+        .force("y", null)
+        .velocityDecay(0.5)
+        .tick(36);
     } else {
       const grouped = packVoteGroups(nodes, rect, { partition: mode === "bar" });
       layoutSignature = signature;
@@ -333,7 +339,18 @@ export function installBubbles(ctx) {
       .attr("data-votes", (d) => d.r.total)
       .classed("light-fill", !["winner", "runner"].includes(ctx.state.metric));
     ctx.wireChart(units);
-    units.select(".hit-area").attr("r", (d) => Math.max(12, d.radius));
+    // Share the gap between neighbours without intercepting another disk.
+    units.select(".hit-area").attr("r", d => {
+      if (d.radius>=12) return d.radius;
+      let free=12-d.radius;
+      for (const other of nodes) {
+        if(other.key===d.key)continue;
+        const dx=other.x-d.x,dy=other.y-d.y;
+        if (Math.abs(dx)>24+other.radius || Math.abs(dy)>24+other.radius)continue;
+        free=Math.min(free, (Math.hypot(dx,dy)-d.radius-other.radius)/2);
+      }
+      return d.radius+Math.max(0,free);
+    });
     units
       .select(".unit-halo")
       .attr("r", (d) => Math.max(12, d.radius + 4))
@@ -343,6 +360,21 @@ export function installBubbles(ctx) {
       .attr("r", (d) => d.radius)
       .attr("fill", (d) => ctx.fill(d.r, d.key))
       .attr("fill-opacity", 0.78);
+    const leaders = [];
+    if(ctx.state.labels && !compact && bars) {
+      for (const [,list] of ctx.d3.group(nodes,d=>d.r.candidates[0].party)) {
+        const d=ctx.d3.greatest(list,d=>d.r.total);
+        if(d && d.radius<31 && d.groupX>55 && d.groupX<plotWidth-55) leaders.push(d);
+      }
+    }
+    const captions=svg.selectAll(".bubble-leader").data(leaders,d=>d.key).join("g")
+      .attr("class","bubble-leader").attr("pointer-events","none");
+    captions.selectAll("*").remove();
+    captions.append("path").attr("d",d=>"M"+d.x+","+(d.y-d.radius-1)+" V"+(rect.y+21)+" H"+(d.groupX-7))
+      .attr("stroke","var(--muted)").attr("stroke-opacity",.6).attr("fill","none");
+    captions.append("text").attr("x",d=>d.groupX).attr("y",rect.y-6)
+      .attr("font-size",13).attr("fill","var(--ink)").attr("text-anchor","middle")
+      .text(d=>ctx.areaName(d.r)+" "+ctx.fmt(d.r.total));
     units
       .select(".unit-name")
       .attr("y", -3)
@@ -358,7 +390,7 @@ export function installBubbles(ctx) {
           : ctx.areaName(d.r),
       )
       .style("display", (d) =>
-        ctx.state.labels && d.radius >= 25 ? null : "none",
+        ctx.state.labels && !leaders.includes(d) && d.radius >= 25 ? null : "none",
       );
     units
       .select(".unit-value")

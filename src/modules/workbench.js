@@ -38,7 +38,22 @@ export function install(ctx) {
       if (ctx.state.key && !ctx.state.inspection)
         ctx.state.county = ctx.records[ctx.state.key].county;
     }
-    if (ctx.isLeg() && ctx.state.chart === "ternary") ctx.state.chart = "hex";
+    ctx.bindBallot();
+    if (!ctx.canShow(ctx.state.chart)) {
+      ctx.state.chart = ctx.defaultChart();
+      ctx.toast("此選舉不適用原圖形，已切換為等格圖");
+    }
+    if (!ctx.canUseMetric(ctx.state.metric)) ctx.state.metric="winner";
+    if (!ctx.hasSharedBallot() && !["swarm","scatter"].includes(ctx.state.distribution)) ctx.state.distribution="swarm";
+    const names = ctx.ballotNames();
+    const alternative = names.find(n=>n!==ctx.state.candidate);
+    if (!names.includes(ctx.state.otherCandidate) || ctx.state.otherCandidate===ctx.state.candidate) ctx.state.otherCandidate=alternative||"";
+    if (!names.includes(ctx.statsOther) || ctx.statsOther===ctx.state.candidate) ctx.statsOther=alternative;
+    if (!names.includes(ctx.chartOptions.referenceCandidate)) ctx.chartOptions.referenceCandidate=names[0]||"";
+    if(ctx.state.e==="partylist_2008"){
+      if(ctx.axes.x==="turnout")ctx.axes.x="votes";
+      if(ctx.axes.y==="turnout")ctx.axes.y="margin";
+    }
     if (
       ![
         "winner",
@@ -136,7 +151,7 @@ export function install(ctx) {
     if (ctx.state.chart === "small")
       text = ctx.isLeg()
         ? "僅呈現73席區域立委；不含34席不分區與6席原住民，並非完整國會席次。"
-        : "三位候選人使用相同地理投影與0–65%得票率範圍，可直接比較支持分布。";
+        : "各圖使用相同地理投影與 0–65% 得票率色階，可直接比較支持分布。";
     ctx.$("#finding").textContent = text;
   }
   function renderScopeSummary() {
@@ -530,7 +545,7 @@ export function install(ctx) {
         ctx.fmt(r.eligible) +
         " · 中選會";
       for (const n of ctx.$$("#detail-result .elected"))
-        n.textContent = ctx.isLeg() ? "選區當選" : "全國當選";
+        n.textContent = ctx.hasSharedBallot() ? "全國當選" : "選區當選";
     }
   }
 

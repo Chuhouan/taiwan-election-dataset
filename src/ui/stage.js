@@ -1,9 +1,9 @@
 const views = {
-  map: ["地理分布", "在地圖上看各地的選舉結果", "M2 4l4-2 4 2 4-2v10l-4 2-4-2-4 2ZM6 2v10m4-8v10"],
-  hex: ["等權格網", "用相同大小的格子比較地區", "M5 2h6l3 6-3 6H5L2 8Z"],
-  bubble: ["票數規模", "以圓面積比較各地的有效票數", "M9 10a4 4 0 1 0-8 0 4 4 0 0 0 8 0Zm5-6a2 2 0 1 0-4 0 2 2 0 0 0 4 0Z"],
+  map: ["地圖", "在地圖上看各地的選舉結果", "M2 4l4-2 4 2 4-2v10l-4 2-4-2-4 2ZM6 2v10m4-8v10"],
+  hex: ["等格", "用相同大小的格子比較地區", "M5 2h6l3 6-3 6H5L2 8Z"],
+  bubble: ["票數氣泡", "以圓面積比較各地的有效票數", "M9 10a4 4 0 1 0-8 0 4 4 0 0 0 8 0Zm5-6a2 2 0 1 0-4 0 2 2 0 0 0 4 0Z"],
   ternary: ["三方競爭", "觀察三位候選人的得票組合", "M8 2l6 11H2Zm0 5v3m-2-1 4 2"],
-  small: ["並列比較", "用同一尺度比較候選人或席次", "M2 3h5v10H2Zm7 0h5v10H9Z"],
+  small: ["候選人並列", "用同一尺度比較候選人或席次", "M2 3h5v10H2Zm7 0h5v10H9Z"],
   scatter: ["統計分布", "比較地區差距、分布和變數關係", "M2 2v12h12M5 10h.1m2-5h.1m3 3h.1m3-5h.1"],
 };
 
@@ -181,10 +181,10 @@ function installInspector(ctx) {
     lead.hidden = !ctx.valid(r) || (ctx.isLeg() && ctx.state.chart === "small");
     if (!lead.hidden) {
       const winner = r.candidates[0];
-      $("#inspector-winner").textContent = winner.name;
-      $("#inspector-share").textContent = ctx.pct(100 * winner.votes / r.total);
+      $("#inspector-winner").textContent = r.candidates[1] ? winner.name+"領先"+r.candidates[1].name : winner.name;
+      $("#inspector-share").textContent = ctx.fmt(winner.votes-(r.candidates[1]?.votes||0))+" 票";
       $("#inspector-gap").textContent = r.candidates.length > 1
-        ? "領先 " + ctx.marginOf(r).toFixed(2) + " pp"
+        ? "前兩名相差 " + ctx.marginOf(r).toFixed(2) + " 個百分點"
         : "";
       lead.style.setProperty("--winner-color", ctx.color(winner.party));
     }

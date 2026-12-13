@@ -10,7 +10,8 @@ test("the county homepage has a lightweight data path and hands its selection to
   page.on("request", (request) => requests.push(new URL(request.url()).pathname));
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "賴清德當選總統" })).toBeVisible();
-  await expect(page.locator(".home-deck")).toContainText("40.05%");
+  await expect(page.locator(".home-deck")).toContainText("6.56");
+  await expect(page.locator(".home-results")).toContainText("40.05%");
   await expect(page.locator("#map .county-geometries .geo[d]")).toHaveCount(22);
   expect(requests).not.toContain("/data.json");
   expect(requests).not.toContain("/towns-lod0.json");
@@ -85,7 +86,7 @@ test("query links keep filters and open the corresponding charts and historical 
   await expect(page.locator("#national-scores")).toContainText("40.05");
   await page.goBack();
   await expect(page.locator("#scope-summary")).toContainText("24／368");
-  await page.locator('[data-product-mode="chart"]').click();
+  await page.locator('button[data-chart="ternary"]').click();
   await expect(page.locator("#view-title")).toHaveText("三方競爭");
   await expect(page.locator("#scope-summary")).toContainText("24／368");
   await expect(page.locator("#metric-formula")).toContainText("100%");
@@ -205,15 +206,16 @@ test("inspection and explicit scope actions keep the map camera and independent 
   await expect(page.locator("#chart-question")).toBeVisible();
   const camera = await page.locator("#map .map-world").getAttribute("transform").catch(() => null);
   await page.locator('#map .county-geometries .geo[data-key="63000/000"]').dispatchEvent("click");
-  await expect(page.locator("#inspection-status")).toContainText("正在查看臺北市");
+  await expect(page.locator("#scope-summary .scope-pin")).toContainText("正在查看：臺北市");
+  await expect(page.locator("#inspection-status")).toContainText("範圍不變");
   await expect(page.locator("#scope-summary")).toContainText("22／22");
   await expect(page.locator("#inspection-baseline")).toContainText("較全國");
   if (camera) expect(await page.locator("#map .map-world").getAttribute("transform")).toBe(camera);
   await page.locator("#inspection-use-scope").click();
-  await expect(page.locator("#scope-summary")).toContainText("1／1");
+  await expect(page.locator("#scope-summary")).toContainText("1／22");
   await expect(page.locator("#scope-summary .scope-group-a")).toContainText("1");
   await page.locator("#scope-summary .scope-pin").click();
-  await expect(page.locator("#scope-summary")).toContainText("1／1");
+  await expect(page.locator("#scope-summary")).toContainText("1／22");
   await expect(page.locator("#scope-summary .scope-group-b")).toContainText("1");
   await page.locator("#scope-summary .scope-statistics").click();
   await expect(page.locator("#scope-summary")).toContainText("22／22");
@@ -247,7 +249,8 @@ test("chart families preserve the selected level and expose parallel views", asy
   await expect(page.locator(".workspace-actions #dual-view")).toBeVisible();
   await page.locator('[data-chart="hex"]').click();
   await expect(page.locator(".unit")).toHaveCount(368);
-  await expect(page.locator("#chart-guide-encoding")).toContainText("每格代表一個鄉鎮市區");
+  await expect(page.locator("#chart-question")).toContainText("每格一個鄉鎮市區");
+  await expect(page.locator("#chart-guide-encoding")).toContainText("依縣市分組");
   await page.locator('[data-chart="bubble"]').click();
   await expect(page.locator(".bubble-unit")).toHaveCount(368);
   await page.locator('[data-chart="scatter"]').click();

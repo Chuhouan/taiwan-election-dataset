@@ -57,7 +57,7 @@ export function installWorkspace(ctx) {
   ctx.presentPaneLayout = () => {
     const dual = ctx.dualMode;
     if (!dual && ctx.state.chart === "map") {
-      if (metrics.parentElement !== toolbar) toolbar.firstElementChild.after(metrics);
+      if (metrics.parentElement !== toolbar) toolbar.prepend(metrics);
     } else if (metrics.previousSibling !== metricsHome) metricsHome.after(metrics);
     chartControls.forEach((node, i) => {
       if (dual) {

@@ -83,7 +83,7 @@ export function install(ctx) {
     );
     const pr = ctx.d3.geoMercator().fitExtent(
       [
-        [ctx.w * 0.22, paneTop],
+        [ctx.w * (ctx.goToProductMode && singleMap ? 0.11 : 0.22), paneTop],
         [ctx.w * 0.87, ctx.h - 18],
       ],
       fc(main),
@@ -92,8 +92,8 @@ export function install(ctx) {
     for (const f of main) paths[f.properties.COUNTYCODE] = ctx.d3.geoPath(pr);
     // Insets are separately projected, then participate in the same zoomable scene.
     // Frame size follows geographic complexity (island count × extent), not equal boxes.
-    const ix = 24,
-      iyBase = ctx.dualMode ? paneTop + 15 : singleMap ? 40 : 180,
+    const ix = ctx.dualMode ? 18 : Math.min(54,ctx.w*.04),
+      iyBase = ctx.dualMode ? paneTop + 15 : singleMap ? 24 : 180,
       iwBase = Math.min(190, ctx.w * 0.22),
       availH = ctx.dualMode ? Math.max(210,ctx.h-iyBase-64)
         : Math.max(246, ctx.h - (singleMap ? 90 : 210));
@@ -125,7 +125,7 @@ export function install(ctx) {
         ),
         iw = Math.max(
           120,
-          Math.min(230, iwBase * Math.max(0.85, Math.min(1.35, m.aspect / 1.1))),
+          Math.min(180, ctx.w * .17, iwBase * Math.max(0.85, Math.min(1.35, m.aspect / 1.1))),
         );
       insetBox[m.id] = { x: ix, y: iyCursor, w: iw, h: ih };
       iyCursor += ih + 10;
@@ -193,7 +193,7 @@ export function install(ctx) {
         .attr("class", "inset-title")
         .attr("x", ix + 4)
         .attr("y", y + 17)
-        .text(f.properties.COUNTYNAME + " · 分幅");
+        .text(f.properties.COUNTYNAME);
       group
         .append("text")
         .attr("class", "inset-summary")
@@ -454,6 +454,7 @@ export function install(ctx) {
       .on("zoom", (ev) => {
         ctx.transform = ev.transform;
         ctx.world.attr("transform", ctx.transform);
+        host.classList.toggle("map-transformed",Math.abs(ctx.transform.k-1)>.001 || Math.abs(ctx.transform.x)+Math.abs(ctx.transform.y)>1);
         ctx.$("#zoom-value").textContent = ctx.transform.k.toFixed(1) + "×";
         if (!building) ctx.updateLabels();
         ctx.world.selectAll(".vote-symbol").attr("r", (d) => ctx.voteSymbolRadius(d.r.total) / ctx.transform.k);
@@ -471,8 +472,7 @@ export function install(ctx) {
         .translate((previous.x * ctx.w) / oldW, (previous.y * ctx.h) / oldH)
         .scale(previous.k);
       ctx.zoomTo(t, false);
-    } else if (ctx.state.key && !ctx.state.inspection)
-      ctx.zoomToRegion(ctx.state.key, false);
+    }
     building = false;
     ctx.updateLabels(true);
   }
@@ -485,16 +485,24 @@ export function install(ctx) {
     ctx.world.selectAll(".inset-summary").text(function () {
       const r = ctx.records[this.dataset.county + "/000"],
         c = r?.candidates[0];
+      if(ctx.valid(r) && !ctx.isLeg()){
+        if(ctx.mapEncoding==="symbols")return ctx.fmt(r.total)+" 票";
+        if(ctx.state.metric==="runner")return r.candidates[1] ? r.candidates[1].name+" "+ctx.pct(ctx.listMetric(r)) : "無資料";
+        if(ctx.state.metric==="bivariate")return ctx.pct(ctx.shareOf(r,ctx.state.candidate))+" × "+ctx.pct(ctx.turnoutOf(r));
+        if(ctx.state.metric!=="winner"){
+          const v=ctx.listMetric(r);
+          if(!Number.isFinite(v))return "無資料";
+          const unit=["leadVotes","validVotes"].includes(ctx.state.metric)?" 票":["difference","margin","advantage","competitive"].includes(ctx.state.metric)?" 個百分點":ctx.EXTRA_METRICS[ctx.state.metric]?.unit??"%";
+          return (unit===" 票"?ctx.fmt(v):v.toFixed(2))+unit;
+        }
+      }
       return !c
-        ? "比例不同"
+        ? "無資料"
         : this.parentNode.querySelector("rect").getAttribute("width") < 130
           ? c.name + " " + Math.round((c.votes / r.total) * 100) + "%"
           : c.name +
             " " +
-            ctx.pct((c.votes / r.total) * 100) +
-            " · 差" +
-            ctx.marginOf(r).toFixed(1) +
-            "pp";
+            ctx.pct((c.votes / r.total) * 100);
     });
     ctx.world
       .select(".town-geometries")
@@ -533,7 +541,8 @@ export function install(ctx) {
     ctx.world.selectAll(".vote-symbol-layer").remove();
     if (ctx.mapEncoding === "symbols" && !ctx.isLeg()) {
       const features = ctx.state.level === "county" ? ctx.counties : ctx.towns,
-        rows = features.map((f) => ({ f, key: ctx.geoKey(f), r: ctx.records[ctx.geoKey(f)] })).filter((d) => ctx.valid(d.r)),
+        included = new Set(ctx.scoped().map(ctx.keyOf)),
+        rows = features.map((f) => ({ f, key: ctx.geoKey(f), r: ctx.records[ctx.geoKey(f)] })).filter((d) => included.has(d.key)),
         max = ctx.d3.max(rows, (d) => d.r.total) || 1;
       ctx.voteSymbolRadius = ctx.d3.scaleSqrt().domain([0, max]).range([0, 32]);
       ctx.world.append("g").attr("class", "vote-symbol-layer").selectAll("circle").data(rows.sort((a, b) => b.r.total - a.r.total)).join("circle")

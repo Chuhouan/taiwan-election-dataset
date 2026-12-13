@@ -29,7 +29,7 @@ export function installWorkspaceDock(ctx) {
   tableSlot.append(table);
   // The field elements stay live, so the existing listeners and URL codecs still own their state.
   const viewGroups = [
-    ["map hex bubble", "地圖指標與編碼", ".metric-selector", ".map-encoding-switch", "#candidate-filter"],
+    ["map hex bubble", "地圖指標與編碼", ".map-encoding-switch"],
     ["hex", "格網顯示", "#hex-labels-label"],
     ["ternary", "點與密度", "#ternary-color-label", "#ternary-size-label", "#county-context-control", "#ternary-settings-open"],
     ["scatter", "圖點與坐標", "#axis-size", "#axis-color", "#scatter-settings-open", "#swarm-neutral-label"],

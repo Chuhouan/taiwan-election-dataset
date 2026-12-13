@@ -87,6 +87,7 @@ export function install(ctx) {
       '<span id="metric-other-label" hidden>− <select id="metric-other" aria-label="比較候選人B"><option>侯友宜</option><option>賴清德</option><option>柯文哲</option></select></span>',
     );
   ctx.$("#metric-other").onchange = (ev) => {
+    if(ev.target.value===ctx.state.candidate)ctx.state.candidate=ctx.state.otherCandidate;
     ctx.state.otherCandidate = ev.target.value;
     ctx.updateUI();
   };
@@ -109,7 +110,7 @@ export function install(ctx) {
     if (ev.target.closest("button")) ctx.researchMenu.open = false;
   });
   ctx.$("#metric-mode").onchange = (ev) => {
-    ctx.state.metric = ev.target.value;
+    ctx.mapEncoding="area"; ctx.state.metric = ev.target.value;
     ctx.state.sort = "metric";
     ctx.updateUI();
   };
@@ -169,13 +170,21 @@ export function install(ctx) {
       option.disabled = ctx.$(
         'button[data-metric="' + option.value + '"]',
       ).disabled;
-    ctx.$("#contribution-open").disabled = ctx.isLeg();
-    ctx.$("#spatial-open").disabled = ctx.isLeg();
-    ctx.$("#scale-open").disabled = ctx.isLeg();
+    for(const option of ctx.$("#pane-chart-type").options)option.disabled=!ctx.canShow(option.value);
+    for(const button of ctx.$$("[data-map-mode]")) {
+      const metric={support:"share",difference:"difference",bivariate:"bivariate",scale:"validVotes",territory:"winner"}[button.dataset.mapMode];
+      button.disabled=!ctx.canUseMetric(metric);
+      if(button.classList.contains("active") && ctx.state.metric!==metric && !["advantage","swing"].includes(ctx.state.metric)) {
+        button.classList.remove("active");button.setAttribute("aria-pressed","false");
+      }
+    }
+    ctx.$("#contribution-open").disabled = ctx.state.e !== "president";
+    ctx.$("#spatial-open").disabled = ctx.state.e !== "president";
+    ctx.$("#scale-open").disabled = ctx.state.e !== "president";
     ctx.$("#vote-seat-open").disabled = !ctx.isLeg();
-    ctx.$("#groups-open").disabled = ctx.isLeg();
+    ctx.$("#groups-open").disabled = !ctx.canFilter();
     ctx.$("#village-open").hidden =
-      !ctx.state.key || (ctx.isLeg() && ctx.rec()?.town !== "000");
+      ctx.CFG[ctx.state.e].history || !ctx.state.key || (ctx.isLeg() && ctx.rec()?.town !== "000");
     ctx.$("#contribution-open").title = ctx.isLeg()
       ? "票源分析目前適用總統選舉"
       : "分析候選人的票源、淨領先與地區優勢";

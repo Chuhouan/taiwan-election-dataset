@@ -10,7 +10,7 @@ export function installHomeMiniatures(ctx, highlights, exploreURL) {
       .querySelector("strong")
       .insertAdjacentHTML(
         "afterend",
-        '<svg class="home-mini-chart" viewBox="0 0 240 82" role="img" aria-label="' +
+        '<svg class="home-mini-chart" viewBox="0 0 260 142" role="img" aria-label="' +
           esc(label) +
           '">' +
           content +
@@ -20,20 +20,21 @@ export function installHomeMiniatures(ctx, highlights, exploreURL) {
   }
   const close = highlights.closest?.[0]?.[1];
   if (close) {
-    const cs = close.candidates.slice(0, 2),
-      ends = cs.map((c) => (c.votes / close.total) * 200),
-      gap = ((cs[0].votes - cs[1].votes) / close.total) * 100;
-    mini(
-      "closest",
-      ctx.areaName(close, true) + "前兩名得票率",
-      cs
-        .map(
-          (c, i) =>
-            `<rect x="0" y="${i * 27 + 3}" width="${ends[i]}" height="9" rx="2" fill="${ctx.color(c.party)}"/><text x="130" y="${i * 27 + 12}">${esc(c.name)} ${ctx.pct((c.votes / close.total) * 100)}</text>`,
-        )
-        .join("") +
-        `<g class="mini-detail mini-gap"><path d="M${ends[0]},8V51H${ends[1]}V35" stroke="var(--accent)" fill="none"/><text x="0" y="77">兩人相差 ${gap.toFixed(2)} 個百分點</text></g>`,
-    );
+    const cs = close.candidates.slice(0, 2);
+    const gap = ((cs[0].votes - cs[1].votes) / close.total) * 100;
+    const x = share => share * 254;
+    mini("closest", ctx.areaName(close, true) + "前兩名得票率",
+      cs.map((c,i) => {
+        const y = 28 + i * 51, rate = c.votes / close.total;
+        return `<g transform="translate(3 ${y})">
+          <text class="mini-label" y="-5">${esc(c.name)}</text>
+          <text class="mini-number" x="254" y="-5" text-anchor="end">${ctx.pct(rate * 100)}</text>
+          <rect y="5" width="254" height="10" fill="var(--line-soft)"/>
+          <rect class="mini-ink-bar" y="5" width="${x(rate)}" height="10" fill="${ctx.color(c.party)}"/>
+          <path d="M63.5 5v10M127 5v10M190.5 5v10" stroke="var(--paper)" stroke-width="1.5"/>
+        </g>`;
+      }).join("") +
+      `<g class="mini-detail mini-gap"><path d="M3 117H32" stroke="var(--accent)"/><text x="42" y="122">只差 ${gap.toFixed(2)} 個百分點</text></g>`);
   }
   const balanced = highlights.questions?.balanced;
   if (balanced?.candidates) {
@@ -43,20 +44,26 @@ export function installHomeMiniatures(ctx, highlights, exploreURL) {
           balanced.candidates.find((row) => row.name === c.name),
         ),
       [a, b, c] = candidates.map((c) => c.share / 100);
-    const x = 42 * a + 10 * b + 74 * c,
-      y = 18 * a + 61 * b + 61 * c;
-    mini(
-      "distribution",
-      balanced.name + "三位候選人得票組合",
-      `<path d="M42 18L10 61H74Z" fill="none" stroke="var(--line)"/><circle class="mini-balanced" cx="${x}" cy="${y}" r="4" fill="var(--accent)"/><circle class="mini-detail" cx="${x}" cy="${y}" r="8" fill="none" stroke="var(--accent)"/>` +
-        candidates
-          .map(
-            (candidate, i) =>
-              `<text x="102" y="${12 + i * 20}" fill="${ctx.color(candidate.party)}">${esc(candidate.name)} ${ctx.pct(candidate.share)}</text>`,
-          )
-          .join("") +
-        `<text class="mini-vertex" x="42" y="10" text-anchor="middle">${ctx.esc(candidates[0].name)}</text><text class="mini-vertex" x="0" y="79">${ctx.esc(candidates[1].name)}</text><text class="mini-vertex" x="66" y="79">${ctx.esc(candidates[2].name)}</text>`,
-    );
+    const x = 130*a + 69*b + 191*c, y = 19*a + 124*(b+c);
+    const point = (i,j,k) => [130*i + 69*j + 191*k,19*i + 124*(j+k)].join(" ");
+    const mesh = [0.25,.5,.75].map(t => {
+      const q=1-t;
+      return "M"+point(t,q,0)+"L"+point(t,0,q)+"M"+point(q,t,0)+"L"+point(0,t,q)+"M"+point(q,0,t)+"L"+point(0,q,t);
+    }).join("");
+    mini("distribution", balanced.name + "三位候選人得票組合",
+      `<path d="M130 19L69 124H191Z" fill="var(--surface-canvas)" stroke="var(--line)"/>
+       ${["M130 19L99.5 71.5L130 89L160.5 71.5Z","M69 124L99.5 71.5L130 89V124Z","M191 124L160.5 71.5L130 89V124Z"].map((d,i)=>`<path d="${d}" fill="${ctx.color(candidates[i].party)}" fill-opacity=".16"/>`).join("")}
+       <path d="${mesh}" stroke="var(--ink)" opacity=".2" stroke-width=".8" fill="none"/>
+       <circle cx="${x}" cy="${y}" r="14" fill="var(--paper)" opacity=".7"/>
+       <circle class="mini-balanced" cx="${x}" cy="${y}" r="4" fill="var(--accent)"/>
+       <circle class="mini-detail" cx="${x}" cy="${y}" r="10" fill="none" stroke="var(--accent)"/>` +
+      candidates.map((c,i) => {
+        const tx=[152,1,259][i], ty=[14,90,90][i];
+        return `<g text-anchor="${i===2?"end":"start"}">
+          <text x="${tx}" y="${ty}" class="mini-label" style="fill:${ctx.color(c.party)}">${esc(c.name)}</text>
+          <text x="${tx}" y="${ty+21}" class="mini-number">${ctx.pct(c.share)}</text>
+        </g>`;
+      }).join(""));
   }
   const largest = Object.values(ctx.records)
     .filter((r) => r.county !== "00000" && r.town === "000")
@@ -65,14 +72,12 @@ export function installHomeMiniatures(ctx, highlights, exploreURL) {
   const votes = mini(
     "votes",
     "有效票最多的五個縣市；圓面積與有效票成正比",
-    largest
-      .map(
-        (r, i) =>
-          `<circle class="mini-vote-dot" data-mini-region="${ctx.keyOf(r)}" cx="${22 + i * 47}" cy="25" r="${20 * Math.sqrt(r.total / largest[0].total)}" fill="${ctx.color(r.candidates[0].party)}" fill-opacity=".7"><title>${esc(ctx.areaName(r, true))} · ${ctx.fmt(r.total)} 有效票</title></circle><text x="${22 + i * 47}" y="59" text-anchor="middle">${esc(ctx.areaName(r).slice(0, 2))}</text>`,
-      )
-      .join("") +
-      '<text class="mini-vote-reading" x="0" y="80">圓面積＝有效票 · 前五縣市</text>',
-  );
+    `<path d="M3 77H257" stroke="var(--line)" stroke-width="1.25"/>`+
+    largest.map((r,i)=>{
+      const radius = 25 * Math.sqrt(r.total / largest[0].total), cx=27+i*52;
+      return `<circle class="mini-vote-dot" data-mini-region="${ctx.keyOf(r)}" cx="${cx}" cy="${77-radius}" r="${radius}" fill="${ctx.color(r.candidates[0].party)}" fill-opacity=".76"><title>${esc(ctx.areaName(r, true))} · ${ctx.fmt(r.total)} 有效票</title></circle>
+        <text class="mini-label" x="${cx}" y="98" text-anchor="middle">${esc(ctx.areaName(r).slice(0,2))}</text>`;
+    }).join("") + '<text class="mini-vote-reading" x="130" y="130" text-anchor="middle">圓面積＝有效票 · 前五縣市</text>');
   votes.href = exploreURL("chart", {
     chart: "bubble",
     l: "county",
@@ -96,18 +101,14 @@ export function installHomeMiniatures(ctx, highlights, exploreURL) {
   }
   const change = highlights.questions?.largestChange;
   if (change) {
-    const link = mini(
-      "history",
-      change.name + "民進黨得票率：2020與2024原值",
-      `<path class="mini-change-line" d="M20 ${55 - change.before * 0.5}L215 ${55 - change.after * 0.5}" fill="none" stroke="var(--accent)" stroke-width="2"/>` +
-        [change.before, change.after]
-          .map(
-            (value, i) =>
-              `<circle cx="${20 + i * 195}" cy="${55 - value * 0.5}" r="4" fill="var(--accent)"/><text x="${i ? 235 : 0}" y="11" text-anchor="${i ? "end" : "start"}">${2020 + i * 4} · ${ctx.pct(value)}</text>`,
-          )
-          .join("") +
-        `<text class="mini-change-delta" x="120" y="77" text-anchor="middle">2024 − 2020：${ctx.sign(change.after - change.before)} 個百分點</text>`,
-    );
+    const y = value => 105 - value*.96;
+    const link = mini("history", change.name + "民進黨得票率：2020與2024原值",
+      `<defs><linearGradient id="mini-slope" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".24"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".01"/></linearGradient></defs>
+       <path d="M9 ${y(change.before)}L251 ${y(change.after)}V105H9Z" fill="url(#mini-slope)"/>
+       <path d="M9 105H251M9 81H251M9 57H251" stroke="var(--line)" stroke-dasharray="2 3"/>
+       <path class="mini-change-line" d="M9 ${y(change.before)}L251 ${y(change.after)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`+
+       [change.before,change.after].map((v,i)=>`<circle cx="${9 + i * 242}" cy="${y(v)}" r="5" fill="var(--accent)"/>
+       <g text-anchor="${i?"end":"start"}"><text class="mini-number" x="${i?256:4}" y="${y(v)-14}">${ctx.pct(v)}</text><text class="mini-year" x="${i?256:4}" y="130">${2020+4*i}</text></g>`).join(""));
     link.href = exploreURL("history", {
       "history-region": "swipe",
       "history-a": "2020",

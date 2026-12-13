@@ -64,7 +64,7 @@ export function install(ctx) {
   ctx.color = (p) => (ctx.colorMode === "accessible" ? ctx.ACCESSIBLE_COLORS[p] : ctx.COLORS[p]) || "#9983b4";
   const wholeNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
   ctx.fmt = (n) => wholeNumber.format(Number(n || 0));
-  ctx.pct = (n) => (n == null ? "—" : Number(n).toFixed(2) + "%");
+  ctx.pct = (n) => (!Number.isFinite(n) ? "—" : Number(n).toFixed(2) + "%");
   ctx.sign = (n) => (n > 0 ? "+" : "") + n.toFixed(2);
   ctx.esc = (s) =>
     String(s ?? "").replace(
@@ -174,8 +174,12 @@ export function install(ctx) {
     ctx.zoomTo(ctx.d3.zoomIdentity);
   }
   async function setElection(e) {
+    const request=ctx.electionRequest=(ctx.electionRequest||0)+1;
     if (/_\d{4}$/.test(e) && !ctx.data[e]) {
-      try { await ensureHistory(); } catch (_) { return; }
+      try { await ensureHistory(); } catch (_) {
+        ctx.$("#election").value=ctx.state.e; ctx.toast("歷屆結果未能載入，請重試"); return;
+      }
+      if(request!==ctx.electionRequest)return;
     }
     ctx.resetElectionAnalysis();
     ctx.state.e = e;
@@ -198,7 +202,10 @@ export function install(ctx) {
       !ctx.CFG[e].pres
     )
       ctx.state.metric = "winner";
-    ctx.state.candidate = ctx.CFG[e].pres ? ctx.rec().candidates[0].name : "";
+    ctx.state.candidate = ctx.ballotNames()[0] || "";
+    ctx.state.otherCandidate = ctx.ballotNames()[1] || "";
+    ctx.state.drawer=null;
+    document.body.classList.add("detail-closed");
     ctx.state.level = ctx.CFG[e].level === "county" ? "county" : "town";
     ctx.$("#search").value = "";
     ctx.updateUI();
@@ -381,8 +388,7 @@ export function install(ctx) {
             !["winner", "runner", "margin", "turnout"].includes(
               b.dataset.metric,
             ))) ||
-        (b.dataset.metric === "swing" && !ctx.CFG[ctx.state.e].pres) ||
-        (b.dataset.metric === "share" && !ctx.CFG[ctx.state.e].pres);
+        !ctx.canUseMetric(b.dataset.metric);
     });
     ctx.$$("[data-level]").forEach((b) => {
       b.classList.toggle("active", ctx.state.level === b.dataset.level);
@@ -412,7 +418,7 @@ export function install(ctx) {
           ? ["民進黨", "國民黨"]
           : ctx.data[ctx.state.e]["00000/000"].candidates.map((c) => c.name);
       ctx.$("#candidate-filter-label").textContent =
-        ctx.state.metric === "swing" ? "政黨" : "候選人";
+        ctx.state.metric === "swing" || ctx.state.e.startsWith("partylist_") ? "政黨" : "候選人";
       ctx.$("#candidate-select").innerHTML = opts
         .map((n) => "<option>" + ctx.esc(n) + "</option>")
         .join("");
@@ -455,7 +461,7 @@ export function install(ctx) {
     if (ctx.state.chart !== "map") ctx.drawScatter();
   }
   function national() {
-    if (ctx.CFG[ctx.state.e].pres) return ctx.rec("00000/000");
+    if (ctx.hasSharedBallot()) return ctx.rec("00000/000");
     const rs = Object.values(ctx.records).filter(
       (r) => ctx.valid(r) && r.town === "000",
     );
@@ -475,7 +481,7 @@ export function install(ctx) {
           share: (votes / rs.length) * 100,
         }))
         .sort((a, b) => b.votes - a.votes),
-      turnout: (cast / eligible) * 100,
+      turnout: eligible ? (cast / eligible) * 100 : null,
       total: rs.length,
       cast,
     };
@@ -483,14 +489,16 @@ export function install(ctx) {
   function renderNational() {
     const cfg = ctx.CFG[ctx.state.e],
       r = ctx.national();
+    const shared=ctx.hasSharedBallot(), unit=ctx.isLeg() ? "席" : " 縣市";
     ctx.$("#score-year").textContent = cfg.year;
     ctx.$("#score-title").textContent = "全國 · " + cfg.title;
     ctx.$("#score-date").textContent =
-      cfg.date + " · " + (cfg.pres ? "全國結果" : r.total + " 席");
+      (cfg.date ? cfg.date+" · " : "") + (shared ? "全國結果" : "收錄 "+r.total+unit);
     ctx.$("#national-turnout").textContent = ctx.pct(r.turnout);
-    ctx.$("#national-total").textContent = cfg.pres
+    ctx.$("#national-total").textContent = shared
       ? ctx.fmt(r.total) + " 張有效票"
       : ctx.fmt(r.cast) + " 人投票";
+    ctx.$(".scoreboard").classList.toggle("many-results",r.candidates.length > 4);
     ctx.$("#national-scores").innerHTML = r.candidates
       .map(
         (c) =>
@@ -503,26 +511,29 @@ export function install(ctx) {
           '" data-national="' +
           ctx.esc(c.name) +
           '" ' +
-          (!cfg.pres ? "disabled" : "") +
+          (!shared ? "disabled" : "") +
           ' title="' +
-          (cfg.pres ? "查看" + ctx.esc(c.name) + "各地得票率" : "當選席次") +
+          (shared ? "查看" + ctx.esc(c.name) + "各地得票率" : "當選"+unit) +
           '"><span class="score-top"><span class="score-name"><i></i>' +
           ctx.esc(c.name) +
           "</span><small>" +
-          ctx.esc(cfg.pres ? c.party : "當選") +
+          ctx.esc(shared ? (c.party===c.name?"":c.party) : "當選") +
           '</small></span><span class="score-main"><strong>' +
-          (cfg.pres ? c.share.toFixed(2) : c.votes) +
+          (shared ? c.share.toFixed(2) : c.votes) +
           "<em>" +
-          (cfg.pres ? "%" : "席") +
+          (shared ? "%" : unit) +
           "</em></strong><span>" +
-          (cfg.pres ? ctx.fmt(c.votes) + " 票" : ctx.pct(c.share)) +
+          (shared ? ctx.fmt(c.votes) + " 票" : ctx.pct(c.share)) +
           "</span></span></button>",
       )
       .join("");
     ctx.$$("[data-national]").forEach(
       (b) =>
         (b.onclick = () => {
+          const baseline = b.closest("details");
+          if (baseline) baseline.open = false;
           ctx.state.candidate = b.dataset.national;
+          ctx.mapEncoding = "area";
           ctx.state.metric = "share";
           ctx.state.chart = "map";
           ctx.updateUI();
@@ -575,7 +586,7 @@ export function install(ctx) {
   }
   function renderDetail() {
     if (
-      !ctx.isLeg() &&
+      ctx.hasSharedBallot() &&
       !ctx.state.key &&
       !ctx.state.county &&
       !ctx.state.brushed.length
@@ -585,7 +596,7 @@ export function install(ctx) {
     }
     let r = ctx.state.key
       ? ctx.rec()
-      : ctx.CFG[ctx.state.e].pres
+      : ctx.hasSharedBallot() || (!ctx.isLeg() && ctx.state.county)
         ? ctx.state.county
           ? ctx.records[ctx.state.county + "/000"]
           : ctx.rec()
@@ -630,6 +641,14 @@ export function install(ctx) {
           }))
           .sort((a, b) => b.votes - a.votes),
       };
+      if(!ctx.isLeg()){
+        ctx.$("#detail-scope").textContent="依各縣市當選人所屬政黨";
+        ctx.$("#detail-stats").innerHTML="";
+        ctx.$("#detail-result").innerHTML=r.candidates.map(c=>'<div class="local-wins"><b>'+ctx.esc(c.party)+'</b><strong>'+c.votes+' 縣市</strong></div>').join("");
+        ctx.$("#detail-chart").replaceChildren();
+        ctx.$("#detail-note").textContent="依已收錄縣市統計，候選人在各自選區內比較。";
+        return;
+      }
       ctx.$("#detail-stats").innerHTML =
         '<div class="detail-stat"><small>當選席次</small><strong>' +
         r.total +
@@ -826,53 +845,13 @@ export function install(ctx) {
       ctx.$("#view-description").textContent = "行政區位置 · 非立委選區圖";
     } else {
       const ramp = ctx.d3.range(9);
-      if (ctx.state.metric === "winner")
-        html =
-          '<div class="legend-title">' +
-          name +
-          ' · 得票最多者所屬政黨</div><div class="legend-parties">' +
-          Object.entries(ctx.COLORS)
-            .filter(([p]) => ctx.state.e === "mayor" || p !== "無黨籍")
-            .map(
-              ([p, c]) =>
-                '<span><i style="background:' + c + '"></i>' + p + "</span>",
-            )
-            .join("") +
-          "</div>";
-      if (ctx.state.metric === "winner")
-        html =
-          '<div class="legend-title">' +
-          name +
-          ' · 得票最多者所屬政黨</div><div class="legend-parties">' +
-          ctx
-            .national()
-            .candidates.map(
-              (c) =>
-                '<span><i style="background:' +
-                ctx.color(c.party) +
-                '"></i>' +
-                ctx.esc(c.party) +
-                "</span>",
-            )
-            .join("") +
-          "</div>";
-      if (ctx.state.metric === "runner")
-        html =
-          '<div class="legend-title">' +
-          name +
-          ' · 第二名所屬政黨</div><div class="legend-parties">' +
-          ctx
-            .national()
-            .candidates.map(
-              (c) =>
-                '<span><i style="background:' +
-                ctx.color(c.party) +
-                '"></i>' +
-                ctx.esc(c.party) +
-                "</span>",
-            )
-            .join("") +
-          "</div>";
+      if (["winner","runner"].includes(ctx.state.metric)) {
+        const index=ctx.state.metric==="winner"?0:1;
+        const parties=new Set(ctx.scoped().map(r=>r.candidates[index]?.party).filter(Boolean));
+        if(ctx.CFG[ctx.state.e].pres) ctx.national().candidates.forEach(c=>parties.add(c.party));
+        html='<div class="legend-title">'+name+(index?" · 第二名政黨":" · 第一名政黨")+'</div><div class="legend-parties">'+
+          [...parties].map(p=>'<span><i style="background:'+ctx.color(p)+'"></i>'+ctx.esc(p)+' '+ctx.scoped().filter(r=>r.candidates[index]?.party===p).length+'</span>').join("")+'</div>';
+      }
       if (ctx.state.metric === "margin")
         html =
           '<div class="legend-title">' + name + ' · 前兩名差距 · 百分點</div>' +
@@ -1373,7 +1352,10 @@ export function install(ctx) {
   );
   ctx.$("#candidate-select").onchange = (ev) => {
     if (ctx.state.metric === "swing") ctx.state.swingParty = ev.target.value;
-    else ctx.state.candidate = ev.target.value;
+    else {
+      if (ev.target.value===ctx.state.otherCandidate) ctx.state.otherCandidate=ctx.state.candidate;
+      ctx.state.candidate = ev.target.value;
+    }
     ctx.updateUI();
   };
   ctx.$("#labels-toggle").onclick = () => {

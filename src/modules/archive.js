@@ -521,7 +521,7 @@ export function install(ctx) {
     if (ctx.$("#county-history-dialog").open)
       ctx.$("#county-history-dialog").close();
     const dialog = ctx.$("#archive-dialog");
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) ctx.showHistoryPage ? ctx.showHistoryPage(dialog) : dialog.showModal();
     if (!ctx.archiveCatalog) {
       try {
         const r = await fetch("archive-catalog.json");

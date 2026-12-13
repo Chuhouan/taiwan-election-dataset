@@ -4,6 +4,7 @@ import { installExperienceWorkflow } from "./experience-workflow.js";
 import { describeScope } from "../data/scope.js";
 import "../styles/desktop-experience.css";
 import "../styles/experience.css";
+import "../styles/atlas-workspace.css";
 
 const questions = {
   map: "各地的支持版圖有何不同？", hex: "每個地區等權，版圖會如何改變？",
@@ -56,7 +57,7 @@ export function installDesktopExperience(ctx) {
   more.lastElementChild.append($("#brush-toggle"));
   more.addEventListener("click", event => { if (event.target.closest("button")) more.open = false; });
   document.addEventListener("pointerdown", event => { if (!more.contains(event.target)) more.open = false; });
-  $("#dual-view").textContent = "並排查看";
+  $("#dual-view").textContent = "雙視圖";
   $("#dual-view").title = "在同一分析範圍並排查看地圖與圖表";
   $(".detail-heading").insertAdjacentHTML("afterend", '<p id="inspection-status" hidden></p>');
   $("#detail-result").insertAdjacentHTML("afterend", `
@@ -65,27 +66,35 @@ export function installDesktopExperience(ctx) {
         <button id="inspection-use-scope">設為分析範圍</button>
         <button id="inspection-history">查看歷史可比資料</button></div>
       <small id="inspection-history-note"></small>
+      <details id="inspection-study"><summary>延伸分析</summary>
+        <button data-study="scale-open">比較縣市、鄉鎮與村里</button>
+        <button data-study="spatial-open">與相鄰鄉鎮比較</button>
+        <button data-study="contribution-open">目前範圍的票源貢獻</button>
+      </details>
     </div>`);
+  for (const action of ctx.$$("[data-study]")) {
+    action.onclick = () => $("#"+action.dataset.study).click();
+  }
   $("#inspection-compare").onclick = () => {
     if (!ctx.state.pins.includes(ctx.state.key)) ctx.togglePin();
     ctx.openDrawer("compare");
   };
+  const countyGroups = () => [...ctx.groupSelection.a, ...ctx.groupSelection.b]
+    .some(key => ctx.records[key]?.town === "000");
   $("#inspection-use-scope").onclick = () => {
     const r = ctx.records[ctx.state.key];
     if (!ctx.valid(r)) return;
-    ctx.state.county = r.county;
-    if (!ctx.isLeg() && r.town === "000" && ctx.state.level === "town") {
-      ctx.state.brushed = [];
-    } else {
-      if (!ctx.isLeg()) ctx.state.level = r.town === "000" ? "county" : "town";
-      ctx.state.brushed = [ctx.keyOf(r)];
-    }
+    const county = !ctx.isLeg() && r.town === "000";
+    if (county && !countyGroups()) return ctx.useCountyScope(r.county);
+    // Keep both A/B groups at their original geographic level.
+    ctx.saveRange();
+    ctx.state.county = county ? "" : r.county;
+    if (!ctx.isLeg()) ctx.state.level = county ? "county" : "town";
+    ctx.state.brushed = [ctx.keyOf(r)];
     if (ctx.hasConditions()) {
-      if (r.town !== "000") {
-        ctx.conditionBase = [ctx.keyOf(r)];
-        ctx.filterSpec.mode = "intersection";
-        $("#filter-mode").value = "intersection";
-      }
+      ctx.conditionBase = [ctx.keyOf(r)];
+      ctx.filterSpec.mode = "intersection";
+      $("#filter-mode").value = "intersection";
       ctx.applyConditions(false);
     }
     ctx.lastDetail = "";
@@ -143,27 +152,61 @@ export function installDesktopExperience(ctx) {
   for (const input of $("#conditions").querySelectorAll("input,select"))
     input.addEventListener("input", preview);
 
+  const notes = document.createElement("aside");
+  notes.id="map-notes";
+  $("#map-host").append(notes);
+  function presentNotes() {
+    const {chart,metric}=ctx.state;
+    notes.hidden = chart!=="map" || ctx.dualMode || ctx.isLeg() || !["winner","margin","turnout","share","validVotes","runner"].includes(metric);
+    if(notes.hidden)return;
+    const close = metric==="winner" || metric==="margin";
+    const value = close ? ctx.marginOf : ctx.listMetric;
+    const rows = ctx.scoped().filter(d=>Number.isFinite(value(d)) && (!close || d.candidates.length>1))
+      .sort((a,b)=>(value(a)-value(b))*(close?1:-1)).slice(0,5);
+    if (!rows.length) { notes.hidden=true;return; }
+    const max = Math.max(...rows.map(value)) || 1;
+    const heading = close ? "競爭最接近" : {share:ctx.state.candidate+"得票率最高",turnout:"投票率最高",validVotes:"有效票最多",runner:"第二名得票率最高"}[metric];
+    notes.innerHTML="<h3>"+ctx.esc(heading)+"</h3><p>"+(close?"前兩名差距 · 百分點":metric==="validVotes"?"有效票 · 票":"比率 · %")+"</p>";
+    for(const row of rows) {
+      const b=document.createElement("button");
+      b.dataset.regionKey=ctx.keyOf(row);
+      b.title=ctx.areaName(row,true);
+      b.innerHTML="<span>"+ctx.esc(ctx.areaName(row))+"</span><i></i><b>"+(metric==="validVotes"?ctx.fmt(value(row)):value(row).toFixed(2))+"</b>";
+      b.style.setProperty("--v",100*value(row)/max+"%");
+      b.style.setProperty("--party",ctx.color(ctx.listCandidate(row)?.party || row.candidates[0].party));
+      b.onclick=()=>ctx.selectRegion(ctx.keyOf(row));
+      notes.append(b);
+    }
+    const open=document.createElement("button");
+    open.textContent="查看完整排名　↗";
+    open.onclick=()=>{ctx.state.sort=close?"margin":"metric"; $("#sort").value=ctx.state.sort; if(!document.body.classList.contains("list-open"))$("#list-toggle").click();ctx.renderList();};
+    notes.append(open);
+  }
   function presentInspector(scope) {
     const r = ctx.records[ctx.state.key], valid = ctx.valid(r) && !ctx.selectedMember;
     $("#inspection-context").hidden = !valid;
     $("#inspection-status").hidden = !valid;
     if (!valid) return;
-    $("#inspection-status").textContent = "正在查看" + ctx.areaName(r, true) + "；" +
-      scope.area + "分析範圍維持 " + scope.count + " 個" + scope.unit;
-    const national = ctx.isLeg() ? null : ctx.records["00000/000"];
+    $("#inspection-status").textContent = "固定查看　／　" + scope.area + " " + scope.count + " 個" + scope.unit + "範圍不變";
+    const national = ctx.hasSharedBallot() ? ctx.records["00000/000"] : null;
     const delta = national && ctx.turnoutOf(r) !== null && ctx.turnoutOf(national) !== null
       ? ctx.turnoutOf(r) - ctx.turnoutOf(national) : null;
     $("#inspection-baseline").textContent = delta === null ? "候選人票數以本選區有效票為分母" :
       "本地投票率 " + ctx.pct(ctx.turnoutOf(r)) + " · 較全國 " + ctx.sign(delta) + " 個百分點";
-    $("#inspection-compare").textContent = ctx.state.pins.includes(ctx.state.key) ? "查看地區比較" : "加入地區比較";
+    $("#inspection-compare").textContent = ctx.state.pins.includes(ctx.state.key) ? "查看地區對照" : "＋ 加入對照";
     const county = !ctx.isLeg() && r.town === "000";
-    $("#inspection-use-scope").textContent = county ? "將此縣市設為分析範圍" : "將此地區設為分析範圍";
-    const groups = [...ctx.groupSelection.a, ...ctx.groupSelection.b];
-    const mixedLevel = !county && groups.some(key => ctx.records[key]?.town === "000");
-    $("#inspection-use-scope").disabled = mixedLevel;
-    $("#inspection-use-scope").title = mixedLevel ? "目前 A/B 使用縣市；清除分組後可切換鄉鎮層級" : "";
+    $("#inspection-study").hidden = ctx.state.e !== "president";
+    const neighboring = $('[data-study="spatial-open"]');
+    neighboring.hidden = county || !ctx.scoped().some(row=>ctx.keyOf(row)===ctx.state.key ||
+      (row.town==="000" && row.county===r.county));
+    const keepLevel = countyGroups();
+    $("#inspection-use-scope").textContent = county
+      ? "只看"+ctx.areaName(r)+(keepLevel ? "（縣市層級）" : "轄內鄉鎮")
+      : "將此地區設為分析範圍";
+    $("#inspection-use-scope").disabled = keepLevel && !county;
+    $("#inspection-use-scope").title = keepLevel && !county ? "目前 A/B 使用縣市，清除分組後可切換鄉鎮層級" : "";
     const sameParty = ctx.state.metric === "share" && ctx.state.candidate !== "柯文哲";
-    const comparable = !ctx.isLeg() && (["winner", "turnout", "margin"].includes(ctx.state.metric) || sameParty);
+    const comparable = ctx.state.e==="president" && (["winner", "turnout", "margin"].includes(ctx.state.metric) || sameParty);
     $("#inspection-history").hidden = !comparable;
     $("#inspection-history").textContent = !county ? "查看所屬縣市歷史" : sameParty ? "查看同黨歷史得票率" : "查看歷史可比資料";
     $("#inspection-history-note").textContent = comparable && !county ? "將查看" + ctx.data.counties[r.county] + "；不推估鄉鎮跨年對應" : comparable ? sameParty
@@ -216,9 +259,18 @@ export function installDesktopExperience(ctx) {
   ctx.presentDesktopExperience = () => {
     if (!ctx.data) return;
     const scope = describeScope(ctx), { chart, metric } = ctx.state;
-    document.title = $("#view-title").textContent + "｜臺灣選舉數據分析集成網";
+    document.title = ($(".atlas-history-page[open] h2") || $("#view-title")).textContent + "｜臺灣選舉觀測";
     const seats = ctx.isLeg() && chart === "small";
     const unit = scope.unit;
+    const {candidate,distribution} = ctx.state;
+    const statisticalQuestion = {
+      swarm: "各地前兩名的差距如何分布？",
+      ecdf: candidate+"的得票率，有多少地區低於或等於指定值？",
+      histogram: candidate+"的得票率集中在哪些區間？",
+      box: candidate+"的得票率，在哪些縣市差異較大？",
+      dumbbell: candidate+"與"+ctx.statsOther+"，各地相差多少？",
+      scatter: ctx.labels[ctx.axes.x].split("（")[0]+"與"+ctx.labels[ctx.axes.y].split("（")[0]+"有何關聯？",
+    };
     const mapQuestions = {
       winner: "各" + unit + "由誰領先？", runner: "各" + unit + "由誰排名第二？",
       share: ctx.state.candidate + "在哪些" + unit + "得票率較高？",
@@ -228,10 +280,10 @@ export function installDesktopExperience(ctx) {
       turnout: "哪些" + unit + "投票率較高？", bivariate: ctx.state.candidate + "支持度與投票率如何交織？",
     };
     $("#chart-question").textContent = ctx.dualMode ? "地理與統計，並排讀取同一範圍" :
-      seats ? "國會席次如何分布？" : chart === "map" ? mapQuestions[metric] || questions.map : chart === "hex" ? "每格一個" + unit + "，比較各地結果" : questions[chart];
+      seats ? "國會席次如何分布？" : chart === "map" ? mapQuestions[metric] || questions.map : chart === "hex" ? "每格一個" + unit + "，比較各地結果" : chart==="scatter" ? statisticalQuestion[distribution] || questions.scatter : questions[chart];
     $("#chart-guide-context").textContent = ctx.dualMode
       ? "共享選舉、分析範圍、查看地區 · 各側視角與顯示分別設定"
-      : "2024 " + (ctx.isLeg() ? "立法委員" : "總統") + " · " + scope.area + " " + scope.count + " 個" + scope.unit;
+      : ctx.CFG[ctx.state.e].year + " " + ctx.CFG[ctx.state.e].title + " · " + scope.area + " " + scope.count + " 個" + scope.unit;
     let encoding = $("#metric-formula").textContent;
     if (chart === "map") encoding = ctx.mapEncoding === "symbols" ? "圓面積為有效票，位置表示地區" :
       ctx.mapEncoding === "margin" ? "顏色為各地第一名政黨；深淺為領先差距（百分點）" :
@@ -239,12 +291,12 @@ export function installDesktopExperience(ctx) {
         (["share", "advantage", "bivariate"].includes(metric) ? ctx.state.candidate + " · " : "") + (mapReading[metric] || ctx.metricDefinition().title);
     const color = metric === "winner" ? "各地第一名政黨" : metric === "runner" ? "各地第二名政黨" :
       (["share", "advantage", "bivariate"].includes(metric) ? ctx.state.candidate + " " : "") + ctx.metricDefinition().title;
-    if (chart === "hex") encoding = "每格代表一個" + scope.unit + " · " + arrangements[ctx.chartOptions.hexLayout] + " · 顏色＝" + color;
+    if (chart === "hex") encoding = (ctx.chartOptions.hexLayout==="geo" && scope.unit!=="縣市"?"依縣市分組，非地理位置":arrangements[ctx.chartOptions.hexLayout]) + " · 顏色＝" + color;
     if (chart === "bubble") encoding = "圓面積＝有效票 · " + arrangements[ctx.chartOptions.bubbleLayout] + " · 顏色＝" + color;
     if (chart === "small" && !seats) encoding = (ctx.relativeMaps
       ? "共同色階 ±25 個百分點 · 各候選人的地區得票率 − 該候選人全國得票率"
       : "共同色階 0–65% · 每圖顏色為該候選人的有效票占比") +
-      (ctx.smallMaps.difference ? " · 第四圖為 " + ctx.smallMaps.a + " − " + ctx.smallMaps.b + "，零中心 ±50 個百分點" : "");
+      (ctx.smallMaps.difference ? " · 差值圖為 " + ctx.smallMaps.a + " − " + ctx.smallMaps.b + "，零中心 ±50 個百分點" : "");
     if (chart === "scatter" && ctx.state.distribution !== "scatter")
       encoding = distributions[ctx.state.distribution] + " · 地區等權" +
         (["swarm"].includes(ctx.state.distribution) ? "" : " · " + ctx.state.candidate);
@@ -255,6 +307,7 @@ export function installDesktopExperience(ctx) {
       ? "點選柱形會將該區間地區設為分析範圍"
       : seats ? "移到席次查看當選人；點選固定詳情" : "移到圖形查看讀數；點選地區固定詳情";
     if (!scope.count) {
+      if (!scope.pending) $("#chart-question").textContent = "沒有符合條件的地區";
       $("#chart-guide-encoding").textContent = scope.pending ? "席次資料載入中" : "目前範圍沒有符合地區";
       $("#chart-guide-hint").textContent = scope.pending ? "" : "調整或清除條件後可重新顯示結果";
     }
@@ -262,15 +315,33 @@ export function installDesktopExperience(ctx) {
       metric === "difference" ? ctx.state.candidate+" − "+ctx.state.otherCandidate+" · 個百分點" :
       (["share","advantage","bivariate"].includes(metric) ? ctx.state.candidate + " · " : "") + (mapReading[metric] || ctx.metricDefinition().title));
     presentInspector(scope);
-    const comparison = $("#inspection-candidate-bases");
-    if (comparison) comparison.remove();
     const selected = ctx.records[ctx.state.key];
-    if (ctx.valid(selected) && !ctx.isLeg()) {
-      const n=ctx.national();
-      $("#inspection-baseline").insertAdjacentHTML("beforebegin", '<div id="inspection-candidate-bases"><b>與全國相比</b>' + n.candidates.map(c=>{
-        const local=ctx.shareOf(selected,c.name), base=c.votes/n.total*100;
-        return '<p><span>'+ctx.esc(c.name)+'</span><span>全國 '+ctx.pct(base)+'</span><strong>'+ctx.sign(local-base)+' <small>個百分點</small></strong></p>';
-      }).join('')+'</div>');
+    const local = ctx.valid(selected) && ctx.hasSharedBallot();
+    $("#detail-result").classList.toggle("local-ballot", local);
+    if (local) {
+      const n = ctx.national();
+      const caption = $("#detail-result .result-caption span:last-child");
+      if (caption) caption.textContent = "細線為全國得票率";
+      ctx.$$("#detail-result .result-candidate").forEach((node, i)=>{
+        const c = selected.candidates[i];
+        const ref = n.candidates.find(r=>r.name === c?.name);
+        if (!ref) return;
+        const base = ref.votes/n.total*100, difference = c.votes/selected.total*100 - base;
+        node.style.setProperty("--reference",base+"%");
+        let delta = node.querySelector(".result-difference");
+        if (!delta) {
+          delta = document.createElement("span");
+          delta.className = "result-difference";
+          node.querySelector(".result-meta").append(delta);
+        }
+        delta.textContent = "全國 "+ctx.pct(base)+"　"+ctx.sign(difference)+" 個百分點";
+        node.querySelector(".result-name").title = c.party + (c.runningMate ? " · 副總統 "+c.runningMate : "");
+      });
+    }
+    presentNotes();
+    $("#map-host").classList.toggle("seats-overview",seats && ctx.fullParliament);
+    if(chart==="map" && ["winner","runner"].includes(metric) && ctx.mapEncoding==="area"){
+      $("#metric-formula").textContent = (metric==="winner" ? "顏色表示第一名政黨，與領先幅度無關" : "顏色表示第二名政黨") + "　·　離島分幅比例不同";
     }
     if (!$("#conditions").hidden) preview();
     extraReading();

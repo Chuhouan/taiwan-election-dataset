@@ -11,7 +11,18 @@ export function installLinkedReading(ctx) {
     '<div id="linked-reading" aria-live="off"><header><strong class="linked-place"></strong><span class="linked-votes"></span></header><div class="linked-panes"></div></div><details class="reading-findings"><summary>本圖發現</summary><div></div></details>';
   finding.before(band);
   band.querySelector("details > div").append(finding);
-  let previousKey = "";
+  let previousKey = "", dialogPointer;
+  // Closing a popover can put a different point under a stationary pointer.
+  // Wait for a deliberate move before replacing the fixed reading.
+  document.addEventListener("pointerdown", event => {
+    dialogPointer = event.target.closest?.("dialog") ? [event.clientX,event.clientY] : null;
+  }, true);
+  function stationary(event) {
+    return dialogPointer && event.clientX === dialogPointer[0] && event.clientY === dialogPointer[1];
+  }
+  document.addEventListener("pointermove", event => {
+    if (dialogPointer && !stationary(event)) dialogPointer = null;
+  }, true);
   function pane(title, parts) {
     const section = document.createElement("div");
     section.className = "linked-side";
@@ -32,6 +43,11 @@ export function installLinkedReading(ctx) {
     const host = $("#linked-reading"),
       active = !!r;
     document.body.classList.toggle("has-linked-reading", active);
+    const findings = band.querySelector(".reading-findings");
+    if (findings.dataset.inline !== String(!active && !ctx.dualMode)) {
+      findings.dataset.inline = String(!active && !ctx.dualMode);
+      findings.open = !active && !ctx.dualMode;
+    }
     band.classList.toggle(
       "reading-dual",
       !!ctx.dualMode && ctx.dualFocus === "both",
@@ -41,15 +57,9 @@ export function installLinkedReading(ctx) {
       votes = host.querySelector(".linked-votes"),
       panes = host.querySelector(".linked-panes");
     if (!active) {
-      place.textContent = "移到地區查看完整讀數";
-      votes.textContent = "點選固定查看；不改變分析範圍";
-      panes.replaceChildren(
-        pane(ctx.dualMode ? "共享選舉與範圍" : "地區結果", [
-          ctx.dualMode
-            ? "左右兩側會同步讀取同一地區"
-            : "地區名稱、指標與有效票會顯示在這裡",
-        ]),
-      );
+      place.textContent = ctx.dualMode ? "兩圖共用選舉與分析範圍" : "";
+      votes.textContent = ctx.dualMode ? "移到任一地區，同步查看兩側讀數" : "";
+      panes.replaceChildren();
       previousKey = "";
       return;
     }
@@ -96,8 +106,9 @@ export function installLinkedReading(ctx) {
     previousKey = key;
   };
   const selector =
-    "#map .geo,#scatter [data-region-key],.bubble-rank-row,.region-row,.district-geo";
+    "#map .geo,#scatter [data-region-key],.bubble-rank-row,#map-notes [data-region-key],.region-row,.district-geo";
   document.addEventListener("pointerover", (event) => {
+    if (stationary(event)) return;
     const node = event.target.closest?.(selector),
       key =
         node?.dataset.regionKey || node?.dataset.key || node?.dataset.region;

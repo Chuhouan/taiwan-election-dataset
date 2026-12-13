@@ -36,6 +36,7 @@ import "./styles/workspace-panels.css";
 import "./styles/stage.css";
 import "./styles/night.css";
 import "./styles/product.css";
+import "./styles/atlas.css";
 import { installWorkspace } from "./ui/workspace.js";
 import { install as install0 } from "./modules/views.js";
 import { install as install1 } from "./modules/app.js";
@@ -117,14 +118,16 @@ if (document.documentElement.dataset.page !== "about") {
     const { installChartCaptions } = await import("./ui/chart-captions.js");
     installChartCaptions(ctx);
   }
+  const desktop = document.documentElement.dataset.page === "explore"
+    ? Promise.all([import("./ui/workspace-dock.js"), import("./ui/desktop-experience.js")])
+    : null;
   await ctx.init();
-  if (document.documentElement.dataset.page === "explore") {
-    const { installWorkspaceDock } = await import("./ui/workspace-dock.js");
+  if (desktop) {
+    const [{ installWorkspaceDock }, { installDesktopExperience }] = await desktop;
     installWorkspaceDock(ctx);
-    const { installDesktopExperience } = await import("./ui/desktop-experience.js");
     installDesktopExperience(ctx);
   }
-  if (document.documentElement.dataset.mode === "filter" && ctx.data && !ctx.isLeg() &&
+  if (document.documentElement.dataset.mode === "filter" && ctx.data && ctx.canFilter() &&
       !ctx.state.drawer && ctx.$("#groups-panel").hidden)
     ctx.setConditionsOpen(true);
 }

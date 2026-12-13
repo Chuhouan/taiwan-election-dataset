@@ -20,7 +20,7 @@ export function install(ctx) {
     );
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<dialog id="history-dialog" aria-labelledby="history-title"><header class="history-header"><div><span>1996 — 2024 · 全國資料</span><h2 id="history-title">總統直選歷屆結果</h2></div><button id="history-close" aria-label="關閉歷屆總統">×</button></header><div class="history-body"><div class="history-topline"><div><b>1996—2024 年全國結果</b><p>得票率與投票率分別採用各屆有效票、選舉人數為分母。</p></div><label>觀察指標<select id="history-metric"><option value="winner">當選得票率</option><option value="turnout">投票率</option><option value="margin">前兩名差距</option><option value="structure">候選人得票結構</option></select></label></div><div id="history-years" class="history-years" aria-label="選舉年份"></div><div class="history-grid"><section class="history-chart-panel"><div class="history-chart-heading"><b id="history-chart-title"></b><span id="history-chart-unit"></span></div><svg id="history-chart" viewBox="0 0 900 430" role="img" aria-label="歷屆總統選舉全國統計圖"></svg><p id="history-method" class="history-method"></p></section><aside id="history-detail" class="history-detail"></aside></div><footer class="history-source">資料：<a href="https://db.cec.gov.tw/ElecTable" target="_blank" rel="noopener">中央選舉委員會選舉資料庫 ↗</a> · 全国票數與縣市加總核對；2008、2012、2024另抽查中選會公告。僅比較全國，未假設歷史行政區對應。</footer></div></dialog>`,
+    `<dialog id="history-dialog" aria-labelledby="history-title"><header class="history-header"><div><span>1996 — 2024 · 全國資料</span><h2 id="history-title">總統直選歷屆結果</h2></div><button id="history-close" aria-label="關閉歷屆總統">×</button></header><div class="history-body"><div class="history-topline"><div><b>總統選舉趨勢</b><p>得票率與投票率分別採用各屆有效票、選舉人數為分母。</p></div><label>觀察指標<select id="history-metric"><option value="winner">當選得票率</option><option value="turnout">投票率</option><option value="margin">前兩名差距</option><option value="structure">候選人得票結構</option></select></label></div><div id="history-years" class="history-years" aria-label="選舉年份"></div><div class="history-grid"><section class="history-chart-panel"><div class="history-chart-heading"><b id="history-chart-title"></b><span id="history-chart-unit"></span></div><svg id="history-chart" viewBox="0 0 900 430" role="img" aria-label="歷屆總統選舉全國統計圖"></svg><p id="history-method" class="history-method"></p></section><aside id="history-detail" class="history-detail"></aside></div><footer class="history-source">資料：<a href="https://db.cec.gov.tw/ElecTable" target="_blank" rel="noopener">中央選舉委員會選舉資料庫 ↗</a> · 全國票數與縣市加總核對；2008、2012、2024另抽查中選會公告。僅比較全國，未假設歷史行政區對應。</footer></div></dialog>`,
   );
   ctx
     .$("#history-close")
@@ -140,7 +140,7 @@ export function install(ctx) {
       ctx.pct(e.turnout) +
       "</b></div><div><small>前兩名差距</small><b>" +
       e.margin.toFixed(2) +
-      ' pp</b></div></div><div class="history-candidates">' +
+      ' 個百分點</b></div></div><div class="history-candidates">' +
       e.candidates
         .map(
           (c) =>
@@ -164,15 +164,15 @@ export function install(ctx) {
       " 人</p>";
     const svg = ctx.d3.select("#history-chart"),
       chartWidth = Math.max(600, ctx.$("#history-chart").clientWidth),
-      chartHeight = 400;
+      chartHeight = Math.min(500,Math.max(385,chartWidth * .42));
     svg.attr("viewBox", "0 0 " + chartWidth + " " + chartHeight);
     svg.selectAll("*").remove();
     const x = ctx.d3
         .scalePoint()
         .domain(years.map((d) => d.year))
-        .range([85, chartWidth - 35]),
-      bottom = 330,
-      top = 32;
+        .range([84, chartWidth - 48]),
+      bottom = chartHeight - 52,
+      top = 48;
     const metric = {
       winner: "當選得票率",
       turnout: "投票率",
@@ -188,11 +188,18 @@ export function install(ctx) {
         : ctx.historyMetric === "margin"
           ? d.margin
           : d.candidates[0].share;
-    const ymax =
-        ctx.historyMetric === "margin"
-          ? Math.max(10, Math.ceil(ctx.d3.max(years, val) / 10) * 10)
-          : 100,
-      y = ctx.d3.scaleLinear().domain([0, ymax]).range([bottom, top]);
+    const stacked = ctx.historyMetric === "structure";
+    const ymax = stacked ? 100 : Math.min(100, Math.ceil((ctx.d3.max(years,val)+3)/10)*10);
+    const ymin = stacked ? 0 : Math.max(0, Math.floor((ctx.d3.min(years,val)-4)/10)*10);
+    const y = ctx.d3.scaleLinear().domain([ymin,ymax]).range([bottom,top]);
+    const grad = svg.append("defs").append("linearGradient").attr("id","history-ink")
+      .attr("x1","0%").attr("x2","0%").attr("y1","0%").attr("y2","100%");
+    for(const [at,opacity] of [[0,.24],[.55,.085],[1,0]])
+      grad.append("stop").attr("offset",at).attr("stop-color","#317f83").attr("stop-opacity",opacity);
+    const activeYear = ctx.historyYear;
+    svg.append("line").attr("class","history-cursor")
+      .attr("x1",x(activeYear)).attr("x2",x(activeYear)).attr("y1",top-15).attr("y2",bottom)
+      .attr("stroke","#b6522d").attr("stroke-width",1.25).attr("stroke-dasharray","3,4");
     svg
       .append("g")
       .attr("class", "history-axis")
@@ -225,7 +232,8 @@ export function install(ctx) {
             .attr("height", Math.max(0, y(start) - y(acc)))
             .attr("width", width)
             .attr("fill", ctx.historyPartyColor(c.party))
-            .attr("stroke", "#fff")
+            .attr("stroke", "var(--paper)")
+            .attr("stroke-width",1.5)
             .append("title")
             .text(item.year + " " + c.name + " " + ctx.pct(c.share));
         }
@@ -233,19 +241,16 @@ export function install(ctx) {
       ctx.$("#history-method").textContent =
         "每列為該屆全國有效票，色塊是候選人票數占比；政黨名稱按各屆來源記錄，無投票人轉移推論。";
     } else {
-      svg
-        .append("path")
-        .datum(years)
-        .attr("fill", "none")
-        .attr("stroke", "#84949f")
-        .attr("stroke-width", 2)
-        .attr(
-          "d",
-          ctx.d3
-            .line()
-            .x((d) => x(d.year))
-            .y((d) => y(val(d))),
-        );
+      // Connect observed election years with straight segments; the tint fades towards the axis.
+      const line = ctx.d3.line().x(d=>x(d.year)).y(d=>y(val(d)))(years);
+      svg.append("path").attr("d",line+"V"+bottom+"H"+x(years[0].year)+"Z")
+        .attr("fill","url(#history-ink)").attr("pointer-events","none");
+      svg.append("path").attr("class","history-trend").attr("d",line)
+        .attr("fill","none").attr("stroke","#27676d")
+        .attr("stroke-width",3.2).attr("stroke-linejoin","round").attr("stroke-linecap","round");
+      svg.append("circle").attr("class","history-halo").attr("r",15)
+        .attr("cx",x(activeYear)).attr("cy",y(val(selected)))
+        .attr("fill",ctx.historyPartyColor(selected.candidates[0].party)).attr("fill-opacity",.19);
       svg
         .selectAll(".history-dot")
         .data(years)
@@ -255,9 +260,7 @@ export function install(ctx) {
         .attr("cy", (d) => y(val(d)))
         .attr("r", (d) => (d.year === ctx.historyYear ? 8 : 6))
         .attr("fill", (d) => ctx.historyPartyColor(d.candidates[0].party))
-        .attr("stroke", (d) =>
-          d.year === ctx.historyYear ? "#172331" : "#fff",
-        )
+        .attr("stroke", "var(--paper)")
         .attr("stroke-width", 2);
       svg
         .selectAll(".history-value")
@@ -265,7 +268,12 @@ export function install(ctx) {
         .join("text")
         .attr("class", "history-value")
         .attr("x", (d) => x(d.year))
-        .attr("y", (d) => y(val(d)) - 14)
+        .attr("y", (d,i) => {
+          const v = val(d), py = y(v);
+          const lower = [years[i-1],years[i+1]].some(row => row && val(row) > v);
+          return py + (lower && py < bottom - 20 ? 30 : -21);
+        })
+        .classed("current",d=>d.year===activeYear)
         .attr("text-anchor", "middle")
         .text(
           (d) =>
@@ -283,9 +291,9 @@ export function install(ctx) {
       .data(years)
       .join("rect")
       .attr("class", "history-target")
-      .attr("x", (d) => x(d.year) - 40)
+      .attr("x", (d) => x(d.year) - x.step()/2)
       .attr("y", top)
-      .attr("width", 80)
+      .attr("width", x.step())
       .attr("height", bottom - top)
       .attr("fill", "transparent")
       .attr("tabindex", 0)
@@ -321,7 +329,7 @@ export function install(ctx) {
   async function openNationalHistory() {
     ctx.presentHistoryNavigation?.("national");
     const dialog = ctx.$("#history-dialog");
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) ctx.showHistoryPage ? ctx.showHistoryPage(dialog) : dialog.showModal();
     if (!ctx.historyAsset) {
       ctx.$("#history-detail").textContent = "載入全國歷史資料…";
       try {

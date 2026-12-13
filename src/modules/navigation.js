@@ -129,19 +129,13 @@ export function install(ctx) {
     )
       ? p.get("export")
       : "range";
-    ctx.state.candidate =
-      e === "president" &&
-      rs["00000/000"].candidates.some((c) => c.name === p.get("candidate"))
-        ? p.get("candidate")
-        : "賴清德";
-    ctx.state.otherCandidate = ["賴清德", "侯友宜", "柯文哲"].includes(
-      p.get("candidate-b"),
-    )
-      ? p.get("candidate-b")
-      : "侯友宜";
+    const names = ctx.ballotNames();
+    ctx.state.candidate = names.includes(p.get("candidate")) ? p.get("candidate") : names[0] || "";
+    ctx.state.otherCandidate = names.includes(p.get("candidate-b")) ? p.get("candidate-b") : names[1] || "";
+    ctx.bindBallot();
     ctx.relativeMaps = p.get("relative") === "1";
     ctx.$("#relative-mode").value = ctx.relativeMaps ? "relative" : "absolute";
-    const names = rs["00000/000"]?.candidates?.map((c) => c.name) || [];
+
     ctx.smallMaps.difference = p.get("difference") === "1";
     ctx.smallMaps.reverse = p.get("small-reverse") === "1";
     for (const key of ["a", "b"])
@@ -300,6 +294,7 @@ export function install(ctx) {
   async function restoreRoute() {
     const generation = ctx.restoreGeneration = (ctx.restoreGeneration || 0) + 1;
     await ctx.ensureRouteFeatures();
+    if (/_\d{4}$/.test(readRoute().get("e") || "") && !ctx.historyReady) await ctx.ensureHistory();
     if (ctx.homeCompact && readRoute().get("l") === "town") await ctx.ensureHomeTowns?.();
     if (!ctx.data || generation !== ctx.restoreGeneration) return;
     ctx.routeApplying = true;
@@ -373,6 +368,7 @@ export function install(ctx) {
         : [
             "#legend",
             ".map-controls",
+            "#map-notes",
             ".workspace-heading",
             ".map-toolbar",
             ".map-metrics",
@@ -553,6 +549,10 @@ export function install(ctx) {
                 [0, 18],
               ];
       if (!Number.isFinite(x + y)) continue;
+      // Place coastal city labels outside the silhouette at overview scale.
+      const coastal = !f.properties.TOWNCODE && !ctx.dualMode && ctx.w>720 && ctx.transform.k<1.28;
+      const offset = coastal && ({"63000":[-99,-19],"10017":[78,-14],"65000":[100,10],"10018":[-80,4],"10020":[-66,14],"10007":[-96,1]})[f.properties.COUNTYCODE];
+      if (offset) candidates.unshift(offset);
       for (const [dx, dy] of candidates) {
         const px = x + dx,
           py = y + dy,
@@ -574,17 +574,22 @@ export function install(ctx) {
           `translate(${+n.dataset.x + dx / ctx.transform.k},${+n.dataset.y + dy / ctx.transform.k}) scale(${1 / ctx.transform.k})`,
         );
         n.classList.toggle("selected-label", selected || hovered);
+        n.classList.toggle("on-land", !dx && !dy && !detailed && !selected && !hovered &&
+          ["winner","runner"].includes(ctx.state.metric) && ctx.mapEncoding==="area" && !ctx.filterActive && !ctx.isLeg() && !ctx.state.county);
         boxes.push(box);
         if (dx || dy)
           leaders.push({
             x: +n.dataset.x,
             y: +n.dataset.y,
-            tx: +n.dataset.x + dx / ctx.transform.k,
-            ty: +n.dataset.y + (dy - (dy > 0 ? 10 : -3)) / ctx.transform.k,
+            tx: +n.dataset.x + (Math.abs(dx)>bw/2 ? dx-Math.sign(dx)*bw/2 : dx) / ctx.transform.k,
+            ty: +n.dataset.y + (dy - (Math.abs(dx)>bw/2?4:dy > 0 ? 10 : -3)) / ctx.transform.k,
           });
         break;
       }
     }
+    ctx.world.selectAll("circle.city-anchor").data(leaders.filter(d=>Math.abs(d.x-d.tx)>24)).join("circle")
+      .attr("class","city-anchor").attr("cx",d=>d.x).attr("cy",d=>d.y)
+      .attr("r",3/ctx.transform.k).attr("pointer-events","none");
     ctx.world
       .selectAll("g.label-leaders")
       .data([0])

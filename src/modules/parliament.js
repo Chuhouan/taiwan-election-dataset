@@ -157,12 +157,20 @@ export function install(ctx) {
       rs = ctx.parliamentData.members
         .slice()
         .sort((a, b) => order.indexOf(a.party) - order.indexOf(b.party));
+    const wide = cw>=920 && ctx.goToProductMode;
+    const plotWidth=wide ? cw*.73 : cw;
     const { radius, cx, cy, slots } = seatLayout(
-      cw,
+      plotWidth,
       ch,
       Math.max(ctx.goToProductMode ? 12 : 170, ctx.chartToolsBottom()),
       [15, 19, 23, 26, 30],
     );
+    const arcs=svg.insert("g",":first-child").attr("class","seat-guides").attr("pointer-events","none");
+    for(let row=0;row<5;row++){
+      const r=radius*(.48+row*.13);
+      arcs.append("path").attr("d","M"+(cx-r)+","+cy+"a"+r+","+r+" 0 0 1 "+(r*2)+",0")
+        .attr("fill","none").attr("stroke","var(--line)").attr("stroke-width",.8);
+    }
     const isSelected = (d) =>
       d.id === ctx.selectedMember ||
       (d.kind === "區域" &&
@@ -176,7 +184,7 @@ export function install(ctx) {
       .attr("data-member-id", (d) => d.id)
       .attr("cx", (d) => d.x)
       .attr("cy", (d) => d.y)
-      .attr("r", Math.max(4, Math.min(8, radius / 30)))
+      .attr("r", Math.max(4, Math.min(14, radius / 26)))
       .attr("fill", d => ctx.color(d.party))
       .attr("fill-opacity", d => ctx.seatInFocus(d) ? 1 : .16)
       .attr("stroke", (d) =>
@@ -282,10 +290,10 @@ export function install(ctx) {
       .attr("x", cx)
       .attr("y", cy - 58)
       .attr("text-anchor", "middle")
-      .attr("font-size", chosen ? 24 : 30)
+      .attr("font-size", chosen ? 24 : Math.min(24,radius/10))
       .attr("font-weight", 600)
       .attr("fill", "#263f50")
-      .text(chosen ? chosen.name : "57 席");
+      .text(chosen ? chosen.name : "無單一政黨過半");
     svg
       .append("text")
       .attr("class", "seat-selection-subtitle")
@@ -295,7 +303,7 @@ export function install(ctx) {
       .attr("font-size", 13)
       .attr("fill", "#536575")
       .text(
-        chosen ? chosen.party + " · " + chosen.kind : "完整113席的過半門檻",
+        chosen ? chosen.party + " · " + chosen.kind : "第 11 屆立法院",
       );
     ctx.$("#legend").innerHTML =
       '<div class="legend-title">2024當選席次 · 當選時政黨</div><div class="legend-parties">' +
@@ -310,10 +318,8 @@ export function install(ctx) {
           return '<span data-seat-party="' + ctx.esc(p) + '" title="' + ctx.esc(reading) + '"><i style="background:' +
             ctx.color(p) +
             '"></i>' +
-            p +
-            " " +
-            ctx.parliamentData.counts[p] +
-            "</span>";
+            p + "<b>" + seats + " 席</b>" +
+            (wide ? "<small>差 " + (57-seats) + " 席過半</small>" : "") + "</span>";
         })
         .join("") +
       '</div><div class="seat-types-key"><span data-seat-kind-key="區域"><i class="seat-kind-regional"></i>區域73</span><span data-seat-kind-key="不分區"><i class="seat-kind-list"></i>不分區34</span><span data-seat-kind-key="原住民"><i class="seat-kind-indigenous"></i>原住民6</span></div><div class="legend-foot">每點一名2024當選人，非實際座次；57席為完整113席的過半門檻。</div>';

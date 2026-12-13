@@ -522,9 +522,10 @@ export function install(ctx) {
   }
   ctx.$("#scale-open").onclick = () =>
     ctx.openScale({
-      county: ctx.state.county || "63000",
-      town: ctx.state.key && !ctx.isLeg() ? ctx.rec().town : "",
-      selection: "",
+      county: ctx.records[ctx.state.key]?.county || ctx.state.county || "63000",
+      town: ctx.records[ctx.state.key]?.town || "",
+      candidate: ctx.state.candidate,
+      selection: ctx.state.key || "",
     });
   ctx.$("#scale-close").onclick = () => {
     ctx.scaleRequest++;

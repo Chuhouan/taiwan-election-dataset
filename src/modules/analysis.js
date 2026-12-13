@@ -84,10 +84,15 @@ export function install(ctx) {
     if (ctx.bivariateHighlightCell === cell) {
       ctx.bivariateHighlightCell = "";
       ctx.conditionHighlight = [];
+      if (ctx.hasConditions()) ctx.applyConditions(false);
       ctx.updateUI();
       return;
     }
     ctx.bivariateHighlightCell = cell;
+    refreshBivariate(cell);
+    ctx.updateUI();
+  }
+  function refreshBivariate(cell) {
     const [tb, sb] = cell.split("-").map(Number);
     ctx.conditionHighlight = ctx
       .scoped()
@@ -100,7 +105,6 @@ export function install(ctx) {
         );
       })
       .map((r) => ctx.keyOf(r));
-    ctx.updateUI();
   }
   ctx.toggleBivariateHighlight = toggleBivariateHighlight;
   ctx.highlightOnlyActive = () =>
@@ -796,6 +800,7 @@ export function install(ctx) {
         (k) => ctx.valid(ctx.records[k]),
       );
     if (!g1 && !g2) {
+      document.body.classList.remove("empty-filter");
       ctx.state.brushed = ctx.filterSpec.mode === "highlight" ? ctx.conditionBase.slice() : [];
       return;
     }
@@ -828,10 +833,41 @@ export function install(ctx) {
   ctx.$("#conditions-open").onclick = () =>
     ctx.setConditionsOpen(ctx.$("#conditions").hidden);
   ctx.$("#conditions-close").onclick = () => ctx.setConditionsOpen(false);
+  // Revert the last manual change without disturbing pins, groups or camera.
+  ctx.saveRange = () => {
+    const {e,county,level,brushed} = ctx.state;
+    ctx.previousRange = {e,county,level,brushed:[...brushed],base:[...ctx.conditionBase],
+      first:{...ctx.filterSpec}, second:{...ctx.filterSpec2}, relation:ctx.filterInter};
+  };
+  ctx.undoRange = () => {
+    const snapshot=ctx.previousRange;
+    if (!snapshot || snapshot.e!==ctx.state.e) return;
+    const {county,level,brushed,first,second,relation,base}=snapshot;
+    if (level!==ctx.state.level && (ctx.groupSelection.a.length || ctx.groupSelection.b.length)) {
+      ctx.toast("A/B 分組使用目前層級，清除分組後才可復原");
+      return;
+    }
+    ctx.previousRange=null;
+    Object.assign(ctx.state,{county,level,brushed});
+    Object.assign(ctx.filterSpec,first);
+    Object.assign(ctx.filterSpec2,second);
+    ctx.filterInter=relation;
+    ctx.conditionBase=base;
+    for (const [id,spec] of [["filter-",first],["filter2-",second]])
+      for (const [key,value] of Object.entries(spec)) ctx.$("#"+id+key).value=value;
+    ctx.$("#filter-inter").value=relation;
+    ctx.filterActive=false;
+    ctx.conditionHighlight=[];
+    document.body.classList.remove("empty-filter");
+    if (ctx.hasConditions()) ctx.applyConditions(false);
+    ctx.lastDetail="";
+    ctx.updateUI();
+  };
   ctx.applyConditionInputs = (mode) => {
     if (mode) ctx.$("#filter-mode").value = mode;
     const invalid = [...ctx.$("#conditions").querySelectorAll('input[type="number"]')].find(input => !input.validity.valid);
     if (invalid) { invalid.reportValidity(); return; }
+    ctx.saveRange();
     const startNewFilter = !ctx.hasConditions();
     for (const k of Object.keys(ctx.filterSpec))
       ctx.filterSpec[k] = ctx.$("#filter-" + k).value;
@@ -844,7 +880,8 @@ export function install(ctx) {
   };
   ctx.$("#filter-apply").onclick = () => ctx.applyConditionInputs();
   ctx.$("#filter-reset").onclick = () => {
-    const previousSelection = ctx.hasConditions() ? ctx.conditionBase.slice() : ctx.state.brushed;
+    if (ctx.hasConditions()) ctx.saveRange();
+    const previousSelection = ctx.hasConditions() ? ctx.evaluateConditions().base : ctx.state.brushed;
     for (const k of ["share", "turnout", "margin"]) {
       ctx.filterSpec[k] = "";
       ctx.$("#filter-" + k).value = "";
@@ -869,7 +906,7 @@ export function install(ctx) {
     ctx.dualFocus = "both";
     if (ctx.dualMode) {
       document.body.classList.add("detail-closed");
-      if (ctx.state.chart === "map") ctx.state.chart = "ternary";
+      if (ctx.state.chart === "map") ctx.state.chart = ctx.defaultChart();
     }
     if (!ctx.dualMode && dualOrigin) {
       ctx.state.chart = dualOrigin.chart;
@@ -884,6 +921,7 @@ export function install(ctx) {
     if (!ctx.dualMode && dualOrigin?.camera) ctx.zoomTo(dualOrigin.camera, false);
   };
   function parseAnalysisRoute(p) {
+    ctx.previousRange=null;
     ctx.dualMode = p.get("dual") === "1" && !ctx.isLeg();
     if (ctx.dualMode && !p.has("detail"))
       document.body.classList.add("detail-closed");
@@ -916,11 +954,11 @@ export function install(ctx) {
         p.has("f-" + k) && Number.isFinite(+p.get("f-" + k))
           ? String(Math.max(0, Math.min(100, +p.get("f-" + k))))
           : "";
-    ctx.filterSpec.candidate = ["柯文哲", "賴清德", "侯友宜"].includes(
+    ctx.filterSpec.candidate = ctx.ballotNames().includes(
       p.get("f-candidate"),
     )
       ? p.get("f-candidate")
-      : "柯文哲";
+      : ctx.ballotNames().includes("柯文哲") ? "柯文哲" : ctx.ballotNames()[0] || "";
     ctx.filterSpec.logic = p.get("f-logic") === "or" ? "or" : "and";
     for (const k of ["share", "turnout", "margin"])
       ctx.filterSpec2[k] =
@@ -947,7 +985,8 @@ export function install(ctx) {
     ctx.filterActive =
       ctx.hasConditions() && ctx.filterSpec.mode !== "highlight";
     ctx.conditionHighlight = [];
-    if (ctx.hasConditions()) {
+    ctx.filterGeography = [ctx.state.e, ctx.state.level, ctx.state.county].join("/");
+    if (ctx.hasConditions() && ctx.canFilter()) {
       const incoming = ctx.state.brushed.slice();
       ctx.applyConditions(false);
       if (p.has("selection") && ctx.filterSpec.mode === "replace")
@@ -980,12 +1019,25 @@ export function install(ctx) {
     }
   }
   function prepareAnalysisState() {
-    if (ctx.isLeg()) {
+    const geo = [ctx.state.e,ctx.state.level,ctx.state.county].join("/");
+    if (ctx.filterGeography !== geo && ctx.canFilter() && ctx.hasConditions()) ctx.applyConditions(false);
+    ctx.filterGeography = geo;
+    if (ctx.bivariateHighlightCell) {
+      if (ctx.state.metric==="bivariate") refreshBivariate(ctx.bivariateHighlightCell);
+      else {
+        ctx.bivariateHighlightCell="";
+        ctx.conditionHighlight=[];
+        if(ctx.hasConditions()) ctx.applyConditions(false);
+      }
+    }
+    if (!ctx.canFilter()) {
       ctx.dualMode = false;
       ctx.filterActive = false;
       ctx.conditionHighlight = [];
-      for (const key of ["share", "turnout", "margin"])
+      for (const key of ["share", "turnout", "margin"]) {
         ctx.filterSpec[key] = "";
+        ctx.filterSpec2[key] = "";
+      }
       document.body.classList.remove("dual-view", "empty-filter");
     }
     return !(ctx.filterActive && !ctx.state.brushed.length);
@@ -1013,7 +1065,12 @@ export function install(ctx) {
     ctx.$("#detail-chart").innerHTML = "";
     ctx.$("#region-list").innerHTML = "";
     ctx.$("#list-count").textContent = "0";
+    const showMap = ctx.state.chart === "map" || ctx.dualMode;
+    ctx.$("#map").toggleAttribute("hidden", !showMap);
+    ctx.$("#scatter").toggleAttribute("hidden", ctx.state.chart === "map");
     ctx.$("#scatter").innerHTML = "";
+    if (showMap) ctx.updateMap();
+    ctx.world?.selectAll(".vote-symbol-layer").remove();
     ctx.$("#export-scope").options[1].disabled = true;
     ctx
       .$$("button[data-chart]")
@@ -1049,8 +1106,8 @@ export function install(ctx) {
       "bivariate",
     ].includes(ctx.state.metric);
     ctx.$("button[data-chart=map]").disabled = ctx.dualMode;
-    ctx.$("#dual-view").disabled = ctx.isLeg();
-    ctx.$("#conditions-open").disabled = ctx.isLeg();
+    ctx.$("#dual-view").disabled = !ctx.canFilter();
+    ctx.$("#conditions-open").disabled = !ctx.canFilter();
     if (ctx.filterActive) {
       ctx.$("#scope-summary").textContent =
         "條件篩選 · " + ctx.state.brushed.length + " 個鄉鎮市區";

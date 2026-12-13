@@ -18,8 +18,8 @@ export async function presentHomeFindings(ctx, exploreURL) {
     $("#home-ternary-preview").textContent = ctx.data.counties[balanced.county] + " · " + balanced.name + "最接近三人各得三分之一";
     $('[data-home-discover="distribution"]').href = exploreURL("chart", { chart: "ternary", l: "town", r: key, inspect: "1" });
     $("#home-votes-preview").textContent = "有效票最多的五個縣市，合計占全國 " + topFive.toFixed(1) + "%";
-    $("#home-change-preview").textContent = largestChange.name + "民進黨得票率較 2020 年 " +
-      ctx.sign(largestChange.after - largestChange.before) + " 個百分點";
+    $("#home-change-preview").textContent = largestChange.name + "民進黨得票率" + (largestChange.after < largestChange.before ? "下降 " : "上升 ") +
+      Math.abs(largestChange.after - largestChange.before).toFixed(2) + " 個百分點";
   }
   installHomeMiniatures(ctx,highlights,exploreURL);
   const rate = (value) => value === null ? "未提名" : ctx.pct(value);
