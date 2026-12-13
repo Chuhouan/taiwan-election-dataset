@@ -882,6 +882,23 @@ export function install(ctx) {
   ctx.$("#filter-reset").onclick = () => {
     if (ctx.hasConditions()) ctx.saveRange();
     const previousSelection = ctx.hasConditions() ? ctx.evaluateConditions().base : ctx.state.brushed;
+    clearConditions(previousSelection);
+    ctx.updateUI();
+  };
+  // A chart selection is an exact subset of the points currently drawn.
+  // Intersecting it again with a union filter could silently drop part of it.
+  ctx.selectSubrange = (keys) => {
+    if (!keys.length) return ctx.toast("選取範圍內沒有地區");
+    ctx.saveRange();
+    if (ctx.hasConditions() && ctx.filterSpec.mode === "highlight") {
+      ctx.conditionBase = keys.slice();
+      ctx.applyConditions(false);
+    } else clearConditions(keys);
+    ctx.state.brushed = keys;
+    ctx.lastDetail = "";
+    ctx.updateUI();
+  };
+  function clearConditions(previousSelection) {
     for (const k of ["share", "turnout", "margin"]) {
       ctx.filterSpec[k] = "";
       ctx.$("#filter-" + k).value = "";
@@ -896,8 +913,7 @@ export function install(ctx) {
     ctx.state.brushed = previousSelection;
     document.body.classList.remove("empty-filter");
     ctx.lastDetail = "";
-    ctx.updateUI();
-  };
+  }
   let dualOrigin;
   ctx.$("#dual-view").onclick = () => {
     ctx.chartRequestId++;

@@ -67,7 +67,7 @@ test("knowledge navigation, language, and night theme survive the normal entry p
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
   await expect(page.locator("#home-title")).toHaveText("赖清德当选总统");
   await page.goto("/about/");
-  await expect(page.getByRole("heading", { name: "关于本网" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "资料与方法", level: 1 })).toBeVisible();
   await expect(page.locator("#knowledge-index button")).toHaveCount(34);
   await page.locator("#knowledge-index-query").fill("莫名不存在的術語");
   await expect(page.locator("#knowledge-index-count")).toHaveText("找不到相符的术语");

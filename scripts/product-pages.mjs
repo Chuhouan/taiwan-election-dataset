@@ -56,9 +56,9 @@ export async function writeProductPages() {
     <h1 id="home-title">${escape(winner.name)}當選總統</h1>
     <p class="home-deck">領先${escape(national.candidates[1].name)} <strong>${margin(national).toFixed(2)}</strong> 個百分點</p>
     <dl class="home-kpis">
-      <div><dt>前兩名票差</dt><dd>${fmt(winner.votes-national.candidates[1].votes)}<small>票</small></dd></div>
+      <div><dt>全國前兩名票差</dt><dd>${fmt(winner.votes-national.candidates[1].votes)}<small>票</small></dd></div>
 
-      <div><dt><button data-term="turnout">投票率</button></dt><dd data-term="turnout">${(100 * national.cast / national.eligible).toFixed(2)}<small>%</small></dd></div>
+      <div><dt><button data-term="turnout">全國投票率</button></dt><dd data-term="turnout">${(100 * national.cast / national.eligible).toFixed(2)}<small>%</small></dd></div>
     </dl>
     <table class="home-results"><caption>全國候選人結果</caption>
       <thead><tr><th scope="col">候選人</th><th scope="col">得票率</th><th scope="col">票數</th></tr></thead>

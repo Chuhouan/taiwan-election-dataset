@@ -181,6 +181,7 @@ export function install(ctx) {
       }
       if(request!==ctx.electionRequest)return;
     }
+    const previous={...ctx.state};
     ctx.resetElectionAnalysis();
     ctx.state.e = e;
     if (ctx.isLeg()) ctx.loadDistrictScopes?.();
@@ -191,26 +192,28 @@ export function install(ctx) {
     ctx.state.pins = [];
     ctx.state.brushed = [];
     ctx.state.brushEnabled = false;
-    if (ctx.isLeg()) {
-      ctx.state.metric = "winner";
-      ctx.state.chart = "hex";
-    } else if (!ctx.CFG[e].pres && ctx.state.chart === "ternary") {
-      ctx.state.chart = "hex";
-      ctx.state.metric = "winner";
-    } else if (
-      ["share", "swing"].includes(ctx.state.metric) &&
-      !ctx.CFG[e].pres
-    )
-      ctx.state.metric = "winner";
-    ctx.state.candidate = ctx.ballotNames()[0] || "";
-    ctx.state.otherCandidate = ctx.ballotNames()[1] || "";
+    const switchedSeatView=(previous.e==="legislator")!==ctx.isLeg() && previous.chart==="small";
+    if (switchedSeatView || !ctx.canShow(ctx.state.chart)) ctx.state.chart = "hex";
+    if (!ctx.canUseMetric(ctx.state.metric)) ctx.state.metric = "winner";
+    const names=ctx.ballotNames();
+    ctx.state.candidate = names.includes(previous.candidate) ? previous.candidate : names[0] || "";
+    ctx.state.otherCandidate = names.includes(previous.otherCandidate) && previous.otherCandidate!==ctx.state.candidate ?
+      previous.otherCandidate : names.find(n=>n!==ctx.state.candidate) || "";
     ctx.state.drawer=null;
     document.body.classList.add("detail-closed");
-    ctx.state.level = ctx.CFG[e].level === "county" ? "county" : "town";
+    ctx.state.level = (ctx.isLeg() || previous.e==="legislator") ? "town" : previous.level;
     ctx.$("#search").value = "";
     ctx.updateUI();
     ctx.buildMap();
     if (ctx.state.chart !== "map") ctx.drawScatter();
+    const changed=[];
+    if(previous.chart!==ctx.state.chart)changed.push("此選舉不適用原圖，改用等格圖");
+    if(previous.metric!==ctx.state.metric)changed.push("指標改為第一名");
+    if(previous.candidate && ctx.state.candidate && previous.candidate!==ctx.state.candidate &&
+       (["share","difference","advantage","bivariate"].includes(previous.metric) || previous.chart==="scatter"))
+      changed.push("分析對象改為"+ctx.state.candidate);
+    if(previous.key || previous.county || previous.brushed.length || previous.pins.length)changed.push("已清除上一屆地區選取");
+    if(changed.length)ctx.toast(changed.join(" · "));
   }
 
   ctx.EXTRA_METRICS = {
@@ -940,6 +943,7 @@ export function install(ctx) {
       }
     } else if (ctx.state.chart === "bubble") ctx.drawBubbleWorkspace();
     else ctx.drawAlternative();
+    if (ctx.state.chart==="scatter" && ctx.state.distribution!=="swarm") ctx.renderChartFindings();
     ctx.decorateWorkbenchChart();
     ctx.decorateChartOptions();
     ctx.addNoDataPattern(ctx.d3.select("#scatter"));

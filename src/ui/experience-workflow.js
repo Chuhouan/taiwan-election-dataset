@@ -120,7 +120,7 @@ export function installExperienceWorkflow(ctx) {
       } else if (ctx.state.chart === "map") {
         candidates.push(["各地票數規模差多少？ →", () => $('button[data-chart="bubble"]').click()]);
       } else if (ctx.state.chart === "hex" && !ctx.dualMode) {
-        candidates.push(["這些地區在地圖上哪裡？ →", () => $("#dual-view").click()]);
+        candidates.push(["這些地區在地圖上哪裡？ →", () => ($("#dual-view").disabled ? $('button[data-chart="map"]') : $("#dual-view")).click()]);
       }
       next.hidden = !candidates.length;
       if (candidates.length) {

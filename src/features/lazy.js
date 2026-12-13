@@ -168,6 +168,7 @@ export function installLazyFeatures(ctx) {
       wanted.push("history");
     if (p.has("village-county") || p.has("village-district"))
       wanted.push("villages");
+    if (p.get("study")==="spatial" && (!p.has("e") || p.get("e")==="president")) wanted.push("spatial");
     if (p.has("scale-county")) wanted.push("multiscale");
     if (p.has("seat-analysis")) wanted.push("voteSeats");
     if (p.has("parliament-history")) wanted.push("parliamentHistory");

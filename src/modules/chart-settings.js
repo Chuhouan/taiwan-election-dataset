@@ -433,20 +433,8 @@ export function install(ctx) {
   function renderChartFindings() {
     const rs = ctx.scoped();
     if (!rs.length) return;
-    if (
-      ctx.state.chart === "scatter" &&
-      ["histogram", "ecdf", "box", "dumbbell"].includes(ctx.state.distribution)
-    ) {
-      const best = ctx.d3.greatest(rs, (r) =>
-        ctx.shareOf(r, ctx.state.candidate),
-      );
-      ctx.$("#finding").textContent =
-        ctx.areaName(best, true) +
-        " 的 " +
-        ctx.state.candidate +
-        " 得票率為目前範圍最高：" +
-        ctx.pct(ctx.shareOf(best, ctx.state.candidate)) +
-        "；地區百分比以原始票數計算。";
+    if (ctx.state.chart === "scatter" && ctx.state.distribution !== "swarm") {
+      ctx.$("#finding").textContent=ctx.statFinding?.text || "目前座標範圍內沒有可比較的地區";
     } else if (ctx.state.chart === "scatter") {
       ctx.$("#finding").textContent =
         "差距中位數 " +
@@ -495,11 +483,8 @@ export function install(ctx) {
           (c) => ((c.votes / r.total) * 100 - 100 / 3) ** 2,
         ),
       );
-    else if (
-      ctx.state.chart === "scatter" &&
-      ["histogram", "ecdf", "box", "dumbbell"].includes(ctx.state.distribution)
-    )
-      target = ctx.d3.greatest(rs, (r) => ctx.shareOf(r, ctx.state.candidate));
+    else if (ctx.state.chart === "scatter" && ctx.state.distribution !== "swarm")
+      target = ctx.statFinding?.region;
     else if (["map", "hex", "scatter"].includes(ctx.state.chart))
       target = ctx.d3.least(rs, (r) => ctx.marginOf(r));
     const {metric,chart,candidate,otherCandidate} = ctx.state;

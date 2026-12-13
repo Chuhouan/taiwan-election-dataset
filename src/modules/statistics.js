@@ -161,7 +161,7 @@ export function install(ctx) {
     ctx.updateUI();
   };
   function axisValue(r, field) {
-    if (field === "share") return ctx.shareOf(r, ctx.state.candidate) ?? 0;
+    if (field === "share") return ctx.shareOf(r, ctx.state.candidate);
     if (field === "votes") return r.total;
     if (field === "margin") return ctx.marginOf(r);
     return ctx.turnoutOf(r);
@@ -191,7 +191,8 @@ export function install(ctx) {
     ctx.updateUI();
   };
   function drawStatTemplate() {
-    const rs = ctx.scoped(),
+    ctx.statFinding = null;
+    const rs = ctx.scoped().filter(r => Number.isFinite(ctx.shareOf(r,ctx.state.candidate))),
       host = ctx.chartDimensions(),
       cw = host.width,
       ch = host.height,
@@ -201,12 +202,19 @@ export function install(ctx) {
       candidate = ctx.state.candidate,
       other = ctx.statsOther,
       top = ctx.chartToolsBottom() + 48,
-      left = mode === "dumbbell" ? 180 : 75,
-      right = cw - 35,
-      bottom = ch - (mode === "box" ? 105 : 65),
+      left = mode === "dumbbell" ? (cw<580 ? 116 : 175) : (cw<580 ? 48 : 75),
+      right = cw - (mode==="dumbbell" ? (cw<580 ? 78 : 124) : 35),
+      bottom = ch - (mode === "box" && cw<1100 ? 82 : 56),
       x = ctx.d3.scaleLinear().domain([0, 100]).range([left, right]);
     ctx.$("#stats-candidate").value = candidate;
     ctx.$("#stats-other").value = other;
+    const plotColor = ctx.color(ctx.national().candidates.find(c=>c.name===candidate)?.party);
+    const narrow = cw<680;
+    const upper = Math.max(10, Math.min(100,Math.ceil(((ctx.d3.max(rs,r=>ctx.shareOf(r,candidate))||0)+4)/10)*10));
+    svg.style("--plot-color",plotColor);
+    const object=ctx.state.e.startsWith("partylist_")?"政黨":"候選人";
+    ctx.$("#stats-candidate").parentNode.firstChild.textContent=object+(mode==="dumbbell"?" A":"");
+    ctx.$("#stats-other-label").firstChild.textContent=object+" B";
     ctx.$("#stats-other-label").hidden = mode !== "dumbbell";
     ctx.$("#relative-control").hidden = true;
     if (mode === "ecdf") {
@@ -243,6 +251,7 @@ export function install(ctx) {
       svg.append("path").attr("class","ecdf-line").attr("d",staircase)
         .attr("fill","none").attr("stroke","var(--ink)").attr("stroke-width",1.8);
       const mid = nodes.find(d => d.y >= 50);
+      if (mid) ctx.statFinding = {region:mid.r, text:ctx.areaName(mid.r,true)+" 的 "+candidate+" 得票率為 "+ctx.pct(mid.x)+"，有 "+ctx.pct(mid.y)+" 的地區不高於此值。"};
       if (mid && cw > 490 && bottom - top > 175) {
         const tx=x(mid.x),ty=y(50);
         const note = svg.append("g").attr("class","ecdf-half").attr("pointer-events","none");
@@ -278,77 +287,50 @@ export function install(ctx) {
         ctx.esc(candidate) +
         ' · 累積分布</div><div class="legend-foot">點色為各地第一名政黨，階梯保留同票率地區。</div>';
     } else if (mode === "histogram") {
-      const bins = ctx.d3
-          .bin()
-          .domain([0, 100])
-          .thresholds(ctx.d3.range(5, 100, 5))
-          .value((r) => ctx.shareOf(r, candidate))(rs),
-        y = ctx.d3
-          .scaleLinear()
-          .domain([0, ctx.d3.max(bins, (b) => b.length) || 1])
-          .nice()
-          .range([bottom, top]);
-      svg
-        .append("g")
-        .attr("class", "scatter-axis")
-        .attr("data-axis", "share")
-        .attr("transform", `translate(0,${bottom})`)
-        .call(
-          ctx.d3
-            .axisBottom(x)
-            .ticks(10)
-            .tickFormat((d) => d + "%"),
-        );
-      svg
-        .append("g")
-        .attr("class", "scatter-axis")
-        .attr("data-axis", "count")
-        .attr("transform", `translate(${left},0)`)
-        .call(
-          ctx.d3
-            .axisLeft(y)
-            .ticks(5)
-            .tickSize(-(right - left)),
-        );
-      svg
-        .selectAll(".histogram-bin")
-        .data(bins)
-        .join("rect")
-        .attr("class", "histogram-bin")
-        .attr("data-count", (b) => b.length)
-        .attr("x", (b) => x(b.x0) + 1)
-        .attr("width", (b) => Math.max(0, x(b.x1) - x(b.x0) - 2))
-        .attr("y", (b) => y(b.length))
-        .attr("height", (b) => bottom - y(b.length))
-        .attr("fill", "#5b8b91")
-        .attr("tabindex", 0)
-        .attr("role", "button")
-        .attr(
-          "aria-label",
-          (b) => b.x0 + "至" + b.x1 + "%：" + b.length + "地區",
-        )
-        .on("click", (_, b) => {
-          if (!b.length) return;
-          ctx.state.brushed = b.map(ctx.keyOf);
-          ctx.state.key = "";
-          ctx.lastDetail = "";
-          ctx.updateUI();
-        })
-        .on("keydown", (ev, b) => {
-          if ((ev.key === "Enter" || ev.key === " ") && b.length) {
-            ev.preventDefault();
-            ctx.state.brushed = b.map(ctx.keyOf);
-            ctx.state.key = "";
-            ctx.lastDetail = "";
-            ctx.updateUI();
-          }
-        })
-        .append("title")
-        .text((b) => b.x0 + "–" + b.x1 + "%：" + b.length + "個地區");
+      const bins = ctx.d3.bin().domain([0,100]).thresholds(ctx.d3.range(5,100,5))
+        .value(r=>ctx.shareOf(r, candidate))(rs);
+      const peak=ctx.d3.max(bins,b=>b.length)||1;
+      const last = ctx.d3.max(bins.filter(b=>b.length),b=>b.x1)||100;
+      const end=Math.min(100,Math.ceil((last+5)/10)*10);
+      x.domain([0,end]);
+      const y=ctx.d3.scaleLinear().domain([0,peak]).nice().range([bottom,top+20]);
+      svg.append("g").attr("class","scatter-axis").attr("data-axis","share")
+        .attr("transform","translate(0,"+bottom+")")
+        .call(ctx.d3.axisBottom(x).ticks(narrow?5:10).tickPadding(9).tickFormat(v=>v+"%"));
+      svg.append("g").attr("class","scatter-axis").attr("data-axis","count")
+        .attr("transform","translate("+left+",0)")
+        .call(ctx.d3.axisLeft(y).ticks(Math.min(5,peak)).tickSize(-(right-left)).tickPadding(9));
+      const grad=svg.append("defs").append("linearGradient").attr("id","share-wash")
+        .attr("x2","0%").attr("y2","100%");
+      for(const [offset,alpha] of [[0,.84],[1,.48]])grad.append("stop").attr("offset",offset)
+        .attr("stop-color",plotColor).attr("stop-opacity",alpha);
+      svg.append("text").attr("class","scatter-label").attr("x",left).attr("y",top-16).text("地區數");
+      const width=x(5)-x(0), pad=Math.min(5,width*.075), active=bins.filter(b=>b.x0<end);
+      const valueText=b=>b.x0+"% ≤ 得票率 "+(b.x1===100?"≤ ":"< ")+b.x1+"% · "+b.length+" 個地區";
+      const modal = active.filter(b=>b.length===peak);
+      if (modal.length) ctx.statFinding={text:candidate+" 得票率最集中的區間　"+valueText(modal[0])+(modal.length>1?"（共 "+modal.length+" 個區間並列）":"")};
+      function selectBin(b) {
+        if(!b.length)return;
+        ctx.selectSubrange(b.map(ctx.keyOf));
+      }
+      const bars=svg.selectAll(".histogram-bin").data(active).join("rect")
+        .attr("class","histogram-bin").attr("data-count",b=>b.length)
+        .attr("x",b=>x(b.x0)+pad/2).attr("width",Math.max(1,width-pad))
+        .attr("y",b=>y(b.length)).attr("height",b=>bottom-y(b.length))
+        .attr("fill",b=>b.length===peak?plotColor:"url(#share-wash)")
+        .attr("role","button").attr("tabindex",b=>b.length?0:-1).attr("aria-label",valueText)
+        .on("click",(_,b)=>selectBin(b))
+        .on("keydown",(ev,b)=>{if(["Enter"," "].includes(ev.key)){ev.preventDefault();selectBin(b);}});
+      bars.append("title").text(valueText);
+      const values=svg.append("g").attr("class","bin-totals").attr("pointer-events","none");
+      for(const bin of active.filter(b=>b.length)){
+        values.append("text").attr("text-anchor","middle").attr("class",bin.length===peak?"bin-peak":null)
+          .attr("x",x(bin.x0)+width/2).attr("y",y(bin.length)-10).text(bin.length);
+      }
       ctx.$("#legend").innerHTML =
         '<div class="legend-title">' +
         ctx.esc(candidate) +
-        ' · 地區得票率分布</div><div class="legend-foot">橫軸為得票率，縱軸為地區數；每箱5百分點，地區等權。點選箱子篩選。</div>';
+        ' · 地區得票率分布</div><div class="legend-foot">選取柱形可縮小範圍 · 各區間含下界，不含上界，100% 計入末箱。</div>';
     } else if (mode === "box") {
       const groups = Array.from(
           ctx.d3.group(rs, (r) => r.county),
@@ -357,7 +339,7 @@ export function install(ctx) {
               .map((r) => ctx.shareOf(r, candidate))
               .sort(ctx.d3.ascending);
             return {
-              county,
+              county, items,
               name: ctx.data.counties[county],
               n: values.length,
               min: values[0],
@@ -373,7 +355,7 @@ export function install(ctx) {
           .domain(groups.map((d) => d.county))
           .range([left, right])
           .padding(0.4),
-        y = ctx.d3.scaleLinear().domain([0, 100]).range([bottom, top]);
+        y = ctx.d3.scaleLinear().domain([0, upper]).range([bottom, top]);
       svg
         .append("g")
         .attr("class", "scatter-axis")
@@ -393,8 +375,18 @@ export function install(ctx) {
         .attr("transform", `translate(0,${bottom})`)
         .call(ctx.d3.axisBottom(bx).tickFormat((c) => ctx.data.counties[c]))
         .selectAll("text")
-        .attr("transform", "rotate(-40)")
-        .attr("text-anchor", "end");
+        .attr("transform", bx.step() < 55 ? "rotate(-52)" : null)
+        .attr("dy",bx.step()<55?".4em":"1.2em")
+        .attr("text-anchor", bx.step()<55?"end":"middle");
+      const bw=Math.min(47,bx.bandwidth()), off=(bx.bandwidth()-bw)/2;
+      const base=ctx.shareOf(ctx.national(),candidate);
+      if (Number.isFinite(base) && base<=upper) {
+        const ref=svg.append("g").attr("class","box-national").attr("pointer-events","none");
+        ref.append("path").attr("stroke","var(--accent)").attr("stroke-dasharray","5 4")
+          .attr("d","M"+left+","+y(base)+"H"+right);
+        ref.append("text").attr("class","scatter-label").attr("x",right).attr("y",top-15)
+          .attr("text-anchor","end").text("虛線　全國 "+ctx.pct(base));
+      }
       const marks = svg
         .selectAll(".county-box")
         .data(groups)
@@ -443,30 +435,32 @@ export function install(ctx) {
       marks.filter(d=>d.n===1).append("circle").attr("class","singleton-observation")
         .attr("cx",bx.bandwidth()/2).attr("cy",d=>y(d.median)).attr("r",5)
         .attr("fill","var(--ink)");
+      const widest=ctx.d3.greatest(groups.filter(d=>d.n>1),d=>d.q3-d.q1);
+      if (widest) ctx.statFinding={text:widest.name+" 的中間一半地區分布最廣　"+candidate+" 得票率 "+ctx.pct(widest.q1)+" 至 "+ctx.pct(widest.q3)+"，相差 "+(widest.q3-widest.q1).toFixed(2)+" 個百分點。"};
+      else if (groups.length) ctx.statFinding={text:"每個縣市僅有一個觀測值。切換至鄉鎮市區可查看縣市內部分布。"};
       const boxes=marks.filter(d=>d.n>1);
-      boxes
-        .append("line")
-        .attr("x1", bx.bandwidth() / 2)
-        .attr("x2", bx.bandwidth() / 2)
-        .attr("y1", (d) => y(d.min))
-        .attr("y2", (d) => y(d.max))
-        .attr("stroke", "var(--ink-2)");
-      boxes
-        .append("rect")
-        .attr("x", 0)
-        .attr("width", bx.bandwidth())
-        .attr("y", (d) => y(d.q3))
-        .attr("height", (d) => Math.max(1, y(d.q1) - y(d.q3)))
-        .attr("fill", "#73a7a9")
-        .attr("stroke", "var(--ink-2)");
-      boxes
-        .append("line")
-        .attr("x1", 0)
-        .attr("x2", bx.bandwidth())
-        .attr("y1", (d) => y(d.median))
-        .attr("y2", (d) => y(d.median))
-        .attr("stroke", "#172331")
-        .attr("stroke-width", 2);
+      boxes.append("path").attr("class","whisker").attr("fill","none").attr("stroke","var(--ink-2)")
+        .attr("d",d=>{
+          const x=bx.bandwidth()/2;
+          return "M"+x+","+y(d.max)+"V"+y(d.min)+[d.max,d.min].map(v=>"M"+(x-bw*.22)+","+y(v)+"h"+(bw*.44)).join("");
+        });
+      boxes.append("rect").attr("class","box-quartiles").attr("x",off).attr("width",bw)
+        .attr("y",d=>y(d.q3)).attr("height",d=>Math.max(1,y(d.q1)-y(d.q3)))
+        .attr("rx",2).attr("fill",plotColor).attr("stroke",plotColor);
+      boxes.append("path").attr("class","box-median")
+        .attr("d",d=>"M"+off+","+y(d.median)+"h"+bw)
+        .attr("stroke","var(--ink)").attr("stroke-width",2.4);
+      if(bx.step()>=44){
+        boxes.append("text").attr("class","box-readout").attr("text-anchor","middle")
+          .attr("x",bx.bandwidth()/2).attr("y",d=>y(d.max)-12)
+          .text(d=>d.median.toFixed(1)+"%");
+      }
+      const chosen=ctx.records[ctx.state.key];
+      if (chosen && chosen.town!=="000" && rs.includes(chosen)) {
+        marks.filter(d=>d.county===chosen.county).append("circle").attr("class","box-pinned")
+          .attr("cx",bx.bandwidth()/2).attr("cy",y(ctx.shareOf(chosen,candidate)))
+          .attr("r",5).attr("fill","var(--accent)");
+      }
       marks
         .append("title")
         .text(
@@ -484,9 +478,9 @@ export function install(ctx) {
       ctx.$("#legend").innerHTML =
         '<div class="legend-title">' +
         ctx.esc(candidate) +
-        ' · 各縣市地區分布</div><div class="legend-foot">盒為Q1–Q3，線為中位數，鬚為最小與最大值。地區等權，非選民分布；單點表示僅一個地區。</div>';
+        ' · 各縣市地區分布</div><div class="legend-foot">箱內線與標值為中位數，箱體為中間一半，兩端為最低與最高值 · 單點表示僅一個地區。</div>';
     } else {
-      const limit = Math.max(1, Math.min(20, Math.floor((bottom - top) / 20))),
+      const limit = Math.max(1, Math.min(20, Math.floor((bottom - top) / 28))),
         visible = rs
           .slice()
           .sort((a, b) => b.total - a.total)
@@ -521,11 +515,27 @@ export function install(ctx) {
             .ticks(5)
             .tickFormat((d) => d + "%"),
         );
+      const labelY = top-9;
+      for (const [at,txt,anchor] of [[left-14,"地區","end"],[cw-20,narrow?"差值":"A − B（百分點）","end"]])
+        svg.append("text").attr("class","scatter-label").attr("x",at).attr("y",labelY).attr("text-anchor",anchor).text(txt);
+      const key=svg.append("g").attr("class","pair-key");
+      let keyX=left+10;
+      for(const [code,c] of [["A",ca],["B",cb]]){
+        key.append("circle").attr("cx",keyX).attr("cy",labelY-5).attr("r",5).attr("fill",ctx.color(c.party));
+        const title=key.append("text").attr("class","scatter-label").attr("x",keyX+10).attr("y",labelY).text(narrow?code:code+"　"+c.name);
+        keyX+=title.node().getComputedTextLength()+36;
+      }
+      const cy=r=>y(ctx.keyOf(r))+y.bandwidth()/2;
+      const delta=r=>ctx.shareOf(r,candidate)-ctx.shareOf(r,other);
+      const widest=ctx.d3.greatest(visible,r=>Math.abs(delta(r)));
+      if (widest) ctx.statFinding={region:widest,text:"圖中 "+visible.length+" 地區相差最大　"+ctx.areaName(widest,true)+"　"+candidate+" − "+other+" 為 "+ctx.sign(delta(widest))+" 個百分點。"};
       const marks = svg
         .selectAll(".dumbbell-row")
         .data(visible)
         .join("g")
         .attr("class", "dumbbell-row")
+        .attr("data-region-key",ctx.keyOf)
+        .classed("mark-selected",r=>ctx.keyOf(r)===ctx.state.key)
         .attr("tabindex", 0)
         .attr("role", "button")
         .attr(
@@ -548,14 +558,22 @@ export function install(ctx) {
             ctx.selectRegion(ctx.keyOf(r), false);
           }
         });
+      marks.append("rect").attr("class","row-hit").attr("fill","transparent")
+        .attr("x",12).attr("width",cw-24).attr("y",r=>cy(r)-y.step()/2).attr("height",y.step());
+      marks.append("path").attr("d",r=>"M"+left+","+cy(r)+"H"+right)
+        .attr("stroke","var(--line)").attr("stroke-dasharray","2 4").attr("fill","none");
+      marks.append("text").attr("x",cw-20).attr("y",r=>cy(r)+5)
+        .attr("text-anchor","end").attr("class","pair-delta").text(r=>ctx.sign(delta(r)));
+      marks.append("title").text(r=>ctx.areaName(r,true)+"　"+candidate+" "+ctx.pct(ctx.shareOf(r,candidate))+"　"+other+" "+ctx.pct(ctx.shareOf(r,other)));
       marks
         .append("line")
         .attr("x1", (r) => x(ctx.shareOf(r, candidate)))
         .attr("x2", (r) => x(ctx.shareOf(r, other)))
         .attr("y1", (r) => y(ctx.keyOf(r)) + y.bandwidth() / 2)
         .attr("y2", (r) => y(ctx.keyOf(r)) + y.bandwidth() / 2)
-        .attr("stroke", "#a8b4bd")
-        .attr("stroke-width", 2);
+        .attr("stroke", r=>ctx.color((delta(r)>0?ca:cb).party))
+        .attr("stroke-opacity", .45)
+        .attr("stroke-width", 4);
       for (const [name, c] of [
         [candidate, ca],
         [other, cb],
@@ -564,7 +582,7 @@ export function install(ctx) {
           .append("circle")
           .attr("cx", (r) => x(ctx.shareOf(r, name)))
           .attr("cy", (r) => y(ctx.keyOf(r)) + y.bandwidth() / 2)
-          .attr("r", 4)
+          .attr("r", 5.25)
           .attr("fill", ctx.color(c.party));
       marks
         .append("text")
@@ -572,7 +590,7 @@ export function install(ctx) {
         .attr("x", left - 12)
         .attr("y", (r) => y(ctx.keyOf(r)) + y.bandwidth() / 2 + 4)
         .attr("text-anchor", "end")
-        .text((r) => ctx.areaName(r, true));
+        .text((r) => ctx.areaName(r, cw>=580));
       ctx.$("#legend").innerHTML =
         '<div class="legend-title">' +
         ctx.esc(candidate) +
@@ -580,7 +598,7 @@ export function install(ctx) {
         ctx.esc(other) +
         ' · 得票率</div><div class="legend-foot">目前範圍有效票最多的' +
         visible.length +
-        "個地區；橫軸為得票率，兩點距離為百分點差。</div>";
+        " 個地區 · 正值為 A 較高，負值為 B 較高。</div>";
     }
     ctx.$("#view-description").textContent = {
       histogram: "得票率分布直方圖",
@@ -622,6 +640,7 @@ export function install(ctx) {
     ctx.$("#axis-candidate-label").hidden =
       !ctx.hasSharedBallot() ||
       !["share"].some((v) => ctx.axes.x === v || ctx.axes.y === v);
+    ctx.$("#axis-candidate-label").firstChild.textContent=ctx.state.e.startsWith("partylist_")?"政黨":"候選人";
     ctx.$("#axis-candidate").value = ctx.state.candidate;
     ctx.$("#axes-control").hidden =
       ctx.state.chart !== "scatter" || ctx.state.distribution !== "scatter";
@@ -805,7 +824,7 @@ export function install(ctx) {
       .append("text")
       .attr("class", "scatter-label")
       .attr("x", left)
-      .attr("y", top - 26)
+      .attr("y", top - 35)
       .text(
         ctx.labels[ctx.axes.y] +
           (ctx.axes.y === "share" ? " · " + ctx.state.candidate : "") +
@@ -842,7 +861,7 @@ export function install(ctx) {
         .append("text")
         .attr("class", "scatter-label")
         .attr("x", left)
-        .attr("y", top - 9)
+        .attr("y", top - 16)
         .text("虛線：目前範圍地區中位數（等權）");
     }
     if (settings.trend && eligible.length >= 3) {
@@ -886,7 +905,7 @@ export function install(ctx) {
           .append("text")
           .attr("class", "scatter-label")
           .attr("x", right)
-          .attr("y", top - 9)
+          .attr("y", top - 16)
           .attr("text-anchor", "end")
           .text(
             "地區等權 OLS · n=" +
@@ -929,14 +948,26 @@ export function install(ctx) {
     } else dots.attr("cx", d => d.x).attr("cy", d => d.y);
     if (!publication) ctx.wireChart(dots);
     else dots.attr("data-region-key", (d) => d.key);
-    if (settings.labels || ctx.state.key) {
+    if (!publication) {
+      const field=ctx.axes.y, best=ctx.d3.greatest(visible,r=>ctx.axisValue(r,field));
+      const label={turnout:"投票率",share:ctx.state.candidate+" 得票率",votes:"有效票",margin:"前兩名差距"}[field];
+      const value=best && ctx.axisValue(best,field);
+      ctx.statFinding=best ? {region:best,text:"縱軸最高　"+ctx.areaName(best,true)+"　"+label+" "+
+        (field==="votes"?ctx.fmt(value)+" 票":field==="margin"?value.toFixed(2)+" 個百分點":ctx.pct(value))} : null;
+    }
+    if(cw>700 && nodes.length>8){
+      svg.append("path").attr("class","marginal-rug").attr("pointer-events","none")
+        .attr("stroke","var(--ink-2)").attr("stroke-opacity",.24)
+        .attr("d",nodes.map(d=>"M"+d.x+","+(top-8)+"v6M"+(right+3)+","+d.y+"h6").join(""));
+    }
+    if (nodes.length) {
       const selected = nodes.find((d) => d.key === ctx.state.key),
         largest = settings.labels
           ? nodes
               .slice()
               .sort((a, b) => b.r.total - a.r.total)
               .slice(0, 5)
-          : [],
+          : [ctx.d3.greatest(nodes,d=>d.x), ctx.d3.least(nodes,d=>d.y), ctx.d3.least(nodes,d=>d.x)],
         labels = [
           ...new Map(
             [selected, ...largest].filter(Boolean).map((d) => [d.key, d]),
@@ -945,7 +976,8 @@ export function install(ctx) {
       ctx.drawCallouts(
         svg,
         labels.map((d) => ({ ...d, label: ctx.areaName(d.r, true) })),
-        { left: left + 5, top: top + 5, right: right - 5, bottom: bottom - 5 },
+        { left: left + 5, top: top + 5, right: right - 5, bottom: bottom - 5,
+          obstacles:nodes.map(d=>({x:d.x-4,y:d.y-4,w:8,h:8})) },
         "scatter-value-callouts",
       );
     }
@@ -959,14 +991,17 @@ export function install(ctx) {
         .on("end", (ev) => {
           if (!ev.sourceEvent || !ev.selection) return;
           const [[x0, y0], [x1, y1]] = ev.selection;
-          ctx.state.brushed = nodes
+          const keys = nodes
             .filter((d) => d.x >= x0 && d.x <= x1 && d.y >= y0 && d.y <= y1)
             .map((d) => d.key);
-          ctx.state.key = "";
+          if (!keys.length) {
+            ctx.toast("框內沒有地區，請重新框選");
+            svg.select(".scatter-brush").call(brush.move,null);
+            return;
+          }
           settings.brush = false;
-          ctx.lastDetail = "";
-          ctx.updateUI();
-          ctx.toast(ctx.state.brushed.length + " 個地區已框選");
+          ctx.selectSubrange(keys);
+          ctx.toast(keys.length + " 個地區已框選");
         });
       svg.append("g").attr("class", "scatter-brush").call(brush);
     }

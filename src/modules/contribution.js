@@ -57,6 +57,7 @@ export function install(ctx) {
       .map((d) => ({ ...d, cumulative: (accumulated += d.contribution) }));
   }
   function renderContribution() {
+    ensurePair("a");
     const rs = ctx.contributionRows();
     const region = ctx.state.county ? ctx.data.counties[ctx.state.county] : "全臺";
     const units = rs[0]?.r.town === "000" ? "縣市" : "鄉鎮市區";
@@ -84,6 +85,7 @@ export function install(ctx) {
         .join("") +
       "</tbody></table>";
     ctx.renderContributionChart(rs);
+    if (ctx.showStudyPage) ctx.updateHash();
   }
   function renderContributionChart(rs) {
     const svg = ctx.d3
@@ -195,7 +197,7 @@ export function install(ctx) {
           ),
         ])
         .nice()
-        .range([bottom, top]);
+        .range([bottom, top+22]);
     svg
       .append("g")
       .attr("class", "scatter-axis")
@@ -221,7 +223,7 @@ export function install(ctx) {
                 (i) => i % Math.max(1, Math.ceil(grouped.length / 7)) === 0,
               ),
           )
-          .tickFormat((i) => grouped[i].name.replace(/縣|市/g, "").slice(0, 4)),
+          .tickFormat((i) => grouped[i].name.replace(" · ","")) ,
       )
       .select(".domain")
       .remove();
@@ -232,6 +234,13 @@ export function install(ctx) {
       .attr("y1", y(0))
       .attr("y2", y(0))
       .attr("stroke", "#687787");
+    const signedVotes=n=>(n>0?"+":"")+ctx.fmt(n)+" 票";
+    const max=ctx.d3.greatest(grouped,d=>Math.abs(d.net));
+    svg.append("text").attr("class","scatter-label").attr("x",left).attr("y",17)
+      .text("單區差額最大　"+max.name+"　"+signedVotes(max.net));
+    svg.append("path").attr("d",grouped.slice(1).map((d,i)=>
+      "M"+(x(i)+x.bandwidth())+","+y(d.start)+"H"+x(i+1)).join(""))
+      .attr("stroke","var(--ink-2)").attr("stroke-opacity",.6).attr("fill","none");
     svg
       .selectAll(".waterfall-bar")
       .data(grouped)
@@ -241,7 +250,8 @@ export function install(ctx) {
       .attr("width", x.bandwidth())
       .attr("y", (d) => y(Math.max(d.start, d.end)))
       .attr("height", (d) => Math.max(1, Math.abs(y(d.start) - y(d.end))))
-      .attr("fill", (d) => (d.net >= 0 ? "#16804f" : "#a65c46"))
+      .attr("fill", d => d.net>0?"var(--ocean,#387c88)":d.net<0?"var(--accent)":"var(--muted)")
+      .attr("fill-opacity", d=>d===max?1:.82)
       .append("title")
       .text(
         (d) =>
@@ -256,21 +266,21 @@ export function install(ctx) {
       .append("text")
       .attr("class", "scatter-label")
       .attr("x", right)
-      .attr("y", Math.max(top + 12, y(running) - 8))
+      .attr("y", 17)
       .attr("text-anchor", "end")
-      .text("合計 " + ctx.fmt(running) + " 票");
+      .text(a+" − "+b+"　合計 "+signedVotes(running));
     note.textContent =
       a +
       " − " +
       b +
-      "，依 A 地區票數排序逐步累加；正值表示 A 領先，負值表示 B 領先。" +
+      "，依 A 地區票數排序逐步累加。藍綠色為 A 領先，橘色為 B 領先。" +
       (aggregateByCounty
         ? "每欄為目前範圍內同縣市的鄉鎮票數加總。"
         : "每欄一個地區。") +
       "各欄數值可懸停查看。";
   }
   ctx.$("#contribution-open").onclick = () => {
-    if (ctx.isLeg()) return;
+    if (ctx.state.e!=="president") return;
     const cs = ctx.records["00000/000"].candidates;
     for (const id of ["a", "b"])
       ctx.$("#contribution-" + id).innerHTML = cs
@@ -280,13 +290,21 @@ export function install(ctx) {
     ctx.$("#contribution-b").value = cs.find(
       (c) => c.name !== ctx.state.candidate,
     ).name;
+    if(ctx.showStudyPage) ctx.showStudyPage("contribution");
+    else ctx.$("#contribution-dialog").showModal();
     ctx.renderContribution();
-    ctx.$("#contribution-dialog").showModal();
   };
   ctx.$("#contribution-close").onclick = () =>
     ctx.$("#contribution-dialog").close();
   for (const id of ["a", "b", "view"])
-    ctx.$("#contribution-" + id).onchange = ctx.renderContribution;
+    ctx.$("#contribution-" + id).onchange = () => {
+      ensurePair(id);
+      ctx.renderContribution();
+    };
+  function ensurePair(id) {
+    const a=ctx.$("#contribution-a"), b=ctx.$("#contribution-b");
+    if (a.value===b.value) (id==="b" ? a : b).value=ctx.ballotNames().find(n=>n!==a.value);
+  }
   ctx.compareBaseline = true;
   ctx.comparisonView = "bars";
   ctx.comparisonMetric = "share";

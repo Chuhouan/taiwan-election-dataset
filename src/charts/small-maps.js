@@ -140,8 +140,8 @@ export function install(ctx) {
       });
     const header = publication ? 0 : ctx.chartToolsBottom() + 16,
       pw = cw / panels.length,
-      top = header + 110,
-      bottom = ch - 44,
+      top = header + 71,
+      bottom = ch - 36,
       ph = Math.max(90, bottom - top),
       ids = ["09007", "09020", "10016"],
       fc = (features) => ({ type: "FeatureCollection", features }),
@@ -165,31 +165,27 @@ export function install(ctx) {
         .domain([-25, 0, 25])
         .range(["#b9773b", "#f8f9fa", "#366c74"])
         .clamp(true);
-    const value = (r, p) =>
-        !r || !r.total
-          ? null
-          : p.difference
-            ? ctx.shareOf(r, ctx.smallMaps.a) - ctx.shareOf(r, ctx.smallMaps.b)
-            : ctx.shareOf(r, p.name) -
-              (ctx.relativeMaps ? ctx.shareOf(national, p.name) : 0),
-      layers = [],
-      readouts = [];
+    const value = (r,p) => {
+      if (!r?.total) return null;
+      const a=ctx.shareOf(r,p.difference?ctx.smallMaps.a:p.name);
+      const b=p.difference?ctx.shareOf(r,ctx.smallMaps.b):ctx.relativeMaps?ctx.shareOf(national,p.name):0;
+      return Number.isFinite(a)&&Number.isFinite(b)?a-b:null;
+    };
+    const format=(r,p)=>{
+      const v=value(r,p);
+      if (v==null) return "無資料";
+      return p.difference||ctx.relativeMaps?ctx.sign(v)+" pp":ctx.pct(v);
+    };
+    const regionSet=ctx.scoped(), layers=[], readouts=[];
+    const highPoints=panels.map(p=>ctx.d3.greatest(regionSet,r=>value(r,p)));
     function hover(key) {
       svg
         .selectAll(".small-geo")
         .classed("small-hover", (f) => ctx.geoKey(f) === key);
       for (let i = 0; i < panels.length; i++) {
-        const r = ctx.records[key];
-        readouts[i].text(
-          r
-            ? ctx.areaName(r, true) +
-                "  " +
-                value(r, panels[i]).toFixed(2) +
-                (panels[i].difference || ctx.relativeMaps ? " pp" : "%")
-            : publication
-              ? "離島獨立比例 · 同尺度比較"
-              : "離島分幅比例不同 · 各圖同步縮放",
-        );
+        const pinned=ctx.records[key];
+        const r=pinned || highPoints[i];
+        readouts[i].text(r ? (pinned ? "" : "最高　")+ctx.areaName(r,pw>300)+"　"+format(r,panels[i]) : "無符合地區");
       }
     }
     panels.forEach((p, i) => {
@@ -206,43 +202,22 @@ export function install(ctx) {
           .attr("y1", header + 8)
           .attr("y2", bottom + 25)
           .attr("stroke", "#dde5ee");
-      g.append("text")
-        .attr("x", x + pw / 2)
-        .attr("y", header + 20)
-        .attr("text-anchor", "middle")
-        .attr("class", "small-name")
-        .attr("fill", p.difference ? "#326d85" : ctx.color(p.party))
-        .style("font-size", p.difference ? "15px" : null)
+      const line=g.append("g").attr("class","small-masthead");
+      const label=line.append("text")
+        .attr("class","small-name")
+        .attr("fill",p.difference?"var(--ink)":ctx.color(p.party))
+        .style("font-size",p.difference?"15px":pw<300?"17px":"21px")
         .text(p.name);
-      g.append("text")
-        .attr("x", x + pw / 2)
-        .attr("y", header + 50)
-        .attr("text-anchor", "middle")
-        .attr("class", "small-percent")
-        .style("font-size", "25px")
-        .text(
-          p.difference || ctx.relativeMaps
-            ? value(scope || national, p).toFixed(2) + " pp"
-            : ctx.pct(ctx.shareOf(scope || national, p.name)),
-        );
-      g.append("text")
-        .attr("class", "small-scope-caption")
-        .attr("x", x + pw / 2)
-        .attr("y", header + 96)
-        .attr("text-anchor", "middle")
-        .attr("font-size", 12)
-        .attr("fill", "#536575")
-        .text(
-          p.difference
-            ? "A − B 百分點差"
-            : ctx.relativeMaps
-              ? "範圍 − 全國基準"
-              : ctx.state.brushed.length
-                ? "範圍加權得票率"
-                : ctx.state.county
-                  ? "縣市得票率"
-                  : "全國得票率",
-        );
+      const amount=line.append("text")
+        .attr("class","small-percent")
+        .style("font-size",pw<300?"21px":"26px")
+        .text(ctx.relativeMaps && !p.difference && regionSet.length
+          ? "全國 "+ctx.pct(ctx.shareOf(national,p.name))
+          : format(regionSet.length?scope:null,p));
+      const gap=14, offset=label.node().getComputedTextLength()+gap;
+      amount.attr("x",offset);
+      const size=offset+amount.node().getComputedTextLength();
+      line.attr("transform","translate("+(x+pw/2)+","+(header+24)+") scale("+Math.min(1,(pw-14)/Math.max(1,size))+") translate("+(-size/2)+",0)");
       const rampId =
           (publication ? "publication-small-ramp-" : "small-ramp-") + i,
         rampWidth = Math.min(100, pw * 0.3),
@@ -260,7 +235,7 @@ export function install(ctx) {
       );
       g.append("rect")
         .attr("x", x + pw / 2 - rampWidth / 2)
-        .attr("y", header + 59)
+        .attr("y", header + 40)
         .attr("width", rampWidth)
         .attr("height", 7)
         .attr("fill", "url(#" + rampId + ")");
@@ -278,7 +253,7 @@ export function install(ctx) {
       ])
         g.append("text")
           .attr("x", x + pw / 2 + dx)
-          .attr("y", header + 80)
+          .attr("y", header + 48)
           .attr("font-size", 12)
           .attr("fill", "#627581")
           .attr("text-anchor", anchor)
@@ -287,7 +262,7 @@ export function install(ctx) {
         g.append("text")
           .attr("class", "small-zero-label")
           .attr("x", x + pw / 2)
-          .attr("y", header + 80)
+          .attr("y", header + 61)
           .attr("text-anchor", "middle")
           .attr("font-size", 12)
           .attr("fill", "#536575")
@@ -334,6 +309,7 @@ export function install(ctx) {
           const r = ctx.records[ctx.geoKey(f)];
           if (!r || !r.total) return "url(#scatter-missing)";
           const v = value(r, p);
+          if (v == null) return "url(#scatter-missing)";
           return p.difference
             ? differenceScale(v)
             : ctx.relativeMaps
@@ -348,12 +324,8 @@ export function install(ctx) {
             ? 0.12
             : 1,
         )
-        .attr("stroke", (f) =>
-          ctx.geoKey(f) === ctx.state.key ? "#172331" : "#fff",
-        )
-        .attr("stroke-width", (f) =>
-          ctx.geoKey(f) === ctx.state.key ? 2 : 0.4,
-        )
+        .attr("stroke","#fff")
+        .attr("stroke-width",.4)
         .attr("vector-effect", "non-scaling-stroke")
         .attr("tabindex", 0)
         .attr("role", "button")
@@ -364,8 +336,7 @@ export function install(ctx) {
             " " +
             p.name +
             " " +
-            (value(ctx.records[ctx.geoKey(f)], p)?.toFixed(2) ?? "無資料") +
-            (p.difference || ctx.relativeMaps ? "pp" : "%"),
+            format(ctx.records[ctx.geoKey(f)],p),
         )
         .on("pointermove", (ev, f) => {
           hover(ctx.geoKey(f));
@@ -389,7 +360,7 @@ export function install(ctx) {
           .attr("y", bottom + 21)
           .attr("text-anchor", "middle")
           .attr("class", "small-readout")
-          .style("font-size", "12px"),
+          .style("font-size", pw<300?"12px":"14px"),
       );
       if (publication) {
         const [k, tx, ty] = ctx.smallMaps.camera;
@@ -401,6 +372,7 @@ export function install(ctx) {
       }
       const zoomer = ctx.d3
         .zoom()
+        .filter(ev=>!ev.button && (ev.type!=="wheel" || ev.ctrlKey))
         .scaleExtent([1, 12])
         .extent([
           [0, 0],
@@ -416,7 +388,7 @@ export function install(ctx) {
           });
           if (ev.sourceEvent) ctx.updateHash();
         });
-      viewport.attr("class", "small-zoom").call(zoomer);
+      viewport.attr("class", "small-zoom").call(zoomer).on("dblclick.zoom",null);
       const [k, tx, ty] = ctx.smallMaps.camera;
       viewport.call(
         zoomer.transform,

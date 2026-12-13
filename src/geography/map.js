@@ -1,3 +1,4 @@
+import {drawCoast} from "./plate.js";
 /** src/geography/map.js — explicit visualization service dependencies. */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -14,6 +15,11 @@ export function install(ctx) {
     showTooltip,
     renderMapTooltip,
   });
+  // Each of the three offshore counties elects one regional member in 2024.
+  // Their county totals and single-member district results have distinct keys.
+  function insetKey(id) {
+    return ctx.isLeg() ? id + ":01/000" : id + "/000";
+  }
   function geoOpacity(f) {
     const base = ctx.state.brushed.length
       ? ctx.state.brushed.includes(ctx.geoKey(f)) ||
@@ -88,11 +94,12 @@ export function install(ctx) {
       ],
       fc(main),
     );
+    drawCoast(ctx, pr);
     let paths = {};
     for (const f of main) paths[f.properties.COUNTYCODE] = ctx.d3.geoPath(pr);
     // Insets are separately projected, then participate in the same zoomable scene.
     // Frame size follows geographic complexity (island count × extent), not equal boxes.
-    const ix = ctx.dualMode ? 18 : Math.min(54,ctx.w*.04),
+    const ix = ctx.dualMode ? 18 : Math.min(70,ctx.w*.04),
       iyBase = ctx.dualMode ? paneTop + 15 : singleMap ? 24 : 180,
       iwBase = Math.min(190, ctx.w * 0.22),
       availH = ctx.dualMode ? Math.max(210,ctx.h-iyBase-64)
@@ -157,19 +164,20 @@ export function install(ctx) {
           f.properties.COUNTYNAME + "獨立分幅，點選檢視地區結果",
         )
         .on("pointermove.inset", (ev) => {
-          if (!ctx.isLeg() && !ev.target.closest(".geo"))
-            ctx.showTooltip(ev, ctx.records[id + "/000"], id + "/000");
+          const key=insetKey(id);
+          if (ctx.isLeg() && ctx.valid(ctx.records[key])) ctx.chartTip(ev,ctx.records[key]);
+          else if (!ev.target.closest(".geo")) ctx.showTooltip(ev,ctx.records[key],key);
         })
         .on("pointerleave.inset", () => {
           ctx.$("#map-tooltip").hidden = true;
         })
         .on("click", () => {
-          if (!ctx.isLeg()) ctx.selectRegion(id + "/000");
+          ctx.selectRegion(insetKey(id));
         })
         .on("keydown", (ev) => {
           if (ev.key === "Enter" || ev.key === " ") {
             ev.preventDefault();
-            if (!ctx.isLeg()) ctx.selectRegion(id + "/000");
+            ctx.selectRegion(insetKey(id));
           }
         });
       group
@@ -483,9 +491,9 @@ export function install(ctx) {
       return this.dataset.county === ctx.records[ctx.state.key]?.county;
     });
     ctx.world.selectAll(".inset-summary").text(function () {
-      const r = ctx.records[this.dataset.county + "/000"],
+      const r = ctx.records[insetKey(this.dataset.county)],
         c = r?.candidates[0];
-      if(ctx.valid(r) && !ctx.isLeg()){
+      if(ctx.valid(r)){
         if(ctx.mapEncoding==="symbols")return ctx.fmt(r.total)+" 票";
         if(ctx.state.metric==="runner")return r.candidates[1] ? r.candidates[1].name+" "+ctx.pct(ctx.listMetric(r)) : "無資料";
         if(ctx.state.metric==="bivariate")return ctx.pct(ctx.shareOf(r,ctx.state.candidate))+" × "+ctx.pct(ctx.turnoutOf(r));

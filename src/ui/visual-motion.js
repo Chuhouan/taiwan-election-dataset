@@ -41,7 +41,7 @@ export function installVisualMotion(ctx) {
         .join("　");
     if (ctx.state.chart === "scatter") {
       const value = (field) =>
-        field === "votes"
+        !Number.isFinite(ctx.axisValue(r, field)) ? "無資料" : field === "votes"
           ? ctx.fmt(ctx.axisValue(r, field)) + " 票"
           : ctx.axisValue(r, field).toFixed(2) +
             (field === "margin" ? " 個百分點" : "%");

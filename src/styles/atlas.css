@@ -1,7 +1,7 @@
 /* Local subset of Noto Serif TC ExtraBold, OFL. Body copy uses the system sans. */
 @font-face{font-family:AtlasDisplay;src:url("../fonts/atlas-display.woff2") format("woff2");font-weight:800;font-display:swap}
 :root[data-page]:not([data-page=legacy]){
- --headline-font:AtlasDisplay,"Noto Serif TC","Songti TC",PMingLiU,serif;
+ --ocean:#467e82;--headline-font:AtlasDisplay,"Noto Serif TC","Songti TC",PMingLiU,serif;
  --gutter:clamp(24px,2.9vw,66px);
  --action:#203843;
  --on-action:#fffdfa;
@@ -9,19 +9,19 @@
 }
 :root[data-page]:not([data-page=legacy],[data-theme=night]){
  --ink:#172f3d;--ink-1:var(--ink);--ink-2:#344c58;--ink-3:#516775;--muted:#516775;
- --surface-map:#f1f3f0;--surface-canvas:var(--surface-map);--surface:#f3f3ef;
+ --surface-map:#f0f3f1;--surface-canvas:var(--surface-map);--surface:#f3f3ef;
  --surface-hover:#e8ece9;--surface-control:#f2f2ee;--paper:#fffefa;--line:#cdd5d3;--line-soft:#e0e5e1;
  --accent:#ad421f;--accent-ui:var(--accent);--surface-filter:#f8eee6;--text-filter:#8b3c23;
 }
-:root[data-theme=night][data-page]{--action:#dbdfd9;--on-action:#172428;--accent-ui:#f6ae82;--accent:#f6ae82}
+:root[data-theme=night][data-page]{--ocean:#81b7bc;--action:#dbdfd9;--on-action:#172428;--accent-ui:#f6ae82;--accent:#f6ae82}
 :root:not([data-page=legacy]) body .app-header{
  display:flex;align-items:center;position:relative;z-index:80;height:var(--atlas-head);min-height:0;
  padding:0 var(--gutter);gap:14px;border-bottom:1px solid var(--line);
 }
 :root:not([data-page=legacy]) .app-header .brand{margin:0;gap:12px;white-space:nowrap}
 :root:not([data-page=legacy]) .app-header .brand b{font:750 20px/1.25 var(--font-stack);letter-spacing:.13em}
-.app-header:has(.atlas-nav) .brand::before{content:"";width:15px;height:15px;border-radius:50%;border:1.5px solid var(--accent);background:linear-gradient(transparent 50%,var(--accent) 50%);transform:rotate(-12deg)}
-.app-header:has(.atlas-nav) .brand :is(svg,span),.app-header #product-main-link{display:none}
+.app-header:has(.atlas-nav) .brand :is(svg:not(.atlas-sign),span),.app-header #product-main-link{display:none}
+.app-header .brand svg.atlas-sign{width:30px;height:30px;display:block;color:var(--accent);flex-shrink:0}
 .atlas-nav{display:flex;align-items:stretch;gap:clamp(16px,2.3vw,50px);height:100%;margin-left:2.1vw;margin-right:auto;white-space:nowrap}
 .atlas-nav a{display:flex;align-items:center;position:relative;color:var(--ink);text-decoration:none;font-size:15px;font-weight:520}
 .atlas-nav a[aria-current],.atlas-nav a:hover{color:var(--accent)}
@@ -136,3 +136,70 @@ html:has(.atlas-history-page[open]){overflow:hidden}
 #home-place-preview{color:var(--ink);font-size:15px}
 #home-close-races{color:var(--muted);font-size:14px}
 #home-close-races summary{cursor:pointer}
+
+:root:is([data-page=home],[data-page=explore]) #map {
+ .cartographic-plate{fill:none;stroke:var(--ocean)}
+ .sea-cross{stroke-width:1;opacity:.38}
+ .coastal-wash{opacity:.059}
+ .north-mark{color:var(--ink);font:600 11px Georgia,serif;fill:currentColor;opacity:.8}
+ .inset-title:not(.inset-locality){font:800 15px var(--headline-font);letter-spacing:.08em}
+ .inset-scope > line{stroke:var(--ocean);stroke-opacity:.45}
+ .inset-summary{font-size:12.5px;font-weight:500}
+ .geo-label.on-land{font-size:12.5px;letter-spacing:.045em;stroke:#122f3c59;stroke-width:1.8px}
+}
+.map-transformed .sea-cross,.map-transformed .north-mark,.dual-view .north-mark{display:none}
+:root[data-page=home] {
+ #home-observation-state{font-weight:600;color:var(--ink);font-size:14px}
+ #home-reference{margin-left:auto;font-size:12px}
+ #home-observation-reset{font-size:13px}
+ .home-observation:not([data-state=national]) .home-results tr::before{
+   content:"";background:var(--ink);position:absolute;bottom:-1px;left:var(--national);width:1.5px;height:14px;z-index:2;
+ }
+ .home-results tr::after{background:linear-gradient(to right,var(--line) 1px,transparent 1px) left/25% 100%,var(--surface-hover)}
+ #home-summary .home-deck strong{font:800 1.25em var(--headline-font);font-variant-numeric:tabular-nums}
+ #home-summary .home-results td:nth-child(2){font:500 clamp(26px,2.2vw,38px)/1 Georgia,serif;letter-spacing:-.035em}
+ #home-summary .home-results td:last-child{font-size:clamp(13px,1.02vw,18px)}
+ #home-summary .home-results th{font-weight:680}
+ #home-summary .home-kpis dd{font:500 clamp(28px,2.5vw,46px)/1.1 Georgia,serif}
+ #home-summary .home-kpis small{font:500 15px var(--font-stack)}
+ #home-summary #product-main-link{border-radius:3px;font-weight:550;letter-spacing:.04em}
+ #home-summary .home-actions a:last-child{color:var(--accent)}
+ #home-summary .home-observation>header{border-color:var(--line)}
+ .home-map-label strong{font:800 20px/1.4 var(--headline-font)}
+ #home-discover-title{font:800 clamp(23px,1.95vw,34px)/1.35 var(--headline-font)}
+}
+@media(max-width:1170px){
+ :root[data-page=home] #home-summary .home-results td:nth-child(2){font-size:23px}
+ :root[data-page=home] #home-summary .home-results tr{grid-template-columns:1fr auto 82px}
+ :root[data-page=home] .home-map-label{right:162px;max-width:none;top:12px}
+ :root[data-page=home] .home-map-label #legend{grid-column:1 / -1;grid-row:3;justify-self:start}
+ :root[data-page=home] .map-workspace{padding-top:87px}
+ :root[data-page=home] .home-map-label strong{font-size:17px}
+ :root[data-page=home] #home-observation-state{font-size:12px}
+}
+:root[data-page=about] body{background:var(--paper)}
+:root[data-page=about] .atlas-about{
+ max-width:1610px;display:grid;grid-template-columns:minmax(325px,33%) 1fr;gap:clamp(60px,7vw,140px);
+ padding:clamp(46px,7vh,86px) clamp(42px,5.5vw,102px);
+ h1{font:800 clamp(40px,3.8vw,70px)/1.4 var(--headline-font);letter-spacing:.06em;margin:15px 0 42px}
+ .home-kicker{font-size:14px;letter-spacing:.08em}
+ section{margin:0;padding:0}
+ .reference-origin section{padding-top:25px;font-size:16px;line-height:1.9}
+ h2{font:800 22px/1.5 var(--headline-font);margin:0 0 18px}
+ #about-evidence{color:var(--muted);font-size:14px;line-height:1.85;margin:20px 0}
+ a{font-size:15px;display:block;line-height:2}
+ .reference-index{border:none;display:grid;grid-template-columns:1fr auto;align-content:start;align-items:center;gap:24px 10px}
+ .reference-index h2{font-size:26px;margin:0}
+ .knowledge-index-search{padding:0;margin:0;position:relative;justify-content:end}
+ .knowledge-index-search label{font-size:14px;color:var(--muted)}
+ #knowledge-index-query{height:40px;padding:0 12px;width:clamp(185px,17vw,300px);font-size:15px;border:0;background:var(--surface-control);border-radius:4px}
+ #knowledge-index-count{position:absolute;right:0;top:100%;font-size:13px}
+ #knowledge-index{display:grid;counter-reset:chapter;gap:0;grid-column:1/-1}
+ #knowledge-index section{padding:clamp(15px,2.4vh,36px) 0 clamp(15px,2.4vh,36px) 54px;border-top:1px solid var(--line);position:relative;counter-increment:chapter}
+ #knowledge-index section::before{content:counter(chapter,decimal-leading-zero);position:absolute;left:0;font:italic 24px/1.2 Georgia,serif;color:var(--accent)}
+ #knowledge-index h3{font:800 20px/1.4 var(--headline-font);margin:0 0 8px}
+ #knowledge-index button{background:transparent;border:none;font-size:15px;line-height:1.7;margin-right:18px;padding:3px 0;color:var(--ink-2)}
+ #knowledge-index button:hover{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
+}
+
+:root[data-page] #map .inset-scope:is(:hover,.is-inspected) .inset-frame{fill:transparent;stroke:none}

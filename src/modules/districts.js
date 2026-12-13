@@ -222,7 +222,8 @@ export function install(ctx) {
     )
       return;
     ctx.world.selectAll(".county-label,.town-label").attr("display", "none");
-    const boxes = [];
+    const boxes = ctx.mapReservedLabelBoxes();
+    const overview=ctx.transform.k<1.65;
     const nodes = ctx.world
       .selectAll(".district-label")
       .nodes()
@@ -235,17 +236,16 @@ export function install(ctx) {
       const f = n.__data__,
         entry = ctx.geoByKey[f.properties.key];
       if (!entry) continue;
+      n.setAttribute("display","none");
+      if (overview && ["09007","09020","10016"].includes(f.properties.COUNTYCODE)) continue;
       const p = entry.path.centroid(f),
         [x, y] = ctx.transform.apply(p),
-        box = [x - 30, y - 12, x + 30, y + 6];
-      n.setAttribute("display", "none");
+        half = (overview?17:9) + n.textContent.length*4.3,
+        box = [x-half,y-16,x+half,y+(overview?14:8)];
       if (
-        x < 20 ||
-        x > ctx.w - 20 ||
-        y < 40 ||
-        y > ctx.h - 18 ||
-        (x < 380 && y < 175) ||
-        (x > ctx.w - 330 && y < 130) ||
+        !Number.isFinite(x+y) ||
+        box[0] < 10 || box[2] > ctx.w - 10 ||
+        y < 30 || y > ctx.h - 22 ||
         (ctx.transform.k > 2 &&
           ctx.state.county &&
           f.properties.COUNTYCODE !== ctx.state.county) ||
@@ -257,6 +257,7 @@ export function install(ctx) {
         continue;
       if (ctx.state.labels) {
         n.removeAttribute("display");
+        n.classList.toggle("on-land",["winner","runner"].includes(ctx.state.metric) && !ctx.state.county && !["09007","09020","10016"].includes(f.properties.COUNTYCODE));
         n.setAttribute(
           "transform",
           `translate(${p[0]},${p[1]}) scale(${1 / ctx.transform.k})`,

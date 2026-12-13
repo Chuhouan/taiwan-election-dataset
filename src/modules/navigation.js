@@ -168,6 +168,7 @@ export function install(ctx) {
     ctx.parseArchiveRoute(p);
     ctx.parseNationalHistoryRoute(p);
     ctx.parseResearchRoute?.(p);
+    ctx.parseStudyRoute?.(p);
     if (validation.corrected.length) ctx.toast("連結中有 " + validation.corrected.length + " 項無效設定，已恢復可用值。");
   }
   function routeString() {
@@ -242,6 +243,7 @@ export function install(ctx) {
     ctx.serializeComparisonRoute(p);
     ctx.serializeChartRoute(p);
     ctx.serializeResearchRoute?.(p);
+    ctx.serializeStudyRoute?.(p);
     return "#" + p;
   }
   function updateHash() {
@@ -369,6 +371,7 @@ export function install(ctx) {
             "#legend",
             ".map-controls",
             "#map-notes",
+            ".north-mark",
             ".workspace-heading",
             ".map-toolbar",
             ".map-metrics",
@@ -453,6 +456,11 @@ export function install(ctx) {
         }[ctx.state.metric] ||
           ctx.EXTRA_METRICS[ctx.state.metric]?.title ||
           "選舉結果");
+    ctx.world.select(".label-leaders").attr("display",ctx.isLeg() ? "none" : null);
+    if (ctx.isLeg()) {
+      ctx.world.selectAll(".geo-label").attr("display","none");
+      return;
+    }
     // Selected labels take precedence; recompute screen-space collision on each zoom.
     ctx.world
       .selectAll(".geo-label")
@@ -551,7 +559,7 @@ export function install(ctx) {
       if (!Number.isFinite(x + y)) continue;
       // Place coastal city labels outside the silhouette at overview scale.
       const coastal = !f.properties.TOWNCODE && !ctx.dualMode && ctx.w>720 && ctx.transform.k<1.28;
-      const offset = coastal && ({"63000":[-99,-19],"10017":[78,-14],"65000":[100,10],"10018":[-80,4],"10020":[-66,14],"10007":[-96,1]})[f.properties.COUNTYCODE];
+      const offset = coastal && ({"63000":[-99,-19],"10017":[78,-14],"65000":[100,10],"10018":[-80,4],"10020":[-94,10],"10007":[-96,1]})[f.properties.COUNTYCODE];
       if (offset) candidates.unshift(offset);
       for (const [dx, dy] of candidates) {
         const px = x + dx,
@@ -574,7 +582,7 @@ export function install(ctx) {
           `translate(${+n.dataset.x + dx / ctx.transform.k},${+n.dataset.y + dy / ctx.transform.k}) scale(${1 / ctx.transform.k})`,
         );
         n.classList.toggle("selected-label", selected || hovered);
-        n.classList.toggle("on-land", !dx && !dy && !detailed && !selected && !hovered &&
+        n.classList.toggle("on-land", !dx && !dy && !detailed && !selected && !hovered && !ctx.state.brushed.length &&
           ["winner","runner"].includes(ctx.state.metric) && ctx.mapEncoding==="area" && !ctx.filterActive && !ctx.isLeg() && !ctx.state.county);
         boxes.push(box);
         if (dx || dy)

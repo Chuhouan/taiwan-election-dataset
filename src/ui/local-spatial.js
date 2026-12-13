@@ -24,6 +24,7 @@ export function installLocalSpatial(ctx) {
     for (const button of ctx.$$('[data-spatial-view]')) button.classList.toggle("active", (button.dataset.spatialView === "local") === local);
     if (local) render();
   };
+  ctx.setSpatialView = setView;
   for (const button of ctx.$$('[data-spatial-view]')) button.onclick = () => setView(button.dataset.spatialView === "local");
   for (const id of ["local-permutations", "local-seed", "local-correction", "spatial-weights", "spatial-candidate"]) $("#" + id).addEventListener("change", render);
   $("#spatial-dialog").addEventListener("close", () => { generation++; setView(false); });

@@ -1,3 +1,4 @@
+import { installStudyPages } from "./ui/study-page.js";
 import { installReadingPage } from "./ui/reading-page.js";
 import { installStage } from "./ui/stage.js";
 import appManifest from "../package.json";
@@ -65,6 +66,9 @@ const ctx = createContext({
   selectionTransition,
 });
 const publicHomepage = document.documentElement.dataset.page === "home";
+const desktop = document.documentElement.dataset.page === "explore"
+    ? Promise.all([import("./ui/workspace-dock.js"), import("./ui/desktop-experience.js")])
+    : null;
 installTheme();
 installLazyFeatures(ctx);
 install0(ctx);
@@ -101,6 +105,7 @@ installResearch(ctx);
 installSavedViews(ctx);
 installSearch(ctx);
 installOutliers(ctx);
+if (desktop) installStudyPages(ctx);
 installDownloads(ctx);
 installProductPage(ctx);
 installLanguage(ctx);
@@ -118,9 +123,6 @@ if (document.documentElement.dataset.page !== "about") {
     const { installChartCaptions } = await import("./ui/chart-captions.js");
     installChartCaptions(ctx);
   }
-  const desktop = document.documentElement.dataset.page === "explore"
-    ? Promise.all([import("./ui/workspace-dock.js"), import("./ui/desktop-experience.js")])
-    : null;
   await ctx.init();
   if (desktop) {
     const [{ installWorkspaceDock }, { installDesktopExperience }] = await desktop;

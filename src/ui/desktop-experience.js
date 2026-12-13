@@ -259,7 +259,7 @@ export function installDesktopExperience(ctx) {
   ctx.presentDesktopExperience = () => {
     if (!ctx.data) return;
     const scope = describeScope(ctx), { chart, metric } = ctx.state;
-    document.title = ($(".atlas-history-page[open] h2") || $("#view-title")).textContent + "｜臺灣選舉觀測";
+    document.title = ($(".atlas-study-page[open] h2") || $(".atlas-history-page[open] h2") || $("#view-title")).textContent + "｜臺灣選舉觀測";
     const seats = ctx.isLeg() && chart === "small";
     const unit = scope.unit;
     const {candidate,distribution} = ctx.state;
@@ -294,14 +294,14 @@ export function installDesktopExperience(ctx) {
     if (chart === "hex") encoding = (ctx.chartOptions.hexLayout==="geo" && scope.unit!=="縣市"?"依縣市分組，非地理位置":arrangements[ctx.chartOptions.hexLayout]) + " · 顏色＝" + color;
     if (chart === "bubble") encoding = "圓面積＝有效票 · " + arrangements[ctx.chartOptions.bubbleLayout] + " · 顏色＝" + color;
     if (chart === "small" && !seats) encoding = (ctx.relativeMaps
-      ? "共同色階 ±25 個百分點 · 各候選人的地區得票率 − 該候選人全國得票率"
-      : "共同色階 0–65% · 每圖顏色為該候選人的有效票占比") +
+      ? "共同色階 ±25 個百分點 · 地區得票率 − 圖首全國基準"
+      : "共同色階 0–65% · 圖首為範圍內得票率") + " · 離島分幅比例不同" +
       (ctx.smallMaps.difference ? " · 差值圖為 " + ctx.smallMaps.a + " − " + ctx.smallMaps.b + "，零中心 ±50 個百分點" : "");
     if (chart === "scatter" && ctx.state.distribution !== "scatter")
       encoding = distributions[ctx.state.distribution] + " · 地區等權" +
-        (["swarm"].includes(ctx.state.distribution) ? "" : " · " + ctx.state.candidate);
+        (["swarm","dumbbell"].includes(ctx.state.distribution) ? "" : " · " + ctx.state.candidate);
     if (chart === "ternary") encoding = "每點一" + scope.unit + " · 越靠近某頂點，該候選人的占比越高";
-    if (seats) encoding = (ctx.fullParliament ? "完整國會 113 席" : "區域類別 73 席") + " · 全院過半門檻始終為 57 席";
+    if (seats) encoding = ctx.fullParliament ? "每點一席 · 顏色依當選時政黨，輪廓區分席次類別" : "區域類別 73 席 · 全院過半門檻 57 席，依完整 113 席計算";
     $("#chart-guide-encoding").textContent = ctx.dualMode ? "左側地圖與右側圖表使用相同地區集合，編碼見各側圖例" : encoding;
     $("#chart-guide-hint").textContent = chart === "scatter" && ctx.state.distribution === "histogram"
       ? "點選柱形會將該區間地區設為分析範圍"

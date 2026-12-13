@@ -168,7 +168,7 @@ export function installKnowledge(ctx) {
   document.addEventListener("scroll", position, { capture: true, passive: true });
   const index = ctx.$("#knowledge-index");
   if (index) {
-    index.insertAdjacentHTML("beforebegin", '<div class="knowledge-index-search"><label for="knowledge-index-query">搜尋術語</label><input id="knowledge-index-query" type="search" autocomplete="off"><span id="knowledge-index-count" role="status"></span></div>');
+    index.insertAdjacentHTML("beforebegin", '<div class="knowledge-index-search"><label for="knowledge-index-query">搜尋術語</label><input id="knowledge-index-query" placeholder="得票率、有效票、選區…" type="search" autocomplete="off"><span id="knowledge-index-count" role="status"></span></div>');
     const buttons = new Map();
     const sections = [
       ["如何讀懂開票結果？","valid_votes turnout share margin_pp percentage_point winner_party lead_votes"],

@@ -48,6 +48,10 @@ export function install(ctx) {
     const names = ctx.ballotNames();
     const alternative = names.find(n=>n!==ctx.state.candidate);
     if (!names.includes(ctx.state.otherCandidate) || ctx.state.otherCandidate===ctx.state.candidate) ctx.state.otherCandidate=alternative||"";
+    if (names.length > 1) {
+      if(ctx.smallMaps.a===ctx.smallMaps.b)ctx.smallMaps.b=names.find(n=>n!==ctx.smallMaps.a);
+      for(const k of ["a","b"])ctx.$("#small-"+k).value=ctx.smallMaps[k];
+    }
     if (!names.includes(ctx.statsOther) || ctx.statsOther===ctx.state.candidate) ctx.statsOther=alternative;
     if (!names.includes(ctx.chartOptions.referenceCandidate)) ctx.chartOptions.referenceCandidate=names[0]||"";
     if(ctx.state.e==="partylist_2008"){
@@ -223,7 +227,7 @@ export function install(ctx) {
       const rs = ctx.scoped(),
         total = ctx.d3.sum(rs, (r) => r.total);
       if (scope.unit === "席次") {
-        bar.textContent = "全院 " + scope.total + " 席 · 過半 " + (Math.floor(scope.total / 2) + 1) + " 席";
+        bar.textContent = "";
         bar.title = "";
       } else if (!rs.length || !total) {
         bar.textContent = "0 地區 · 無有效票";
@@ -583,7 +587,9 @@ export function install(ctx) {
       ctx.$("#" + id).append(option);
     }
     ctx.$("#" + id).onchange = () => {
-      ctx.smallMaps[id === "small-a" ? "a" : "b"] = ctx.$("#" + id).value;
+      const key=id.at(-1), next=ctx.$("#"+id).value, peer=key==="a"?"b":"a";
+      if (next===ctx.smallMaps[peer]) ctx.smallMaps[peer]=ctx.smallMaps[key];
+      ctx.smallMaps[key]=next;
       ctx.updateUI();
     };
   }

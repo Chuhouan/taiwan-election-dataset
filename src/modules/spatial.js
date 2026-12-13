@@ -51,8 +51,8 @@ export function install(ctx) {
     return towns;
   }
   ctx.$("#spatial-open").onclick = async () => {
-    if (ctx.isLeg()) return;
-    const generation = ++ctx.spatialGeneration;
+    if (ctx.state.e!=="president") return;
+    const generation = ++ctx.spatialGeneration, hadPayload=!!ctx.spatialPayload;
     ctx.spatialStudy = null;
     for (const id of [
       "spatial-chart",
@@ -68,7 +68,8 @@ export function install(ctx) {
         : ctx.keyOf(ctx.spatialScope[0] || ctx.records["63000/010"]);
     ctx.$("#spatial-candidate").value = ctx.state.candidate;
     ctx.$("#spatial-summary").textContent = "載入官方圖資衍生鄰接…";
-    ctx.$("#spatial-dialog").showModal();
+    if (ctx.showStudyPage) ctx.showStudyPage("spatial");
+    else ctx.$("#spatial-dialog").showModal();
     try {
       if (!ctx.spatialPayload) {
         const response = await fetch("town-adjacency.json");
@@ -77,6 +78,8 @@ export function install(ctx) {
       }
       if (generation !== ctx.spatialGeneration || ctx.isLeg()) return;
       ctx.renderSpatial();
+      if (!ctx.$("#local-spatial-panel").hidden && !hadPayload) ctx.setSpatialView(true);
+      ctx.updateHash();
     } catch (error) {
       ctx.$("#spatial-summary").textContent = "鄰接資料載入失敗，請重新開啟。";
       console.error(error);
@@ -155,8 +158,14 @@ export function install(ctx) {
     const svg = ctx.d3.select("#spatial-chart");
     svg.selectAll("*").remove();
     if (!ctx.spatialStudy) return;
-    const x = ctx.d3.scaleLinear().domain([0, 100]).range([65, 590]),
-      y = ctx.d3.scaleLinear().domain([0, 100]).range([300, 35]);
+    const nodes=ctx.spatialStudy.nodes;
+    const values=nodes.flatMap(d=>[d.value,d.lag]);
+    const lo=Math.max(0,Math.floor(((ctx.d3.min(values)??0)-3)/10)*10);
+    const hi=Math.min(100,Math.ceil(((ctx.d3.max(values)??100)+3)/10)*10);
+    const x=ctx.d3.scaleLinear().domain([lo,hi]).range([65,590]),
+      y=ctx.d3.scaleLinear().domain([lo,hi]).range([300,35]);
+    const focus=nodes.find(d=>d.key===ctx.spatialFocus);
+    const neighbors=new Set(ctx.spatialPayload[ctx.$("#spatial-weights").value][ctx.spatialFocus]||[]);
     svg
       .append("g")
       .attr("class", "scatter-axis")
@@ -180,10 +189,10 @@ export function install(ctx) {
       );
     svg
       .append("line")
-      .attr("x1", x(0))
-      .attr("x2", x(100))
-      .attr("y1", y(0))
-      .attr("y2", y(100))
+      .attr("x1", x(lo))
+      .attr("x2", x(hi))
+      .attr("y1", y(lo))
+      .attr("y2", y(hi))
       .attr("stroke", "#b4c0c8")
       .attr("stroke-dasharray", "4 4");
     svg
@@ -191,7 +200,7 @@ export function install(ctx) {
       .attr("class", "scatter-label")
       .attr("x", 65)
       .attr("y", 18)
-      .text("分析範圍內相鄰鄉鎮平均得票率（等權）");
+      .text("範圍內鄰區平均得票率（等權） · 斜線為兩率相等");
     svg
       .append("text")
       .attr("class", "scatter-label")
@@ -210,10 +219,10 @@ export function install(ctx) {
       .attr("data-lag", (d) => d.lag)
       .attr("cx", (d) => x(d.value))
       .attr("cy", (d) => y(d.lag))
-      .attr("r", (d) => (d.key === ctx.spatialFocus ? 7 : 3.5))
-      .attr("fill", (d) => (d.key === ctx.spatialFocus ? "#b17d32" : "#5f8991"))
-      .attr("opacity", 0.7)
-      .attr("stroke", "#fff")
+      .attr("r", d => d===focus ? 5 : 3.2)
+      .attr("fill", d => d===focus ? "var(--accent)" : neighbors.has(d.key) ? "var(--ink)" : "var(--ocean,#528c91)")
+      .attr("opacity", d=>d===focus || neighbors.has(d.key)?1:.55)
+      .attr("stroke", "none")
       .attr("tabindex", 0)
       .attr("role", "button")
       .attr(
@@ -249,6 +258,20 @@ export function install(ctx) {
           "／鄰接" +
           ctx.pct(d.lag),
       );
+    if (focus) {
+      svg.selectAll(".spatial-dot").filter(d=>d===focus).raise();
+      const cx=x(focus.value), cy=y(focus.lag);
+      const anchor=cx<327?"end":"start", lx=anchor==="end"?584:70, ly=cy>150?64:266;
+      const marker=svg.append("g").attr("class","spatial-anchor").attr("pointer-events","none");
+      marker.append("circle").attr("cx",cx).attr("cy",cy).attr("r",9)
+        .attr("fill","none").attr("stroke","var(--accent)").attr("stroke-width",1.5);
+      marker.append("path").attr("d","M"+cx+","+cy+"V"+ly+"H"+lx)
+        .attr("fill","none").attr("stroke","var(--accent)").attr("stroke-opacity",.7);
+      for(const [dy,label] of [[-7,ctx.areaName(ctx.records[focus.key],true)],[16,"本地 "+ctx.pct(focus.value)+"　鄰區 "+ctx.pct(focus.lag)]])
+        marker.append("text").attr("x",lx).attr("y",ly+dy).attr("text-anchor",anchor)
+          .attr("fill","var(--ink)").attr("font-weight",dy<0?700:500).attr("font-size",13)
+          .attr("paint-order","stroke").attr("stroke","var(--paper)").attr("stroke-width",4).text(label);
+    }
     svg
       .attr("data-moran-i", ctx.spatialStudy.I ?? "")
       .attr("data-n", ctx.spatialStudy.n)
@@ -262,7 +285,7 @@ export function install(ctx) {
     if (!s || s.I == null) return;
     const extent = ctx.d3.extent([...s.simulations, s.I]),
       x = ctx.d3.scaleLinear().domain(extent).nice().range([65, 590]),
-      bins = ctx.d3.bin().domain(x.domain()).thresholds(35)(s.simulations),
+      bins = ctx.d3.bin().domain(x.domain()).thresholds(x.ticks(35).filter(v=>v>x.domain()[0]&&v<x.domain()[1]))(s.simulations),
       y = ctx.d3
         .scaleLinear()
         .domain([0, ctx.d3.max(bins, (b) => b.length) || 1])

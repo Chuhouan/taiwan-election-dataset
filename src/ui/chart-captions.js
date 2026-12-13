@@ -28,7 +28,7 @@ function presentChartCaption(ctx) {
     bubble: "圓面積代表有效票 · " + bubbleOrder[bubbleLayout] + " · 顏色依圖例",
     ternary: ternaryEncoding + "。每個地區三位候選人的有效票占比合計 100%。",
     small: ctx.isLeg()
-      ? ctx.fullParliament ? "每點代表一席；全院 113 席，過半門檻 57 席。" : "每點代表一席區域立委，共 73 席。"
+      ? "弧線為席次組成示意，與實際座位無關。"
       : "各圖使用相同地理尺度；得票率以 % 顯示，差值以百分點顯示。",
     scatter: chart === "scatter" ? distributionCaption(ctx) : "",
   };

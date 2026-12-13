@@ -69,3 +69,71 @@ test("historical ballots determine the axes and candidate menus",async({page})=>
   await page.locator("#search").fill("新竹市");
   await expect(page.locator("#search-results button span").first()).toHaveText("新竹市");
 });
+
+test("the chart, labels and finding all describe the same visible statistics",async({page})=>{
+  await open(page,"chart=scatter&distribution=histogram");
+  const bars=page.locator(".histogram-bin");
+  await expect.poll(()=>bars.evaluateAll(ns=>ns.reduce((n,b)=>n+Number(b.dataset.count),0))).toBe(368);
+  await expect(page.locator(".bin-peak")).toHaveText("78");
+  await page.locator('.histogram-bin[data-count="78"]').click();
+  await expect(page.locator("#scope-summary")).toContainText("78／368");
+  await page.locator("#undo-range").click();
+  await expect(page.locator("#scope-summary")).toContainText("368／368");
+  await page.locator("#distribution-style").selectOption("box");
+  await expect(page.locator(".box-median")).toHaveCount(22);
+  await expect(page.locator("#finding")).toContainText("中間一半");
+  await page.locator("#distribution-style").selectOption("dumbbell");
+  for(const height of [720,900]){
+    await page.setViewportSize({width:1440,height});
+    await expect.poll(async()=>{
+      const n=await page.locator(".pair-delta").count();
+      return n>0 && (await page.locator("#finding").innerText()).includes("圖中 "+n+" 地區");
+    }).toBe(true);
+  }
+  await page.locator("#distribution-style").selectOption("scatter");
+  await page.locator("#axis-y").selectOption("votes");
+  await expect(page.locator("#finding")).toContainText("有效票");
+  await expect(page.locator(".marginal-rug")).toHaveCount(1);
+});
+
+test("study links restore the current question, focus and area without losing the underlying view",async({page})=>{
+  await open(page,"chart=hex&study=outliers&outlier-candidate=柯文哲&r=10007/050");
+  await expect(page.locator(".outlier-mark")).toHaveCount(368);
+  await expect(page.locator("#outlier-rows tr")).toHaveCount(2);
+  await page.locator("#outlier-method").selectOption("z");
+  await page.reload();
+  await expect(page.locator("#outlier-method")).toHaveValue("z");
+  await page.locator("#outliers-close").click();
+  await expect(page.locator("#outliers-dialog")).toBeHidden();
+  expect(new URL(page.url()).searchParams.has("study")).toBeFalsy();
+  expect(new URL(page.url()).searchParams.get("r")).toBe("10007/050");
+  await expect(page.locator("body")).toHaveAttribute("data-chart","hex");
+  await open(page,"study=contribution&contribution-a=侯友宜&contribution-view=waterfall");
+  await expect(page.locator(".waterfall-bar")).toHaveCount(22);
+  expect(await page.locator("#contribution-close").evaluate(e=>e.offsetWidth>120 && e.scrollHeight<=e.clientHeight)).toBeTruthy();
+  await page.locator("#contribution-close").click();
+  await open(page,"study=spatial&spatial-weights=queen&spatial-focus=10007/050");
+  await expect(page.locator("#spatial-focus")).toHaveValue("10007/050");
+  await expect(page.locator(".spatial-anchor")).toContainText("伸港鄉");
+  await page.locator('[data-spatial-view="local"]').click();
+  await page.locator("#local-permutations").selectOption("99");
+  await page.reload();
+  await expect(page.locator("#local-permutations")).toHaveValue("99");
+  await expect(page.locator("#local-summary")).toContainText("queen");
+  await page.locator("#spatial-close").click();
+  await expect(page.locator("#spatial-dialog")).toBeHidden();
+});
+
+test("regional seat insets refer to their actual ballot and keep the camera still",async({page})=>{
+  await open(page,"e=legislator&chart=map");
+  await expect(page.locator(".district-geo")).toHaveCount(73);
+  for (const [county,name] of [["09007","陳雪生"],["09020","陳玉珍"],["10016","楊曜"]]) {
+    const panel=page.locator('.inset-scope[data-county="'+county+'"]');
+    await expect(panel.locator(".inset-summary")).toContainText(name);
+    await panel.evaluate(el=>el.dispatchEvent(new MouseEvent("click",{bubbles:true})));
+    await expect(page.locator("#detail-result")).toContainText(name);
+    expect(new URL(page.url()).searchParams.get("camera")).toBeNull();
+    expect(new URL(page.url()).searchParams.get("r")).toBe(county+":01/000");
+  }
+  await expect(page.locator(".label-leaders line:visible")).toHaveCount(0);
+});
