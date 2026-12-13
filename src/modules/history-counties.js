@@ -475,7 +475,10 @@ export function install(ctx) {
               : ctx.countyHistoryFormat(ctx.countyHistoryValue(d.u))),
         )
         .attr("transform", (d) => `translate(${x(d.year)},${y(d.code)})`)
-        .on("pointerenter", (_, d) => ctx.countyHistoryReadout(d.code, d.year))
+        .on("pointerenter", (_, d) => {
+          track(d);
+          ctx.countyHistoryReadout(d.code, d.year);
+        })
         .on("click", (_, d) => ctx.selectCountyHistory(d.code, d.year))
         .on("keydown", (ev, d) => {
           if (ev.key === "Enter" || ev.key === " ") {
@@ -526,6 +529,21 @@ export function install(ctx) {
       .attr("transform", "translate(0,35)")
       .call(ctx.d3.axisTop(x).tickSize(0))
       .call((g) => g.select(".domain").remove());
+    // Keep full cell colours intact; carry the eye to the corresponding axis labels.
+    const rowTag = countyHeader.insert("rect","g").attr("width",114).attr("height",y.bandwidth()).attr("rx",3);
+    const yearTag = yearHeader.insert("rect","g").attr("width",x.bandwidth()).attr("height",26).attr("y",12).attr("rx",3);
+    function track(d) {
+      rowTag.attr("y",y(d.code)).attr("fill","var(--ink)");
+      yearTag.attr("x",x(d.year)).attr("fill","var(--ink)");
+      countyHeader.selectAll(".tick text").classed("trace",code=>code===d.code);
+      yearHeader.selectAll(".tick text").classed("trace",year=>year===d.year);
+    }
+    const fixed = {code:ctx.countyHistory.county,year:ctx.countyHistory.b};
+    track(fixed);
+    cell.node()?.parentElement.addEventListener("pointerleave",()=>{
+      track(fixed);
+      ctx.countyHistoryReadout(fixed.code,fixed.year);
+    });
     const corner = yearHeader.append("g").attr("class", "history-matrix-corner");
     corner.append("rect").attr("width", 118).attr("height", 45).attr("fill", "#f5f7f8");
     corner.append("text").attr("x", 104).attr("y", 32).attr("text-anchor", "end").attr("font-size", 12)

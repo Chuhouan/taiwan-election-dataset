@@ -39,7 +39,11 @@ export function installLinkedReading(ctx) {
     section.append(label, values);
     return section;
   }
+  let lastRow, lastEpoch;
   ctx.showLinkedReading = (r) => {
+    if (lastRow===r && lastEpoch===ctx.renderEpoch && !ctx.renderingUI && lastEpoch!=null) return;
+    lastRow=r;
+    lastEpoch=ctx.renderEpoch;
     const host = $("#linked-reading"),
       active = !!r;
     document.body.classList.toggle("has-linked-reading", active);

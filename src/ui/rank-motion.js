@@ -16,9 +16,9 @@ export function installRankMotion(ctx) {
     );
   ctx.fadeRankExit = (nodes) => {
     if (!motionDuration("hover")) return;
-    for (const node of nodes) {
-      const rect = node.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > innerHeight) continue;
+    const exiting = nodes.map(node => ({node, rect: node.getBoundingClientRect()}));
+    for (const {node,rect} of exiting) {
+      if (!rect.width || rect.bottom < 0 || rect.top > innerHeight) continue;
       const ghost = node.cloneNode(true);
       ghost.classList.remove("region-row", "bubble-rank-row");
       ghost.classList.add("rank-exit");
@@ -47,14 +47,19 @@ export function installRankMotion(ctx) {
     }
   };
   ctx.animateRankRows = (nodes, before) => {
+    if (!nodes.length || !motionDuration("hover")) return;
     const moved = [];
-    nodes.forEach((node, index) => {
-      for (const animation of node.getAnimations())
-        if (animation.id.startsWith("atlas-rank")) animation.cancel();
-      const old = before.get(keyOf(node)),
-        rect = node.getBoundingClientRect();
-      const visible = rect.bottom >= 0 && rect.top <= innerHeight;
-      if (!visible) return;
+    const parent = nodes[0].parentElement;
+    for (const animation of parent.getAnimations({subtree:true}))
+      if (animation.id.startsWith("atlas-rank")) animation.cancel();
+    const bounds=parent.getBoundingClientRect();
+    if (!bounds.width) return;
+    const lower=Math.min(innerHeight,bounds.bottom), upper=Math.max(0,bounds.top);
+    // Measure before making changes. Only rows inside the scrollport animate.
+    const rows=nodes.map((node,index)=>({node,index,rect:node.getBoundingClientRect()}));
+    rows.forEach(({node,index,rect}) => {
+      if(rect.bottom < upper || rect.top > lower) return;
+      const old = before.get(keyOf(node));
       if (old) {
         const delta = old.rect.top - rect.top;
         if (Math.abs(delta) > 1)

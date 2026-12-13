@@ -1,3 +1,4 @@
+import { prepareTip, placeTip } from "../ui/plot-tip.js";
 import { seatLayout } from "../charts/seat-layout.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
@@ -277,6 +278,8 @@ export function install(ctx) {
     if (ctx.showLinkedReading && (ctx.dualMode || ctx.state.chart === "ternary")) {
       ctx.showLinkedReading(r); tip.hidden = true; return;
     }
+    if (!tip.hidden && tip.dataset.place === r.county+"/"+r.town && tip.offsetParent)
+      return placeTip(tip,ev,r);
     tip.innerHTML =
       '<div class="tip-place">' +
       ctx.esc(ctx.areaName(r, true)) +
@@ -302,15 +305,7 @@ export function install(ctx) {
       " 張有效票</span><span>差距 " +
       r.margin.toFixed(2) +
       " pp</span></div>";
-    tip.hidden = false;
-    const b = ctx.$("#map-host").getBoundingClientRect(),
-      tw = 245,
-      start = ctx.dualMode && ctx.dualFocus === "both" ? b.width : 0,
-      end = start + ctx.chartDimensions().width;
-    tip.style.left =
-      Math.max(start + 8, Math.min(end - tw, ev.clientX - b.left + 16)) + "px";
-    tip.style.top =
-      Math.max(105, Math.min(b.height - 195, ev.clientY - b.top - 75)) + "px";
+    prepareTip(tip, ev, r, ctx);
   }
   function wireChart(selection) {
     ctx.wireChartBase(selection);
@@ -356,36 +351,14 @@ export function install(ctx) {
       .on("blur", () => {
         ctx.$("#map-tooltip").hidden = true;
       })
-      .on("pointerenter.local", (event, d) => {
-        ctx.d3.selectAll(".unit").classed("hovering", (n) => n.key === d.key);
-      })
-      .on("pointerleave.local", () => {
-        ctx.d3.selectAll(".unit").classed("hovering", false);
-      })
-      .on("focus.local", (event, d) => {
-        ctx.d3.selectAll(".unit").classed("hovering", (n) => n.key === d.key);
-      })
-      .on("blur.local", () => {
-        ctx.d3.selectAll(".unit").classed("hovering", false);
-      })
+      .on("pointerenter.local focus.local", function() {this.classList.add("hovering");})
+      .on("pointerleave.local blur.local", function() {this.classList.remove("hovering");})
       .on("pointermove", (ev, d) => {
         ctx.chartTip(ev, d.r);
-        ctx
-          .$$(".region-row.hovering")
-          .forEach((n) => n.classList.remove("hovering"));
-        document
-          .querySelector(
-            '.region-row[data-region="' +
-              (ctx.isLeg() ? d.key : d.r.county + "/000") +
-              '"]',
-          )
-          ?.classList.add("hovering");
       })
       .on("pointerleave", () => {
         ctx.$("#map-tooltip").hidden = true;
-        ctx
-          .$$(".region-row.hovering")
-          .forEach((n) => n.classList.remove("hovering"));
+        ctx.$(".region-row.hovering")?.classList.remove("hovering");
       })
       .on("click", (ev, d) => {
         ev.stopPropagation();

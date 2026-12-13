@@ -13,20 +13,21 @@ export function installKnowledge(ctx) {
     ["conditions-open", () => "filter"], ["groups-open", () => "groups"],
     ["contribution-open", () => "contribution"], ["spatial-open", () => "moran"],
     ["outliers-open", () => "outlier"], ["vote-seat-open", () => "vote_seats"],
-    ["boundary-badge", () => "boundary"], ["home-map-label", () => "winner_party"],
+    ["boundary-badge", () => "boundary"], ["home-map-label", () => ctx.state.metric === "share" ? "share" : "winner_party"],
     ["national-turnout", () => "turnout"],
   ]);
-  const triggerSelector = ["[data-term]", "[data-metric]", ".home-map-label", ".score-main strong",
+  const triggerSelector = ["[data-term]", "button[data-metric]", ".home-map-label", ".score-main strong",
     ...[...shortcutTerms.keys()].map((id) => "#" + id)].join(",");
   let anchor, trail = [], pinned = false, openTimer, closeTimer;
   const isOpen = () => card.matches(":popover-open");
   const clear = () => { clearTimeout(openTimer); clearTimeout(closeTimer); };
   function find(target) {
+    if (target?.closest?.(".home-map-label :is(a,button,[data-party-preview])")) return null;
     const trigger = target?.closest?.(triggerSelector);
     if (!trigger || card.contains(trigger)) return null;
     const id = trigger.dataset.term || metricKnowledge[trigger.dataset.metric] ||
       shortcutTerms.get(trigger.id)?.() ||
-      (trigger.matches(".score-main strong") ? "share" : trigger.matches(".home-map-label") ? "winner_party" : null);
+      (trigger.matches(".score-main strong") ? "share" : trigger.matches(".home-map-label") ? (ctx.state.metric === "share" ? "share" : "winner_party") : null);
     return knowledge.has(id) ? { trigger, id } : null;
   }
   function position() {

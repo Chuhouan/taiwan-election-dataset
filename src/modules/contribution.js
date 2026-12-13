@@ -1,3 +1,4 @@
+import { contributionProbe } from "../charts/contribution-probe.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -30,7 +31,7 @@ export function install(ctx) {
     .$("#contribution-table")
     .insertAdjacentHTML(
       "beforebegin",
-      '<div class="contribution-visual"><svg id="contribution-chart" role="img" aria-label="票源貢獻分析圖"></svg><p id="contribution-chart-note"></p></div>',
+      '<div class="contribution-visual"><header><strong id="contribution-heading"></strong><button id="contribution-pin" hidden></button><span>滑動讀數 · 點選固定</span></header><svg id="contribution-chart" role="img" aria-label="票源貢獻分析圖"></svg><p id="contribution-chart-note"></p></div>',
     );
   function contributionRows() {
     if (ctx.isLeg()) return [];
@@ -91,7 +92,8 @@ export function install(ctx) {
     const svg = ctx.d3
       .select("#contribution-chart")
       .attr("viewBox", "0 0 900 270");
-    svg.selectAll("*").remove();
+    svg.on(".probe",null).selectAll("*").remove();
+    ctx.$("#contribution-pin").hidden = true;
     const left = 75,
       right = 875,
       top = 20,
@@ -99,11 +101,13 @@ export function install(ctx) {
       note = ctx.$("#contribution-chart-note"),
       a = ctx.$("#contribution-a").value,
       b = ctx.$("#contribution-b").value;
+    const curve = ctx.$("#contribution-view").value === "curve";
+    ctx.$("#contribution-heading").textContent = curve ? a + " · 累積全國得票占比" : a + " − " + b + " · 淨領先票數";
     if (!rs.length) {
       note.textContent = "目前範圍沒有符合的地區。";
       return;
     }
-    if (ctx.$("#contribution-view").value === "curve") {
+    if (curve) {
       const x = ctx.d3
           .scaleLinear()
           .domain([0, rs.length])
@@ -144,7 +148,7 @@ export function install(ctx) {
         svg.append("path").attr("d","M"+px+","+py+"V"+bottom).attr("stroke",color).attr("stroke-dasharray","3 4");
         svg.append("circle").attr("cx",px).attr("cy",py).attr("r",9).attr("fill",color).attr("opacity",.18);
         svg.append("circle").attr("cx",px).attr("cy",py).attr("r",4).attr("fill",color);
-        svg.append("text").attr("x",px+14).attr("y",py+24).attr("fill","var(--ink)").style("font-weight",600)
+        svg.append("text").attr("x",px+(px>655?-14:14)).attr("text-anchor",px>655?"end":"start").attr("y",py+24).attr("fill","var(--ink)").style("font-weight",600)
           .text("前 "+half.index+" 個地區達全國一半票源");
       }
       svg.append("circle").attr("cx",right).attr("cy",y(last.cumulative)).attr("r",4).attr("fill",color);
@@ -159,6 +163,13 @@ export function install(ctx) {
         " 地區，合計 " +
         ctx.pct(last.cumulative) +
         "。橫軸為地區數，並非人口比例。";
+      contributionProbe(ctx, svg, rs.map((d,i) => ({
+        x:x(i+1), y:y(d.cumulative), lines:[
+          (i+1) + "  ·  " + ctx.areaName(d.r,true),
+          "累積 " + ctx.pct(d.cumulative),
+          ctx.fmt(d.av) + " 票  ·  全國占比 " + ctx.pct(d.contribution)
+        ]
+      })), rs.map((_,i)=>i));
       return;
     }
     const aggregateByCounty =
@@ -167,7 +178,7 @@ export function install(ctx) {
         ? Array.from(
             ctx.d3.group(rs, (d) => d.r.county),
             ([county, items]) => ({
-              name: ctx.data.counties[county],
+              county, name: ctx.data.counties[county],
               net: ctx.d3.sum(items, (d) => d.net),
               votes: ctx.d3.sum(items, (d) => d.av),
             }),
@@ -278,6 +289,11 @@ export function install(ctx) {
         ? "每欄為目前範圍內同縣市的鄉鎮票數加總。"
         : "每欄一個地區。") +
       "各欄數值可懸停查看。";
+    svg.selectAll(".waterfall-bar title").remove();
+    contributionProbe(ctx, svg, grouped.map((item,i) => ({
+      x:x(i)+x.bandwidth()/2, y:y(item.end),
+      lines:[item.name, "淨差 " + signedVotes(item.net), "累積 " + signedVotes(item.end)]
+    })), rs.map((d,i) => aggregateByCounty ? grouped.findIndex(g => g.county === d.r.county) : i));
   }
   ctx.$("#contribution-open").onclick = () => {
     if (ctx.state.e!=="president") return;

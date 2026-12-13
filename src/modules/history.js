@@ -121,47 +121,52 @@ export function install(ctx) {
           ctx.renderHistory();
         }),
     );
-    const e = selected,
-      w = e.candidates[0];
-    ctx.$("#history-detail").innerHTML =
-      '<div class="history-detail-year">' +
-      e.year +
-      "</div><h3>" +
-      ctx.esc(w.name) +
-      "</h3><p>" +
-      ctx.esc(w.party) +
-      ' · 全國當選</p><div class="history-big">' +
-      ctx.pct(w.share) +
-      "</div><p>" +
-      ctx.fmt(w.votes) +
-      " 票　／　" +
-      ctx.fmt(e.validVotes) +
-      ' 有效票</p><div class="history-detail-stats"><div><small>投票率</small><b>' +
-      ctx.pct(e.turnout) +
-      "</b></div><div><small>前兩名差距</small><b>" +
-      e.margin.toFixed(2) +
-      ' 個百分點</b></div></div><div class="history-candidates">' +
-      e.candidates
-        .map(
-          (c) =>
-            '<div><span><i style="background:' +
-            ctx.historyPartyColor(c.party) +
-            '"></i>' +
-            ctx.esc(c.name) +
-            "</span><b>" +
-            ctx.pct(c.share) +
-            '</b></div><div class="history-track"><i style="width:' +
-            c.share +
-            "%;background:" +
-            ctx.historyPartyColor(c.party) +
-            '"></i></div>',
-        )
-        .join("") +
-      '</div><p class="history-note">投票 ' +
-      ctx.fmt(e.cast) +
-      " 人／選舉人 " +
-      ctx.fmt(e.eligible) +
-      " 人</p>";
+    function detail(e, preview) {
+      const w = e.candidates[0], previous = years[years.indexOf(e)-1];
+      const mode = ctx.historyMetric, margin = mode === "margin";
+      const change = previous && !stacked ? val(e) - val(previous) : null;
+      const summary = mode === "turnout" ? ctx.fmt(e.cast) + " 人投票 ／ " + ctx.fmt(e.eligible) + " 選舉人"
+        : margin ? ctx.esc(w.name) + " − " + ctx.esc(e.candidates[1].name) + "　／　有效票"
+        : ctx.fmt(w.votes) + " 票　／　" + ctx.fmt(e.validVotes) + " 有效票";
+      const panel = ctx.$("#history-detail");
+      panel.dataset.year = e.year;
+      panel.dataset.preview = preview;
+      panel.innerHTML =
+        '<div class="history-detail-year">' + e.year + '<small>' + (preview ? "預覽 · 點選固定" : "已選年份") +
+        '</small></div><h3>' + ctx.esc(w.name) + '</h3><p>' + ctx.esc(w.party) +
+        ' · 全國當選</p><div class="history-big">' +
+        (margin ? val(e).toFixed(2) + '<small> 個百分點</small>' : ctx.pct(val(e))) +
+        '</div><p>' + summary + '</p><div class="history-change">' +
+        (change === null ? (stacked ? "各候選人得票率" : "首屆總統直選") :
+          metric + "較 " + previous.year + " 年 " + (change > 0 ? "+" : "") + change.toFixed(2) + " 個百分點") +
+        '</div><div class="history-detail-stats"><div><small>' +
+        (mode === "turnout" ? "當選得票率" : "投票率") + '</small><b>' +
+        ctx.pct(mode === "turnout" ? w.share : e.turnout) + '</b></div><div><small>' +
+        (margin ? "當選得票率" : "前兩名差距") + '</small><b>' +
+        (margin ? ctx.pct(w.share) : e.margin.toFixed(2) + " 個百分點") +
+        '</b></div></div><div class="history-candidates">' +
+        e.candidates
+          .map(
+            (c) =>
+              '<div><span><i style="background:' +
+              ctx.historyPartyColor(c.party) +
+              '"></i>' +
+              ctx.esc(c.name) +
+              "</span><b>" +
+              ctx.pct(c.share) +
+              '</b></div><div class="history-track"><i style="width:' +
+              c.share +
+              "%;background:" +
+              ctx.historyPartyColor(c.party) +
+              '"></i></div>',
+          )
+          .join("") +
+        '</div><p class="history-note">投票 ' +
+        ctx.fmt(e.cast) +
+        " 人／選舉人 " +
+        ctx.fmt(e.eligible) +
+        " 人</p>";
+    }
     const svg = ctx.d3.select("#history-chart"),
       chartWidth = Math.max(600, ctx.$("#history-chart").clientWidth),
       chartHeight = Math.min(500,Math.max(385,chartWidth * .42));
@@ -189,6 +194,7 @@ export function install(ctx) {
           ? d.margin
           : d.candidates[0].share;
     const stacked = ctx.historyMetric === "structure";
+    detail(selected, false);
     const ymax = stacked ? 100 : Math.min(100, Math.ceil((ctx.d3.max(years,val)+3)/10)*10);
     const ymin = stacked ? 0 : Math.max(0, Math.floor((ctx.d3.min(years,val)-4)/10)*10);
     const y = ctx.d3.scaleLinear().domain([ymin,ymax]).range([bottom,top]);
@@ -239,7 +245,7 @@ export function install(ctx) {
         }
       }
       ctx.$("#history-method").textContent =
-        "每列為該屆全國有效票，色塊是候選人票數占比；政黨名稱按各屆來源記錄，無投票人轉移推論。";
+        "每柱為該屆全國有效票，色塊是候選人票數占比；政黨名稱按各屆來源記錄，無投票人轉移推論。";
     } else {
       // Connect observed election years with straight segments; the tint fades towards the axis.
       const line = ctx.d3.line().x(d=>x(d.year)).y(d=>y(val(d)))(years);
@@ -286,6 +292,24 @@ export function install(ctx) {
             ? "前兩名差距＝（第一名票數 − 第二名票數）÷ 有效票，以百分點表示。"
             : "當選得票率＝當選候選人票數 ÷ 該屆全國有效票；不等同全體選舉人占比。";
     }
+    let observed = selected;
+    function inspect(d) {
+      if (observed === d) return;
+      observed = d;
+      const temporary = d !== selected;
+      svg.select(".history-cursor").attr("x1", x(d.year)).attr("x2", x(d.year));
+      svg.select(".history-halo").attr("cx", x(d.year)).attr("cy", y(val(d)))
+        .attr("fill", ctx.historyPartyColor(d.candidates[0].party));
+      svg.selectAll(".history-dot").attr("r", row => row === d ? 8 : 6);
+      svg.selectAll(".history-value").classed("current", row => row === d);
+      ctx.$$("[data-history-year]").forEach(b => b.classList.toggle("preview", temporary && +b.dataset.historyYear === d.year));
+      detail(d, temporary);
+    }
+    svg.on("pointerleave.history", () => inspect(selected));
+    ctx.$$("[data-history-year]").forEach(b => {
+      b.onpointerenter = () => inspect(years.find(d => d.year === +b.dataset.historyYear));
+    });
+    ctx.$("#history-years").onpointerleave = () => inspect(selected);
     svg
       .selectAll(".history-target")
       .data(years)
@@ -309,6 +333,7 @@ export function install(ctx) {
             ? "查看候選人"
             : val(d).toFixed(2)),
       )
+      .on("pointerenter", (_, d) => inspect(d))
       .on("click", (_, d) => {
         ctx.historyYear = d.year;
         ctx.renderHistory();

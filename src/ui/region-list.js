@@ -170,7 +170,7 @@ export function install(ctx) {
       }),
   );
   function highlightRegionList(key, r) {
-    if (!r) return;
+    if (!r || (ctx.goToProductMode && !document.body.classList.contains("list-open"))) return;
     ctx
       .$$(".region-row.hovering")
       .forEach((n) => n.classList.remove("hovering"));
@@ -180,7 +180,8 @@ export function install(ctx) {
     )?.classList.add("hovering");
   }
   function wireRegionListEvents(selection) {
-    selection.on("pointermove.list", (_, d) => {
+    selection.on("pointerenter.list", (_, d) => {
+      if (ctx.goToProductMode && !document.body.classList.contains("list-open")) return;
       ctx
         .$$(".region-row.hovering")
         .forEach((n) => n.classList.remove("hovering"));

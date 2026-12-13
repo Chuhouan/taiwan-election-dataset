@@ -51,11 +51,43 @@ export function installReadingPage(ctx) {
     if (more.hidden) more.open = false;
     readouts.hidden = !more.open;
   };
-  main.insertAdjacentHTML("afterend", `<div class="reading-page"><section id="region-results" class="reading-section"><header><span class="section-number">02 / RESULTS</span><div><h2 id="reading-result-title">結果比較</h2><p id="reading-result-note"></p></div></header><div id="reading-results"></div></section><section id="competition-section" class="reading-section"><header><span class="section-number">03 / COMPETITION</span><div><h2>勝負之間，差了多少？</h2><p id="reading-distribution-note"></p></div><div class="reading-modes"><button data-reading-metric="margin" class="active">領先百分點</button><button data-reading-metric="votes">領先票數</button><button data-reading-metric="share">第一名得票率</button></div></header><div id="reading-distribution-legend" class="reading-parties"></div><div id="reading-distribution"></div><p class="reading-method">每一柱為同一區間的地區數，依地區第一名政黨堆疊；地區等權，並非選票規模。懸浮可讀取精確數量。</p><div id="reading-close-races"></div></section><section id="region-directory" class="reading-section"><header><span class="section-number">04 / REGIONS</span><div><h2>從一個地方開始</h2><p>選取縣市，查看轄內結果。圖形依各縣市輪廓繪製，比例各異。</p></div></header><div id="reading-counties"></div></section><footer class="reading-source">資料：中央選舉委員會 · <span id="source-election"></span>。比率依原始票數計算，地區統計不推論個別選民行為。<button id="reading-methods">資料與方法 ↗</button></footer></div>`);
+  main.insertAdjacentHTML("afterend", `<div class="reading-page"><section id="region-results" class="reading-section"><header><span class="section-number">02 / RESULTS</span><div><h2 id="reading-result-title">結果比較</h2><p id="reading-result-note"></p></div></header><div id="reading-results"></div></section><section id="competition-section" class="reading-section"><header><span class="section-number">03 / COMPETITION</span><div><h2>勝負之間，差了多少？</h2><p id="reading-distribution-note"></p></div><div class="reading-modes"><button data-reading-metric="margin" class="active">領先百分點</button><button data-reading-metric="votes">領先票數</button><button data-reading-metric="share">第一名得票率</button></div></header><div id="reading-distribution-legend" class="reading-parties"></div><div id="reading-distribution"></div><p class="reading-method">每一柱為同一區間的地區數，依地區第一名政黨堆疊；地區等權，並非選票規模。點選區間只固定讀數，不改變分析範圍。</p><div id="reading-close-races"></div></section><section id="region-directory" class="reading-section"><header><span class="section-number">04 / REGIONS</span><div><h2>從一個地方開始</h2><p>選取縣市，查看轄內結果。圖形依各縣市輪廓繪製，比例各異。</p></div></header><div id="reading-counties"></div></section><footer class="reading-source">資料：中央選舉委員會 · <span id="source-election"></span>。比率依原始票數計算，地區統計不推論個別選民行為。<button id="reading-methods">資料與方法 ↗</button></footer></div>`);
+  // Below the plot, keep one small reading index in reach, including the return path.
+  const chapters = document.createElement("nav");
+  chapters.className = "chapter-rail";
+  chapters.setAttribute("aria-label","結果與地區導覽");
+  const sections = [...ctx.$$(".reading-section")];
+  const buttons = sections.map(section => {
+    const source = ctx.$('[data-section="'+section.id+'"]');
+    const link = document.createElement("button");
+    link.textContent=source.textContent;
+    link.onclick=()=>source.click();
+    chapters.append(link);
+    return link;
+  });
+  const back = document.createElement("button");
+  back.className = "chapter-back";
+  back.textContent = "返回圖表 ↑";
+  const scrollMode = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+  back.onclick = () => window.scrollTo({top:0,behavior:scrollMode()});
+  chapters.append(back);
+  ctx.$(".reading-page").prepend(chapters);
+  let frame = 0;
+  function indicateSection() {
+    frame = 0;
+    const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight-2;
+    const active = bottom ? buttons.length-1 : Math.max(0,sections.findLastIndex(el=>el.getBoundingClientRect().top < innerHeight*.32));
+    for (const [i,b] of buttons.entries()) b.classList.toggle("current",i===active);
+  }
+  window.addEventListener("scroll",()=>{
+    if (!frame) frame = requestAnimationFrame(indicateSection);
+  },{passive:true});
+  indicateSection();
   let metric = "margin";
   for (const button of ctx.$$("[data-section]")) button.onclick = () => {
     ctx.$(".chapter-menu").open = false;
-    ctx.$("#" + button.dataset.section).scrollIntoView({ behavior: "smooth", block: "start" });
+    if (button.dataset.section === "exploration") back.click();
+    else ctx.$("#" + button.dataset.section).scrollIntoView({ behavior: scrollMode(), block: "start" });
   };
   document.addEventListener("pointerdown", (event) => {
     const menu = ctx.$(".chapter-menu");
@@ -64,9 +96,15 @@ export function installReadingPage(ctx) {
   ctx.$('#reading-methods').onclick = () => ctx.$('#methods-open').click();
   for (const b of ctx.$$('[data-reading-metric]')) b.onclick = () => { metric=b.dataset.readingMetric; render(); };
   ctx.presentReadingPage = render;
+  let lastReading;
   function render() {
     if (!ctx.data) return;
     const rs=ctx.scoped(), selected=ctx.state.key && ctx.records[ctx.state.key], national=ctx.records['00000/000'];
+    // Layout, zoom, chart changes and hover never change the evidence below the fold.
+    const signature=[metric,ctx.state.e,ctx.state.county,ctx.state.level,ctx.state.key,
+      ctx.filterActive,ctx.state.brushed.length,rs.map(ctx.keyOf).join(",")].join("|");
+    if (signature===lastReading) return;
+    lastReading=signature;
     const r=selected || ((ctx.filterActive || ctx.state.brushed.length) && !rs.length ? null : ctx.aggregateCurrentSelection?.() || (ctx.state.county ? ctx.records[ctx.state.county+'/000'] : national));
     const area = ctx.state.county ? ctx.data.counties[ctx.state.county] : "全臺";
     const title = selected ? ctx.areaName(selected, true) :
@@ -112,7 +150,21 @@ export function installReadingPage(ctx) {
       ctx.$("#reading-results").prepend(axis);
     }
     ctx.$('#reading-distribution-note').textContent = "目前分析範圍 · " + rs.length + (ctx.isLeg() ? " 個選區" : " 個地區");
-    ctx.$('#reading-distribution-legend').innerHTML=[...new Set(rs.map(d=>d.candidates[0].party))].map(p=>`<span><i style="background:${ctx.color(p)}"></i>${esc(p)}</span>`).join('');
+    const legend = ctx.$("#reading-distribution-legend");
+    const parties = [...new Set(rs.map(d=>d.candidates[0].party))];
+    legend.replaceChildren();
+    const series = parties.map(party => {
+      const chip = document.createElement("span"), n = document.createElement("b");
+      const swatch = document.createElement("i");
+      swatch.style.background = ctx.color(party);
+      chip.append(swatch,party,n);
+      legend.append(chip);
+      return {party,n};
+    });
+    const interval = document.createElement("button");
+    interval.type = "button";
+    interval.className = "competition-range";
+    legend.append(interval);
     const val=d=>metric==='votes'?d.candidates[0].votes-(d.candidates[1]?.votes||0):metric==='share'?d.candidates[0].votes/d.total*100:ctx.marginOf(d);
     const max=metric==='share'?100:Math.max(metric==='votes'?10:5,ctx.d3.max(rs,val)||0);
     const x=ctx.d3.scaleLinear().domain([0,max]).nice().range([56,1100]);
@@ -136,6 +188,36 @@ export function installReadingPage(ctx) {
     svg.append('text').attr('x',1100).attr('y',311).attr('text-anchor','end').text(
       metric === "votes" ? "前兩名差距（票）" : metric === "share" ? "第一名得票率（%）" : "前兩名差距（百分點）",
     );
+    // A full-height hit area makes a one-district column as easy to inspect as the peak.
+    const bars = [...svg.node().querySelectorAll(".competition-bin")];
+    const counts = sample => {
+      const result = new Map();
+      for (const r of sample) {
+        const party = r.candidates[0].party;
+        result.set(party,(result.get(party)||0)+1);
+      }
+      return result;
+    };
+    const totalsByParty = new Map([null,...bins].map(b=>[b,counts(b || rs)]));
+    const unit = metric==="votes" ? " 票" : metric==="share" ? "%" : " 個百分點";
+    const range = b=>ctx.fmt(b.x0)+" 至 "+(b===bins.at(-1)?"":"未滿 ")+ctx.fmt(b.x1)+unit;
+    let pin = null;
+    function inspect(bin) {
+      const parts = totalsByParty.get(bin);
+      for (const {party,n} of series) n.textContent = parts.get(party)||0;
+      for (const bar of bars) bar.classList.toggle("outside",!!bin && +bar.dataset.lo !== bin.x0);
+      interval.disabled = !pin;
+      interval.textContent = bin ? range(bin)+"　·　"+bin.length+" 地區"+(pin===bin?"　×":"") : "移到柱上查看組成 · 點選固定";
+      interval.title = pin ? "清除固定區間" : "";
+    }
+    interval.onclick = () => { pin = null; inspect(null); };
+    inspect(null);
+    svg.append("g").attr("class","competition-ranges").selectAll("rect").data(bins).join("rect")
+      .attr("x",b=>x(b.x0)).attr("width",b=>x(b.x1)-x(b.x0))
+      .attr("y",20).attr("height",250).attr("fill","transparent")
+      .on("pointerenter",(_,b)=>inspect(b))
+      .on("click",(_,b)=>{pin=pin===b?null:b;inspect(pin);});
+    svg.on("pointerleave",()=>inspect(pin));
     ctx.$('#reading-distribution').replaceChildren(svg.node());
     ctx.$("#competition-section h2").textContent=metric==="share"?"各地第一名拿到多少選票？":metric==="votes"?"勝負之間，差了幾票？":"勝負之間，差了多少？";
     for(const b of ctx.$$('[data-reading-metric]')) b.classList.toggle('active',b.dataset.readingMetric===metric);
@@ -145,10 +227,10 @@ export function installReadingPage(ctx) {
       ctx.state.sort = "margin";
       if (!document.body.classList.contains("list-open")) ctx.$("#list-toggle").click();
       ctx.updateUI();
-      ctx.$("#exploration").scrollIntoView({ behavior: "smooth", block: "start" });
+      back.click();
     };
     ctx.$('#reading-counties').innerHTML=ctx.COUNTY_ORDER.map(code=>[code,ctx.data.counties[code]]).filter(([code])=>ctx.isLeg()||ctx.valid(ctx.records[code+"/000"])).map(([code,name])=>`<button data-reading-county="${code}">${countyShape(code)}<span>${esc(name)}</span><span>↗</span></button>`).join('');
     for(const b of ctx.$$('[data-reading-region]')) b.onclick=()=>{ctx.selectRegion(b.dataset.readingRegion,false);ctx.$('#region-results').scrollIntoView({behavior:'smooth'});};
-    for(const b of ctx.$$('[data-reading-county]')) b.onclick=()=>{const code=b.dataset.readingCounty; if(ctx.isLeg()){ctx.state.county=code;ctx.state.key='';ctx.updateUI();}else{ctx.useCountyScope(code);}ctx.$('#exploration').scrollIntoView({behavior:'smooth'});};
+    for(const b of ctx.$$('[data-reading-county]')) b.onclick=()=>{const code=b.dataset.readingCounty; if(ctx.isLeg()){ctx.state.county=code;ctx.state.key='';ctx.updateUI();}else{ctx.useCountyScope(code);}back.click();};
   }
 }

@@ -137,3 +137,106 @@ test("regional seat insets refer to their actual ballot and keep the camera stil
   }
   await expect(page.locator(".label-leaders line:visible")).toHaveCount(0);
 });
+
+test("candidate layers keep a pinned county, camera and stable homepage dimensions",async({page})=>{
+  await page.goto("/");
+  const county = page.locator('#map .county-geometries .geo[data-key="10007/000"]');
+  await expect(county).toBeVisible();
+  await expect(page.locator(".home-choice")).toHaveCount(3);
+  const map = page.locator("#map"), before = await map.boundingBox();
+  const layer = page.locator(".home-choice").nth(1);
+  await county.dispatchEvent("click");
+  await layer.click();
+  await expect(page.locator("#home-map-title")).toContainText("侯友宜");
+  await expect(page.locator(".home-observation")).toHaveAttribute("data-region","10007/000");
+  expect(await map.boundingBox()).toEqual(before);
+  await page.reload();
+  await expect(layer).toHaveAttribute("aria-pressed","true");
+  await expect(page.locator("#home-map-title")).toContainText("侯友宜");
+  await page.locator(".home-reset-layer").click();
+  await expect(page.locator("#home-map-title")).toContainText("領先");
+  await expect(page.locator(".home-observation")).toHaveAttribute("data-state","pinned");
+});
+
+test("a map reading stays visible, and a party preview does not filter the scope",async({page})=>{
+  await open(page,"l=county");
+  const key = page.locator("#legend [data-party-preview]").first();
+  await key.hover();
+  await expect(page.locator("#map .party-muted").first()).toBeAttached();
+  const height = (await page.locator("#map-host").boundingBox()).height;
+  const county = page.locator('#map .county-geometries .geo[data-key="10007/000"]');
+  await county.hover();
+  await expect(page.locator("#map-tooltip.plot-reading")).toBeVisible();
+  await expect(page.locator("#map .party-muted")).toHaveCount(0);
+  await expect(page.locator("#scope-summary")).toContainText("22／22");
+  await page.waitForTimeout(240);
+  expect((await page.locator("#map-host").boundingBox()).height).toBe(height);
+  await expect(page.locator("#map-tooltip.plot-reading")).toBeVisible();
+});
+
+test("dragging the divider persists a non-preset ratio without resetting the selection",async({page})=>{
+  await open(page,"chart=ternary&dual=1&split=50&l=county&r=10007/000&detail=0");
+  const divider = page.locator("#chart-divider");
+  const rect = await divider.boundingBox(), pane = await page.locator(".map-workspace").boundingBox();
+  await page.mouse.move(rect.x+8,rect.y+rect.height/2);
+  await page.mouse.down();
+  await page.mouse.move(rect.x+8+pane.width*.05,rect.y+rect.height/2,{steps:6});
+  await expect(divider).toHaveAttribute("data-ratio","55 / 45");
+  await page.mouse.up();
+  await expect(page.locator("#dual-split")).toHaveValue("55");
+  await page.reload();
+  await expect(page.locator("#dual-split")).toHaveValue("55");
+  await expect(page.locator("#linked-reading")).toContainText("彰化縣");
+  await divider.dblclick();
+  await expect(page.locator("#dual-split")).toHaveValue("50");
+});
+
+test("history along the curve previews, restores and commits an election",async({page})=>{
+  await page.goto("/explore/?mode=history&national-history=2024");
+  const point = page.locator(".history-target").nth(2);
+  const detail = page.locator("#history-detail");
+  await point.hover();
+  await expect(detail).toHaveAttribute("data-year","2004");
+  await expect(detail).toHaveAttribute("data-preview","true");
+  await expect(page.locator("#history-chart")).toHaveAttribute("data-year","2024");
+  await page.mouse.move(8,8);
+  await expect(detail).toHaveAttribute("data-year","2024");
+  await point.click();
+  await expect(page.locator("#history-chart")).toHaveAttribute("data-year","2004");
+  await expect(detail).toHaveAttribute("data-preview","false");
+  await expect(page.locator(".knowledge-popover")).toBeHidden();
+});
+
+test("the contribution probe shares a pin between the line and the sorted evidence",async({page})=>{
+  await page.goto("/explore/?study=contribution");
+  const table = page.locator("#contribution-table tbody tr");
+  const graphic = page.locator("#contribution-chart");
+  await graphic.click();
+  const pin = page.locator("#contribution-pin");
+  await expect(pin).toBeVisible();
+  const label = await pin.textContent();
+  await table.nth(1).hover();
+  await expect(table.nth(1)).toHaveClass(/reading/);
+  await page.mouse.move(12,12);
+  await expect(pin).toHaveText(label);
+  await pin.click();
+  await expect(pin).toBeHidden();
+  await page.locator("#contribution-view").selectOption("waterfall");
+  await graphic.hover();
+  await expect(page.locator(".vote-probe")).toBeVisible();
+  await expect(page.locator("#contribution-table tr.reading").first()).toBeAttached();
+});
+
+test("reading a competition interval keeps its count across hover and navigation",async({page})=>{
+  await open(page,"l=town");
+  const band = page.locator(".competition-ranges rect");
+  await band.nth(3).click();
+  const fixed = page.locator(".competition-range"), text = await fixed.textContent();
+  await band.nth(5).hover();
+  await expect(fixed).not.toHaveText(text);
+  await page.mouse.move(12,12);
+  await expect(fixed).toHaveText(text);
+  await page.locator(".chapter-back").click();
+  await expect(page.locator("#scope-summary")).toContainText("368／368");
+  await expect(page.locator(".app-header")).toBeInViewport();
+});

@@ -462,15 +462,11 @@ export function install(ctx) {
       return;
     }
     // Selected labels take precedence; recompute screen-space collision on each zoom.
-    ctx.world
-      .selectAll(".geo-label")
-      .each(function () {
-        if (!this.dataset.labelWidth) {
-          this.removeAttribute("display");
-          this.dataset.labelWidth = this.getComputedTextLength() + 14;
-        }
-      })
-      .attr("display", "none");
+    const labels=ctx.world.selectAll(".geo-label");
+    const pending=labels.filter(function(){return !this.dataset.labelWidth;}).attr("display",null);
+    const sizes=pending.nodes().map(el=>el.getComputedTextLength()+14);
+    pending.each(function(_,i){this.dataset.labelWidth=sizes[i];});
+    labels.attr("display","none");
     const defaultLabels = ctx.world
         .selectAll(
           detailed && ctx.transform.k >= threshold

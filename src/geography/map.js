@@ -1,3 +1,4 @@
+import { prepareTip, placeTip } from "../ui/plot-tip.js";
 import {drawCoast} from "./plate.js";
 /** src/geography/map.js — explicit visualization service dependencies. */
 export function install(ctx) {
@@ -386,8 +387,9 @@ export function install(ctx) {
             ctx.updateLabels();
           }
         })
-        .on("pointerleave", () => {
+        .on("pointerleave", (event) => {
           ctx.$("#map-tooltip").hidden = true;
+          if (event.relatedTarget?.closest?.(".geo")) return;
           ctx.hoveredLabelKey = "";
           ctx.updateLabels();
         })
@@ -658,7 +660,7 @@ export function install(ctx) {
 
   function showTooltip(ev, r, key) {
     ctx.renderMapTooltip(ev, r, key);
-    ctx.highlightRegionList(key, r);
+    if (!ctx.presentHomeObservation) ctx.highlightRegionList(key, r);
   }
 
   function renderMapTooltip(ev, r, key) {
@@ -666,6 +668,8 @@ export function install(ctx) {
     const tip = ctx.$("#map-tooltip");
     if (ctx.presentHomeObservation) { ctx.presentHomeObservation(r); tip.hidden = true; return; }
     if (ctx.dualMode && ctx.showLinkedReading) { ctx.showLinkedReading(r); tip.hidden = true; return; }
+    if (!tip.hidden && tip.dataset.place === r.county+"/"+r.town && tip.offsetParent)
+      return placeTip(tip,ev,r);
     tip.innerHTML =
       '<div class="tip-place">' +
       ctx.esc(ctx.areaName(r)) +
@@ -715,11 +719,6 @@ export function install(ctx) {
         (v == null ? "—" : ctx.sign(v) + " pp") +
         "</b></div>";
     }
-    tip.hidden = false;
-    const b = ctx.$("#map-host").getBoundingClientRect();
-    tip.style.left =
-      Math.max(8, Math.min(ctx.w - 245, ev.clientX - b.left + 16)) + "px";
-    tip.style.top =
-      Math.max(112, Math.min(ctx.h - 210, ev.clientY - b.top - 100)) + "px";
+    prepareTip(tip, ev, r, ctx);
   }
 }

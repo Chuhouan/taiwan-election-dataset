@@ -334,7 +334,6 @@ export function installProductPage(ctx) {
   let discovered = false;
   ctx.presentProductPage = () => {
     homeStatus.hidden = true;
-    $("#home-map-title").textContent = ctx.state.level === "town" ? "誰在各鄉鎮市區領先？" : "誰在各縣市領先？";
     showMapReadoutKey();
     mainLink.href = exploreURL("map", {l:"town", r:null, inspect:null, camera:null, detail:null});
     $("#home-detail-explore").href = exploreURL("map",{inspect:"1",detail:"1"});

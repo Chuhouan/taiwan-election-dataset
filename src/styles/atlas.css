@@ -203,3 +203,50 @@ html:has(.atlas-history-page[open]){overflow:hidden}
 }
 
 :root[data-page] #map .inset-scope:is(:hover,.is-inspected) .inset-frame{fill:transparent;stroke:none}
+
+/* A shared baseline keeps the map stationary as observations change. */
+:root[data-page=home] {
+ #home-summary .home-observation>header{height:34px;white-space:nowrap;gap:6px}
+ .home-local-tools{display:flex;align-items:center;justify-content:space-between;position:relative;height:36px;gap:8px;font-size:13px;color:var(--muted)}
+ .home-detail-actions,#home-detail-towns{padding:0;overflow:visible}
+ #home-detail-towns ul{position:absolute;z-index:15;bottom:100%;inset-inline:0;list-style:none;padding:10px;margin:0;background:var(--paper);border:1px solid var(--line);box-shadow:0 12px 36px #1227331c;max-height:24vh;overflow:auto}
+ #home-detail-towns button{padding:7px 10px;width:100%;font-size:14px}
+ #home-detail-towns button:hover{background:var(--surface-hover)}
+ .home-choice{display:inline-flex;align-items:center;color:inherit;font:inherit;padding:0;gap:6px;transition:color .16s}
+ .home-choice::after{content:"";position:absolute;inset:0 0 -5px;z-index:3}
+ .home-choice::before{content:"";width:9px;height:9px;background:var(--choice-color);border-radius:50%;transition:box-shadow .18s}
+ .home-choice:is(:hover,[aria-pressed=true])::before{box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px var(--choice-color)}
+ .home-choice:is(:hover,[aria-pressed=true]){color:var(--choice-color)}
+ .home-results tr:has(.home-choice[aria-pressed=true]) td:nth-child(2){color:var(--choice-color)}
+ #home-summary .home-candidate-bar{transition:width .24s cubic-bezier(.17,.78,.23,1),filter .2s}
+ #home-summary tr:hover .home-candidate-bar{filter:brightness(1.1)}
+ .home-reset-layer{font:inherit;color:var(--accent);padding:0;text-decoration:underline;text-underline-offset:3px}
+ .home-map-label #legend:has(.legend-ramp){display:block;width:clamp(148px,15vw,260px)}
+ .home-map-label #legend .legend-ramp{height:9px;margin-block:4px}
+ .home-map-label #legend .legend-ticks{font-size:12px}
+ .home-map-label :is(button,a)[hidden]{display:none}
+ @media(max-width:1350px){
+  #home-summary .home-observation[data-state=pinned] #home-reference{display:none}
+  #home-observation-state{letter-spacing:-.02em}
+ }
+}
+
+:root:is([data-page=explore],[data-page=home]){
+ #map .geo.party-muted{opacity:.14!important}
+ #legend [data-party-preview]{cursor:crosshair;transition:opacity .15s}
+ #legend .legend-parties:has([data-party-preview]:hover) span:not(:hover){opacity:.47}
+ #legend [data-party-preview]:hover i{box-shadow:0 0 0 2px var(--surface-map),0 0 0 3px var(--muted)}
+ body[data-chart=map]:not(.dual-view) #map-host{
+  background:radial-gradient(ellipse 39% 64% at 49% 49%,color-mix(in srgb,var(--ocean) 10%,var(--surface-map)),var(--surface-map))}
+ #map .sea-cross{stroke:var(--ocean);opacity:.43}
+}
+:root[data-page=home]{
+ .home-evidence-block h3{font:800 25px/1.35 var(--headline-font)}
+ .home-evidence-table :is(td,th){padding-block:13px;font-variant-numeric:tabular-nums}
+ .home-evidence-table tbody td{font-size:15px}
+ .home-evidence-table tbody tr:hover{background:var(--surface-hover)}
+ .home-evidence-table tbody td[data-rate]{position:relative}
+ .home-evidence-table tbody td[data-rate]::after{content:"";position:absolute;left:8px;right:6px;bottom:5px;height:3px;background:linear-gradient(to right,var(--ocean) var(--rate),var(--line-soft) var(--rate))}
+ .home-evidence-table tbody tr:hover td[data-rate]::after{height:5px}
+}
+:root[data-page=home][data-theme=night] .home-results tr:has(.home-choice[aria-pressed=true]) :is(.home-choice,td:nth-child(2)){color:var(--ink)}

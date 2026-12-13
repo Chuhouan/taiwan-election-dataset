@@ -99,7 +99,7 @@ export function installExperienceWorkflow(ctx) {
       const inline = chart==="map" && ["winner","runner"].includes(ctx.state.metric) && ctx.mapEncoding==="area";
       if(inline && legendSlot.parentElement!==$(".workspace-heading > div:first-child")) $(".workspace-heading > div:first-child").append(legendSlot);
       if(!inline && legendSlot.parentElement!==$(".map-workspace")) $("#primary-chart-controls").after(legendSlot);
-      if ((["scatter","map","hex"].includes(chart) || (chart==="small" && !ctx.isLeg())) && !ctx.dualMode) {
+      if ((["scatter","map","hex","ternary"].includes(chart) || (chart==="small" && !ctx.isLeg())) && !ctx.dualMode) {
         if (legend.parentElement !== $("#chart-legend-slot")) $("#chart-legend-slot").append(legend);
       } else if (ctx.state.chart !== "bubble" && legend.parentElement === $("#chart-legend-slot")) legendHome.after(legend);
       const n = ctx.national();

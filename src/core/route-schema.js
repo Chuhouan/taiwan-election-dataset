@@ -6,7 +6,7 @@ export const routeEnums = {
   l: ["county", "town"], sort: ["margin", "name", "votes", "turnout", "metric"],
   distribution: ["swarm", "scatter", "histogram", "ecdf", "box", "dumbbell"],
   export: ["range", "selected", "all"], drawer: ["table", "compare"],
-  split: ["40", "50", "60"], focus: ["map", "chart", "both"],
+  split: Array.from({length:21}, (_,i) => String(40+i)), focus: ["map", "chart", "both"],
   "f-logic": ["and", "or"], "f-mode": ["replace", "intersection", "union", "highlight"],
   "point-color": ["party", "county"], "point-size": ["fixed", "votes"],
   "density-mode": ["points", "contour", "hexbin"], "density-weight": ["regions", "votes"],

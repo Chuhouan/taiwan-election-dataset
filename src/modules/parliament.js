@@ -1,3 +1,4 @@
+import { placeTip } from "../ui/plot-tip.js";
 import { seatLayout } from "../charts/seat-layout.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
@@ -264,10 +265,10 @@ export function install(ctx) {
       })
       .on("pointermove", (ev, d) => {
         const tip = ctx.$("#map-tooltip");
+        if (!tip.hidden && tip.dataset.place === String(d.id) && tip.offsetParent)
+          return placeTip(tip,ev,d);
         tip.hidden = false;
-        const bounds = ctx.$("#map-host").getBoundingClientRect();
-        tip.style.left = Math.max(8, Math.min(bounds.width - 245, ev.clientX - bounds.left + 16)) + "px";
-        tip.style.top = Math.max(105, Math.min(bounds.height - 90, ev.clientY - bounds.top - 60)) + "px";
+        tip.classList.add("plot-reading");
         const total = ctx.parliamentData.counts[d.party] || 0;
         const prior = ctx.previousParliament?.parties.find(party => party.party === d.party)?.seats || 0;
         const delta = total - prior;
@@ -281,6 +282,7 @@ export function install(ctx) {
           ctx.esc(d.kind) +
           "</div><div>本屆 " + total + " 席 · " + change + "</div><div>" +
           (total >= 57 ? "達全院過半門檻" : "距全院過半 " + (57 - total) + " 席") + "</div>";
+        if (tip.offsetParent) placeTip(tip,ev,d);
       })
       .on("pointerleave", () => (ctx.$("#map-tooltip").hidden = true));
     const chosen = nodes.find(isSelected);

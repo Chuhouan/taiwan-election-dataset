@@ -205,7 +205,6 @@ export function install(ctx) {
     ctx.$("#search").value = "";
     ctx.updateUI();
     ctx.buildMap();
-    if (ctx.state.chart !== "map") ctx.drawScatter();
     const changed=[];
     if(previous.chart!==ctx.state.chart)changed.push("此選舉不適用原圖，改用等格圖");
     if(previous.metric!==ctx.state.metric)changed.push("指標改為第一名");
@@ -295,6 +294,13 @@ export function install(ctx) {
     ctx.renderingUI = true;
     const started = performance.now();
     try {
+      const tip = ctx.$("#map-tooltip");
+      if (tip?.classList.contains("plot-reading")) {
+        tip.hidden = true;
+        tip.classList.remove("plot-reading");
+        tip.style.removeProperty("transform");
+        delete tip.dataset.place;
+      }
       ctx.beginVisualUpdate?.();
       ctx.hydrateRoute();
       ctx.normalizeWorkbenchState();
@@ -302,7 +308,13 @@ export function install(ctx) {
       // Measure and draw in the requested layout, before any chart reads its canvas.
       document.body.dataset.chart=ctx.state.chart;
       document.body.dataset.election=ctx.state.e;
-      const layoutBeforeControls = canvasLayoutSignature();
+      const layoutBeforeControls = ctx.canvasLayoutSignature;
+      const plotAfterLayout = !!ctx.goToProductMode && ctx.state.chart!=="map" && hasResults;
+      if(plotAfterLayout){
+        ctx.prepareChartOptions();
+        ctx.prepareStatisticsControls();
+        ctx.$("#relative-control").hidden=ctx.state.chart!=="small" || ctx.isLeg();
+      }
       ctx.renderNationalStable();
       if (hasResults) {
         ctx.renderPrimaryUI();
@@ -322,19 +334,26 @@ export function install(ctx) {
             ? "2023 村里邊界 · 簡化"
             : "現行縣市界 · Taiwan Atlas";
       ctx.presentWorkspace?.();
-      ctx.presentResearchWorkspace?.();
+      if(!plotAfterLayout) ctx.presentResearchWorkspace?.();
       if (document.documentElement.dataset.page !== "home") ctx.presentReadingPage?.();
       ctx.presentProductPage?.();
       ctx.presentWorkspaceDock?.();
       ctx.presentDesktopExperience?.();
       // Labels, view controls and contextual actions can change a pane's size.
       // Commit that layout before capturing motion endpoints or serving a reading.
-      if (ctx.goToProductMode && hasResults && layoutBeforeControls !== canvasLayoutSignature()) {
-        if (ctx.state.chart === "map" || ctx.dualMode) ctx.buildMap();
-        if (ctx.state.chart !== "map") ctx.drawScatter();
+      const needsMap = ctx.goToProductMode && hasResults && (ctx.state.chart==="map" || ctx.dualMode) &&
+        layoutBeforeControls && layoutBeforeControls!==canvasLayoutSignature();
+      if (needsMap) ctx.buildMap();
+      if (plotAfterLayout) {
+        ctx.drawScatter();
+        if (ctx.state.chart === "bubble") ctx.presentBubbleWorkspace?.();
+        ctx.updateGroupMarks();
+        ctx.presentResearchWorkspace?.();
+        ctx.presentStage?.();
+        ctx.syncChartReadout?.();
+      } else if (needsMap) {
         ctx.updateGroupMarks();
         ctx.refreshLinkedMarks?.();
-        ctx.presentStage?.();
       }
       ctx.canvasLayoutSignature = canvasLayoutSignature();
       ctx.finishVisualUpdate?.();
@@ -461,7 +480,7 @@ export function install(ctx) {
     ctx.renderLegend();
     ctx.renderDrawer();
     if (!ctx.goToProductMode || ctx.state.chart === "map" || ctx.dualMode) ctx.updateMap();
-    if (ctx.state.chart !== "map") ctx.drawScatter();
+    if (!ctx.goToProductMode && ctx.state.chart !== "map") ctx.drawScatter();
   }
   function national() {
     if (ctx.hasSharedBallot()) return ctx.rec("00000/000");
@@ -853,7 +872,11 @@ export function install(ctx) {
         const parties=new Set(ctx.scoped().map(r=>r.candidates[index]?.party).filter(Boolean));
         if(ctx.CFG[ctx.state.e].pres) ctx.national().candidates.forEach(c=>parties.add(c.party));
         html='<div class="legend-title">'+name+(index?" · 第二名政黨":" · 第一名政黨")+'</div><div class="legend-parties">'+
-          [...parties].map(p=>'<span><i style="background:'+ctx.color(p)+'"></i>'+ctx.esc(p)+' '+ctx.scoped().filter(r=>r.candidates[index]?.party===p).length+'</span>').join("")+'</div>';
+          [...parties].map(p=>{
+            const count = ctx.scoped().filter(r=>r.candidates[index]?.party===p).length;
+            const preview = count && !ctx.dualMode ? ' data-party-preview="'+ctx.esc(p)+'"' : '';
+            return '<span'+preview+'><i style="background:'+ctx.color(p)+'"></i>'+ctx.esc(p)+' '+count+'</span>';
+          }).join("")+'</div>';
       }
       if (ctx.state.metric === "margin")
         html =
@@ -917,7 +940,22 @@ export function install(ctx) {
           swing: "2020→2024 政黨得票率變化",
         }[ctx.state.metric];
     }
-    ctx.$("#legend").innerHTML = html;
+    const legend = ctx.$("#legend");
+    legend.innerHTML = html;
+    const clear = () => ctx.$("#map").querySelectorAll(".party-muted").forEach(el=>el.classList.remove("party-muted"));
+    clear();
+    for (const item of legend.querySelectorAll("[data-party-preview]")) {
+      item.onpointerenter = () => {
+        const index = ctx.state.metric === "runner" ? 1 : 0;
+        const party = item.dataset.partyPreview;
+        const layer = ctx.state.level === "town" ? ".town-geometries" : ".county-geometries";
+        ctx.$$("#map "+layer+" .geo").forEach(el=>{
+          const row=ctx.records[el.dataset.key];
+          el.classList.toggle("party-muted", row?.candidates?.[index]?.party !== party);
+        });
+      };
+      item.onpointerleave = clear;
+    }
   }
 
   // A single chart dispatcher: preparation, geometry, annotations and export patterns.
@@ -926,8 +964,7 @@ export function install(ctx) {
     if (ctx.state.chart === "map") return;
     ctx.prepareChartOptions();
     ctx.prepareStatisticsControls();
-    if (ctx.goToProductMode && !ctx.dualMode)
-      ctx.canvasLayoutSignature = canvasLayoutSignature();
+
     if (ctx.state.chart === "scatter") {
       if (
         ["histogram", "ecdf", "box", "dumbbell"].includes(
@@ -1144,6 +1181,7 @@ export function install(ctx) {
         ctx.$("#left-pane-head")?.clientHeight,
         ctx.$("#right-pane-head")?.clientHeight,
         ctx.$("#chart-options")?.clientHeight,
+        ctx.$("#chart-legend-slot")?.clientHeight,
         ctx.$(".workspace-heading")?.clientHeight,
       ].join("|");
   }

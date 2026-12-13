@@ -191,7 +191,7 @@ export function install(ctx) {
     ctx.$("#research-summary").textContent = ctx.dualMode
       ? "研究工具 · 雙視圖"
       : "研究工具";
-    ctx.updateGroupMarks();
+    if (!ctx.goToProductMode || ctx.state.chart==="map" || (ctx.filterActive && !ctx.state.brushed.length)) ctx.updateGroupMarks();
   }
 
   // A chart is one tab stop; arrow keys move between its visible regions or seats.

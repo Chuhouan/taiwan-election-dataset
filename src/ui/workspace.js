@@ -1,3 +1,45 @@
+function installDivider(ctx, host) {
+  const grip = document.createElement("div");
+  grip.id = "chart-divider";
+  grip.title = "拖曳調整分欄 · 雙擊回到各半";
+  grip.setAttribute("role","separator");
+  grip.setAttribute("aria-orientation","vertical");
+  grip.setAttribute("aria-label","調整地圖與圖表寬度");
+  host.append(grip);
+  let drag;
+  function commit(split) {
+    if (ctx.dualSplit === split) return;
+    ctx.dualSplit = split;
+    ctx.resizeDual();
+  }
+  grip.onpointerdown = event => {
+    if (event.button !== 0 || drag) return;
+    event.stopPropagation();
+    grip.setPointerCapture(event.pointerId);
+    drag = { x:event.clientX, width:host.parentElement.clientWidth, start:ctx.dualSplit, next:ctx.dualSplit };
+  };
+  grip.onpointermove = event => {
+    if (!drag) return;
+    const proposed = Math.round(drag.start + (event.clientX-drag.x)*100/drag.width);
+    const next = Math.max(40,Math.min(60,proposed));
+    if (next === drag.next) return;
+    drag.next = next;
+    grip.style.transform = "translateX(" + ((next-drag.start)*drag.width/100) + "px)";
+    grip.dataset.ratio = next + " / " + (100-next);
+  };
+  function end(apply) {
+    if (!drag) return;
+    const { next } = drag;
+    drag = null;
+    delete grip.dataset.ratio;
+    grip.style.removeProperty("transform");
+    if (apply) commit(next);
+  }
+  grip.onpointerup = () => end(true);
+  grip.onlostpointercapture = () => end(false);
+  grip.ondblclick = () => commit(50);
+}
+
 export function installWorkspace(ctx) {
   const $ = ctx.$;
   const host = $("#map-host"),
@@ -32,6 +74,7 @@ export function installWorkspace(ctx) {
   const split = $("#dual-controls label:first-child");
   $(".workspace-actions").prepend(split);
   split.classList.add("workspace-split");
+  installDivider(ctx,host);
   const nodes = [
     $(".map-toolbar .segmented.small"),
     $("#dual-metric-label"),
@@ -170,7 +213,7 @@ export function installWorkspace(ctx) {
       ctx.state.chart !== "ternary" ||
       ctx.state.brushEnabled ||
       (ctx.dualMode && ctx.dualFocus === "map");
-    ctx.refreshLinkedMarks?.();
+    if(!ctx.goToProductMode) ctx.refreshLinkedMarks?.();
     $("#view-title").textContent =
       ctx.isLeg() && ctx.state.chart === "small"
         ? ctx.fullParliament ? "完整國會 113 席" : "區域 73 席"

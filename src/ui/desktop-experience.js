@@ -170,6 +170,7 @@ export function installDesktopExperience(ctx) {
     for(const row of rows) {
       const b=document.createElement("button");
       b.dataset.regionKey=ctx.keyOf(row);
+      if (metric==="validVotes") b.dataset.unit="votes";
       b.title=ctx.areaName(row,true);
       b.innerHTML="<span>"+ctx.esc(ctx.areaName(row))+"</span><i></i><b>"+(metric==="validVotes"?ctx.fmt(value(row)):value(row).toFixed(2))+"</b>";
       b.style.setProperty("--v",100*value(row)/max+"%");
@@ -181,6 +182,7 @@ export function installDesktopExperience(ctx) {
     open.textContent="查看完整排名　↗";
     open.onclick=()=>{ctx.state.sort=close?"margin":"metric"; $("#sort").value=ctx.state.sort; if(!document.body.classList.contains("list-open"))$("#list-toggle").click();ctx.renderList();};
     notes.append(open);
+    ctx.refreshLinkedMarks?.();
   }
   function presentInspector(scope) {
     const r = ctx.records[ctx.state.key], valid = ctx.valid(r) && !ctx.selectedMember;
@@ -344,6 +346,10 @@ export function installDesktopExperience(ctx) {
       $("#metric-formula").textContent = (metric==="winner" ? "顏色表示第一名政黨，與領先幅度無關" : "顏色表示第二名政黨") + "　·　離島分幅比例不同";
     }
     if (!$("#conditions").hidden) preview();
+    if (!ctx.renderingUI || chart==="map" || !scope.count) ctx.syncChartReadout();
+  };
+  ctx.syncChartReadout = () => {
+    const {chart}=ctx.state;
     extraReading();
     const count = $("#ternary-view-count"), svg = $("#scatter");
     if (chart === "ternary" && +svg.dataset.totalCount) {

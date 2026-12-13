@@ -1,8 +1,39 @@
 /** src/charts/beeswarm.js — explicit visualization service dependencies. */
 export function install(ctx) {
   Object.assign(ctx, { drawBeeswarm });
-  let cacheKey = "",
-    cachedNodes = [];
+  // Preserve each observed X. Only the perpendicular offset is free to vary.
+  // A shrinking window of neighbours replaces repeated whole-scene simulation.
+  function packLanes(nodes, pitch) {
+    const lanes = ctx.d3.group(nodes, d => d.ty);
+    let diameter = 10.3;
+    for (const lane of lanes.values()) lane.sort((a,b) => a.x-b.x || a.key.localeCompare(b.key));
+    for (let pass=0; pass<10; pass++) {
+      let extent = 0;
+      for (const lane of lanes.values()) {
+        let start=0;
+        lane.forEach((point,i) => {
+          while (start<i && point.x-lane[start].x>=diameter) start++;
+          const spans=[];
+          for (let j=start; j<i; j++) {
+            const p=lane[j], dy=Math.sqrt(Math.max(0,diameter**2-(point.x-p.x)**2));
+            spans.push([p.y-dy,p.y+dy]);
+          }
+          spans.sort((a,b)=>a[0]-b[0]);
+          let above=point.ty, below=point.ty;
+          for (const [lo,hi] of spans) if (above>lo && above<hi) above=hi;
+          for (let j=spans.length-1;j>=0;j--) {
+            const [lo,hi]=spans[j];
+            if (below>lo && below<hi) below=lo;
+          }
+          point.y=above-point.ty < point.ty-below ? above : below;
+          extent=Math.max(extent, Math.abs(point.y-point.ty)+diameter/2);
+        });
+      }
+      if (extent <= pitch*.47 || pass===9) break;
+      diameter *= Math.max(.68, Math.min(.92, Math.sqrt(pitch*.45/extent)));
+    }
+    return diameter*.434;
+  }
   function drawBeeswarm() {
     const host = ctx.chartDimensions(),
       cw = host.width,
@@ -33,33 +64,10 @@ export function install(ctx) {
       r,
       key: ctx.keyOf(r),
       x: x(ctx.marginOf(r)),
-      fx: x(ctx.marginOf(r)),
       y: y(r.candidates[0].party),
-      tx: x(ctx.marginOf(r)),
       ty: y(r.candidates[0].party),
     }));
-    const signature = [
-      cw,
-      ch,
-      rs.map((r) => ctx.keyOf(r) + ":" + ctx.marginOf(r)).join("|"),
-    ].join(";");
-    if (signature === cacheKey)
-      nodes.forEach((d, i) => {
-        d.x = cachedNodes[i].x;
-        d.y = cachedNodes[i].y;
-      });
-    else {
-      ctx.d3
-        .forceSimulation(nodes)
-        .randomSource(ctx.d3.randomLcg(0.42))
-        .force("x", ctx.d3.forceX((d) => d.tx).strength(1))
-        .force("y", ctx.d3.forceY((d) => d.ty).strength(0.08))
-        .force("collide", ctx.d3.forceCollide(5.2))
-        .stop()
-        .tick(200);
-      cacheKey = signature;
-      cachedNodes = nodes.map((d) => ({ x: d.x, y: d.y }));
-    }
+    const dotRadius = packLanes(nodes, y.step());
     svg
       .append("g")
       .attr("class", "scatter-axis")
@@ -88,6 +96,10 @@ export function install(ctx) {
         .attr("text-anchor", "end")
         .attr("fill", ctx.color(p))
         .text(p);
+      if (y.step()>44) svg.append("text").attr("class","swarm-count")
+        .attr("x",left-13).attr("y",y(p)+22).attr("text-anchor","end")
+        .text(nodes.filter(d=>d.r.candidates[0].party===p).length+" 區");
+
     });
     const circles = svg
       .selectAll(".swarm-dot")
@@ -97,7 +109,7 @@ export function install(ctx) {
       .classed("mark-selected", (d) => d.key === ctx.state.key)
       .attr("cx", (d) => x(ctx.marginOf(d.r)))
       .attr("cy", (d) => d.y)
-      .attr("r", (d) => (d.key === ctx.state.key ? 7 : 4.5))
+      .attr("r", (d) => (d.key === ctx.state.key ? dotRadius*1.35 : dotRadius))
       .attr("fill", (d) => ctx.color(d.r.candidates[0].party))
       .attr("stroke", (d) => (d.key === ctx.state.key ? "#142b48" : "none"));
     ctx.wireChart(circles);

@@ -9,10 +9,13 @@ export function readRoute() {
   }
   if (page === "home") {
     for (const key of new Set(query.keys()))
-      if (!["l", "r", "camera"].includes(key)) query.delete(key);
+      if (!["l", "r", "camera", "m", "candidate"].includes(key)) query.delete(key);
     if (!query.has("l")) query.set("l", "county");
     query.set("chart", "map");
-    query.set("m", "winner");
+    if (query.get("m") !== "share" || !query.get("candidate")) {
+      query.set("m", "winner");
+      query.delete("candidate");
+    }
     query.set("e", "president");
   }
   if ((page === "home" || page === "explore") && query.has("r") && !query.has("inspect"))
@@ -57,6 +60,10 @@ export function productQuery(input, page, mode = "map") {
     for (const key of ["l", "r", "camera"]) {
       const value = params.get(key);
       if (value && value !== (key === "l" ? "county" : defaults[key])) home.set(key, value);
+    }
+    if (params.get("m") === "share" && params.has("candidate")) {
+      home.set("m", "share");
+      home.set("candidate", params.get("candidate"));
     }
     if (params.has("r")) home.set("inspect", "1");
     return home;

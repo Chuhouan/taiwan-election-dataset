@@ -322,14 +322,14 @@ export function installBubbles(ctx) {
           return u;
         });
     const positions =
-      previousLayout !== layoutSignature
+      previousLayout !== layoutSignature && !ctx.motionCross && motionDuration("layout")
         ? units
             .interrupt()
             .transition()
             .duration(ctx.motionCross ? 0 : motionDuration("layout"))
             .ease(ctx.d3.easeCubicOut)
         : units;
-    if (previousLayout !== layoutSignature && !ctx.motionCross) {
+    if (positions !== units) {
       units.classed("moving", true);
       positions.on("end.labels interrupt.labels cancel.labels", function () { this.classList.remove("moving"); });
     }
@@ -405,13 +405,15 @@ export function installBubbles(ctx) {
           : ctx.fmt(d.r.total),
       )
       .style("display", (d) => (d.radius >= 31 ? null : "none"));
+    const overflowing=[];
     units.each(function (d) {
       for (const selector of [".unit-name", ".unit-value"]) {
         const label = this.querySelector(selector);
-        if (label.getComputedTextLength() > d.radius * 1.8)
-          label.style.display = "none";
+        if (label.style.display!=="none" && label.getComputedTextLength() > d.radius * 1.8)
+          overflowing.push(label);
       }
     });
+    for (const label of overflowing) label.style.display="none";
     svg
       .selectAll(".bubble-party-caption")
       .data(

@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-13T19:37:20.445Z",
-  "initialJSgzip": 196217,
+  "generatedAt": "2026-12-13T20:37:28.923Z",
+  "initialJSgzip": 200279,
   "budgetBytes": 194560,
   "withinBudget": false,
   "files": [
     {
-      "file": "assets/index-BemBDeYa.js",
+      "file": "assets/index-BI7UszQh.js",
       "entry": true,
       "initial": true,
       "qa": false,
-      "raw": 402221,
-      "gzip": 131678
+      "raw": 412620,
+      "gzip": 135740
     },
     {
       "file": "assets/vendor-d3-CPn8FgN9.js",
@@ -29,12 +29,12 @@
       "gzip": 1903
     },
     {
-      "file": "assets/desktop-experience-C571Vm85.js",
+      "file": "assets/desktop-experience-CG7c0Jy_.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 26401,
-      "gzip": 10218
+      "raw": 26587,
+      "gzip": 10293
     },
     {
       "file": "assets/scope-VrlNamRx.js",
@@ -45,28 +45,28 @@
       "gzip": 631
     },
     {
-      "file": "assets/knowledge-B0WnORlG.js",
+      "file": "assets/knowledge-DcimaYCB.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 17266,
-      "gzip": 7556
+      "raw": 17501,
+      "gzip": 7634
     },
     {
-      "file": "assets/units-BjEKFd5G.js",
+      "file": "assets/units-BAd_zW8b.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 14203,
-      "gzip": 5290
+      "raw": 14283,
+      "gzip": 5339
     },
     {
-      "file": "assets/visual-motion-D83QOjPL.js",
+      "file": "assets/visual-motion-VchV6XDu.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 19136,
-      "gzip": 7159
+      "raw": 19666,
+      "gzip": 7337
     },
     {
       "file": "assets/chart-captions-CAMrlpyb.js",
@@ -101,20 +101,20 @@
       "gzip": 611
     },
     {
-      "file": "assets/home-observation-1tQY7KXB.js",
+      "file": "assets/home-observation-D6Ovl2_b.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 1939,
-      "gzip": 976
+      "raw": 3405,
+      "gzip": 1625
     },
     {
-      "file": "assets/home-findings-BkOKwAk0.js",
+      "file": "assets/home-findings-Df5hdd52.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 9723,
-      "gzip": 4202
+      "raw": 9984,
+      "gzip": 4323
     },
     {
       "file": "assets/t2cn-Bi0MwlQs.js",
@@ -125,12 +125,12 @@
       "gzip": 53998
     },
     {
-      "file": "assets/bubbles-BM835i3V.js",
+      "file": "assets/bubbles-BxJyXSgW.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 14017,
-      "gzip": 5815
+      "raw": 14092,
+      "gzip": 5848
     },
     {
       "file": "assets/vote-scale-CSaZIf2F.js",
@@ -141,20 +141,20 @@
       "gzip": 802
     },
     {
-      "file": "assets/history-BIJ-811C.js",
+      "file": "assets/history-2F12Csd7.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 10677,
-      "gzip": 4313
+      "raw": 12058,
+      "gzip": 4755
     },
     {
-      "file": "assets/history-counties-CFqJWa9w.js",
+      "file": "assets/history-counties-CHSHtuxc.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 47868,
-      "gzip": 14853
+      "raw": 48461,
+      "gzip": 15054
     },
     {
       "file": "assets/history-spatial-D3kdoYnA.js",

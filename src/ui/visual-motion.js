@@ -111,6 +111,10 @@ export function installVisualMotion(ctx) {
       key: ctx.state.key,
     };
   }
+  function transferable(a,b) {
+    return a && !a.dual && !ctx.dualMode && a.chart !== b &&
+      ["map","hex","bubble"].includes(a.chart) && ["map","hex","bubble"].includes(b);
+  }
   function points(meta, final = false) {
     const result = new Map();
     if (!meta || !["map", "hex", "bubble"].includes(meta.chart)) return result;
@@ -219,12 +223,12 @@ export function installVisualMotion(ctx) {
     before = {
       meta: previous,
       points:
-        previous?.chart !== ctx.state.chart && motionDuration()
+        transferable(previous,ctx.state.chart) && motionDuration()
           ? points(previous)
           : new Map(),
       rects: rects(),
     };
-    if (previous?.chart === "map" && ctx.state.chart !== "map")
+    if (previous?.chart === "map" && before.points.size)
       before.shapes = ctx
         .$$("#map .geo[d]")
         .filter(
@@ -292,7 +296,7 @@ export function installVisualMotion(ctx) {
     svg.dataset.to = next.chart;
     const receiver = $(next.chart === "map" ? "#map .map-world" : "#scatter");
     receiver?.classList.add("motion-receiving");
-    const duration = motionDuration("transform"),
+    const duration = target.size > 100 ? 530 : motionDuration("transform"),
       token = epoch;
     document.body.append(svg);
     const overlayBox = svg.getBoundingClientRect();
@@ -345,7 +349,7 @@ export function installVisualMotion(ctx) {
       "spatial-reveal",
       [{ opacity: 0.13 }, { opacity: 1 }],
       "data",
-      { delay: duration * 0.72, duration: duration * 0.28, fill: "both" },
+      { delay: duration * 0.46, duration: duration * 0.54, fill: "both" },
     );
     for (const key of keys) {
       const a = old.points.get(key),
@@ -390,8 +394,8 @@ export function installVisualMotion(ctx) {
             { duration, fill: "both" },
           );
       }
-      const hold = 0.18,
-        land = 0.78;
+      const hold = 0.08,
+        land = 0.80;
       const travel = group.animate(
         [
           { transform: `translate(${a.x}px,${a.y}px)`, opacity: 1 },
@@ -476,7 +480,7 @@ export function installVisualMotion(ctx) {
     frame = requestAnimationFrame(() => {
       if (token !== epoch) return;
       const changed = next.chart !== old.meta.chart;
-      if (changed && !transfer(old, next, points(next, true))) {
+      if (changed && (!old.points.size || !transfer(old, next, points(next, true)))) {
         animateMotion(
           $(next.chart === "map" ? "#map" : "#scatter"),
           "view-enter",

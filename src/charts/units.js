@@ -514,13 +514,15 @@ export function install(ctx) {
     if (ctx.state.chart === "hex" && (nodes.length>55 || ctx.dualMode && cw < 760)) {
       all.select(".unit-value").style("opacity",0);
       all.select(".unit-candidate").style("opacity",0);
-      all.select(".unit-name").text(d=>compactUnitName(d.r,ctx.areaName(d.r)))
+      all.select(".unit-name").text(d => {
+        const name=compactUnitName(d.r,ctx.areaName(d.r));
+        return ctx.isLeg() && d.r.district ? name+" "+Number(d.r.district) : name;
+      })
         .attr("y",4).style("font-size","12px")
         .style("opacity",ctx.state.labels ? 1 : 0);
-      all.each(function(d) {
-        const label=this.querySelector(".unit-name");
-        if(layout.headings || !textFitsHex(label.getBBox(),d.radius)) label.style.opacity="0";
-      });
+      const labels=all.select(".unit-name").nodes();
+      const hidden=labels.filter(label=>layout.headings || !textFitsHex(label.getBBox(),label.__data__.radius));
+      for(const label of hidden)label.style.opacity="0";
     }
     all.each(function (d) {
       if (ctx.state.chart !== "bubble") return;

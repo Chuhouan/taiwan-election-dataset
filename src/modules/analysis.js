@@ -292,7 +292,16 @@ export function install(ctx) {
         : "0px",
     );
     ctx.$("#dual-controls").hidden = !ctx.dualMode;
-    ctx.$("#dual-split").value = String(ctx.dualSplit);
+    const ratio = ctx.$("#dual-split");
+    const custom = ratio.querySelector("[data-custom]");
+    if (![40,50,60].includes(ctx.dualSplit)) {
+      const option = custom || document.createElement("option");
+      option.dataset.custom = "";
+      option.value = String(ctx.dualSplit);
+      option.textContent = "地圖 " + ctx.dualSplit + " / 圖表 " + (100-ctx.dualSplit);
+      if (!custom) ratio.append(option);
+    } else custom?.remove();
+    ratio.value = String(ctx.dualSplit);
     ctx.$("#dual-split").disabled = ctx.dualFocus !== "both";
     ctx.$("#dual-map-focus").textContent =
       ctx.dualFocus === "map" ? "還原雙視圖" : "放大地圖";
@@ -932,8 +941,7 @@ export function install(ctx) {
     ctx.applyDualLayout();
     ctx.$("#dual-view").setAttribute("aria-pressed", ctx.dualMode);
     ctx.updateUI();
-    ctx.buildMap();
-    ctx.drawScatter();
+    if (!ctx.goToProductMode) ctx.buildMap();
     if (!ctx.dualMode && dualOrigin?.camera) ctx.zoomTo(dualOrigin.camera, false);
   };
   function parseAnalysisRoute(p) {
@@ -941,7 +949,7 @@ export function install(ctx) {
     ctx.dualMode = p.get("dual") === "1" && !ctx.isLeg();
     if (ctx.dualMode && !p.has("detail"))
       document.body.classList.add("detail-closed");
-    ctx.dualSplit = [40, 50, 60].includes(+p.get("split"))
+    ctx.dualSplit = /^(?:[45][0-9]|60)$/.test(p.get("split"))
       ? +p.get("split")
       : defaultDualSplit;
     ctx.dualFocus = ["map", "chart"].includes(p.get("focus"))

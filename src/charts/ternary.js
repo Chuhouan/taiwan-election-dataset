@@ -203,22 +203,26 @@ export function install(ctx) {
     // Constant-share segments, cyclically projected onto the three scales.
     // The viewport clips the guides in exactly the same space as the points.
     const focus = nodes.find(d => d.key === ctx.state.key);
-    if (focus) {
-      const projections = g.append("g").attr("class","ternary-projections").attr("pointer-events","none");
-      cs.forEach((c,i) => {
-        const fraction = ctx.shareOf(focus.r,c.name) / 100;
+    const projections = g.append("g").attr("class","ternary-projections").attr("pointer-events","none");
+    const guides = cs.map(c=>projections.append("path")
+      .attr("data-candidate",c.name).attr("fill","none").attr("stroke",ctx.color(c.party))
+      .attr("stroke-dasharray","5 3").attr("stroke-opacity",.95)
+      .attr("stroke-width",1.6).attr("vector-effect","non-scaling-stroke"));
+    let displayShares, lastPoint;
+    function project(d) {
+      if (lastPoint === d && d) return;
+      lastPoint = d;
+      projections.attr("display",d ? null : "none");
+      if (d) cs.forEach((c,i) => {
+        const fraction = ctx.shareOf(d.r,c.name) / 100;
         const target = point(...cs.map((_,j)=> j===i ? fraction : j===(i+1)%3 ? 1-fraction : 0));
-        projections.append("path")
-          .attr("d", "M"+focus.x+","+focus.y+"L"+target.join(","))
-          .attr("data-candidate",c.name).attr("data-share",fraction*100)
-          .attr("fill","none").attr("stroke",ctx.color(c.party))
-          .attr("stroke-dasharray","5 3").attr("stroke-opacity",.95)
-          .attr("stroke-width",1.6).attr("vector-effect","non-scaling-stroke");
+        guides[i].attr("d","M"+d.x+","+d.y+"L"+target.join(",")).attr("data-share",fraction*100);
       });
       svg.selectAll(".ternary-axis-key text").each(function(_,i) {
         const c = cs[[1,0,2][i]];
-        if(cw>660) this.textContent += "  "+ctx.pct(ctx.shareOf(focus.r,c.name));
+        this.textContent = c.name+" "+["↙","↑","↘"][i] + (d && cw>660 && !displayShares ? "  "+ctx.pct(ctx.shareOf(d.r,c.name)) : "");
       });
+      displayShares?.(d);
     }
     const dots = g
       .selectAll(".ternary-dot")
@@ -408,6 +412,44 @@ export function install(ctx) {
       }));
     }
     svg.attr("data-ternary-scale", baseK * camera[0]);
+    // Only occupy the margin outside the triangular coordinate system.
+    const panelWidth = Math.min(250,cw*.17);
+    const k = baseK*camera[0], originX = (baseX+cx*baseK)*camera[0]+camera[1]*cw;
+    const originY = (baseY+top*baseK)*camera[0]+camera[2]*ch;
+    const leftEdge = originX - Math.min(side*k/2,(top+260-originY)/Math.sqrt(3));
+    const canRead = !ctx.dualMode && !publication && cw>=1120 && bottom-top>=285 &&
+      !ctx.state.brushEnabled && leftEdge>panelWidth+85 && ctx.chartOptions.densityMode!=="hexbin";
+    if (canRead) {
+      const panel = svg.append("g").attr("class","ternary-comparison").attr("pointer-events","none")
+        .attr("transform","translate("+Math.round(cw*.03)+","+(top+32)+")");
+      const place = panel.append("text").attr("class","ternary-place");
+      const caption = panel.append("text").attr("y",25).attr("class","ternary-caption");
+      const rows = cs.map((c,i)=>{
+        const row=panel.append("g").attr("transform","translate(0,"+(70+i*56)+")");
+        row.append("text").attr("class","ternary-name").text(c.name);
+        const value=row.append("text").attr("class","ternary-share").attr("x",panelWidth).attr("text-anchor","end");
+        row.append("rect").attr("y",10).attr("width",panelWidth).attr("height",6).attr("fill","var(--line)");
+        const bar=row.append("rect").attr("y",10).attr("height",6).attr("fill",ctx.color(c.party));
+        const national=panelWidth*c.votes/ctx.records["00000/000"].total;
+        const marker=row.append("path").attr("d","M"+national+",6v14").attr("stroke","var(--ink)").attr("stroke-width",1.5);
+        return {value,bar,marker};
+      });
+      displayShares = d=>{
+        const r = d?.r || ctx.records["00000/000"];
+        place.text(d ? ctx.areaName(r,true) : "全國得票率");
+        caption.text(d ? (d === focus ? "固定查看" : "游標讀數") + "　·　細線為全國" : "指向任一點，與全國對照");
+        rows.forEach(({value,bar,marker},i)=>{
+          const v=ctx.shareOf(r,cs[i].name);
+          value.text(ctx.pct(v));
+          bar.attr("width",panelWidth*v/100);
+          marker.attr("visibility",d?"visible":"hidden");
+        });
+      };
+    }
+    project(focus);
+    if (!publication) {
+      dots.on("pointerenter.projection",(_,d)=>project(d)).on("pointerleave.projection",()=>project(focus));
+    }
     const visibleCount = brushNodes.filter(
       (d) => d.x >= 25 && d.x <= cw - 25 && d.y >= top - 15 && d.y <= bottom,
     ).length;
@@ -434,7 +476,10 @@ export function install(ctx) {
       }
     }
     ctx.drawCallouts(svg, annotated, { left: 26, right: cw - 26, top: top + 12, bottom: bottom - 10,
-      obstacles: ctx.chartOptions.ternaryFocus ? [{ x: cw - 112, y: top, w: 100, h: 90 }] : [],
+      obstacles: [
+        ...(ctx.chartOptions.ternaryFocus ? [{ x: cw - 112, y: top, w: 100, h: 90 }] : []),
+        ...(canRead ? [{x:0,y:top,w:panelWidth+cw*.03,h:240}] : [])
+      ],
     }, "ternary-screen-callouts");
     svg
       .attr("data-visible-count", visibleCount)
@@ -528,7 +573,7 @@ export function install(ctx) {
             }));
           symbols = g.selectAll(".accessible-symbol").nodes().map((node) => ({ node, radius: +node.dataset.symbolRadius * camera[0], party: node.__data__.r.candidates[0].party }));
           svg
-            .selectAll(".ternary-overview,.ternary-screen-callouts")
+            .selectAll(".ternary-overview,.ternary-screen-callouts,.ternary-comparison")
             .attr("visibility", "hidden");
           ctx.$("#map-tooltip").hidden = true;
         })
@@ -552,7 +597,7 @@ export function install(ctx) {
           // A pointer press alone must leave marks mounted until their click fires.
           // Rebuilding here would remove the click target before pointerup/click.
           if (gestureMoved) ctx.updateUI();
-          else svg.selectAll(".ternary-overview,.ternary-screen-callouts").attr("visibility", null);
+          else svg.selectAll(".ternary-overview,.ternary-screen-callouts,.ternary-comparison").attr("visibility", null);
         });
       svg
         .call(zoom)

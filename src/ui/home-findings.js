@@ -58,4 +58,13 @@ export async function presentHomeFindings(ctx, exploreURL) {
       ${highlights.questions?.largestChange ? `<p class="home-method-line">${ctx.esc(highlights.questions.largestChange.name)}的民進黨得票率由 ${rate(highlights.questions.largestChange.before)} 變為 ${rate(highlights.questions.largestChange.after)}，差 ${gap(highlights.questions.largestChange.before, highlights.questions.largestChange.after)}。</p>` : ""}
       <a href="${exploreURL("history", { "history-region": "swipe", "history-a": "2020", "history-b": "2024", "history-metric": "dpp", "history-county": highlights.questions?.largestChange.code || "63000" })}">查看可比的縣市變化 ↗</a>
     </section>`;
+  const comparisons = [...placeRates,{values:[village.turnout,city.turnout]},...parties,{values:change.turnout}];
+  host.querySelectorAll("tbody tr").forEach((row,i)=>{
+    comparisons[i].values.forEach((v,index)=>{
+      if (!Number.isFinite(v)) return;
+      const cell = row.cells[index+1];
+      cell.dataset.rate = String(v);
+      cell.style.setProperty("--rate",v+"%");
+    });
+  });
 }
