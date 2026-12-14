@@ -393,6 +393,19 @@ export function install(ctx) {
       .filter((b) => b[2] > 0 && b[0] < ctx.w && b[3] > 0 && b[1] < ctx.h);
   }
   ctx.hoveredLabelKey = "";
+  const desktopLabels = matchMedia("(min-width: 1024px)");
+  if (document.documentElement.dataset.page !== "legacy") {
+    const refreshLabelWidths = () => {
+      if (!desktopLabels.matches || !ctx.world) return;
+      ctx.world.selectAll(".geo-label").each(function () { delete this.dataset.labelWidth; });
+      updateCartographicLabels();
+      ctx.refreshVillageLabels?.();
+    };
+    document.fonts.addEventListener("loadingdone",refreshLabelWidths);
+    new MutationObserver(refreshLabelWidths).observe(document.documentElement,{
+      attributes:true,attributeFilter:["lang"],
+    });
+  }
   function updateCartographicLabels() {
     if (!ctx.world) return;
     const threshold =
@@ -563,7 +576,8 @@ export function install(ctx) {
       for (const [dx, dy] of candidates) {
         const px = x + dx,
           py = y + dy,
-          box = [px - bw / 2, py - 15, px + bw / 2, py + 8];
+          breathingRoom = desktopLabels.matches && document.documentElement.dataset.page !== "legacy" ? 3 : 0,
+          box = [px - bw / 2 - breathingRoom, py - 15, px + bw / 2 + breathingRoom, py + 8];
         if (
           box[0] < 12 ||
           box[2] > ctx.w - 12 ||

@@ -128,7 +128,7 @@ export function install(ctx) {
   function countyHistoryType() {
     return ctx.COUNTY_HISTORY_TYPES[ctx.countyHistory.kind];
   }
-  ctx.$("#county-history-metric-label").insertAdjacentHTML("afterend", '<label id="history-arrows-label" hidden><input id="history-arrows" type="checkbox">變化箭頭 · 長度∝pp，↑增↓減</label>');
+  ctx.$("#county-history-metric-label").insertAdjacentHTML("afterend", '<label id="history-arrows-label" hidden title="箭頭長度對應變化的百分點數"><input id="history-arrows" type="checkbox">變化箭頭</label>');
   ctx.$("#history-arrows").onchange = (event) => { ctx.countyHistory.arrows = event.target.checked; ctx.renderCountyHistory(); ctx.updateHash(); };
   ctx.$("#county-history-sort").append(new Option("相鄰有效屆次的第一名政黨更替次數", "changes"));
   function countyHistoryAvailable(u) {
@@ -262,10 +262,14 @@ export function install(ctx) {
       const endpoint = (unit, value) => !Number.isFinite(value) ? ctx.countyHistoryStatus(unit, comparisonMetric) :
         comparisonMetric === "winner" ? unit.candidates[0].party + " " + ctx.pct(value) :
           comparisonMetric === "margin" ? value.toFixed(2) + " 個百分點" : ctx.pct(value);
-      const prefix = (ctx.countyHistoryAsset.counties[code] || code) + " · " + (comparison.view === "trend" ? "民進黨得票率" : ctx.countyHistoryLabel()) +
-        " · " + comparison.a + " " + endpoint(aUnit, aValue) +
-        " → " + comparison.b + " " + endpoint(bUnit, bValue);
-      pair.textContent = prefix;
+      const heading = document.createElement("span");
+      heading.className = "history-pair-place";
+      heading.textContent = (ctx.countyHistoryAsset.counties[code] || code) + " · " +
+        (comparison.view === "trend" ? "民進黨得票率" : ctx.countyHistoryLabel());
+      const readings = document.createElement("span");
+      readings.className = "history-pair-readings";
+      readings.textContent = comparison.a + " " + endpoint(aUnit,aValue) + " → " + comparison.b + " " + endpoint(bUnit,bValue);
+      pair.append(heading," · ",readings);
       const delta = document.createElement("span");
       delta.className = "history-delta";
       delta.textContent = (numeric ? " · " + comparison.b + " − " + comparison.a + " = " + ctx.sign(change) + " 個百分點" :

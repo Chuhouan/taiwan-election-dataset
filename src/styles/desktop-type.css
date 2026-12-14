@@ -1,0 +1,118 @@
+@font-face {
+  font-family: "Atlas Kai";
+  src: url("../fonts/atlas-kai.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 700;
+}
+@font-face {
+  font-family: "Atlas Taipei";
+  src: url("../fonts/atlas-taipei.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+}
+@media (min-width: 1024px) {
+  :root[data-page]:not([data-page="legacy"]) {
+    --font-stack: "Atlas Taipei", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Microsoft YaHei", sans-serif;
+    --headline-font: "Atlas Kai", "Atlas Taipei", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Microsoft YaHei", sans-serif;
+    --atlas-display-size: clamp(25px, 2.15vw, 33px);
+    --atlas-reading-size: 14px;
+    --atlas-note-size: 12px;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  :root[data-page]:not([data-page="legacy"]) .app-header .brand b {
+    font: 700 23px/1.25 var(--headline-font);
+    letter-spacing: .065em;
+  }
+  :root:not([data-page="legacy"]) .atlas-nav a {
+    font-size: var(--atlas-reading-size);
+    letter-spacing: .025em;
+  }
+  :root[data-page=explore] body .stage-identity #chart-question,
+  :root[data-page=explore] body :is(.atlas-history-page .history-header h2, .atlas-study-page h2, #village-title) {
+    font: 700 var(--atlas-display-size)/1.25 var(--headline-font);
+    letter-spacing: .035em;
+  }
+  :root[data-page=explore] body :is(.history-header > div > span, .history-chart-heading > span, .history-source, .county-history-method, #chart-guide-context) {
+    font-size: var(--atlas-note-size);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  :root[data-page=explore] body :is(.history-workspace-nav button, .county-history-toolbar, .county-history-time, #county-history-legend) {
+    font-size: var(--atlas-reading-size);
+  }
+  :root[data-page=explore] body #county-history-dialog .county-history-readout .county-history-pair {
+    font-size: var(--atlas-reading-size);
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  .history-pair-place {color: var(--ink); font-weight: 700}
+  .history-pair-readings {white-space: nowrap; font-weight: 400}
+  #county-history-dialog .history-delta {color: var(--ink); white-space: nowrap}
+
+  :root[data-page=about] .reference-origin .home-kicker {display: none}
+  :root[data-page=about] .desktop-font-source[hidden] {display: block !important}
+  :root[data-page=about] .reference-origin h1 {
+    font: 700 clamp(38px, 4vw, 60px)/1.2 var(--headline-font);
+    letter-spacing: .04em;
+    margin-block: .1em .6em;
+  }
+  :root[data-page=home] #cover-election {margin: 0; font-size: clamp(14px,1.18cqw,20px)}
+  :root[data-page=home] .cover-name strong {
+    font-family: var(--headline-font);
+    font-weight: 700;
+    letter-spacing: .015em;
+  }
+  #result-cover .cover-rate span,
+  #result-cover .cover-votes b {
+    font-family: var(--font-stack);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .cover-result-units,
+  .cover-votes {
+    display: grid;
+    grid-template-columns: minmax(56px, 4.7cqw) minmax(60px, 4.9cqw);
+    column-gap: .75cqw;
+    align-items: baseline;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .cover-result-units {justify-content: end; color: var(--secondary); font-size: .83em}
+  .cover-result-units span {justify-self: end}
+  #result-cover .cover-results li {gap: .52em}
+  .cover-votes b {font-size: clamp(19px,1.8cqw,30px); letter-spacing: -.035em}
+  .cover-votes em {font-size: .56em}
+  #result-cover .cover-results img.candidate-portrait {
+    width: min(3.4cqw,8.8cqh);
+    height: min(3.4cqw,8.8cqh);
+  }
+  .cover-candidate {min-width: 0}
+  .cover-candidate strong {font-size: 1.06em; overflow-wrap: anywhere}
+  .cover-candidate small {overflow-wrap: anywhere}
+  #detail-result .result-name {min-width: 0; overflow-wrap: anywhere}
+  #detail-result :is(.result-share, .result-meta > span:last-child) {
+    white-space: nowrap;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  #detail-result .result-share small {font-size: .63em}
+  :root:not([data-page=legacy]) #map .county-label {
+    font: 400 12.5px var(--font-stack);
+    stroke-width: 2.2px;
+  }
+  :root:not([data-page=legacy]) #map .town-label {
+    font: 400 11.5px var(--font-stack);
+    stroke-width: 2px;
+  }
+  #village-map .village-label {
+    font-family: var(--font-stack);
+    font-weight: 400;
+    stroke-width: 2px;
+    paint-order: stroke;
+  }
+  :root:not([data-page=legacy]) #map .selected-label {font-weight: 700}
+  #county-history-chart text {font-family: var(--font-stack)}
+}
+@media (max-width: 1023px) {
+  .desktop-font-source[hidden] {display: none !important}
+}

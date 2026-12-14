@@ -61,7 +61,7 @@ test("all cover rounds use national winners and independent county winners",asyn
       await Promise.all([...el.querySelectorAll("img")].map(i=>i.decode()));
       return [el.querySelector("strong").textContent,el.querySelector("b").textContent,el.querySelector(".cover-votes small").textContent,el.style.getPropertyValue("--vote-share"),el.querySelectorAll("img").length];
     })));
-    expect(readings).toEqual(round.candidates.map(c=>[c.name,(100*c.votes/round.validVotes).toFixed(2)+"%",c.votes.toLocaleString("en-US")+" 票",100*c.votes/round.validVotes+"%",2]));
+    expect(readings).toEqual(round.candidates.map(c=>[c.name,(100*c.votes/round.validVotes).toFixed(2)+"%",c.votes.toLocaleString("en-US"),100*c.votes/round.validVotes+"%",2]));
     await capture(page,round.year);
     const rows = county.find(e=>e.year===round.year).units;
     const actual = await page.locator(".cover-map a").evaluateAll(links=>Object.fromEntries(links.map(a=>[a.dataset.place,[a.getAttribute("fill"),a.getAttribute("aria-label")]])));

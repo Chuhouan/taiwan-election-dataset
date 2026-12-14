@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-14T16:52:23.222Z",
-  "initialJSgzip": 209650,
+  "generatedAt": "2026-12-14T17:23:19.472Z",
+  "initialJSgzip": 209882,
   "budgetBytes": 194560,
   "withinBudget": false,
   "files": [
     {
-      "file": "assets/index-RpJVUCWt.js",
+      "file": "assets/index-BVnV9xtP.js",
       "entry": true,
       "initial": true,
       "qa": false,
-      "raw": 421399,
-      "gzip": 139234
+      "raw": 421961,
+      "gzip": 139466
     },
     {
       "file": "assets/vendor-d3-CPn8FgN9.js",
@@ -157,12 +157,12 @@
       "gzip": 4806
     },
     {
-      "file": "assets/history-counties-85NwF_1q.js",
+      "file": "assets/history-counties-tL4NSj4Q.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 49719,
-      "gzip": 15408
+      "raw": 49902,
+      "gzip": 15438
     },
     {
       "file": "assets/history-spatial-D3kdoYnA.js",

@@ -24,10 +24,11 @@ function results(election) {
     return `<li style="--vote-color:${color};--vote-share:${pct}%">
       ${candidatePortrait(c.name, "president_"+election.year)}
       <div class="cover-candidate"><strong>${partyIcon(short==="連署"?"無黨籍":short)}${escape(c.name)}</strong><small>${escape(c.party==="無黨籍及未經政黨推薦"?short:c.party)}</small></div>
-      <div class="cover-votes"><b>${pct.toFixed(2)}<em>%</em></b><small>${fmt.format(c.votes)} 票</small></div>
+      <div class="cover-votes"><b>${pct.toFixed(2)}<em>%</em></b><small>${fmt.format(c.votes)}</small></div>
     </li>`;
   });
-  return `<h2>全國得票率 <small>有效票 ${fmt.format(election.validVotes)}</small></h2>
+  return `<h2>全國結果 <small>有效票 ${fmt.format(election.validVotes)}</small></h2>
+    <div class="cover-result-units" aria-hidden="true"><span>得票率</span><span>票數（票）</span></div>
     <ol aria-label="${election.year} 全國候選人結果">${rows.join("")}</ol>`;
 }
 
@@ -97,7 +98,7 @@ export function resultCover(history, counties, topology) {
     <div class="cover-building" aria-hidden="true"></div>
     <div class="cover-person" aria-hidden="true"></div>
     <div class="cover-type">
-      <div id="cover-election"><span>${d.year}</span>第 ${d.term} 任總統選舉</div>
+      <h1 id="cover-election"><span>${d.year}</span>第 ${d.term} 任總統選舉</h1>
       <div class="cover-name"><small>當選人</small><strong>${escape(d.name)}</strong></div>
       <div class="cover-rate"><small>全國得票率</small><span>${d.rate}</span><em>%</em></div>
       <a class="cover-enter" href="${d.href}">進入分析 <svg width="33" height="16" viewBox="0 0 33 16" fill="none" aria-hidden="true"><path d="M0 8h31M24 1l7 7-7 7" stroke="currentColor" stroke-width="1.5"/></svg></a>

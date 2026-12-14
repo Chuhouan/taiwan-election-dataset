@@ -139,7 +139,7 @@ export function installProductPage(ctx) {
         <div class="reference-origin"><p class="home-kicker">臺灣選舉觀測　／　讀圖指南</p>
         <h1>資料與方法</h1>
         <section><h2>資料來源</h2><p>選舉結果來自中央選舉委員會。行政區圖形用於結果定位，離島分幅比例不同。歷史縣市比較使用可核對的統計範圍。</p>
-          <p><a href="${url("party-art/SOURCES.md")}">政黨標章與圈選章來源 ↗</a></p>
+          <p><a href="${url("party-art/SOURCES.md")}">政黨標章與圈選章來源 ↗</a><a class="desktop-font-source" hidden href="${url("type/LICENSE.txt")}">桌面字型來源與授權 ↗</a></p>
           <div id="about-evidence" aria-live="polite">讀取資料版本…</div>
           <p><a href="https://db.cec.gov.tw/" target="_blank" rel="noopener">中央選舉委員會選舉資料庫 ↗</a><a href="https://github.com/Chuhouan/taiwan-election-dataset" target="_blank" rel="noopener">原始資料與程式 ↗</a></p>
         </section>
