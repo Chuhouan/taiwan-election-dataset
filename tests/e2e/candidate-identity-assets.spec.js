@@ -25,10 +25,16 @@ test("missing and failed portraits show the neutral fallback", async ({ page }) 
 });
 
 test("legislative district results use matched official portraits and defaults", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/explore/?e=legislator&r=63000%3A01%2F000&inspect=1");
   const candidate = page.locator("#detail-result .result-candidate").filter({ hasText: "侯漢廷" });
   await expect(candidate).toHaveCount(1);
   await expect(candidate.locator(".candidate-portrait")).toHaveAttribute("src", /candidate-art\/leg-/);
   await expect.poll(() => candidate.locator(".candidate-portrait").evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
+  const nameLines = await candidate.locator('.result-name').evaluate((el) => {
+    const node = Array.from(el.childNodes).find((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+    const range = document.createRange(); range.selectNodeContents(node); return range.getClientRects().length;
+  });
+  expect(nameLines).toBe(1);
   await expect(page.locator('#detail-result .candidate-portrait[src$="default.svg"]').first()).toBeVisible();
 });

@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-14T04:35:47.836Z",
-  "initialJSgzip": 206797,
+  "generatedAt": "2026-12-14T06:35:13.777Z",
+  "initialJSgzip": 206798,
   "budgetBytes": 194560,
   "withinBudget": false,
   "files": [
     {
-      "file": "assets/index-Bt8a4Wlv.js",
+      "file": "assets/index-BHHBf_JB.js",
       "entry": true,
       "initial": true,
       "qa": false,
       "raw": 414569,
-      "gzip": 136419
+      "gzip": 136420
     },
     {
       "file": "assets/vendor-d3-CPn8FgN9.js",
@@ -29,7 +29,7 @@
       "gzip": 1903
     },
     {
-      "file": "assets/desktop-experience-RxzIorzg.js",
+      "file": "assets/desktop-experience-MvVnUeR_.js",
       "entry": false,
       "initial": false,
       "qa": false,

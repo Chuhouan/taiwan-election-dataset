@@ -116,6 +116,8 @@
  #detail-result .result-summary{display:none}
  #detail-result .result-candidate{margin:0;padding:9px 0;display:flex;flex-direction:column;gap:6px}
  #detail-result .result-caption{margin:0}
+ #detail-result .result-top{flex-wrap:wrap}
+ #detail-result .result-name{flex:1 1 155px}
  #detail-result .result-share{font-size:22px;line-height:1.25}
  #detail-result .result-meta{margin:0;gap:4px;flex-wrap:wrap}
  #detail-result .result-bar{height:7px;margin:0;border-radius:0;background:var(--surface-hover)}
