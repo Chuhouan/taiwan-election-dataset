@@ -6,8 +6,9 @@ test("color candidate portraits resolve for current president and 2022 mayor dat
   expect(candidatePortrait("賴清德", "president")).toContain("president_2024-");
   expect(candidatePortrait("柯文哲", "president")).toContain("president_2024-");
   expect(candidatePortrait("蔣萬安", "mayor_2022")).toContain("mayor_2022-");
-  expect(candidatePortrait("未收錄候選人", "mayor_2022")).toBe("");
-  expect(candidatePortrait("賴清德", "legislator")).toBe("");
+  expect(candidatePortrait("未收錄候選人", "mayor_2022")).toContain("default.svg");
+  expect(candidatePortrait("賴清德", "legislator")).toContain("default.svg");
+  expect(candidatePortrait("政黨", "partylist_2024")).toBe("");
 });
 
 test("party marks include independent candidates and colored source replacements", () => {

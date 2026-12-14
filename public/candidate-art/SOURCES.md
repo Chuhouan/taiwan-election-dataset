@@ -154,3 +154,5 @@
 - 谷辣斯．尤達卡 Kolas Yotaka：[維基共享資源來源及授權](https://commons.wikimedia.org/wiki/File:Kolas%20Yotaka%E5%A7%94%E5%93%A1.jpg)
 
 - 江淵：[維基共享資源來源及授權](https://commons.wikimedia.org/wiki/File:%E6%B1%9F%E8%81%B0%E6%B7%B5%E5%B8%82%E9%95%B7.jpg)
+
+- 洪志恒：[南北傳媒新聞網，CC BY 3.0，原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%87%91%E9%96%80%E9%AB%98%E7%B2%B1%E9%BB%A8%E4%B8%BB%E5%B8%AD%E6%B4%AA%E5%BF%97%E6%81%92_2018.8.27.jpg)；裁切人像。

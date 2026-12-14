@@ -12,27 +12,8 @@
       "status": "searched_no_image",
       "files": [],
       "wikipedia_review": "not_reviewed",
-      "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
-    },
-    {
-      "name": "洪志恒",
-      "elections": [
-        "mayor_2014 金門縣",
-        "mayor_2018 金門縣",
-        "mayor_2022 金門縣"
-      ],
-      "wikipedia": "https://zh.wikipedia.org/wiki/%E6%B4%AA%E5%BF%97%E6%81%92",
-      "commons_search": "https://commons.wikimedia.org/w/index.php?search=%E6%B4%AA%E5%BF%97%E6%81%92&title=Special:MediaSearch&type=image",
-      "status": "needs_image_review",
-      "files": [
-        "File:金門高粱黨主席洪志恒 2018.8.27.jpg",
-        "File:金門高粱黨主席洪志恒 20180827.jpg",
-        "File:林義豐 於2018年政見概念館開幕.jpg"
-      ],
-      "wikipedia_review": "not_reviewed",
-      "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "搜尋返回圖片；尚須確認人物身分、圖像品質與授權，搜尋命中可能為同名者。"
+      "commons_search_scope": "Wikimedia Commons MediaWiki 搜尋，以及 Wikimedia API 全文精確姓名搜尋。",
+      "reason": "維基共享資源精確姓名全文搜尋未返回圖片；維基條目、其他語言別名及其他來源尚未完成核對。"
     },
     {
       "name": "蘇龍科",
@@ -44,8 +25,8 @@
       "status": "searched_no_image",
       "files": [],
       "wikipedia_review": "not_reviewed",
-      "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "commons_search_scope": "Wikimedia Commons MediaWiki 搜尋，以及 Wikimedia API 全文精確姓名搜尋。",
+      "reason": "維基共享資源精確姓名全文搜尋未返回圖片；維基條目、其他語言別名及其他來源尚未完成核對。"
     },
     {
       "name": "汪成華",
@@ -57,8 +38,8 @@
       "status": "searched_no_image",
       "files": [],
       "wikipedia_review": "not_reviewed",
-      "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "commons_search_scope": "Wikimedia Commons MediaWiki 搜尋，以及 Wikimedia API 全文精確姓名搜尋。",
+      "reason": "維基共享資源精確姓名全文搜尋未返回圖片；維基條目、其他語言別名及其他來源尚未完成核對。"
     },
     {
       "name": "楊榮祥",
@@ -70,8 +51,8 @@
       "status": "searched_no_image",
       "files": [],
       "wikipedia_review": "not_reviewed",
-      "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "commons_search_scope": "Wikimedia Commons MediaWiki 搜尋，以及 Wikimedia API 全文精確姓名搜尋。",
+      "reason": "維基共享資源精確姓名全文搜尋未返回圖片；維基條目、其他語言別名及其他來源尚未完成核對。"
     },
     {
       "name": "林水泉",
@@ -83,8 +64,8 @@
       "status": "searched_no_image",
       "files": [],
       "wikipedia_review": "not_reviewed",
-      "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "commons_search_scope": "Wikimedia Commons MediaWiki 搜尋，以及 Wikimedia API 全文精確姓名搜尋。",
+      "reason": "維基共享資源精確姓名全文搜尋未返回圖片；維基條目、其他語言別名及其他來源尚未完成核對。"
     },
     {
       "name": "莊育民",
@@ -96,8 +77,8 @@
       "status": "searched_no_image",
       "files": [],
       "wikipedia_review": "not_reviewed",
-      "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "commons_search_scope": "Wikimedia Commons MediaWiki 搜尋，以及 Wikimedia API 全文精確姓名搜尋。",
+      "reason": "維基共享資源精確姓名全文搜尋未返回圖片；維基條目、其他語言別名及其他來源尚未完成核對。"
     },
     {
       "name": "雷由靖",
@@ -109,8 +90,8 @@
       "status": "searched_no_image",
       "files": [],
       "wikipedia_review": "not_reviewed",
-      "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "commons_search_scope": "Wikimedia Commons MediaWiki 搜尋，以及 Wikimedia API 全文精確姓名搜尋。",
+      "reason": "維基共享資源精確姓名全文搜尋未返回圖片；維基條目、其他語言別名及其他來源尚未完成核對。"
     },
     {
       "name": "邱淑媞",
@@ -138,8 +119,8 @@
       "status": "searched_no_image",
       "files": [],
       "wikipedia_review": "not_reviewed",
-      "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "commons_search_scope": "Wikimedia Commons MediaWiki 搜尋，以及 Wikimedia API 全文精確姓名搜尋。",
+      "reason": "維基共享資源精確姓名全文搜尋未返回圖片；維基條目、其他語言別名及其他來源尚未完成核對。"
     },
     {
       "name": "莊作兵",
@@ -151,8 +132,8 @@
       "status": "searched_no_image",
       "files": [],
       "wikipedia_review": "not_reviewed",
-      "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "commons_search_scope": "Wikimedia Commons MediaWiki 搜尋，以及 Wikimedia API 全文精確姓名搜尋。",
+      "reason": "維基共享資源精確姓名全文搜尋未返回圖片；維基條目、其他語言別名及其他來源尚未完成核對。"
     },
     {
       "name": "康世儒",
@@ -161,11 +142,11 @@
       ],
       "wikipedia": "https://zh.wikipedia.org/wiki/%E5%BA%B7%E4%B8%96%E5%84%92",
       "commons_search": "https://commons.wikimedia.org/w/index.php?search=%E5%BA%B7%E4%B8%96%E5%84%92&title=Special:MediaSearch&type=image",
-      "status": "searched_no_image",
+      "status": "search_incomplete",
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "江明修",
@@ -174,11 +155,11 @@
       ],
       "wikipedia": "https://zh.wikipedia.org/wiki/%E6%B1%9F%E6%98%8E%E4%BF%AE",
       "commons_search": "https://commons.wikimedia.org/w/index.php?search=%E6%B1%9F%E6%98%8E%E4%BF%AE&title=Special:MediaSearch&type=image",
-      "status": "searched_no_image",
+      "status": "search_incomplete",
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "陳淑芬",
@@ -212,11 +193,11 @@
       ],
       "wikipedia": "https://zh.wikipedia.org/wiki/%E6%9B%BE%E5%9C%8B%E8%89%AF",
       "commons_search": "https://commons.wikimedia.org/w/index.php?search=%E6%9B%BE%E5%9C%8B%E8%89%AF&title=Special:MediaSearch&type=image",
-      "status": "searched_no_image",
+      "status": "search_incomplete",
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "洪敏雄",
@@ -226,11 +207,11 @@
       ],
       "wikipedia": "https://zh.wikipedia.org/wiki/%E6%B4%AA%E6%95%8F%E9%9B%84",
       "commons_search": "https://commons.wikimedia.org/w/index.php?search=%E6%B4%AA%E6%95%8F%E9%9B%84&title=Special:MediaSearch&type=image",
-      "status": "searched_no_image",
+      "status": "search_incomplete",
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "黃宏成台灣阿成世界偉人",
@@ -254,11 +235,11 @@
       ],
       "wikipedia": "https://zh.wikipedia.org/wiki/%E8%94%A1%E5%95%9F%E5%A1%94",
       "commons_search": "https://commons.wikimedia.org/w/index.php?search=%E8%94%A1%E5%95%9F%E5%A1%94&title=Special:MediaSearch&type=image",
-      "status": "searched_no_image",
+      "status": "search_incomplete",
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "黄師鵬",
@@ -269,11 +250,11 @@
       ],
       "wikipedia": "https://zh.wikipedia.org/wiki/%E9%BB%84%E5%B8%AB%E9%B5%AC",
       "commons_search": "https://commons.wikimedia.org/w/index.php?search=%E9%BB%84%E5%B8%AB%E9%B5%AC&title=Special:MediaSearch&type=image",
-      "status": "searched_no_image",
+      "status": "search_incomplete",
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源精確姓名搜尋未返回圖片檔；維基百科條目和其他來源尚未逐一核對。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "朱國華",
@@ -286,7 +267,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "蘇崑雄",
@@ -299,7 +280,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "黃景泰",
@@ -312,7 +293,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "江鑒育",
@@ -325,7 +306,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "吳武明",
@@ -338,7 +319,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "何燕堂",
@@ -351,7 +332,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "吳淑敏",
@@ -364,7 +345,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "劉正幸",
@@ -377,7 +358,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "陳以真",
@@ -390,7 +371,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "林詩涵",
@@ -403,7 +384,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "陳泰山",
@@ -416,7 +397,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "陳秀麗",
@@ -429,7 +410,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "許文建",
@@ -442,7 +423,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "馮光遠",
@@ -455,7 +436,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "李宏信",
@@ -468,7 +449,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "陳永昌",
@@ -481,7 +462,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "陳汝斌",
@@ -494,7 +475,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "周可盛",
@@ -507,7 +488,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "李進順",
@@ -520,7 +501,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "許睿智",
@@ -533,7 +514,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "朱秀珍",
@@ -546,7 +527,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "蘇柏豪",
@@ -559,7 +540,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "魏耀乾",
@@ -572,7 +553,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "謝宜璋",
@@ -585,7 +566,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "汪承樺",
@@ -598,7 +579,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "洪和成",
@@ -611,7 +592,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "林信華",
@@ -624,7 +605,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "林錦坤",
@@ -637,7 +618,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "陳秋境",
@@ -651,7 +632,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "黃玉燕",
@@ -664,7 +645,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "朱泰平",
@@ -677,7 +658,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "白雅燦",
@@ -690,7 +671,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "洪國浩",
@@ -703,7 +684,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "王麗萍",
@@ -716,7 +697,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "林佳瑜",
@@ -730,7 +711,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "林國龍",
@@ -743,7 +724,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "李鎔任",
@@ -756,7 +737,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "彭權國",
@@ -769,7 +750,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "黃裕斌",
@@ -782,7 +763,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "劉曉玫",
@@ -795,7 +776,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "陳大松",
@@ -808,7 +789,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "鄭清發",
@@ -821,7 +802,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "吳政隆",
@@ -834,7 +815,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "翁珍聖",
@@ -847,7 +828,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "呂華苑",
@@ -860,7 +841,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "謝文進",
@@ -873,7 +854,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "黃源甫",
@@ -887,7 +868,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "李驥羣",
@@ -901,7 +882,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "郭榮睿",
@@ -914,7 +895,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "蕭淑麗",
@@ -927,7 +908,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "黃宏成台灣阿成世界偉人財神總統",
@@ -940,7 +921,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "李錫錕",
@@ -953,7 +934,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "吳蕚洋",
@@ -966,7 +947,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "蘇盈貴",
@@ -979,7 +960,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "璩美鳳",
@@ -992,7 +973,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "宋原通",
@@ -1005,7 +986,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "陳永和",
@@ -1018,7 +999,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "朱梅雪",
@@ -1031,7 +1012,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "吳富彤",
@@ -1044,7 +1025,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "曹爾元",
@@ -1057,7 +1038,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "李應文",
@@ -1070,7 +1051,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "朱紀瑋",
@@ -1083,7 +1064,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "林志錦",
@@ -1096,7 +1077,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "許鋐哲",
@@ -1109,7 +1090,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "朱振東",
@@ -1122,7 +1103,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "范振揆",
@@ -1135,7 +1116,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "黃秀龍",
@@ -1148,7 +1129,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "劉復嵐",
@@ -1161,7 +1142,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "吳盛聖",
@@ -1174,7 +1155,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "蕭仁正",
@@ -1187,7 +1168,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "王永慶",
@@ -1200,7 +1181,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "詹智鈞",
@@ -1213,7 +1194,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "陳長宏",
@@ -1226,7 +1207,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "葉竹林",
@@ -1239,7 +1220,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "黃希賢",
@@ -1252,7 +1233,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "曾國民",
@@ -1265,7 +1246,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "龔偉綸",
@@ -1278,7 +1259,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "張家豪",
@@ -1291,7 +1272,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "王文娟",
@@ -1304,7 +1285,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "施奉先",
@@ -1317,7 +1298,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "唐新民",
@@ -1330,7 +1311,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "黃聖峰",
@@ -1343,7 +1324,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "謝立康",
@@ -1356,7 +1337,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "曾尹儷",
@@ -1369,7 +1350,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "鄭宇翔",
@@ -1382,7 +1363,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "陳美妃",
@@ -1395,7 +1376,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     },
     {
       "name": "吳炳輝",
@@ -1408,7 +1389,7 @@
       "files": [],
       "wikipedia_review": "not_reviewed",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "共享資源 API 返回 429；本次查詢未完成。"
+      "reason": "維基共享資源搜尋請求未完成：429 Client Error: Too Many Requests for url: https://api.wikimedia.org/core/v1/commons/search/page?q"
     }
   ]
 }

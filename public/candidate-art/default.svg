@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="候選人預設頭像">
+  <circle cx="48" cy="48" r="48" fill="#dce4e3"/>
+  <circle cx="48" cy="36" r="17" fill="#819291"/>
+  <path d="M15 85c2-17 14-27 33-27s31 10 33 27A48 48 0 0 1 15 85" fill="#819291"/>
+</svg>
