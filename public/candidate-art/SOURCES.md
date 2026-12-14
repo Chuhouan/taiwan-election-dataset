@@ -105,3 +105,18 @@
 - 吳芳銘：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E5%90%B3%E8%8A%B3%E6%98%8E%E8%99%95%E9%95%B7.jpg)
 - 劉曉玫：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Liuhsiaomei.jpg)
 
+
+維基共享資源彩色肖像：各圖片來源頁列出作者與授權；使用時依原比例縮圖。
+
+- 宋國鼎：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E5%AE%8B%E5%9C%8B%E9%BC%8E%E8%82%96%E5%83%8F.jpg)
+- 宋楚瑜：[原圖及授權](https://commons.wikimedia.org/wiki/File:James_Soong_election_infobox.jpg)
+- 彭明敏：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E5%BD%AD%E6%98%8E%E6%95%8F%E5%87%BA%E5%B8%AD%E8%91%97%E4%BD%9C%E7%B0%BD%E6%9B%B8%E5%88%86%E4%BA%AB%E6%9C%83.jpg)
+- 李敖：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E7%AC%AC%E5%85%AD%E5%B1%86%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1_%E6%9D%8E%E6%95%96.jpg)
+- 李登輝：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E7%B8%BD%E7%B5%B1%E7%99%BB%E8%BC%9D%E5%85%88%E7%94%9F%E7%8E%89%E7%85%A7_%28cropped%29.jpg)
+- 林洋港：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E6%9E%97%E6%B4%8B%E6%B8%AF%E7%9C%81%E4%B8%BB%E5%B8%AD.jpg)
+- 謝長廷：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E8%AC%9D%E9%95%B7%E5%BB%B7%E4%BB%A3%E8%A1%A8.jpg)
+- 連戰：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%80%A3%E6%88%B0%E9%99%A2%E9%95%B7.jpg)
+- 陳履安：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E5%89%8D%E7%9B%A3%E5%AF%9F%E9%99%A2%E9%95%B7%E9%99%B3%E5%B1%A5%E5%AE%89.jpg)
+- 陳水扁：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%99%B3%E6%B0%B4%E6%89%81%E7%B8%BD%E7%B5%B1_1.jpg)
+
+- 許信良：[New Taiwan Foundation、Rico Shen，1992，公有領域](https://commons.wikimedia.org/wiki/File:President_Direct_Election_Movement_Hsin-liang_Hsu.jpg)，裁切頭像。
