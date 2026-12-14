@@ -41,21 +41,32 @@
     mask-image:linear-gradient(#000 50%,#000c 65%,#0002 85%,transparent 98%),linear-gradient(90deg,transparent 1%,#000 20% 78%,transparent 99%);
     mask-composite:intersect;
   }
-  .cover-person::before {
-    content:"";position:absolute;inset:0;
+  .cover-person::before,.cover-eye,.cover-eye span {
+    position:absolute;inset:0;pointer-events:none;
+  }
+  .cover-person::before,.cover-eye span {
+    content:"";
     background:center/contain no-repeat;
     filter:grayscale(.94) sepia(.11) hue-rotate(104deg) contrast(.88) blur(.38px);
   }
-  [data-tone=ink] .cover-person::before{filter:grayscale(.94) sepia(.14) hue-rotate(169deg) contrast(.89) blur(.38px)}
-  [data-photo=lai] .cover-person::before {background-image:url("/cover/lai.webp");mask:url("./cover-lai.svg") center/100% 100% no-repeat}
+  .cover-eye{opacity:0}
+  @media (prefers-reduced-motion:reduce),(any-pointer:none){.cover-eye{display:none}}
+  [data-tone=ink] .cover-person::before,[data-tone=ink] .cover-eye span{filter:grayscale(.94) sepia(.14) hue-rotate(169deg) contrast(.89) blur(.38px)}
+  [data-photo=lai] .cover-person{--portrait:url("/cover/lai.webp")}
+  [data-photo=lai] .cover-person::before {mask:url("./cover-lai.svg") center/100% 100% no-repeat}
   [data-photo=ma] .cover-person {aspect-ratio:557 / 750;--size:32cqw;left:28%}
-  [data-photo=ma] .cover-person::before {background-image:url("/cover/ma.webp");mask:url("./cover-ma.svg") center/100% 100% no-repeat}
+  [data-photo=ma] .cover-person{--portrait:url("/cover/ma.webp")}
+  [data-photo=ma] .cover-person::before {mask:url("./cover-ma.svg") center/100% 100% no-repeat}
   [data-photo=lee] .cover-person {aspect-ratio:506 / 750;--size:33cqw;left:29.5%}
-  [data-photo=lee] .cover-person::before {background-image:url("/cover/lee.webp");mask:url("./cover-lee.svg") center/100% 100% no-repeat}
+  [data-photo=lee] .cover-person{--portrait:url("/cover/lee.webp")}
+  [data-photo=lee] .cover-person::before {mask:url("./cover-lee.svg") center/100% 100% no-repeat}
   [data-photo=chen] .cover-person {aspect-ratio:623 / 737;--size:32cqw}
-  [data-photo=chen] .cover-person::before {background-image:url("/cover/chen.webp");mask:url("./cover-chen.svg") center/100% 100% no-repeat}
+  [data-photo=chen] .cover-person{--portrait:url("/cover/chen.webp")}
+  [data-photo=chen] .cover-person::before {mask:url("./cover-chen.svg") center/100% 100% no-repeat}
   [data-photo=tsai] .cover-person {aspect-ratio:564 / 676;--size:30cqw;left:29.5%}
-  [data-photo=tsai] .cover-person::before {background-image:url("/cover/tsai.webp");mask:url("./cover-tsai.svg") center/100% 100% no-repeat}
+  [data-photo=tsai] .cover-person{--portrait:url("/cover/tsai.webp")}
+  [data-photo=tsai] .cover-person::before {mask:url("./cover-tsai.svg") center/100% 100% no-repeat}
+  .cover-person::before,.cover-eye span{background-image:var(--portrait)}
   [data-photo=""] .cover-person{display:none}
   .cover-type{position:absolute;left:3.4cqw;top:49%;transform:translateY(-50%);display:grid;justify-items:start}
   #cover-election{display:flex;gap:.82em;align-items:center;font:550 clamp(14px,1.12cqw,22px)/1.45 var(--font-stack);letter-spacing:.06em}

@@ -1,5 +1,8 @@
+import { installGaze } from "./cover-gaze.js";
+
 function installDepth(root, desktop) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const gaze = installGaze(root,desktop,reduced);
   const layers = [
     [".cover-building", -14, 220],
     [".cover-person", 21, 130],
@@ -11,7 +14,7 @@ function installDepth(root, desktop) {
   function render(time) {
     const dt = previous ? Math.min(time-previous,64) : 16;
     previous=time;
-    let moving=false;
+    let moving=gaze.step(dt);
     for (const layer of layers) {
       // Keep the target stationary under the pointer, including small islands.
       if (overCounty && layer.el.matches(".cover-map")) continue;
@@ -30,6 +33,7 @@ function installDepth(root, desktop) {
     if (!frame) frame=requestAnimationFrame(render);
   }
   function center() {
+    gaze.release();
     x=y=0;
     overCounty=false;
     if (reduced.matches || !desktop.matches) {
@@ -43,6 +47,7 @@ function installDepth(root, desktop) {
   }
   root.addEventListener("pointermove",event=>{
     if (!desktop.matches || reduced.matches || event.pointerType==="touch") return;
+    gaze.aim(event);
     const box=root.getBoundingClientRect();
     x=2*(event.clientX-box.left)/box.width-1;
     y=2*(event.clientY-box.top)/box.height-1;
@@ -50,9 +55,11 @@ function installDepth(root, desktop) {
     schedule();
   },{passive:true});
   root.addEventListener("pointerleave",center);
+  root.addEventListener("pointercancel",center);
   window.addEventListener("blur",center);
   reduced.addEventListener("change",center);
   desktop.addEventListener("change",center);
+  return gaze;
 }
 
 // The cover uses the verified national and whole-county series. Deeper routes
@@ -60,7 +67,7 @@ function installDepth(root, desktop) {
 export function installCover(ctx, desktop) {
   const root = document.getElementById("result-cover");
   if (!root || !document.documentElement.dataset.cover) return;
-  installDepth(root, desktop);
+  const gaze = installDepth(root, desktop);
   const credit = document.querySelector(".cover-credit");
   document.addEventListener("pointerdown",event=>{
     if (credit.open && !credit.contains(event.target)) credit.open=false;
@@ -83,6 +90,7 @@ export function installCover(ctx, desktop) {
     document.getElementById("search").value = "";
     if (id !== "president") root.dataset.past = id;
     else delete root.dataset.past;
+    gaze.reset();
     root.dataset.photo = round.photo;
     root.dataset.tone = round.tone;
     $("#cover-election span").textContent = year;
