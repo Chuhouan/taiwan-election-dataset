@@ -120,3 +120,22 @@
 - 陳水扁：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%99%B3%E6%B0%B4%E6%89%81%E7%B8%BD%E7%B5%B1_1.jpg)
 
 - 許信良：[New Taiwan Foundation、Rico Shen，1992，公有領域](https://commons.wikimedia.org/wiki/File:President_Direct_Election_Movement_Hsin-liang_Hsu.jpg)，裁切頭像。
+
+歷屆選舉新增彩色照片，依 Commons 原圖頁標明作者和授權；縮圖並裁切至臉部。
+
+- 陳菊：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E4%B8%BB%E4%BB%BB%E5%A7%94%E5%93%A1%E9%99%B3%E8%8F%8A_(cropped).jpg)
+
+歷屆縣市長候選人彩照，原圖頁列明作者和授權：
+
+- 丁守中：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E4%B8%81%E5%A7%94%E5%93%A1%E5%AE%88%E4%B8%AD_%28%E7%AC%AC%E5%85%AB%E5%B1%86%29.jpg)
+- 姚文智：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Yao_Wen-Chih_-_by_Huang_Kuan-Ju_03_%28cropped%29.JPG)
+- 楊麗環：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Yang%2CLi-Huan.jpg)
+- 游錫堃：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E9%99%A2%E9%95%B7%E6%B8%B8%E9%8C%AB%E5%A0%83.jpg)
+- 許明財：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:20141107%E8%A8%B1%E6%98%8E%E8%B2%A1.jpg)
+- 趙衍慶：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E8%B6%99%E8%A1%8D%E6%85%B6.jpg)
+- 連勝文：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Sean_Lien_at_CTS_TV_Production_Building_main_entrance_%2814856206412%29_%28cropped%29.jpg)
+- 邱鏡淳：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E9%82%B1%E5%A7%94%E5%93%A1%E9%8F%A1%E6%B7%B3_%28%E7%AC%AC%E4%B8%83%E5%B1%86%29.jpg)
+- 高思博：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E5%8F%B0%E5%8D%97%E5%B8%82%E9%95%B7%E5%80%99%E9%81%B8%E4%BA%BA%E5%8F%83%E8%88%87%E8%BE%AF%E8%AB%96%E6%9C%83%28%E9%AB%98%E6%80%9D%E5%8D%9A%29%28cropped%29.jpg)
+- 黃秀霜：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E5%8F%B0%E5%8D%97%E5%A4%A7%E5%AD%B8%E6%A0%A1%E9%95%B7-2ac.jpg)
+
+童文薰、鄭匡宇、謝福弘、陳光復之彩照已依原圖裁切，以便看清臉部。
