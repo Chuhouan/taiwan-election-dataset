@@ -150,3 +150,7 @@
 - 魏明谷：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%AD%8F%E6%98%8E%E8%B0%B7%E5%9C%8B%E7%AD%96%E9%A1%A7%E5%95%8F.jpg)
 - 鄭永金：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%84%AD%E6%B0%B8%E9%87%91%E5%A7%94%E5%93%A1.jpg)
 - 鄺麗貞：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%84%BA%E9%BA%97%E8%B2%9E%E7%B8%A3%E9%95%B7.jpg)
+
+- 谷辣斯．尤達卡 Kolas Yotaka：[維基共享資源來源及授權](https://commons.wikimedia.org/wiki/File:Kolas%20Yotaka%E5%A7%94%E5%93%A1.jpg)
+
+- 江淵：[維基共享資源來源及授權](https://commons.wikimedia.org/wiki/File:%E6%B1%9F%E8%81%B0%E6%B7%B5%E5%B8%82%E9%95%B7.jpg)

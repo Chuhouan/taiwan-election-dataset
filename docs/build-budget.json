@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-14T04:08:12.571Z",
-  "initialJSgzip": 204754,
+  "generatedAt": "2026-12-14T04:11:24.187Z",
+  "initialJSgzip": 204820,
   "budgetBytes": 194560,
   "withinBudget": false,
   "files": [
     {
-      "file": "assets/index-B3JHeB8t.js",
+      "file": "assets/index-CaFSS1v3.js",
       "entry": true,
       "initial": true,
       "qa": false,
       "raw": 414555,
-      "gzip": 136412
+      "gzip": 136413
     },
     {
       "file": "assets/vendor-d3-CPn8FgN9.js",
@@ -101,7 +101,7 @@
       "gzip": 611
     },
     {
-      "file": "assets/home-observation-BflrIoDY.js",
+      "file": "assets/home-observation-DSgvC6qd.js",
       "entry": false,
       "initial": false,
       "qa": false,
@@ -109,12 +109,12 @@
       "gzip": 1750
     },
     {
-      "file": "assets/candidate-portraits-IveWE18N.js",
+      "file": "assets/candidate-portraits-CV1LWbgM.js",
       "entry": false,
       "initial": true,
       "qa": false,
-      "raw": 10360,
-      "gzip": 2630
+      "raw": 10468,
+      "gzip": 2695
     },
     {
       "file": "assets/home-findings-Df5hdd52.js",
