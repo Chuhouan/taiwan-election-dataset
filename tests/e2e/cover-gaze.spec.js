@@ -22,11 +22,7 @@ for (const width of [1280,1440]) {
             sign*motion[axis]>.32 && Math.abs(motion.e)<5 && Math.abs(motion.f)<3;
         });
       },{axis,sign}),{intervals:[70,100,150]}).toBe(true);
-      const endpoints=await page.locator(".cover-gaze-rays line").evaluateAll(lines=>lines.map(line=>{
-        const box=line.ownerSVGElement.getBoundingClientRect();
-        return [line.x2.baseVal.value+box.left,line.y2.baseVal.value+box.top];
-      }));
-      expect(endpoints).toEqual([[x,y],[x,y]]);
+      await expect(page.locator(".cover-gaze-rays")).toHaveCount(0);
     };
     for(const [year,photo] of [[1996,"lee"],[2000,"chen"],[2004,"chen"],[2008,"ma"],[2012,"ma"],[2016,"tsai"],[2020,"tsai"],[2024,"lai"]]){
       await page.selectOption("#election",year===2024?"president":"president_"+year);
@@ -37,10 +33,10 @@ for (const width of [1280,1440]) {
       await direction(width*.3,95,"f",-1);
       await direction(width*.3,height-30,"f",1);
       if(year===2024){
-        const lines=page.locator(".cover-gaze-rays line");
-        const positions=await lines.evaluateAll(rays=>rays.map(ray=>{
-          const box=ray.ownerSVGElement.getBoundingClientRect();
-          return [ray.x1.baseVal.value+box.left,ray.y1.baseVal.value+box.top];
+        const positions=await eyes.evaluateAll(masks=>masks.map(mask=>{
+          const box=mask.parentElement.getBoundingClientRect();
+          const [x,y]=getComputedStyle(mask).transformOrigin.split(" ").map(parseFloat);
+          return [box.left+x,box.top+y];
         }));
         await page.mouse.move(...[0,1].map(i=>(positions[0][i]+positions[1][i])/2));
         await expect.poll(()=>eyes.evaluateAll(masks=>masks.map(mask=>{
@@ -50,7 +46,6 @@ for (const width of [1280,1440]) {
       }
       await page.mouse.move(350,30);
       await expect(eyes).toHaveCount(0);
-      await expect(page.locator(".cover-gaze-rays")).toHaveCount(0);
       await direction(40,height*.43,"e",-1);
     }
     await page.emulateMedia({reducedMotion:"reduce"});

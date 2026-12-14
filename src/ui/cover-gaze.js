@@ -12,15 +12,13 @@ const geometry = {
 export function installGaze(root, desktop, reduced) {
   const person = root.querySelector(".cover-person");
   const fine = matchMedia("(any-pointer: fine)");
-  let eyes = [], pointer = null, rays = null, target = null;
+  let eyes = [], pointer = null;
   const supportsMask = CSS.supports("mask-image", "radial-gradient(black, transparent)");
   const enabled = () => supportsMask && desktop.matches && fine.matches && !reduced.matches;
   const percent = (n, total) => 100*n/total+"%";
 
   function reset() {
     pointer=null;
-    rays?.remove();
-    rays=target=null;
     for (const {mask} of eyes) mask.remove();
     eyes=[];
   }
@@ -28,10 +26,6 @@ export function installGaze(root, desktop, reduced) {
     const model = geometry[root.dataset.photo];
     if (!model) return;
     const [width,height,...pair] = model;
-    const svg = tag => document.createElementNS("http://www.w3.org/2000/svg",tag);
-    rays = svg("svg");
-    rays.classList.add("cover-gaze-rays");
-    rays.setAttribute("aria-hidden","true");
     eyes = pair.map(([cx,cy,rx,ry,tilt,travelX,travelY])=>{
       const mask = document.createElement("span");
       mask.className = "cover-eye";
@@ -44,14 +38,8 @@ export function installGaze(root, desktop, reduced) {
       mask.style.maskImage = "radial-gradient(ellipse "+percent(rx,width)+" "+percent(ry,height)+" at "+center+",black 58%,transparent 100%)";
       mask.append(layer);
       person.append(mask);
-      const ray = svg("line");
-      rays.append(ray);
-      return {mask,layer,ray,tilt,u:cx/width,v:cy/height,dx:travelX/width,dy:travelY/height,x:0,y:0};
+      return {mask,layer,tilt,u:cx/width,v:cy/height,dx:travelX/width,dy:travelY/height,x:0,y:0};
     });
-    target = svg("circle");
-    target.setAttribute("r","4");
-    rays.append(target);
-    root.append(rays);
   }
   function aim(event) {
     if (!enabled() || event.pointerType!=="mouse") return release();
@@ -60,19 +48,12 @@ export function installGaze(root, desktop, reduced) {
   }
   function release() {
     pointer=null;
-    rays?.setAttribute("visibility","hidden");
     if (!enabled()) reset();
   }
   function step(dt) {
     if (!eyes.length) return false;
     const face = person.getBoundingClientRect();
-    const cover = root.getBoundingClientRect();
     let moving = false;
-    if (pointer) {
-      rays.removeAttribute("visibility");
-      target.setAttribute("cx",pointer.x-cover.left);
-      target.setAttribute("cy",pointer.y-cover.top);
-    }
     for (const eye of eyes) {
       const originX = face.left+face.width*eye.u;
       const originY = face.top+face.height*eye.v;
@@ -91,13 +72,6 @@ export function installGaze(root, desktop, reduced) {
       eye.y+=(wantedY-eye.y)*blend;
       eye.mask.style.opacity = Math.min(1,Math.hypot(eye.x,eye.y)*4);
       eye.layer.style.transform = "rotate("+(-eye.tilt)+"deg) translate3d("+(eye.x*eye.dx*100)+"%,"+(eye.y*eye.dy*100)+"%,0)";
-      if (pointer) {
-        eye.ray.setAttribute("x1",originX+eye.x*eye.dx*face.width-cover.left);
-        eye.ray.setAttribute("y1",originY+eye.y*eye.dy*face.height-cover.top);
-        eye.ray.setAttribute("x2",pointer.x-cover.left);
-        eye.ray.setAttribute("y2",pointer.y-cover.top);
-        eye.ray.setAttribute("opacity",Math.min(.75,Math.hypot(deltaX,deltaY)/65));
-      }
       moving ||= !settled;
     }
     if (!pointer && !moving) reset();

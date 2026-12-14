@@ -50,13 +50,7 @@
     filter:grayscale(.94) sepia(.11) hue-rotate(104deg) contrast(.88) blur(.38px);
   }
   .cover-eye{opacity:0}
-  .cover-gaze-rays {
-    position:absolute;inset:0;width:100%;height:100%;z-index:2;
-    pointer-events:none;fill:none;stroke:var(--deep);stroke-width:1;
-  }
-  .cover-gaze-rays line {stroke-dasharray:2 4;stroke-linecap:round}
-  .cover-gaze-rays circle {opacity:.72}
-  @media (prefers-reduced-motion:reduce),(any-pointer:none){.cover-eye,.cover-gaze-rays{display:none}}
+  @media (prefers-reduced-motion:reduce),(any-pointer:none){.cover-eye{display:none}}
   [data-tone=ink] .cover-person::before,[data-tone=ink] .cover-eye span{filter:grayscale(.94) sepia(.14) hue-rotate(169deg) contrast(.89) blur(.38px)}
   [data-photo=lai] .cover-person{--portrait:url("/cover/lai.webp")}
   [data-photo=lai] .cover-person::before {mask:url("./cover-lai.svg") center/100% 100% no-repeat}
