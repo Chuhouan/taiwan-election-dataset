@@ -170,6 +170,8 @@ body {
 .sidebar-title {
   padding: var(--space-4);
 }
+#regions-close { margin-left: auto; border: 0; background: transparent; color: inherit; font-size: 24px; cursor: pointer; line-height: 1; padding: 4px 8px; }
+#regions-close:hover { background: var(--surface-hover); border-radius: 6px; }
 .sidebar-title h2 {
   font-size: var(--font-emphasis);
 }

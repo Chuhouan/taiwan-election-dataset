@@ -505,6 +505,10 @@ export function install(ctx) {
         document.body.classList.contains("list-open"),
       );
   };
+  ctx.$("#regions-close").onclick = () => {
+    document.body.classList.remove("list-open");
+    ctx.$("#list-toggle").setAttribute("aria-expanded", "false");
+  };
   ctx.$("#detail-toggle").onclick = () => {
     document.body.classList.toggle("detail-closed");
     ctx

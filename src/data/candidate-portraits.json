@@ -59,5 +59,18 @@
     "賴清德": "./candidate-art/president_2024-1964d61413f6.webp",
     "侯友宜": "./candidate-art/president_2024-3269c7f7611f.webp",
     "柯文哲": "./candidate-art/president_2024-eced01e50ea2.webp"
+  },
+  "president_2012": {
+    "蔡英文": "./candidate-art/tsai.webp",
+    "馬英九": "./candidate-art/ma.webp"
+  },
+  "president_2016": {
+    "蔡英文": "./candidate-art/tsai.webp"
+  },
+  "president_2020": {
+    "蔡英文": "./candidate-art/tsai.webp"
+  },
+  "president_2008": {
+    "馬英九": "./candidate-art/ma.webp"
   }
 }

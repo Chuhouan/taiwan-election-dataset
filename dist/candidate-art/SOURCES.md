@@ -63,3 +63,5 @@
 | president_2024 | 賴清德／蕭美琴 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E8%B3%B4%E6%B8%85%E5%BE%B7%E7%B8%BD%E7%B5%B1_1.jpg) | 總統府 | Attribution |
 | president_2024 | 侯友宜／趙少康 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%96%B0%E5%8C%97%E5%B8%82%E9%95%B7%E4%BE%AF%E5%8F%8B%E5%AE%9C.jpg) | 新北市政府 | Attribution |
 | president_2024 | 柯文哲／吳欣盈 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%B0%91%E7%9C%BE%E9%BB%A8%E5%89%B5%E9%BB%A8%E4%B8%BB%E5%B8%AD%E6%9F%AF%E6%96%87%E5%93%B22026%E5%B9%B4%E7%85%A7%E7%89%87.jpg) | ​苗栗縣政府行政處新聞科 | Attribution |
+
+歷屆總統候選人蔡英文：[總統府官方彩色肖像，Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%E8%94%A1%E8%8B%B1%E6%96%87%E5%AE%98%E6%96%B9%E5%85%83%E9%A6%96%E8%82%96%E5%83%8F%E7%85%A7.png)，縮圖轉為 WebP。

@@ -1040,9 +1040,9 @@ p {
   background: var(--surface-2, #e9e7e2);
   vertical-align: middle;
 }
-.result-name .candidate-portrait { width: 28px; height: 28px; flex-basis: 28px; }
-.score-name .candidate-portrait { width: 38px; height: 38px; flex-basis: 38px; }
-.home-choice .candidate-portrait { width: 29px; height: 29px; flex-basis: 29px; }
+.result-name .candidate-portrait { width: 52px; height: 52px; flex-basis: 52px; }
+.score-name .candidate-portrait { width: 52px; height: 52px; flex-basis: 52px; }
+.home-choice .candidate-portrait { width: 48px; height: 48px; flex-basis: 48px; }
 .ballot-number {
   font-size: var(--font-caption);
   color: #8f9cad;
