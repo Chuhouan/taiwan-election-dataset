@@ -24,7 +24,7 @@ const emblems = {
   "max.svg": ["人民最大黨"],
   "hakka.svg": ["客家黨"],
   "obs.webp": ["小民參政歐巴桑聯盟"],
-  "bilingual.webp": ["臺灣雙語無法黨"],
+  "bilingual-color.webp": ["臺灣雙語無法黨", "臺灣SoR無法黨"],
   "cup.webp": ["中華統一促進黨"],
   "justice.webp": ["司法改革黨"],
   "peace.webp": ["制度救世島"],
@@ -55,6 +55,7 @@ const partyFiles = new Map(Object.entries(emblems).flatMap(([file, names]) =>
 
 export function partyEmblemURL(party, election) {
   const name = party?.trim();
+  if (name && /無黨籍|未經政黨推薦/.test(name)) return "./party-art/independent.webp";
   const file = name === "綠黨" && election === "partylist_2020"
     ? "green-2020.webp"
     : partyFiles.get(name);

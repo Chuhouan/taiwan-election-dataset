@@ -253,7 +253,7 @@
  #national-scores{grid-column:1/-1;grid-row:2;display:grid;height:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
  .national-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 4px;border:0;border-top:1px solid var(--line);height:100%;text-align:left}
  .national-card:is(:hover,.selected){background:var(--surface-hover)}
- .score-name{display:flex;white-space:normal;align-items:baseline;gap:8px;font-size:15px;line-height:1.5}
+ .score-name{display:flex;white-space:normal;align-items:center;gap:8px;font-size:15px;line-height:1.5}
  .score-name i{flex:none}
  .score-main{display:grid;grid-template-columns:88px 80px;text-align:right;align-items:baseline;gap:4px}
  .score-main strong{font-weight:620;font-size:19px}

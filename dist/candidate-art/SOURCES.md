@@ -1,0 +1,65 @@
+# 候選人彩色肖像來源
+
+頁面只使用已核對為彩色的肖像。候選人肖像來自 Wikimedia Commons，逐檔保留作者、授權及原始檔案頁；未找到可驗證彩色肖像的候選人維持文字呈現，不使用黑白選舉公報照片。
+
+姓名以網站當屆結果資料為準。圖片做等比例縮圖，不修改人物面貌。
+
+| 選舉 | 候選人 | 圖檔 | 作者／來源 | 授權 |
+|---|---|---|---|---|
+| mayor_2022 | 蔣萬安 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E8%94%A3%E8%90%AC%E5%AE%89%E5%B8%82%E9%95%B7_(cropped).jpg) | 臺北市政府 | Attribution |
+| mayor_2022 | 陳時中 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E9%99%B3%E6%99%82%E4%B8%AD%E9%83%A8%E9%95%B7%E8%82%96%E5%83%8F.jpg) | ​中華民國衛生福利部 | Attribution |
+| mayor_2022 | 黃珊珊 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E9%BB%83%E7%8F%8A%E7%8F%8A%E5%A7%94%E5%93%A1.jpg) | 立法院 | Attribution |
+| mayor_2022 | 童文薰 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:Winifred_Tung_talking_at_the_end_20221030b.jpg) | <a href="//commons.wikimedia.org/wiki/User:Solomon203" title="User:Solomon203">Solomon203</a> | CC BY-SA 4.0 |
+| mayor_2022 | 蘇煥智 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:Su-Huan-chih-cropped.png) | <ul><li><a href="//commons.wikimedia.org/wiki/File:Su_Huan-chih.jpg" title="File:Su Huan-chih.jpg">File:Su Huan-chih.jpg</a>:<a href="//commons.wikimedia.org/w/index.php?title=User:Ade0720&amp;action=edit&amp;redlink=1" class="new" title="User:Ade0720 (page does not exist)">User:Ade0720</a></li> <li>derivative work: <a href="//commons.wikimedia.org/wiki/User:Sleepingstar" title="User:Sleepingstar">Sleepingstar</a></li></ul> | Public domain |
+| mayor_2022 | 鄭匡宇 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E9%84%AD%E5%8C%A1%E5%AE%87%E5%81%B4%E8%BA%AB2.png) | <a href="//commons.wikimedia.org/w/index.php?title=User:Jackiey515&amp;action=edit&amp;redlink=1" class="new" title="User:Jackiey515 (page does not exist)">Jackiey515</a> | CC BY-SA 4.0 |
+| mayor_2022 | 侯友宜 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%96%B0%E5%8C%97%E5%B8%82%E9%95%B7%E4%BE%AF%E5%8F%8B%E5%AE%9C.jpg) | 新北市政府 | Attribution |
+| mayor_2022 | 林佳龍 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%9E%97%E4%BD%B3%E9%BE%8D%E9%83%A8%E9%95%B7.jpg) | 外交部 | Attribution |
+| mayor_2022 | 張善政 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E5%BC%B5%E5%96%84%E6%94%BF%E5%B8%82%E9%95%B7%E7%85%A7_(cropped1).jpg) | 桃園市政府 | Attribution |
+| mayor_2022 | 鄭運鵬 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:Cheng_Yun-Peng-2-by_Ring_Chang_(cropped).jpg) | <a href="//commons.wikimedia.org/w/index.php?title=Ring_Chang&amp;action=edit&amp;redlink=1" class="new" title="Ring Chang (page does not exist)">Ring Chang</a> | CC BY-SA 4.0 |
+| mayor_2022 | 賴香伶 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E8%8B%97%E6%A0%97%E7%B8%A3%E5%89%AF%E7%B8%A3%E9%95%B7%E8%B3%B4%E9%A6%99%E4%BC%B61.jpg) | 苗栗縣政府 | Attribution |
+| mayor_2022 | 鄭寶清 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%84%AD%E5%AF%B6%E6%B8%85.jpg) | 立法院 | Attribution |
+| mayor_2022 | 盧秀燕 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E8%87%BA%E4%B8%AD%E5%B8%82%E9%95%B7%E7%9B%A7%E7%A7%80%E7%87%95.jpg) | 臺中市政府 | Attribution |
+| mayor_2022 | 蔡其昌 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E9%99%A2%E5%89%AF%E9%99%A2%E9%95%B7%E8%94%A1%E5%85%B6%E6%98%8C_(cropped).jpg) | <a href="//commons.wikimedia.org/w/index.php?title=User:Xdwasdf369&amp;action=edit&amp;redlink=1" class="new" title="User:Xdwasdf369 (page does not exist)">Xdwasdf369</a> | CC BY-SA 4.0 |
+| mayor_2022 | 黃偉哲 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E9%BB%83%E5%81%89%E5%93%B2%E5%B8%82%E9%95%B7.jpg) | 內政部 | Attribution |
+| mayor_2022 | 謝龍介 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E8%AC%9D%E9%BE%8D%E4%BB%8B%E8%82%96%E5%83%8F.jpg) | 立法院全球資訊網 | Attribution |
+| mayor_2022 | 許忠信 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E8%A8%B1%E5%BF%A0%E4%BF%A1%E5%A7%94%E5%93%A1.jpg) | 立法院 | Attribution |
+| mayor_2022 | 林義豐 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E5%8F%B0%E5%8D%97%E5%B8%82%E9%95%B7%E5%80%99%E9%81%B8%E4%BA%BA%E5%8F%83%E8%88%87%E8%BE%AF%E8%AB%96%E6%9C%83(%E6%9E%97%E7%BE%A9%E8%B1%90)(cropped).jpg) | 六都春秋 編輯室 | CC BY 2.0 |
+| mayor_2022 | 陳其邁 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:Chen_Chi-mai_election_infobox.jpg) | 行政院 | Attribution |
+| mayor_2022 | 柯志恩 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%9F%AF%E5%BF%97%E6%81%A9%E8%82%96%E5%83%8F.jpg) | 立法院全球資訊網 | Attribution |
+| mayor_2022 | 楊文科 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:Yang_Wen-ke.jpg) | 新竹縣政府 | Attribution |
+| mayor_2022 | 周江杰 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E5%91%A8%E6%B1%9F%E6%9D%B0%E5%89%AF%E4%B8%BB%E4%BB%BB%E5%A7%94%E5%93%A1.jpg) | 客家委員會 | Attribution |
+| mayor_2022 | 鍾東錦 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:Chung_Tung-chin.jpg) | 苗栗縣政府 | Attribution |
+| mayor_2022 | 徐定禎 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E5%BE%90%E5%AE%9A%E7%A6%8E2018.jpg) | 徐定禎 | Attribution |
+| mayor_2022 | 謝福弘 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E8%AC%9D%E7%A6%8F%E5%BC%982020.png) | 行政院農業委員會農田水利署苗栗管理處 | Attribution |
+| mayor_2022 | 王惠美 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E6%83%A0%E7%BE%8E%E7%B8%A3%E9%95%B7.jpg) | 彰化縣政府 | Attribution |
+| mayor_2022 | 黃秀芳 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E9%BB%83%E7%A7%80%E8%8A%B3%E5%A7%94%E5%93%A1.jpg) | 立法院 | Attribution |
+| mayor_2022 | 許淑華 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E6%8A%95%E7%B8%A3%E9%95%B7%E8%A8%B1%E6%B7%91%E8%8F%AF.jpg) | 內政部 | Attribution |
+| mayor_2022 | 蔡培慧 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E8%94%A1%E5%9F%B9%E6%85%A7%E5%A7%94%E5%93%A1.jpg) | 立法院 | Attribution |
+| mayor_2022 | 張麗善 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E5%BC%B5%E9%BA%97%E5%96%84%E7%B8%A3%E9%95%B7.jpg) | 內政部 | Attribution |
+| mayor_2022 | 劉建國 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:Liu_Chien-Kuo_-_by_Huang_Kuan-Ju_03_(cropped).JPG) | <a href="//commons.wikimedia.org/w/index.php?title=User:Huang_Kuan_Ju&amp;action=edit&amp;redlink=1" class="new" title="User:Huang Kuan Ju (page does not exist)">Kuan-Ju Huang</a> | CC BY-SA 4.0 |
+| mayor_2022 | 翁章梁 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E7%BF%81%E7%AB%A0%E6%A2%81%E7%B8%A3%E9%95%B7.jpg) | ​中華民國內政部 | Attribution |
+| mayor_2022 | 王育敏 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E8%82%B2%E6%95%8F%E5%89%AF%E5%B8%82%E9%95%B7.jpg) | 臺中市政府 | Attribution |
+| mayor_2022 | 周春米 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E5%91%A8%E6%98%A5%E7%B1%B3%E7%B8%A3%E9%95%B7.jpg) | 屏東縣政府 | Attribution |
+| mayor_2022 | 蘇清泉 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E8%98%87%E6%B8%85%E6%B3%89%E8%82%96%E5%83%8F.jpg) | 立法院全球資訊網 | Attribution |
+| mayor_2022 | 林姿妙 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%9E%97%E5%A7%BF%E5%A6%99%E7%B8%A3%E9%95%B7.jpg) | 內政部 | Attribution |
+| mayor_2022 | 陳琬惠 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E9%99%B3%E7%90%AC%E6%83%A0%E8%82%96%E5%83%8F_(2).jpg) | ​宜蘭縣選舉委員會 | Attribution |
+| mayor_2022 | 徐榛蔚 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E5%BE%90%E6%A6%9B%E8%94%9A%E7%B8%A3%E9%95%B7.jpg) | 內政部 | Attribution |
+| mayor_2022 | 饒慶鈴 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E9%A5%92%E6%85%B6%E9%88%B4%E7%B8%A3%E9%95%B7_1.jpg) | 臺東縣政府 | Attribution |
+| mayor_2022 | 劉櫂豪 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E8%87%BA%E7%81%A3%E5%9C%8B%E6%9C%83%E8%AD%B0%E5%93%A1(%E5%87%BA%E8%BA%AB%E8%87%BA%E6%9D%B1%E7%B8%A3%E4%B9%8B%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1)%E5%8A%89%E6%AB%82%E8%B1%AA_Congressman_of_Taiwan_from_Taitung_County_Liu,_Chao-hao.jpg) | OpenTaiwan | CC BY 2.0 |
+| mayor_2022 | 陳光復 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%BE%8E%E6%B9%96%E7%B8%A3%E9%95%B7%E9%99%B3%E5%85%89%E5%BE%A9.png) | 澎湖縣政府 | Attribution |
+| mayor_2022 | 賴峰偉 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E8%B3%B4%E5%B3%B0%E5%81%89%E7%B8%A3%E9%95%B7.jpg) | ​澎湖縣政府 | Attribution |
+| mayor_2022 | 陳福海 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E9%99%B3%E7%A6%8F%E6%B5%B7%E7%B8%A3%E9%95%B7.jpg) | 內政部 | Attribution |
+| mayor_2022 | 楊鎮浯 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:Yang_Cheng-Wu_By_Arvin_0002_(cropped).jpg) | <a href="//commons.wikimedia.org/w/index.php?title=User:ArvinWu&amp;action=edit&amp;redlink=1" class="new" title="User:ArvinWu (page does not exist)">ArvinWu</a> | CC BY-SA 4.0 |
+| mayor_2022 | 王忠銘 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E5%BF%A0%E9%8A%98.jpg) | 內政部 | Attribution |
+| mayor_2022 | 李問 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E5%95%8F%E5%89%AF%E7%A7%98%E6%9B%B8%E9%95%B7.jpg) | 總統府（國家安全會議） | Attribution |
+| mayor_2022 | 謝國樑 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E8%AC%9D%E5%9C%8B%E6%A8%91%E5%B8%82%E9%95%B7.jpg) | ​基隆市政府 | Attribution |
+| mayor_2022 | 蔡適應 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:Tsai_Shih-Ying-1-by_Ring_Chang_(cropped).JPG) | <a href="//commons.wikimedia.org/w/index.php?title=User:Ring_Chang&amp;action=edit&amp;redlink=1" class="new" title="User:Ring Chang (page does not exist)">Ring Chang</a> | CC BY-SA 4.0 |
+| mayor_2022 | 陳薇仲 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E9%99%B3%E8%96%87%E4%BB%B2.jpg) | 內政部民政司 | Attribution |
+| mayor_2022 | 高虹安 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%96%B0%E7%AB%B9%E5%B8%82%E9%95%B7%E9%AB%98%E8%99%B9%E5%AE%89.jpg) | 新竹市政府 | Attribution |
+| mayor_2022 | 沈慧虹 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%B2%88%E6%85%A7%E8%99%B9.jpg) | 新竹市政府 | Attribution |
+| mayor_2022 | 林耕仁 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%9E%97%E8%80%95%E4%BB%81_1960.jpg) | 內政部 | Attribution |
+| mayor_2022 | 黃敏惠 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E5%98%89%E7%BE%A9%E5%B8%82%E9%95%B7%E9%BB%83%E6%95%8F%E6%83%A0.jpg) | 內政部 | Attribution |
+| mayor_2022 | 李俊俋 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E4%BF%8A%E4%BF%8B%E5%A7%94%E5%93%A1.jpg) | 立法院 | Attribution |
+| president_2024 | 賴清德／蕭美琴 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E8%B3%B4%E6%B8%85%E5%BE%B7%E7%B8%BD%E7%B5%B1_1.jpg) | 總統府 | Attribution |
+| president_2024 | 侯友宜／趙少康 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%96%B0%E5%8C%97%E5%B8%82%E9%95%B7%E4%BE%AF%E5%8F%8B%E5%AE%9C.jpg) | 新北市政府 | Attribution |
+| president_2024 | 柯文哲／吳欣盈 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%B0%91%E7%9C%BE%E9%BB%A8%E5%89%B5%E9%BB%A8%E4%B8%BB%E5%B8%AD%E6%9F%AF%E6%96%87%E5%93%B22026%E5%B9%B4%E7%85%A7%E7%89%87.jpg) | ​苗栗縣政府行政處新聞科 | Attribution |

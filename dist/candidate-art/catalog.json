@@ -1,0 +1,2238 @@
+{
+  "portraits": {
+    "mayor_2022|蔣萬安": {
+      "election": "mayor_2022",
+      "name": "蔣萬安",
+      "image": "./candidate-art/mayor_2022-b65d2ad2d4df.webp",
+      "file": "93/蔣萬安市長_(cropped).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:93/%E8%94%A3%E8%90%AC%E5%AE%89%E5%B8%82%E9%95%B7_%28cropped%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/63000",
+      "colorRatio": 0.3412,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|陳時中": {
+      "election": "mayor_2022",
+      "name": "陳時中",
+      "image": "./candidate-art/mayor_2022-f12d621789c9.webp",
+      "file": "d2/陳時中部長肖像.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:d2/%E9%99%B3%E6%99%82%E4%B8%AD%E9%83%A8%E9%95%B7%E8%82%96%E5%83%8F.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/63000",
+      "colorRatio": 0.1427,
+      "size": [
+        250,
+        356
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|黃珊珊": {
+      "election": "mayor_2022",
+      "name": "黃珊珊",
+      "image": "./candidate-art/mayor_2022-aadbc19a6850.webp",
+      "file": "27/黃珊珊委員.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:27/%E9%BB%83%E7%8F%8A%E7%8F%8A%E5%A7%94%E5%93%A1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/63000",
+      "colorRatio": 0.2927,
+      "size": [
+        250,
+        322
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|童文薰": {
+      "election": "mayor_2022",
+      "name": "童文薰",
+      "image": "./candidate-art/mayor_2022-914d73e358cc.webp",
+      "file": "39/Winifred_Tung_talking_at_the_end_20221030b.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:39/Winifred_Tung_talking_at_the_end_20221030b.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/63000",
+      "colorRatio": 0.4395,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|蘇煥智": {
+      "election": "mayor_2022",
+      "name": "蘇煥智",
+      "image": "./candidate-art/mayor_2022-3c66d2b77fdd.webp",
+      "file": "f6/Su-Huan-chih-cropped.png",
+      "commons": "https://commons.wikimedia.org/wiki/File:f6/Su-Huan-chih-cropped.png",
+      "source": "https://0u0n.org/en/2022/mayor/63000",
+      "colorRatio": 0.5256,
+      "size": [
+        250,
+        375
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|鄭匡宇": {
+      "election": "mayor_2022",
+      "name": "鄭匡宇",
+      "image": "./candidate-art/mayor_2022-e432f42e6279.webp",
+      "file": "a0/鄭匡宇側身2.png",
+      "commons": "https://commons.wikimedia.org/wiki/File:a0/%E9%84%AD%E5%8C%A1%E5%AE%87%E5%81%B4%E8%BA%AB2.png",
+      "source": "https://0u0n.org/en/2022/mayor/63000",
+      "colorRatio": 0.0748,
+      "size": [
+        250,
+        350
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|侯友宜": {
+      "election": "mayor_2022",
+      "name": "侯友宜",
+      "image": "./candidate-art/mayor_2022-51e5c1f9c725.webp",
+      "file": "63/新北市長侯友宜.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:63/%E6%96%B0%E5%8C%97%E5%B8%82%E9%95%B7%E4%BE%AF%E5%8F%8B%E5%AE%9C.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/65000",
+      "colorRatio": 0.1239,
+      "size": [
+        250,
+        375
+      ],
+      "credits": {
+        "Artist": "",
+        "Credit": "",
+        "LicenseShortName": "",
+        "LicenseUrl": "",
+        "ImageDescription": "",
+        "Source": "",
+        "DateTimeOriginal": ""
+      }
+    },
+    "mayor_2022|林佳龍": {
+      "election": "mayor_2022",
+      "name": "林佳龍",
+      "image": "./candidate-art/mayor_2022-5921a3970ac1.webp",
+      "file": "ff/林佳龍部長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:ff/%E6%9E%97%E4%BD%B3%E9%BE%8D%E9%83%A8%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/65000",
+      "colorRatio": 0.2147,
+      "size": [
+        250,
+        308
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|張善政": {
+      "election": "mayor_2022",
+      "name": "張善政",
+      "image": "./candidate-art/mayor_2022-e9935f7560bb.webp",
+      "file": "c2/張善政市長照_(cropped1).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:c2/%E5%BC%B5%E5%96%84%E6%94%BF%E5%B8%82%E9%95%B7%E7%85%A7_%28cropped1%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/68000",
+      "colorRatio": 0.5053,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|鄭運鵬": {
+      "election": "mayor_2022",
+      "name": "鄭運鵬",
+      "image": "./candidate-art/mayor_2022-4de3b1e8e087.webp",
+      "file": "e8/Cheng_Yun-Peng-2-by_Ring_Chang_(cropped).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:e8/Cheng_Yun-Peng-2-by_Ring_Chang_%28cropped%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/68000",
+      "colorRatio": 0.1959,
+      "size": [
+        250,
+        346
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|賴香伶": {
+      "election": "mayor_2022",
+      "name": "賴香伶",
+      "image": "./candidate-art/mayor_2022-ddb212df8d99.webp",
+      "file": "63/苗栗縣副縣長賴香伶1.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:63/%E8%8B%97%E6%A0%97%E7%B8%A3%E5%89%AF%E7%B8%A3%E9%95%B7%E8%B3%B4%E9%A6%99%E4%BC%B61.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/68000",
+      "colorRatio": 0.1898,
+      "size": [
+        250,
+        280
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|鄭寶清": {
+      "election": "mayor_2022",
+      "name": "鄭寶清",
+      "image": "./candidate-art/mayor_2022-c642cec33282.webp",
+      "file": "f8/立法委員鄭寶清.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:f8/%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%84%AD%E5%AF%B6%E6%B8%85.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/68000",
+      "colorRatio": 0.2511,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|盧秀燕": {
+      "election": "mayor_2022",
+      "name": "盧秀燕",
+      "image": "./candidate-art/mayor_2022-fc2756ad0385.webp",
+      "file": "4e/臺中市長盧秀燕.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:4e/%E8%87%BA%E4%B8%AD%E5%B8%82%E9%95%B7%E7%9B%A7%E7%A7%80%E7%87%95.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/66000",
+      "colorRatio": 0.4197,
+      "size": [
+        250,
+        312
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|蔡其昌": {
+      "election": "mayor_2022",
+      "name": "蔡其昌",
+      "image": "./candidate-art/mayor_2022-fcaffea1011e.webp",
+      "file": "16/立法院副院長蔡其昌_(cropped).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:16/%E7%AB%8B%E6%B3%95%E9%99%A2%E5%89%AF%E9%99%A2%E9%95%B7%E8%94%A1%E5%85%B6%E6%98%8C_%28cropped%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/66000",
+      "colorRatio": 0.555,
+      "size": [
+        250,
+        340
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|黃偉哲": {
+      "election": "mayor_2022",
+      "name": "黃偉哲",
+      "image": "./candidate-art/mayor_2022-add5d78b9142.webp",
+      "file": "18/黃偉哲市長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:18/%E9%BB%83%E5%81%89%E5%93%B2%E5%B8%82%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/67000",
+      "colorRatio": 0.2047,
+      "size": [
+        250,
+        343
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|謝龍介": {
+      "election": "mayor_2022",
+      "name": "謝龍介",
+      "image": "./candidate-art/mayor_2022-95e46740d2d7.webp",
+      "file": "15/謝龍介肖像.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:15/%E8%AC%9D%E9%BE%8D%E4%BB%8B%E8%82%96%E5%83%8F.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/67000",
+      "colorRatio": 0.5983,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "Artist": "",
+        "Credit": "",
+        "LicenseShortName": "",
+        "LicenseUrl": "",
+        "ImageDescription": "",
+        "Source": "",
+        "DateTimeOriginal": ""
+      }
+    },
+    "mayor_2022|許忠信": {
+      "election": "mayor_2022",
+      "name": "許忠信",
+      "image": "./candidate-art/mayor_2022-9738328cb836.webp",
+      "file": "c6/許忠信委員.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:c6/%E8%A8%B1%E5%BF%A0%E4%BF%A1%E5%A7%94%E5%93%A1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/67000",
+      "colorRatio": 0.2081,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|林義豐": {
+      "election": "mayor_2022",
+      "name": "林義豐",
+      "image": "./candidate-art/mayor_2022-6e191be10a01.webp",
+      "file": "72/台南市長候選人參與辯論會(林義豐)(cropped).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:72/%E5%8F%B0%E5%8D%97%E5%B8%82%E9%95%B7%E5%80%99%E9%81%B8%E4%BA%BA%E5%8F%83%E8%88%87%E8%BE%AF%E8%AB%96%E6%9C%83%28%E6%9E%97%E7%BE%A9%E8%B1%90%29%28cropped%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/67000",
+      "colorRatio": 0.7514,
+      "size": [
+        250,
+        375
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|陳其邁": {
+      "election": "mayor_2022",
+      "name": "陳其邁",
+      "image": "./candidate-art/mayor_2022-55c66d01b7cd.webp",
+      "file": "2a/Chen_Chi-mai_election_infobox.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:2a/Chen_Chi-mai_election_infobox.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/64000",
+      "colorRatio": 0.2238,
+      "size": [
+        250,
+        342
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|柯志恩": {
+      "election": "mayor_2022",
+      "name": "柯志恩",
+      "image": "./candidate-art/mayor_2022-3279e04aa247.webp",
+      "file": "04/柯志恩肖像.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:04/%E6%9F%AF%E5%BF%97%E6%81%A9%E8%82%96%E5%83%8F.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/64000",
+      "colorRatio": 0.3505,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|楊文科": {
+      "election": "mayor_2022",
+      "name": "楊文科",
+      "image": "./candidate-art/mayor_2022-3c4d2620451f.webp",
+      "file": "07/Yang_Wen-ke.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:07/Yang_Wen-ke.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10004",
+      "colorRatio": 0.1652,
+      "size": [
+        250,
+        343
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|周江杰": {
+      "election": "mayor_2022",
+      "name": "周江杰",
+      "image": "./candidate-art/mayor_2022-9e301985125b.webp",
+      "file": "b1/周江杰副主任委員.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:b1/%E5%91%A8%E6%B1%9F%E6%9D%B0%E5%89%AF%E4%B8%BB%E4%BB%BB%E5%A7%94%E5%93%A1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10004",
+      "colorRatio": 0.193,
+      "size": [
+        250,
+        357
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|鍾東錦": {
+      "election": "mayor_2022",
+      "name": "鍾東錦",
+      "image": "./candidate-art/mayor_2022-9e58392fa689.webp",
+      "file": "b7/Chung_Tung-chin.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:b7/Chung_Tung-chin.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10005",
+      "colorRatio": 0.205,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|徐定禎": {
+      "election": "mayor_2022",
+      "name": "徐定禎",
+      "image": "./candidate-art/mayor_2022-1bffb0b49cf0.webp",
+      "file": "27/徐定禎2018.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:27/%E5%BE%90%E5%AE%9A%E7%A6%8E2018.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10005",
+      "colorRatio": 0.3436,
+      "size": [
+        250,
+        287
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|謝福弘": {
+      "election": "mayor_2022",
+      "name": "謝福弘",
+      "image": "./candidate-art/mayor_2022-3cd313527d13.webp",
+      "file": "76/謝福弘2020.png",
+      "commons": "https://commons.wikimedia.org/wiki/File:76/%E8%AC%9D%E7%A6%8F%E5%BC%982020.png",
+      "source": "https://0u0n.org/en/2022/mayor/10005",
+      "colorRatio": 0.2352,
+      "size": [
+        250,
+        277
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|王惠美": {
+      "election": "mayor_2022",
+      "name": "王惠美",
+      "image": "./candidate-art/mayor_2022-50ac36a54564.webp",
+      "file": "07/王惠美縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:07/%E7%8E%8B%E6%83%A0%E7%BE%8E%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10007",
+      "colorRatio": 0.2573,
+      "size": [
+        250,
+        345
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|黃秀芳": {
+      "election": "mayor_2022",
+      "name": "黃秀芳",
+      "image": "./candidate-art/mayor_2022-c7fabae77540.webp",
+      "file": "0b/黃秀芳委員.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:0b/%E9%BB%83%E7%A7%80%E8%8A%B3%E5%A7%94%E5%93%A1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10007",
+      "colorRatio": 0.2687,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|許淑華": {
+      "election": "mayor_2022",
+      "name": "許淑華",
+      "image": "./candidate-art/mayor_2022-cf31edac1b65.webp",
+      "file": "3e/南投縣長許淑華.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:3e/%E5%8D%97%E6%8A%95%E7%B8%A3%E9%95%B7%E8%A8%B1%E6%B7%91%E8%8F%AF.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10008",
+      "colorRatio": 0.455,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|蔡培慧": {
+      "election": "mayor_2022",
+      "name": "蔡培慧",
+      "image": "./candidate-art/mayor_2022-f2f566834c5b.webp",
+      "file": "43/蔡培慧委員.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:43/%E8%94%A1%E5%9F%B9%E6%85%A7%E5%A7%94%E5%93%A1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10008",
+      "colorRatio": 0.3031,
+      "size": [
+        250,
+        332
+      ],
+      "credits": {
+        "Artist": "",
+        "Credit": "",
+        "LicenseShortName": "",
+        "LicenseUrl": "",
+        "ImageDescription": "",
+        "Source": "",
+        "DateTimeOriginal": ""
+      }
+    },
+    "mayor_2022|張麗善": {
+      "election": "mayor_2022",
+      "name": "張麗善",
+      "image": "./candidate-art/mayor_2022-614373787d7d.webp",
+      "file": "b2/張麗善縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:b2/%E5%BC%B5%E9%BA%97%E5%96%84%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10009",
+      "colorRatio": 0.6553,
+      "size": [
+        250,
+        350
+      ],
+      "credits": {
+        "Artist": "",
+        "Credit": "",
+        "LicenseShortName": "",
+        "LicenseUrl": "",
+        "ImageDescription": "",
+        "Source": "",
+        "DateTimeOriginal": ""
+      }
+    },
+    "mayor_2022|劉建國": {
+      "election": "mayor_2022",
+      "name": "劉建國",
+      "image": "./candidate-art/mayor_2022-3e4eda2f33b3.webp",
+      "file": "2c/Liu_Chien-Kuo_-_by_Huang_Kuan-Ju_03_(cropped).JPG",
+      "commons": "https://commons.wikimedia.org/wiki/File:2c/Liu_Chien-Kuo_-_by_Huang_Kuan-Ju_03_%28cropped%29.JPG",
+      "source": "https://0u0n.org/en/2022/mayor/10009",
+      "colorRatio": 0.2492,
+      "size": [
+        250,
+        312
+      ],
+      "credits": {
+        "Artist": "",
+        "Credit": "",
+        "LicenseShortName": "",
+        "LicenseUrl": "",
+        "ImageDescription": "",
+        "Source": "",
+        "DateTimeOriginal": ""
+      }
+    },
+    "mayor_2022|翁章梁": {
+      "election": "mayor_2022",
+      "name": "翁章梁",
+      "image": "./candidate-art/mayor_2022-f4995fc36d7b.webp",
+      "file": "3a/翁章梁縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:3a/%E7%BF%81%E7%AB%A0%E6%A2%81%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10010",
+      "colorRatio": 0.3309,
+      "size": [
+        250,
+        334
+      ],
+      "credits": {
+        "Artist": "",
+        "Credit": "",
+        "LicenseShortName": "",
+        "LicenseUrl": "",
+        "ImageDescription": "",
+        "Source": "",
+        "DateTimeOriginal": ""
+      }
+    },
+    "mayor_2022|王育敏": {
+      "election": "mayor_2022",
+      "name": "王育敏",
+      "image": "./candidate-art/mayor_2022-fd98477913b6.webp",
+      "file": "0b/王育敏副市長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:0b/%E7%8E%8B%E8%82%B2%E6%95%8F%E5%89%AF%E5%B8%82%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10010",
+      "colorRatio": 0.2875,
+      "size": [
+        250,
+        322
+      ],
+      "credits": {
+        "Artist": "",
+        "Credit": "",
+        "LicenseShortName": "",
+        "LicenseUrl": "",
+        "ImageDescription": "",
+        "Source": "",
+        "DateTimeOriginal": ""
+      }
+    },
+    "mayor_2022|周春米": {
+      "election": "mayor_2022",
+      "name": "周春米",
+      "image": "./candidate-art/mayor_2022-df4df05dbb57.webp",
+      "file": "a8/周春米縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:a8/%E5%91%A8%E6%98%A5%E7%B1%B3%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10013",
+      "colorRatio": 0.2897,
+      "size": [
+        250,
+        332
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|蘇清泉": {
+      "election": "mayor_2022",
+      "name": "蘇清泉",
+      "image": "./candidate-art/mayor_2022-e6fe5fe8988e.webp",
+      "file": "ef/蘇清泉肖像.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:ef/%E8%98%87%E6%B8%85%E6%B3%89%E8%82%96%E5%83%8F.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10013",
+      "colorRatio": 0.3262,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "Artist": "",
+        "Credit": "",
+        "LicenseShortName": "",
+        "LicenseUrl": "",
+        "ImageDescription": "",
+        "Source": "",
+        "DateTimeOriginal": ""
+      }
+    },
+    "mayor_2022|林姿妙": {
+      "election": "mayor_2022",
+      "name": "林姿妙",
+      "image": "./candidate-art/mayor_2022-4a44d798b908.webp",
+      "file": "44/林姿妙縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:44/%E6%9E%97%E5%A7%BF%E5%A6%99%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10002",
+      "colorRatio": 0.4075,
+      "size": [
+        250,
+        322
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|陳琬惠": {
+      "election": "mayor_2022",
+      "name": "陳琬惠",
+      "image": "./candidate-art/mayor_2022-83e5b53536f6.webp",
+      "file": "5d/陳琬惠肖像_(2).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:5d/%E9%99%B3%E7%90%AC%E6%83%A0%E8%82%96%E5%83%8F_%282%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10002",
+      "colorRatio": 0.403,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|徐榛蔚": {
+      "election": "mayor_2022",
+      "name": "徐榛蔚",
+      "image": "./candidate-art/mayor_2022-8c167b0cc6e2.webp",
+      "file": "37/徐榛蔚縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:37/%E5%BE%90%E6%A6%9B%E8%94%9A%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10015",
+      "colorRatio": 0.4686,
+      "size": [
+        250,
+        353
+      ],
+      "credits": {
+        "Artist": "",
+        "Credit": "",
+        "LicenseShortName": "",
+        "LicenseUrl": "",
+        "ImageDescription": "",
+        "Source": "",
+        "DateTimeOriginal": ""
+      }
+    },
+    "mayor_2022|饒慶鈴": {
+      "election": "mayor_2022",
+      "name": "饒慶鈴",
+      "image": "./candidate-art/mayor_2022-7c1d5cef7521.webp",
+      "file": "63/饒慶鈴縣長_1.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:63/%E9%A5%92%E6%85%B6%E9%88%B4%E7%B8%A3%E9%95%B7_1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10014",
+      "colorRatio": 0.8892,
+      "size": [
+        250,
+        339
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|劉櫂豪": {
+      "election": "mayor_2022",
+      "name": "劉櫂豪",
+      "image": "./candidate-art/mayor_2022-1ac7c8b3bd15.webp",
+      "file": "46/臺灣國會議員(出身臺東縣之立法委員)劉櫂豪_Congressman_of_Taiwan_from_Taitung_County_Liu,_Chao-hao.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:46/%E8%87%BA%E7%81%A3%E5%9C%8B%E6%9C%83%E8%AD%B0%E5%93%A1%28%E5%87%BA%E8%BA%AB%E8%87%BA%E6%9D%B1%E7%B8%A3%E4%B9%8B%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%29%E5%8A%89%E6%AB%82%E8%B1%AA_Congressman_of_Taiwan_from_Taitung_County_Liu%2C_Chao-hao.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10014",
+      "colorRatio": 0.3923,
+      "size": [
+        250,
+        322
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|陳光復": {
+      "election": "mayor_2022",
+      "name": "陳光復",
+      "image": "./candidate-art/mayor_2022-9cd2ffad4359.webp",
+      "file": "59/澎湖縣長陳光復.png",
+      "commons": "https://commons.wikimedia.org/wiki/File:59/%E6%BE%8E%E6%B9%96%E7%B8%A3%E9%95%B7%E9%99%B3%E5%85%89%E5%BE%A9.png",
+      "source": "https://0u0n.org/en/2022/mayor/10016",
+      "colorRatio": 0.0917,
+      "size": [
+        250,
+        375
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|賴峰偉": {
+      "election": "mayor_2022",
+      "name": "賴峰偉",
+      "image": "./candidate-art/mayor_2022-4d174ae163fa.webp",
+      "file": "0d/賴峰偉縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:0d/%E8%B3%B4%E5%B3%B0%E5%81%89%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10016",
+      "colorRatio": 0.9187,
+      "size": [
+        250,
+        364
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|陳福海": {
+      "election": "mayor_2022",
+      "name": "陳福海",
+      "image": "./candidate-art/mayor_2022-89a9ed381400.webp",
+      "file": "31/陳福海縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:31/%E9%99%B3%E7%A6%8F%E6%B5%B7%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/09020",
+      "colorRatio": 0.5686,
+      "size": [
+        250,
+        365
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|楊鎮浯": {
+      "election": "mayor_2022",
+      "name": "楊鎮浯",
+      "image": "./candidate-art/mayor_2022-33a9c50436b7.webp",
+      "file": "4e/Yang_Cheng-Wu_By_Arvin_0002_(cropped).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:4e/Yang_Cheng-Wu_By_Arvin_0002_%28cropped%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/09020",
+      "colorRatio": 0.2931,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|王忠銘": {
+      "election": "mayor_2022",
+      "name": "王忠銘",
+      "image": "./candidate-art/mayor_2022-591accc62642.webp",
+      "file": "29/王忠銘.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:29/%E7%8E%8B%E5%BF%A0%E9%8A%98.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/09007",
+      "colorRatio": 0.5239,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|李問": {
+      "election": "mayor_2022",
+      "name": "李問",
+      "image": "./candidate-art/mayor_2022-70e1af370a3c.webp",
+      "file": "22/李問副秘書長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:22/%E6%9D%8E%E5%95%8F%E5%89%AF%E7%A7%98%E6%9B%B8%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/09007",
+      "colorRatio": 0.4942,
+      "size": [
+        250,
+        343
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|謝國樑": {
+      "election": "mayor_2022",
+      "name": "謝國樑",
+      "image": "./candidate-art/mayor_2022-587d7a9c8c5f.webp",
+      "file": "50/謝國樑市長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:50/%E8%AC%9D%E5%9C%8B%E6%A8%91%E5%B8%82%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10017",
+      "colorRatio": 0.3084,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|蔡適應": {
+      "election": "mayor_2022",
+      "name": "蔡適應",
+      "image": "./candidate-art/mayor_2022-bd9750c0df43.webp",
+      "file": "ac/Tsai_Shih-Ying-1-by_Ring_Chang_(cropped).JPG",
+      "commons": "https://commons.wikimedia.org/wiki/File:ac/Tsai_Shih-Ying-1-by_Ring_Chang_%28cropped%29.JPG",
+      "source": "https://0u0n.org/en/2022/mayor/10017",
+      "colorRatio": 0.2495,
+      "size": [
+        250,
+        312
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|陳薇仲": {
+      "election": "mayor_2022",
+      "name": "陳薇仲",
+      "image": "./candidate-art/mayor_2022-c0f05d1043ce.webp",
+      "file": "61/陳薇仲.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:61/%E9%99%B3%E8%96%87%E4%BB%B2.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10017",
+      "colorRatio": 0.457,
+      "size": [
+        250,
+        313
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|高虹安": {
+      "election": "mayor_2022",
+      "name": "高虹安",
+      "image": "./candidate-art/mayor_2022-23eef13ead30.webp",
+      "file": "a7/新竹市長高虹安.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:a7/%E6%96%B0%E7%AB%B9%E5%B8%82%E9%95%B7%E9%AB%98%E8%99%B9%E5%AE%89.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10018",
+      "colorRatio": 0.143,
+      "size": [
+        250,
+        349
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|沈慧虹": {
+      "election": "mayor_2022",
+      "name": "沈慧虹",
+      "image": "./candidate-art/mayor_2022-7bc0dfccc736.webp",
+      "file": "c5/沈慧虹.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:c5/%E6%B2%88%E6%85%A7%E8%99%B9.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10018",
+      "colorRatio": 0.2098,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "Artist": "",
+        "Credit": "",
+        "LicenseShortName": "",
+        "LicenseUrl": "",
+        "ImageDescription": "",
+        "Source": "",
+        "DateTimeOriginal": ""
+      }
+    },
+    "mayor_2022|林耕仁": {
+      "election": "mayor_2022",
+      "name": "林耕仁",
+      "image": "./candidate-art/mayor_2022-ed5addf9a87d.webp",
+      "file": "3b/林耕仁_1960.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:3b/%E6%9E%97%E8%80%95%E4%BB%81_1960.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10018",
+      "colorRatio": 0.4236,
+      "size": [
+        250,
+        375
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|黃敏惠": {
+      "election": "mayor_2022",
+      "name": "黃敏惠",
+      "image": "./candidate-art/mayor_2022-f6ee13109a54.webp",
+      "file": "00/嘉義市長黃敏惠.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:00/%E5%98%89%E7%BE%A9%E5%B8%82%E9%95%B7%E9%BB%83%E6%95%8F%E6%83%A0.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10020",
+      "colorRatio": 0.2178,
+      "size": [
+        250,
+        330
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "mayor_2022|李俊俋": {
+      "election": "mayor_2022",
+      "name": "李俊俋",
+      "image": "./candidate-art/mayor_2022-7633b2102eb2.webp",
+      "file": "a6/李俊俋委員.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:a6/%E6%9D%8E%E4%BF%8A%E4%BF%8B%E5%A7%94%E5%93%A1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10020",
+      "colorRatio": 0.2587,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "president_2024|賴清德": {
+      "election": "president_2024",
+      "name": "賴清德／蕭美琴",
+      "image": "./candidate-art/president_2024-1964d61413f6.webp",
+      "file": "9c/賴清德總統_1.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:9c/%E8%B3%B4%E6%B8%85%E5%BE%B7%E7%B8%BD%E7%B5%B1_1.jpg",
+      "source": "https://0u0n.org/en/2024/president",
+      "colorRatio": 0.2805,
+      "size": [
+        250,
+        355
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    },
+    "president_2024|侯友宜": {
+      "election": "president_2024",
+      "name": "侯友宜／趙少康",
+      "image": "./candidate-art/president_2024-3269c7f7611f.webp",
+      "file": "63/新北市長侯友宜.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:63/%E6%96%B0%E5%8C%97%E5%B8%82%E9%95%B7%E4%BE%AF%E5%8F%8B%E5%AE%9C.jpg",
+      "source": "https://0u0n.org/en/2024/president",
+      "colorRatio": 0.1239,
+      "size": [
+        250,
+        375
+      ],
+      "credits": {
+        "Artist": "",
+        "Credit": "",
+        "LicenseShortName": "",
+        "LicenseUrl": "",
+        "ImageDescription": "",
+        "Source": "",
+        "DateTimeOriginal": ""
+      }
+    },
+    "president_2024|柯文哲": {
+      "election": "president_2024",
+      "name": "柯文哲／吳欣盈",
+      "image": "./candidate-art/president_2024-eced01e50ea2.webp",
+      "file": "0d/民眾黨創黨主席柯文哲2026年照片.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:0d/%E6%B0%91%E7%9C%BE%E9%BB%A8%E5%89%B5%E9%BB%A8%E4%B8%BB%E5%B8%AD%E6%9F%AF%E6%96%87%E5%93%B22026%E5%B9%B4%E7%85%A7%E7%89%87.jpg",
+      "source": "https://0u0n.org/en/2024/president",
+      "colorRatio": 0.6444,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "error": "Expecting value: line 1 column 1 (char 0)"
+      }
+    }
+  },
+  "sources": [
+    {
+      "election": "mayor_2022",
+      "name": "蔣萬安",
+      "image": "./candidate-art/mayor_2022-b65d2ad2d4df.webp",
+      "file": "蔣萬安市長_(cropped).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:93/%E8%94%A3%E8%90%AC%E5%AE%89%E5%B8%82%E9%95%B7_%28cropped%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/63000",
+      "colorRatio": 0.3412,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "artist": "臺北市政府",
+        "credit": "This image has been <b>extracted</b> from another file",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "Official portrait of the Mayor of Taipei, Chiang Wan-an. 2023.",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E8%94%A3%E8%90%AC%E5%AE%89%E5%B8%82%E9%95%B7_(cropped).jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "陳時中",
+      "image": "./candidate-art/mayor_2022-f12d621789c9.webp",
+      "file": "陳時中部長肖像.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:d2/%E9%99%B3%E6%99%82%E4%B8%AD%E9%83%A8%E9%95%B7%E8%82%96%E5%83%8F.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/63000",
+      "colorRatio": 0.1427,
+      "size": [
+        250,
+        356
+      ],
+      "credits": {
+        "artist": "​中華民國衛生福利部",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.mohw.gov.tw/dl-43465-32d8236f-cbee-4419-9ac4-ec7f3bcbf43c.html\">https://www.mohw.gov.tw/dl-43465-32d8236f-cbee-4419-9ac4-ec7f3bcbf43c.html</a><br><a rel=\"nofollow\" class=\"external free\" href=\"https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSO2A-OOzzlljkz-jRpclVG0hz-6E7alaTwf750gIDW8hw32S0k\">https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSO2A-OOzzlljkz-jRpclVG0hz-6E7alaTwf750gIDW8hw32S0k</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​中華民國衛生福利部部長陳時中官方肖像，截圖自2017年11月衛生福利部編印之《中華民國106年版衛生福利年報》。",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E6%99%82%E4%B8%AD%E9%83%A8%E9%95%B7%E8%82%96%E5%83%8F.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "黃珊珊",
+      "image": "./candidate-art/mayor_2022-aadbc19a6850.webp",
+      "file": "黃珊珊委員.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:27/%E9%BB%83%E7%8F%8A%E7%8F%8A%E5%A7%94%E5%93%A1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/63000",
+      "colorRatio": 0.2927,
+      "size": [
+        250,
+        322
+      ],
+      "credits": {
+        "artist": "立法院",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.ly.gov.tw/Pages/List.aspx?nodeid=46830\">https://www.ly.gov.tw/Pages/List.aspx?nodeid=46830</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "Official portrait of the Member of the 11th Legislative Yuan, Vivian Huang.",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E9%BB%83%E7%8F%8A%E7%8F%8A%E5%A7%94%E5%93%A1.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "童文薰",
+      "image": "./candidate-art/mayor_2022-914d73e358cc.webp",
+      "file": "Winifred_Tung_talking_at_the_end_20221030b.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:39/Winifred_Tung_talking_at_the_end_20221030b.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/63000",
+      "colorRatio": 0.4395,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Solomon203\" title=\"User:Solomon203\">Solomon203</a>",
+        "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "description": "​無黨籍臺北市市長候選人童文薰競選總部舉辦童文薰新書《小英．海霸王．正中企業》發表會尾聲，童文薰致詞。",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:Winifred_Tung_talking_at_the_end_20221030b.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "蘇煥智",
+      "image": "./candidate-art/mayor_2022-3c66d2b77fdd.webp",
+      "file": "Su-Huan-chih-cropped.png",
+      "commons": "https://commons.wikimedia.org/wiki/File:f6/Su-Huan-chih-cropped.png",
+      "source": "https://0u0n.org/en/2022/mayor/63000",
+      "colorRatio": 0.5256,
+      "size": [
+        250,
+        375
+      ],
+      "credits": {
+        "artist": "<ul><li><a href=\"//commons.wikimedia.org/wiki/File:Su_Huan-chih.jpg\" title=\"File:Su Huan-chih.jpg\">File:Su Huan-chih.jpg</a>:<a href=\"//commons.wikimedia.org/w/index.php?title=User:Ade0720&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Ade0720 (page does not exist)\">User:Ade0720</a></li>\n<li>derivative work: <a href=\"//commons.wikimedia.org/wiki/User:Sleepingstar\" title=\"User:Sleepingstar\">Sleepingstar</a></li></ul>",
+        "credit": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Ade0720&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Ade0720 (page does not exist)\">User:Ade0720</a>",
+        "license": "Public domain",
+        "licenseUrl": "",
+        "description": "Su Huan-chih",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:Su-Huan-chih-cropped.png"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "鄭匡宇",
+      "image": "./candidate-art/mayor_2022-e432f42e6279.webp",
+      "file": "鄭匡宇側身2.png",
+      "commons": "https://commons.wikimedia.org/wiki/File:a0/%E9%84%AD%E5%8C%A1%E5%AE%87%E5%81%B4%E8%BA%AB2.png",
+      "source": "https://0u0n.org/en/2022/mayor/63000",
+      "colorRatio": 0.0748,
+      "size": [
+        250,
+        350
+      ],
+      "credits": {
+        "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Jackiey515&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Jackiey515 (page does not exist)\">Jackiey515</a>",
+        "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "description": "​2022年臺北市市長選舉，無黨籍候選人鄭匡宇側身照片。",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E9%84%AD%E5%8C%A1%E5%AE%87%E5%81%B4%E8%BA%AB2.png"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "侯友宜",
+      "image": "./candidate-art/mayor_2022-51e5c1f9c725.webp",
+      "file": "新北市長侯友宜.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:63/%E6%96%B0%E5%8C%97%E5%B8%82%E9%95%B7%E4%BE%AF%E5%8F%8B%E5%AE%9C.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/65000",
+      "colorRatio": 0.1239,
+      "size": [
+        250,
+        375
+      ],
+      "credits": {
+        "artist": "新北市政府",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://invest.ntpc.gov.tw/uploads/95c5a15a-dae6-4ae3-b5c7-2464e5098dd4-mayor.jpg\">https://invest.ntpc.gov.tw/uploads/95c5a15a-dae6-4ae3-b5c7-2464e5098dd4-mayor.jpg</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​新北市侯友宜市長官方肖像照",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E6%96%B0%E5%8C%97%E5%B8%82%E9%95%B7%E4%BE%AF%E5%8F%8B%E5%AE%9C.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "林佳龍",
+      "image": "./candidate-art/mayor_2022-5921a3970ac1.webp",
+      "file": "林佳龍部長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:ff/%E6%9E%97%E4%BD%B3%E9%BE%8D%E9%83%A8%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/65000",
+      "colorRatio": 0.2147,
+      "size": [
+        250,
+        308
+      ],
+      "credits": {
+        "artist": "外交部",
+        "credit": "This image has been <b>extracted</b> from another file",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​外交部林佳龍部長官方肖像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E4%BD%B3%E9%BE%8D%E9%83%A8%E9%95%B7.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "張善政",
+      "image": "./candidate-art/mayor_2022-e9935f7560bb.webp",
+      "file": "張善政市長照_(cropped1).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:c2/%E5%BC%B5%E5%96%84%E6%94%BF%E5%B8%82%E9%95%B7%E7%85%A7_%28cropped1%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/68000",
+      "colorRatio": 0.5053,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "artist": "桃園市政府",
+        "credit": "<p><a rel=\"nofollow\" class=\"external free\" href=\"https://www.tycg.gov.tw/ch/home.jsp?id=10412&amp;parentpath=0,10401&amp;mcustomize=news_view_small.jsp&amp;dataserno=202212250001&amp;aplistdn=ou=news,ou=chinese,ou=ap_root,o=tycg,c=tw&amp;toolsflag=Y\">https://www.tycg.gov.tw/ch/home.jsp?id=10412&amp;parentpath=0,10401&amp;mcustomize=news_view_small.jsp&amp;dataserno=202212250001&amp;aplistdn=ou=news,ou=chinese,ou=ap_root,o=tycg,c=tw&amp;toolsflag=Y</a> \n</p>\n<a rel=\"nofollow\" class=\"external free\" href=\"https://www.tycg.gov.tw/pubprogram/upload/imgprview.jsp?file=news/202212251407500.jpg&amp;flag=pic&amp;filetablename=NewsFile&amp;serno=202212250001&amp;detailno=6\">https://www.tycg.gov.tw/pubprogram/upload/imgprview.jsp?file=news/202212251407500.jpg&amp;flag=pic&amp;filetablename=NewsFile&amp;serno=202212250001&amp;detailno=6</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​桃園市新任市長張善政就職日肖像照",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E5%BC%B5%E5%96%84%E6%94%BF%E5%B8%82%E9%95%B7%E7%85%A7_(cropped1).jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "鄭運鵬",
+      "image": "./candidate-art/mayor_2022-4de3b1e8e087.webp",
+      "file": "Cheng_Yun-Peng-2-by_Ring_Chang_(cropped).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:e8/Cheng_Yun-Peng-2-by_Ring_Chang_%28cropped%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/68000",
+      "colorRatio": 0.1959,
+      "size": [
+        250,
+        346
+      ],
+      "credits": {
+        "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=Ring_Chang&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"Ring Chang (page does not exist)\">Ring Chang</a>",
+        "credit": "This image has been <b>extracted</b> from another file",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "description": "Portrait of the Legislator, Cheng Yun-peng.",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:Cheng_Yun-Peng-2-by_Ring_Chang_(cropped).jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "賴香伶",
+      "image": "./candidate-art/mayor_2022-ddb212df8d99.webp",
+      "file": "苗栗縣副縣長賴香伶1.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:63/%E8%8B%97%E6%A0%97%E7%B8%A3%E5%89%AF%E7%B8%A3%E9%95%B7%E8%B3%B4%E9%A6%99%E4%BC%B61.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/68000",
+      "colorRatio": 0.1898,
+      "size": [
+        250,
+        280
+      ],
+      "credits": {
+        "artist": "苗栗縣政府",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.miaoli.gov.tw/cp.aspx?n=10864\">https://www.miaoli.gov.tw/cp.aspx?n=10864</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​苗栗縣副縣長賴香伶",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E8%8B%97%E6%A0%97%E7%B8%A3%E5%89%AF%E7%B8%A3%E9%95%B7%E8%B3%B4%E9%A6%99%E4%BC%B61.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "鄭寶清",
+      "image": "./candidate-art/mayor_2022-c642cec33282.webp",
+      "file": "立法委員鄭寶清.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:f8/%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%84%AD%E5%AF%B6%E6%B8%85.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/68000",
+      "colorRatio": 0.2511,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "artist": "立法院",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.ly.gov.tw/Pages/List.aspx?nodeid=1906\">https://www.ly.gov.tw/Pages/List.aspx?nodeid=1906</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​鄭寶清頭像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%84%AD%E5%AF%B6%E6%B8%85.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "盧秀燕",
+      "image": "./candidate-art/mayor_2022-fc2756ad0385.webp",
+      "file": "臺中市長盧秀燕.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:4e/%E8%87%BA%E4%B8%AD%E5%B8%82%E9%95%B7%E7%9B%A7%E7%A7%80%E7%87%95.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/66000",
+      "colorRatio": 0.4197,
+      "size": [
+        250,
+        312
+      ],
+      "credits": {
+        "artist": "臺中市政府",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.taichung.gov.tw/8868/9942/9986/9989/1173576/post\">https://www.taichung.gov.tw/8868/9942/9986/9989/1173576/post</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​臺中市長盧秀燕",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E8%87%BA%E4%B8%AD%E5%B8%82%E9%95%B7%E7%9B%A7%E7%A7%80%E7%87%95.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "蔡其昌",
+      "image": "./candidate-art/mayor_2022-fcaffea1011e.webp",
+      "file": "立法院副院長蔡其昌_(cropped).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:16/%E7%AB%8B%E6%B3%95%E9%99%A2%E5%89%AF%E9%99%A2%E9%95%B7%E8%94%A1%E5%85%B6%E6%98%8C_%28cropped%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/66000",
+      "colorRatio": 0.555,
+      "size": [
+        250,
+        340
+      ],
+      "credits": {
+        "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Xdwasdf369&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Xdwasdf369 (page does not exist)\">Xdwasdf369</a>",
+        "credit": "This image has been <b>extracted</b> from another file",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "description": "​立法院蔡其昌副院長官方肖像照",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E9%99%A2%E5%89%AF%E9%99%A2%E9%95%B7%E8%94%A1%E5%85%B6%E6%98%8C_(cropped).jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "黃偉哲",
+      "image": "./candidate-art/mayor_2022-add5d78b9142.webp",
+      "file": "黃偉哲市長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:18/%E9%BB%83%E5%81%89%E5%93%B2%E5%B8%82%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/67000",
+      "colorRatio": 0.2047,
+      "size": [
+        250,
+        343
+      ],
+      "credits": {
+        "artist": "內政部",
+        "credit": "<p><a rel=\"nofollow\" class=\"external free\" href=\"https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=578&amp;_PARENT_ID=MYR11112DD0001&amp;_TYP=MYR\">https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=578&amp;_PARENT_ID=MYR11112DD0001&amp;_TYP=MYR</a>\n</p>\n<a rel=\"nofollow\" class=\"external free\" href=\"https://ws.moi.gov.tw/001/Upload/localofficial/urllink/56b2470a-2b1b-4b7e-ad88-2524a651fce8.jpg\">https://ws.moi.gov.tw/001/Upload/localofficial/urllink/56b2470a-2b1b-4b7e-ad88-2524a651fce8.jpg</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "Portrait of the Mayor of Tainan, Huang Wei-che.",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E9%BB%83%E5%81%89%E5%93%B2%E5%B8%82%E9%95%B7.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "謝龍介",
+      "image": "./candidate-art/mayor_2022-95e46740d2d7.webp",
+      "file": "謝龍介肖像.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:15/%E8%AC%9D%E9%BE%8D%E4%BB%8B%E8%82%96%E5%83%8F.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/67000",
+      "colorRatio": 0.5983,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "artist": "立法院全球資訊網",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#\">https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​謝龍介肖像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E8%AC%9D%E9%BE%8D%E4%BB%8B%E8%82%96%E5%83%8F.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "許忠信",
+      "image": "./candidate-art/mayor_2022-9738328cb836.webp",
+      "file": "許忠信委員.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:c6/%E8%A8%B1%E5%BF%A0%E4%BF%A1%E5%A7%94%E5%93%A1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/67000",
+      "colorRatio": 0.2081,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "artist": "立法院",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.ly.gov.tw/Pages/List.aspx?nodeid=56585\">https://www.ly.gov.tw/Pages/List.aspx?nodeid=56585</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "Member of Congress of Taiwan, 11th Legislative Yuan: Hsu Chung-hsin.",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E8%A8%B1%E5%BF%A0%E4%BF%A1%E5%A7%94%E5%93%A1.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "林義豐",
+      "image": "./candidate-art/mayor_2022-6e191be10a01.webp",
+      "file": "台南市長候選人參與辯論會(林義豐)(cropped).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:72/%E5%8F%B0%E5%8D%97%E5%B8%82%E9%95%B7%E5%80%99%E9%81%B8%E4%BA%BA%E5%8F%83%E8%88%87%E8%BE%AF%E8%AB%96%E6%9C%83%28%E6%9E%97%E7%BE%A9%E8%B1%90%29%28cropped%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/67000",
+      "colorRatio": 0.7514,
+      "size": [
+        250,
+        375
+      ],
+      "credits": {
+        "artist": "六都春秋 編輯室",
+        "credit": "This image has been <b>extracted</b> from another file",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "description": "​台南市長候選人參與辯論會",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E5%8F%B0%E5%8D%97%E5%B8%82%E9%95%B7%E5%80%99%E9%81%B8%E4%BA%BA%E5%8F%83%E8%88%87%E8%BE%AF%E8%AB%96%E6%9C%83(%E6%9E%97%E7%BE%A9%E8%B1%90)(cropped).jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "陳其邁",
+      "image": "./candidate-art/mayor_2022-55c66d01b7cd.webp",
+      "file": "Chen_Chi-mai_election_infobox.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:2a/Chen_Chi-mai_election_infobox.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/64000",
+      "colorRatio": 0.2238,
+      "size": [
+        250,
+        342
+      ],
+      "credits": {
+        "artist": "行政院",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.ey.gov.tw/Page/82B51FB4F2BFD2C6\">https://www.ey.gov.tw/Page/82B51FB4F2BFD2C6</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​行政院副院長陳其邁。",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:Chen_Chi-mai_election_infobox.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "柯志恩",
+      "image": "./candidate-art/mayor_2022-3279e04aa247.webp",
+      "file": "柯志恩肖像.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:04/%E6%9F%AF%E5%BF%97%E6%81%A9%E8%82%96%E5%83%8F.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/64000",
+      "colorRatio": 0.3505,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "artist": "立法院全球資訊網",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#\">https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​柯志恩肖像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E6%9F%AF%E5%BF%97%E6%81%A9%E8%82%96%E5%83%8F.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "楊文科",
+      "image": "./candidate-art/mayor_2022-3c4d2620451f.webp",
+      "file": "Yang_Wen-ke.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:07/Yang_Wen-ke.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10004",
+      "colorRatio": 0.1652,
+      "size": [
+        250,
+        343
+      ],
+      "credits": {
+        "artist": "新竹縣政府",
+        "credit": "This image has been <b>extracted</b> from another file",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​新竹縣縣長楊文科。",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:Yang_Wen-ke.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "周江杰",
+      "image": "./candidate-art/mayor_2022-9e301985125b.webp",
+      "file": "周江杰副主任委員.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:b1/%E5%91%A8%E6%B1%9F%E6%9D%B0%E5%89%AF%E4%B8%BB%E4%BB%BB%E5%A7%94%E5%93%A1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10004",
+      "colorRatio": 0.193,
+      "size": [
+        250,
+        357
+      ],
+      "credits": {
+        "artist": "客家委員會",
+        "credit": "<p><a rel=\"nofollow\" class=\"external free\" href=\"https://www.hakka.gov.tw/Content/Content?NodeID=442&amp;PageID=46281\">https://www.hakka.gov.tw/Content/Content?NodeID=442&amp;PageID=46281</a>\n</p>\n<a rel=\"nofollow\" class=\"external free\" href=\"https://www.hakka.gov.tw/File/PageUpload/2023/%E5%91%A8%E6%B1%9F%E6%9D%B0.jpg\">https://www.hakka.gov.tw/File/PageUpload/2023/%E5%91%A8%E6%B1%9F%E6%9D%B0.jpg</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​客家委員會副主任委員周江杰肖像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E5%91%A8%E6%B1%9F%E6%9D%B0%E5%89%AF%E4%B8%BB%E4%BB%BB%E5%A7%94%E5%93%A1.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "鍾東錦",
+      "image": "./candidate-art/mayor_2022-9e58392fa689.webp",
+      "file": "Chung_Tung-chin.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:b7/Chung_Tung-chin.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10005",
+      "colorRatio": 0.205,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "artist": "苗栗縣政府",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.miaoli.gov.tw/cp.aspx?n=265\">https://www.miaoli.gov.tw/cp.aspx?n=265</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "Chung Tung-chin, magistrate of Miaoli County (2022-)",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:Chung_Tung-chin.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "徐定禎",
+      "image": "./candidate-art/mayor_2022-1bffb0b49cf0.webp",
+      "file": "徐定禎2018.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:27/%E5%BE%90%E5%AE%9A%E7%A6%8E2018.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10005",
+      "colorRatio": 0.3436,
+      "size": [
+        250,
+        287
+      ],
+      "credits": {
+        "artist": "徐定禎",
+        "credit": "<p><a rel=\"nofollow\" class=\"external free\" href=\"https://web.cec.gov.tw/central/cms/web_policy/24162\">https://web.cec.gov.tw/central/cms/web_policy/24162</a>\n</p><p><a rel=\"nofollow\" class=\"external free\" href=\"https://bulletin.cec.gov.tw/01%E9%81%B8%E8%88%89%E5%85%AC%E5%A0%B1/02%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1/109%E5%B9%B4%E7%AC%AC10%E5%B1%86/02%E5%8D%80%E5%9F%9F%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1/09%E8%8B%97%E6%A0%97%E7%B8%A3/%E8%8B%97%E6%A0%97%E7%B8%A3%E7%AB%8B%E5%A7%94%E9%81%B8%E8%88%89.pdf\">https://bulletin.cec.gov.tw/01選舉公報/02立法委員/109年第10屆/02區域立法委員/09苗栗縣/苗栗縣立委選舉.pdf</a>\n</p>\n<a rel=\"nofollow\" class=\"external free\" href=\"https://elections.olc.tw/candidates/view/5aa92cd9-c304-4b1f-97d6-02810a8c0002\">https://elections.olc.tw/candidates/view/5aa92cd9-c304-4b1f-97d6-02810a8c0002</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​In order to facilitate the wide use of the website information, all the information and materials published on the website of the Central Election Commission, within the scope of copyright protection, are provided for public use in a free, non-exclusive, and sublicensed manner, and users may have unlimited time.  and regions, reproduced, modified, edited, publicly transmitted or used in other ways, and developed various products or services , this authorization will not be withdrawn subsequently, and users do not need to obtain written authorization from this agency.  or other means; however, when using it, the source should be indicated.",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E5%BE%90%E5%AE%9A%E7%A6%8E2018.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "謝福弘",
+      "image": "./candidate-art/mayor_2022-3cd313527d13.webp",
+      "file": "謝福弘2020.png",
+      "commons": "https://commons.wikimedia.org/wiki/File:76/%E8%AC%9D%E7%A6%8F%E5%BC%982020.png",
+      "source": "https://0u0n.org/en/2022/mayor/10005",
+      "colorRatio": 0.2352,
+      "size": [
+        250,
+        277
+      ],
+      "credits": {
+        "artist": "行政院農業委員會農田水利署苗栗管理處",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.iamli.nat.gov.tw/content/index.asp?Parser=1,4,22\">https://www.iamli.nat.gov.tw/content/index.asp?Parser=1,4,22</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​前行政院農業委員會農田水利署苗栗管理處處長謝福弘",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E8%AC%9D%E7%A6%8F%E5%BC%982020.png"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "王惠美",
+      "image": "./candidate-art/mayor_2022-50ac36a54564.webp",
+      "file": "王惠美縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:07/%E7%8E%8B%E6%83%A0%E7%BE%8E%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10007",
+      "colorRatio": 0.2573,
+      "size": [
+        250,
+        345
+      ],
+      "credits": {
+        "artist": "彰化縣政府",
+        "credit": "This image has been <b>extracted</b> from another file",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "Official portrait of the Magistrate of Changhua, Wang Huei-mei.",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E6%83%A0%E7%BE%8E%E7%B8%A3%E9%95%B7.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "黃秀芳",
+      "image": "./candidate-art/mayor_2022-c7fabae77540.webp",
+      "file": "黃秀芳委員.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:0b/%E9%BB%83%E7%A7%80%E8%8A%B3%E5%A7%94%E5%93%A1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10007",
+      "colorRatio": 0.2687,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "artist": "立法院",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.ly.gov.tw/Pages/List.aspx?nodeid=38627\">https://www.ly.gov.tw/Pages/List.aspx?nodeid=38627</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​黃秀芳委員",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E9%BB%83%E7%A7%80%E8%8A%B3%E5%A7%94%E5%93%A1.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "許淑華",
+      "image": "./candidate-art/mayor_2022-cf31edac1b65.webp",
+      "file": "南投縣長許淑華.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:3e/%E5%8D%97%E6%8A%95%E7%B8%A3%E9%95%B7%E8%A8%B1%E6%B7%91%E8%8F%AF.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10008",
+      "colorRatio": 0.455,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "artist": "內政部",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11201ME0001&amp;_TYP=MYR\">https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11201ME0001&amp;_TYP=MYR</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​南投縣長許淑華肖像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E5%8D%97%E6%8A%95%E7%B8%A3%E9%95%B7%E8%A8%B1%E6%B7%91%E8%8F%AF.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "蔡培慧",
+      "image": "./candidate-art/mayor_2022-f2f566834c5b.webp",
+      "file": "蔡培慧委員.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:43/%E8%94%A1%E5%9F%B9%E6%85%A7%E5%A7%94%E5%93%A1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10008",
+      "colorRatio": 0.3031,
+      "size": [
+        250,
+        332
+      ],
+      "credits": {
+        "artist": "立法院",
+        "credit": "<p><a rel=\"nofollow\" class=\"external free\" href=\"https://www.ly.gov.tw/Pages/List.aspx?nodeid=46131\">https://www.ly.gov.tw/Pages/List.aspx?nodeid=46131</a>\n</p>\n<a rel=\"nofollow\" class=\"external free\" href=\"https://www.ly.gov.tw/Images/Legislators/100120.jpg\">https://www.ly.gov.tw/Images/Legislators/100120.jpg</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "Portrait of the Member of Legislative Yuan, Frida Tsai.",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E8%94%A1%E5%9F%B9%E6%85%A7%E5%A7%94%E5%93%A1.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "張麗善",
+      "image": "./candidate-art/mayor_2022-614373787d7d.webp",
+      "file": "張麗善縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:b2/%E5%BC%B5%E9%BA%97%E5%96%84%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10009",
+      "colorRatio": 0.6553,
+      "size": [
+        250,
+        350
+      ],
+      "credits": {
+        "artist": "內政部",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11112PE0001&amp;_TYP=MYR\">https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11112PE0001&amp;_TYP=MYR</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​雲林縣張麗善縣長肖像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E5%BC%B5%E9%BA%97%E5%96%84%E7%B8%A3%E9%95%B7.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "劉建國",
+      "image": "./candidate-art/mayor_2022-3e4eda2f33b3.webp",
+      "file": "Liu_Chien-Kuo_-_by_Huang_Kuan-Ju_03_(cropped).JPG",
+      "commons": "https://commons.wikimedia.org/wiki/File:2c/Liu_Chien-Kuo_-_by_Huang_Kuan-Ju_03_%28cropped%29.JPG",
+      "source": "https://0u0n.org/en/2022/mayor/10009",
+      "colorRatio": 0.2492,
+      "size": [
+        250,
+        312
+      ],
+      "credits": {
+        "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Huang_Kuan_Ju&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Huang Kuan Ju (page does not exist)\">Kuan-Ju Huang</a>",
+        "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "description": "​中華民國立法委員劉建國",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:Liu_Chien-Kuo_-_by_Huang_Kuan-Ju_03_(cropped).JPG"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "翁章梁",
+      "image": "./candidate-art/mayor_2022-f4995fc36d7b.webp",
+      "file": "翁章梁縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:3a/%E7%BF%81%E7%AB%A0%E6%A2%81%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10010",
+      "colorRatio": 0.3309,
+      "size": [
+        250,
+        334
+      ],
+      "credits": {
+        "artist": "​中華民國內政部",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11112QE0001&amp;_TYP=MYR\">https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11112QE0001&amp;_TYP=MYR</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​嘉義縣縣長翁章梁肖像。",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E7%BF%81%E7%AB%A0%E6%A2%81%E7%B8%A3%E9%95%B7.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "王育敏",
+      "image": "./candidate-art/mayor_2022-fd98477913b6.webp",
+      "file": "王育敏副市長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:0b/%E7%8E%8B%E8%82%B2%E6%95%8F%E5%89%AF%E5%B8%82%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10010",
+      "colorRatio": 0.2875,
+      "size": [
+        250,
+        322
+      ],
+      "credits": {
+        "artist": "臺中市政府",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.taichung.gov.tw/2249556/post\">https://www.taichung.gov.tw/2249556/post</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​臺中市副市長王育敏",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E8%82%B2%E6%95%8F%E5%89%AF%E5%B8%82%E9%95%B7.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "周春米",
+      "image": "./candidate-art/mayor_2022-df4df05dbb57.webp",
+      "file": "周春米縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:a8/%E5%91%A8%E6%98%A5%E7%B1%B3%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10013",
+      "colorRatio": 0.2897,
+      "size": [
+        250,
+        332
+      ],
+      "credits": {
+        "artist": "屏東縣政府",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://idipc.pthg.gov.tw/en/images/head.jpg\">https://idipc.pthg.gov.tw/en/images/head.jpg</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "Official portrait of the Magistrate of Pingtung, Chou Chun-mi.",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E5%91%A8%E6%98%A5%E7%B1%B3%E7%B8%A3%E9%95%B7.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "蘇清泉",
+      "image": "./candidate-art/mayor_2022-e6fe5fe8988e.webp",
+      "file": "蘇清泉肖像.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:ef/%E8%98%87%E6%B8%85%E6%B3%89%E8%82%96%E5%83%8F.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10013",
+      "colorRatio": 0.3262,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "artist": "立法院全球資訊網",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#\">https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​蘇清泉肖像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E8%98%87%E6%B8%85%E6%B3%89%E8%82%96%E5%83%8F.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "林姿妙",
+      "image": "./candidate-art/mayor_2022-4a44d798b908.webp",
+      "file": "林姿妙縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:44/%E6%9E%97%E5%A7%BF%E5%A6%99%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10002",
+      "colorRatio": 0.4075,
+      "size": [
+        250,
+        322
+      ],
+      "credits": {
+        "artist": "內政部",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR10712GE0001&amp;_TYP=MYR&amp;TYP=KND0005\">https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR10712GE0001&amp;_TYP=MYR&amp;TYP=KND0005</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​宜蘭縣林姿妙縣長內政部官方肖像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E5%A7%BF%E5%A6%99%E7%B8%A3%E9%95%B7.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "陳琬惠",
+      "image": "./candidate-art/mayor_2022-83e5b53536f6.webp",
+      "file": "陳琬惠肖像_(2).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:5d/%E9%99%B3%E7%90%AC%E6%83%A0%E8%82%96%E5%83%8F_%282%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10002",
+      "colorRatio": 0.403,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "artist": "​宜蘭縣選舉委員會",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://eebulletin.cec.gov.tw/111/15%E5%AE%9C%E8%98%AD%E7%B8%A3/01%E7%B8%A3%E9%95%B7/%E5%AE%9C%E8%98%AD%E7%B8%A3%E7%B8%A3%E9%95%B7.pdf\">https://eebulletin.cec.gov.tw/111/15%E5%AE%9C%E8%98%AD%E7%B8%A3/01%E7%B8%A3%E9%95%B7/%E5%AE%9C%E8%98%AD%E7%B8%A3%E7%B8%A3%E9%95%B7.pdf</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​台灣民眾黨宜蘭縣縣長候選人陳琬惠",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E7%90%AC%E6%83%A0%E8%82%96%E5%83%8F_(2).jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "徐榛蔚",
+      "image": "./candidate-art/mayor_2022-8c167b0cc6e2.webp",
+      "file": "徐榛蔚縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:37/%E5%BE%90%E6%A6%9B%E8%94%9A%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10015",
+      "colorRatio": 0.4686,
+      "size": [
+        250,
+        353
+      ],
+      "credits": {
+        "artist": "內政部",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11112UE0001&amp;_TYP=MYR\">https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11112UE0001&amp;_TYP=MYR</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​花蓮縣徐榛蔚縣長內政部官方肖像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E5%BE%90%E6%A6%9B%E8%94%9A%E7%B8%A3%E9%95%B7.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "饒慶鈴",
+      "image": "./candidate-art/mayor_2022-7c1d5cef7521.webp",
+      "file": "饒慶鈴縣長_1.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:63/%E9%A5%92%E6%85%B6%E9%88%B4%E7%B8%A3%E9%95%B7_1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10014",
+      "colorRatio": 0.8892,
+      "size": [
+        250,
+        339
+      ],
+      "credits": {
+        "artist": "臺東縣政府",
+        "credit": "This image has been <b>extracted</b> from another file",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "Official portrait of the Magistrate of Taitung, April Yao.",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E9%A5%92%E6%85%B6%E9%88%B4%E7%B8%A3%E9%95%B7_1.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "劉櫂豪",
+      "image": "./candidate-art/mayor_2022-1ac7c8b3bd15.webp",
+      "file": "臺灣國會議員(出身臺東縣之立法委員)劉櫂豪_Congressman_of_Taiwan_from_Taitung_County_Liu,_Chao-hao.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:46/%E8%87%BA%E7%81%A3%E5%9C%8B%E6%9C%83%E8%AD%B0%E5%93%A1%28%E5%87%BA%E8%BA%AB%E8%87%BA%E6%9D%B1%E7%B8%A3%E4%B9%8B%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%29%E5%8A%89%E6%AB%82%E8%B1%AA_Congressman_of_Taiwan_from_Taitung_County_Liu%2C_Chao-hao.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10014",
+      "colorRatio": 0.3923,
+      "size": [
+        250,
+        322
+      ],
+      "credits": {
+        "artist": "OpenTaiwan",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.flickr.com/photos/88876302@N08/8098515131\">https://www.flickr.com/photos/88876302@N08/8098515131</a>",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "description": "​2012年2月1日就任",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E8%87%BA%E7%81%A3%E5%9C%8B%E6%9C%83%E8%AD%B0%E5%93%A1(%E5%87%BA%E8%BA%AB%E8%87%BA%E6%9D%B1%E7%B8%A3%E4%B9%8B%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1)%E5%8A%89%E6%AB%82%E8%B1%AA_Congressman_of_Taiwan_from_Taitung_County_Liu,_Chao-hao.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "陳光復",
+      "image": "./candidate-art/mayor_2022-9cd2ffad4359.webp",
+      "file": "澎湖縣長陳光復.png",
+      "commons": "https://commons.wikimedia.org/wiki/File:59/%E6%BE%8E%E6%B9%96%E7%B8%A3%E9%95%B7%E9%99%B3%E5%85%89%E5%BE%A9.png",
+      "source": "https://0u0n.org/en/2022/mayor/10016",
+      "colorRatio": 0.0917,
+      "size": [
+        250,
+        375
+      ],
+      "credits": {
+        "artist": "澎湖縣政府",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.penghu.gov.tw/ch/home.jsp?id=10048\">https://www.penghu.gov.tw/ch/home.jsp?id=10048</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​澎湖縣長陳光復官方肖像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E6%BE%8E%E6%B9%96%E7%B8%A3%E9%95%B7%E9%99%B3%E5%85%89%E5%BE%A9.png"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "賴峰偉",
+      "image": "./candidate-art/mayor_2022-4d174ae163fa.webp",
+      "file": "賴峰偉縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:0d/%E8%B3%B4%E5%B3%B0%E5%81%89%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10016",
+      "colorRatio": 0.9187,
+      "size": [
+        250,
+        364
+      ],
+      "credits": {
+        "artist": "​澎湖縣政府",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.penghu.gov.tw/ch/home.jsp?id=10052&amp;act=view&amp;dataserno=201812250001\">https://www.penghu.gov.tw/ch/home.jsp?id=10052&amp;act=view&amp;dataserno=201812250001</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​澎湖縣縣長賴峰偉",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E8%B3%B4%E5%B3%B0%E5%81%89%E7%B8%A3%E9%95%B7.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "陳福海",
+      "image": "./candidate-art/mayor_2022-89a9ed381400.webp",
+      "file": "陳福海縣長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:31/%E9%99%B3%E7%A6%8F%E6%B5%B7%E7%B8%A3%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/09020",
+      "colorRatio": 0.5686,
+      "size": [
+        250,
+        365
+      ],
+      "credits": {
+        "artist": "內政部",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11112WE0001&amp;_TYP=MYR\">https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11112WE0001&amp;_TYP=MYR</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​金門縣陳福海縣長肖像（內政部發布；荻原星後製）",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E7%A6%8F%E6%B5%B7%E7%B8%A3%E9%95%B7.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "楊鎮浯",
+      "image": "./candidate-art/mayor_2022-33a9c50436b7.webp",
+      "file": "Yang_Cheng-Wu_By_Arvin_0002_(cropped).jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:4e/Yang_Cheng-Wu_By_Arvin_0002_%28cropped%29.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/09020",
+      "colorRatio": 0.2931,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:ArvinWu&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:ArvinWu (page does not exist)\">ArvinWu</a>",
+        "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "description": "​中華民國立法委員楊鎮浯",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:Yang_Cheng-Wu_By_Arvin_0002_(cropped).jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "王忠銘",
+      "image": "./candidate-art/mayor_2022-591accc62642.webp",
+      "file": "王忠銘.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:29/%E7%8E%8B%E5%BF%A0%E9%8A%98.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/09007",
+      "colorRatio": 0.5239,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "artist": "內政部",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11112ZE0001&amp;_TYP=MYR\">https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11112ZE0001&amp;_TYP=MYR</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "Magistrate of Lienchiang County, Wang Chung-ming.",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E5%BF%A0%E9%8A%98.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "李問",
+      "image": "./candidate-art/mayor_2022-70e1af370a3c.webp",
+      "file": "李問副秘書長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:22/%E6%9D%8E%E5%95%8F%E5%89%AF%E7%A7%98%E6%9B%B8%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/09007",
+      "colorRatio": 0.4942,
+      "size": [
+        250,
+        343
+      ],
+      "credits": {
+        "artist": "總統府（國家安全會議）",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.president.gov.tw/nsc/sub_management.html#manager2\">https://www.president.gov.tw/nsc/sub_management.html#manager2</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "Official portrait of the Deputy Secretary-General of the National Security Council of Taiwan, Lii Wen.",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E5%95%8F%E5%89%AF%E7%A7%98%E6%9B%B8%E9%95%B7.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "謝國樑",
+      "image": "./candidate-art/mayor_2022-587d7a9c8c5f.webp",
+      "file": "謝國樑市長.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:50/%E8%AC%9D%E5%9C%8B%E6%A8%91%E5%B8%82%E9%95%B7.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10017",
+      "colorRatio": 0.3084,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "artist": "​基隆市政府",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.klcg.gov.tw/tw/klcg1/3176.html\">https://www.klcg.gov.tw/tw/klcg1/3176.html</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​基隆市市長謝國樑官方照片。",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E8%AC%9D%E5%9C%8B%E6%A8%91%E5%B8%82%E9%95%B7.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "蔡適應",
+      "image": "./candidate-art/mayor_2022-bd9750c0df43.webp",
+      "file": "Tsai_Shih-Ying-1-by_Ring_Chang_(cropped).JPG",
+      "commons": "https://commons.wikimedia.org/wiki/File:ac/Tsai_Shih-Ying-1-by_Ring_Chang_%28cropped%29.JPG",
+      "source": "https://0u0n.org/en/2022/mayor/10017",
+      "colorRatio": 0.2495,
+      "size": [
+        250,
+        312
+      ],
+      "credits": {
+        "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Ring_Chang&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Ring Chang (page does not exist)\">Ring Chang</a>",
+        "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "description": "​民主進步黨立法委員蔡適應。",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:Tsai_Shih-Ying-1-by_Ring_Chang_(cropped).JPG"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "陳薇仲",
+      "image": "./candidate-art/mayor_2022-c0f05d1043ce.webp",
+      "file": "陳薇仲.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:61/%E9%99%B3%E8%96%87%E4%BB%B2.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10017",
+      "colorRatio": 0.457,
+      "size": [
+        250,
+        313
+      ],
+      "credits": {
+        "artist": "內政部民政司",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://cand.moi.gov.tw/of/home.jsp?mserno=201011010003&amp;serno=201011010003&amp;menudata=OfMenu&amp;contlink=ap/city_view.jsp&amp;dataserno=10712B000497\">https://cand.moi.gov.tw/of/home.jsp?mserno=201011010003&amp;serno=201011010003&amp;menudata=OfMenu&amp;contlink=ap/city_view.jsp&amp;dataserno=10712B000497</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​時代力量基隆市議員（安樂區）陳薇仲。",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E8%96%87%E4%BB%B2.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "高虹安",
+      "image": "./candidate-art/mayor_2022-23eef13ead30.webp",
+      "file": "新竹市長高虹安.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:a7/%E6%96%B0%E7%AB%B9%E5%B8%82%E9%95%B7%E9%AB%98%E8%99%B9%E5%AE%89.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10018",
+      "colorRatio": 0.143,
+      "size": [
+        250,
+        349
+      ],
+      "credits": {
+        "artist": "新竹市政府",
+        "credit": "<p><a rel=\"nofollow\" class=\"external free\" href=\"https://www.hccg.gov.tw/ch/home.jsp?id=9&amp;parentpath=0,7\">https://www.hccg.gov.tw/ch/home.jsp?id=9&amp;parentpath=0,7</a>\n</p>\n<a rel=\"nofollow\" class=\"external free\" href=\"https://www.hccg.gov.tw/userfiles/2307/images/340466103_912591149991000_2415480359467719202_n.jpg\">https://www.hccg.gov.tw/userfiles/2307/images/340466103_912591149991000_2415480359467719202_n.jpg</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​新竹市高虹安市長官方肖像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E6%96%B0%E7%AB%B9%E5%B8%82%E9%95%B7%E9%AB%98%E8%99%B9%E5%AE%89.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "沈慧虹",
+      "image": "./candidate-art/mayor_2022-7bc0dfccc736.webp",
+      "file": "沈慧虹.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:c5/%E6%B2%88%E6%85%A7%E8%99%B9.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10018",
+      "colorRatio": 0.2098,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "artist": "新竹市政府",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.hccg.gov.tw/ch/home.jsp?id=10&amp;parentpath=0,7\">https://www.hccg.gov.tw/ch/home.jsp?id=10&amp;parentpath=0,7</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "Shen Hui-hung, deputy mayor of Hsinchu City (2016-2022)",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E6%B2%88%E6%85%A7%E8%99%B9.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "林耕仁",
+      "image": "./candidate-art/mayor_2022-ed5addf9a87d.webp",
+      "file": "林耕仁_1960.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:3b/%E6%9E%97%E8%80%95%E4%BB%81_1960.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10018",
+      "colorRatio": 0.4236,
+      "size": [
+        250,
+        375
+      ],
+      "credits": {
+        "artist": "內政部",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=574&amp;_PARENT_ID=ER10712OB00008&amp;_TYP=REP\">https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=574&amp;_PARENT_ID=ER10712OB00008&amp;_TYP=REP</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​出生於1960年，擔任臺灣新竹市議會第10屆（現任）市議員",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E8%80%95%E4%BB%81_1960.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "黃敏惠",
+      "image": "./candidate-art/mayor_2022-f6ee13109a54.webp",
+      "file": "嘉義市長黃敏惠.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:00/%E5%98%89%E7%BE%A9%E5%B8%82%E9%95%B7%E9%BB%83%E6%95%8F%E6%83%A0.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10020",
+      "colorRatio": 0.2178,
+      "size": [
+        250,
+        330
+      ],
+      "credits": {
+        "artist": "內政部",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11112IE0001&amp;_TYP=MYR\">https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=579&amp;_PARENT_ID=MYR11112IE0001&amp;_TYP=MYR</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​嘉義市黃敏惠市長官方肖像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E5%98%89%E7%BE%A9%E5%B8%82%E9%95%B7%E9%BB%83%E6%95%8F%E6%83%A0.jpg"
+      }
+    },
+    {
+      "election": "mayor_2022",
+      "name": "李俊俋",
+      "image": "./candidate-art/mayor_2022-7633b2102eb2.webp",
+      "file": "李俊俋委員.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:a6/%E6%9D%8E%E4%BF%8A%E4%BF%8B%E5%A7%94%E5%93%A1.jpg",
+      "source": "https://0u0n.org/en/2022/mayor/10020",
+      "colorRatio": 0.2587,
+      "size": [
+        250,
+        321
+      ],
+      "credits": {
+        "artist": "立法院",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.ly.gov.tw/Pages/List.aspx?nodeid=1829\">https://www.ly.gov.tw/Pages/List.aspx?nodeid=1829</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​立法院李俊俋委員肖像",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E4%BF%8A%E4%BF%8B%E5%A7%94%E5%93%A1.jpg"
+      }
+    },
+    {
+      "election": "president_2024",
+      "name": "賴清德／蕭美琴",
+      "image": "./candidate-art/president_2024-1964d61413f6.webp",
+      "file": "賴清德總統_1.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:9c/%E8%B3%B4%E6%B8%85%E5%BE%B7%E7%B8%BD%E7%B5%B1_1.jpg",
+      "source": "https://0u0n.org/en/2024/president",
+      "colorRatio": 0.2805,
+      "size": [
+        250,
+        355
+      ],
+      "credits": {
+        "artist": "總統府",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.president.gov.tw/Page/697\">https://www.president.gov.tw/Page/697</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "Cropped version of the official portrait of the 8th President of Republic of China(Taiwan), William Lai",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E8%B3%B4%E6%B8%85%E5%BE%B7%E7%B8%BD%E7%B5%B1_1.jpg"
+      }
+    },
+    {
+      "election": "president_2024",
+      "name": "侯友宜／趙少康",
+      "image": "./candidate-art/president_2024-3269c7f7611f.webp",
+      "file": "新北市長侯友宜.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:63/%E6%96%B0%E5%8C%97%E5%B8%82%E9%95%B7%E4%BE%AF%E5%8F%8B%E5%AE%9C.jpg",
+      "source": "https://0u0n.org/en/2024/president",
+      "colorRatio": 0.1239,
+      "size": [
+        250,
+        375
+      ],
+      "credits": {
+        "artist": "新北市政府",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://invest.ntpc.gov.tw/uploads/95c5a15a-dae6-4ae3-b5c7-2464e5098dd4-mayor.jpg\">https://invest.ntpc.gov.tw/uploads/95c5a15a-dae6-4ae3-b5c7-2464e5098dd4-mayor.jpg</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​新北市侯友宜市長官方肖像照",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E6%96%B0%E5%8C%97%E5%B8%82%E9%95%B7%E4%BE%AF%E5%8F%8B%E5%AE%9C.jpg"
+      }
+    },
+    {
+      "election": "president_2024",
+      "name": "柯文哲／吳欣盈",
+      "image": "./candidate-art/president_2024-eced01e50ea2.webp",
+      "file": "民眾黨創黨主席柯文哲2026年照片.jpg",
+      "commons": "https://commons.wikimedia.org/wiki/File:0d/%E6%B0%91%E7%9C%BE%E9%BB%A8%E5%89%B5%E9%BB%A8%E4%B8%BB%E5%B8%AD%E6%9F%AF%E6%96%87%E5%93%B22026%E5%B9%B4%E7%85%A7%E7%89%87.jpg",
+      "source": "https://0u0n.org/en/2024/president",
+      "colorRatio": 0.6444,
+      "size": [
+        250,
+        333
+      ],
+      "credits": {
+        "artist": "​苗栗縣政府行政處新聞科",
+        "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.miaoli.gov.tw/News_Content2.aspx?n=285&amp;s=936558\">https://www.miaoli.gov.tw/News_Content2.aspx?n=285&amp;s=936558</a>",
+        "license": "Attribution",
+        "licenseUrl": "",
+        "description": "​台灣民眾黨創黨主席柯文哲於苗栗縣政府。",
+        "source": "",
+        "commons": "https://commons.wikimedia.org/wiki/File:%E6%B0%91%E7%9C%BE%E9%BB%A8%E5%89%B5%E9%BB%A8%E4%B8%BB%E5%B8%AD%E6%9F%AF%E6%96%87%E5%93%B22026%E5%B9%B4%E7%85%A7%E7%89%87.jpg"
+      }
+    }
+  ]
+}

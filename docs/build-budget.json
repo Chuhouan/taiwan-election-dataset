@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-14T01:33:09.703Z",
-  "initialJSgzip": 201991,
+  "generatedAt": "2026-12-14T03:36:29.389Z",
+  "initialJSgzip": 203415,
   "budgetBytes": 194560,
   "withinBudget": false,
   "files": [
     {
-      "file": "assets/index-Bw1X62X4.js",
+      "file": "assets/index-_yEWLUgl.js",
       "entry": true,
       "initial": true,
       "qa": false,
-      "raw": 414281,
-      "gzip": 136337
+      "raw": 414417,
+      "gzip": 136396
     },
     {
       "file": "assets/vendor-d3-CPn8FgN9.js",
@@ -29,7 +29,7 @@
       "gzip": 1903
     },
     {
-      "file": "assets/desktop-experience-CHSUzwcS.js",
+      "file": "assets/desktop-experience-RxzIorzg.js",
       "entry": false,
       "initial": false,
       "qa": false,
@@ -61,12 +61,12 @@
       "gzip": 5339
     },
     {
-      "file": "assets/visual-motion-DzCRX-ko.js",
+      "file": "assets/visual-motion-Bfz7AuRD.js",
       "entry": false,
       "initial": false,
       "qa": false,
       "raw": 19823,
-      "gzip": 7428
+      "gzip": 7431
     },
     {
       "file": "assets/chart-captions-CAMrlpyb.js",
@@ -101,12 +101,20 @@
       "gzip": 611
     },
     {
-      "file": "assets/home-observation-CdTnjXp7.js",
+      "file": "assets/home-observation-C_EXWuxc.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 3503,
-      "gzip": 1676
+      "raw": 3649,
+      "gzip": 1749
+    },
+    {
+      "file": "assets/candidate-portraits-CNxqLAHf.js",
+      "entry": false,
+      "initial": true,
+      "qa": false,
+      "raw": 3505,
+      "gzip": 1307
     },
     {
       "file": "assets/home-findings-Df5hdd52.js",
@@ -141,7 +149,7 @@
       "gzip": 802
     },
     {
-      "file": "assets/history-D4wqQgom.js",
+      "file": "assets/history-B-18HqXK.js",
       "entry": false,
       "initial": false,
       "qa": false,
@@ -149,12 +157,12 @@
       "gzip": 4806
     },
     {
-      "file": "assets/history-counties-D044-d5i.js",
+      "file": "assets/history-counties-DPzgGfec.js",
       "entry": false,
       "initial": false,
       "qa": false,
       "raw": 48516,
-      "gzip": 15087
+      "gzip": 15090
     },
     {
       "file": "assets/history-spatial-D3kdoYnA.js",
@@ -181,12 +189,12 @@
       "gzip": 1017
     },
     {
-      "file": "assets/villages-BHM3kAI-.js",
+      "file": "assets/villages-DI59n50w.js",
       "entry": false,
       "initial": false,
       "qa": false,
       "raw": 23925,
-      "gzip": 8229
+      "gzip": 8231
     },
     {
       "file": "assets/spatial-DqDnVcK9.js",
@@ -205,15 +213,15 @@
       "gzip": 6640
     },
     {
-      "file": "assets/vote-seats-CQ1gpPVc.js",
+      "file": "assets/vote-seats-OHLaMFIu.js",
       "entry": false,
       "initial": false,
       "qa": false,
       "raw": 11405,
-      "gzip": 4493
+      "gzip": 4495
     },
     {
-      "file": "assets/parliament-history-Bq1Nph0L.js",
+      "file": "assets/parliament-history-LFe0Rb_r.js",
       "entry": false,
       "initial": false,
       "qa": false,
@@ -237,12 +245,12 @@
       "gzip": 350
     },
     {
-      "file": "assets/party-emblems-nnDRpJfo.js",
+      "file": "assets/party-emblems-CgJGBrnY.js",
       "entry": false,
       "initial": true,
       "qa": false,
-      "raw": 2213,
-      "gzip": 1115
+      "raw": 2328,
+      "gzip": 1173
     }
   ]
 }

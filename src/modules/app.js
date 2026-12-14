@@ -1,4 +1,5 @@
 import { partyIcon, partySwatch } from "../ui/party-emblems.js";
+import { candidatePortrait } from "../ui/candidate-portraits.js";
 import { motionDuration } from "../core/motion.js";
 import { capabilitiesFor } from "../core/capabilities.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
@@ -538,6 +539,7 @@ export function install(ctx) {
           ' title="' +
           (shared ? "查看" + ctx.esc(c.name) + "各地得票率" : "當選"+unit) +
           '"><span class="score-top"><span class="score-name">' +
+          candidatePortrait(c.name, ctx.state.e) +
           (partyIcon(c.party, ctx.state.e) || "<i></i>") + ctx.esc(c.name) +
           "</span><small>" +
           ctx.esc(shared ? (c.party===c.name?"":c.party) : "當選") +
@@ -588,6 +590,7 @@ export function install(ctx) {
             (c.number
               ? '<small class="ballot-number">' + c.number + "</small>"
               : "") +
+            candidatePortrait(c.name, ctx.state.e) +
             partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) +
             '</span><span class="result-share">' +
             (seat ? c.votes : c.share.toFixed(2)) +
