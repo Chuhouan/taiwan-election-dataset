@@ -161,7 +161,7 @@
 
 - 劉曉玫：[Liuhsiaomei，CC BY-SA 4.0，原圖及授權](https://commons.wikimedia.org/wiki/File:Liuhsiaomei.jpg)；裁切頭像。
 
-2024 區域立法委員選舉新增彩色候選人照片。依據維基共享資源照片頁及 0u0n 候選人照片出處標示作者和授權，已依姓名、縣市及唯一選區核對；僅縮圖。
+2024 區域立法委員選舉新增彩色候選人照片。作者和授權最初依據 0u0n 的資料記錄；其後已擷取維基共享資源文件元資料核對，個別身分與授權細節仍待人工複核，狀態見 docs/legislator-2024-commons-audit.json；僅縮圖。
 
 - 游顥（南投縣）：[立法院全球資訊網；Attribution；原圖及授權](https://commons.wikimedia.org/wiki/File:%E6%B8%B8%E9%A1%A5%E8%82%96%E5%83%8F.jpg)
 - 蔡銘軒（南投縣）：[內政部；Attribution；原圖及授權](https://commons.wikimedia.org/wiki/File:%E8%94%A1%E9%8A%98%E8%BB%92%E8%AD%B0%E5%93%A1.jpg)
@@ -254,3 +254,5 @@
 - 邱議瑩（高雄市）：[立法院；Attribution；原圖及授權](https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%82%B1%E8%AD%B0%E7%91%A9.jpg)
 - 陳美雅（高雄市）：[內政部民政司；Attribution；原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%99%B3%E7%BE%8E%E9%9B%85.png)
 - 黃捷（高雄市）：[立法院；Attribution；原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%BB%83%E6%8D%B7%E5%A7%94%E5%93%A1_1.jpg)
+
+- 林靜儀（臺中市第 2 選區）：[衛生福利部；Attribution；Commons 原圖及授權](https://commons.wikimedia.org/wiki/File:%E6%9E%97%E9%9D%9C%E5%84%80%E6%94%BF%E5%8B%99%E6%AC%A1%E9%95%B7.jpg)。

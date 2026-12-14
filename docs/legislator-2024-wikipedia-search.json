@@ -1,0 +1,1868 @@
+{
+  "description": "維基百科精確姓名條目與代表圖片檢索；未命中不等於無合格照片。",
+  "entries": {
+    "張斯綱": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/張斯綱",
+      "page_title": "張斯綱",
+      "description": "中華民國政治人物",
+      "image": "臺北市議員張斯綱.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:臺北市議員張斯綱.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​臺北市議員張斯綱",
+          "ObjectName": "臺北市議員張斯綱",
+          "Credit": "Own work",
+          "Artist": "Sbs5206lang",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "陳執中": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳執中",
+      "page_title": "陳執中",
+      "description": null,
+      "image": null
+    },
+    "賴宗育": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/賴宗育",
+      "page_title": "賴宗育",
+      "description": null,
+      "image": null
+    },
+    "張臺勝": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/張臺勝",
+      "page_title": "張臺勝",
+      "description": null,
+      "image": null
+    },
+    "許盛鋒": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/許盛鋒",
+      "page_title": "許盛鋒",
+      "description": null,
+      "image": null
+    },
+    "胡金城": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/胡金城",
+      "page_title": "胡金城",
+      "description": null,
+      "image": null
+    },
+    "王世堅": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/王世堅",
+      "page_title": "王世堅",
+      "description": "臺灣政治人物",
+      "image": "2007TaipeiAudioVideoFair_ShihchienWang.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:2007TaipeiAudioVideoFair_ShihchienWang.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "DPP Legislator Shih-chien Wang.",
+          "ObjectName": "2007TaipeiAudioVideoFair ShihchienWang",
+          "Credit": "Own work",
+          "Artist": "Rico Shen",
+          "LicenseShortName": "CC BY-SA 3.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 3.0",
+          "LicenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      }
+    },
+    "何梅娟": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/何梅娟",
+      "page_title": "何梅娟",
+      "description": null,
+      "image": null
+    },
+    "熊嘉玲": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/熊嘉玲",
+      "page_title": "熊嘉玲",
+      "description": null,
+      "image": null
+    },
+    "郭啟源": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/郭啟源",
+      "page_title": "郭啟源",
+      "description": null,
+      "image": null
+    },
+    "謝佩芬": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/謝佩芬",
+      "page_title": "謝佩芬",
+      "description": "台湾政治人物",
+      "image": null
+    },
+    "陳源發": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳源發",
+      "page_title": "陳源發",
+      "description": null,
+      "image": null
+    },
+    "楊時睿": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/楊時睿",
+      "page_title": "楊時睿",
+      "description": "臺灣政治人物",
+      "image": null
+    },
+    "陳一郎": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳一郎",
+      "page_title": "陳一郎",
+      "description": "臺灣男歌手及演員（1953-2001）",
+      "image": null
+    },
+    "余新造": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/余新造",
+      "page_title": "余新造",
+      "description": null,
+      "image": null
+    },
+    "高士恩": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/高士恩",
+      "page_title": "高士恩",
+      "description": null,
+      "image": null
+    },
+    "吳欣岱": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/吳欣岱",
+      "page_title": "吳欣岱",
+      "description": "台湾政治人物",
+      "image": "台灣基進臺北黨部主任委員吳欣岱.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:台灣基進臺北黨部主任委員吳欣岱.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​台灣基進台北黨部主任委員吳欣岱",
+          "ObjectName": "台灣基進臺北黨部主任委員吳欣岱",
+          "Credit": "Own work",
+          "Artist": "Wildcursive  (由  台灣基進  惠捐釋出版權) (all rights released by  Taiwan Statebuilding Party )",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "林秋彤": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/林秋彤",
+      "page_title": "林秋彤",
+      "description": null,
+      "image": null
+    },
+    "黃啟彬": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/黃啟彬",
+      "page_title": "黃啟彬",
+      "description": null,
+      "image": null
+    },
+    "鍾小平": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/鍾小平",
+      "page_title": "鍾小平",
+      "description": "台湾政治人物",
+      "image": "Chung_Hsiao-ping_2025.04.18.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:Chung_Hsiao-ping_2025.04.18.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​2025.04.18 「戰獨裁．站出來」",
+          "ObjectName": "Chung Hsiao-ping 2025.04.18",
+          "Credit": "Own work",
+          "Artist": "KOKUYO",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "于美人": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/于美人",
+      "page_title": "于美人",
+      "description": "台湾新闻主持人",
+      "image": "于美人主持超級紅人榜_20150131.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:于美人主持超級紅人榜_20150131.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​于美人主持三立台灣台《超級紅人榜》。",
+          "ObjectName": "于美人主持超級紅人榜 20150131",
+          "Credit": "Own work",
+          "Artist": "蕭嘉錡",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "孫智麗": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/孫智麗",
+      "page_title": "孫智麗",
+      "description": null,
+      "image": null
+    },
+    "李慧曦": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/李慧曦",
+      "page_title": "李慧曦",
+      "description": null,
+      "image": null
+    },
+    "張華特": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/張華特",
+      "page_title": "張華特",
+      "description": null,
+      "image": null
+    },
+    "蘇諍": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/蘇諍",
+      "page_title": "蘇諍",
+      "description": null,
+      "image": null
+    },
+    "陳燕玉": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳燕玉",
+      "page_title": "陳燕玉",
+      "description": null,
+      "image": null
+    },
+    "許敬民": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/許敬民",
+      "page_title": "許敬民",
+      "description": "韓國棒球運動員",
+      "image": "2016_10_04_단상인사_1_허경민.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:2016_10_04_단상인사_1_허경민.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "2016 10 04 단상인사 1",
+          "ObjectName": "2016 10 04 단상인사 1 허경민",
+          "Credit": "http://wiiwiivivi.tistory.com/4",
+          "Artist": "WiiWii",
+          "LicenseShortName": "CC BY 4.0",
+          "UsageTerms": "Creative Commons Attribution 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by/4.0"
+        }
+      }
+    },
+    "林志成": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/林志成",
+      "page_title": "林志成",
+      "description": null,
+      "image": null
+    },
+    "崔建章": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/崔建章",
+      "page_title": "崔建章",
+      "description": null,
+      "image": null
+    },
+    "張雪卿": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/張雪卿",
+      "page_title": "張雪卿",
+      "description": null,
+      "image": null
+    },
+    "朱翊銘": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/朱翊銘",
+      "page_title": "朱翊銘",
+      "description": null,
+      "image": null
+    },
+    "陳韋安": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳韋安",
+      "page_title": "陳韋安",
+      "description": null,
+      "image": "Chan_wai_on.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:Chan_wai_on.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "chan wai on picture",
+          "ObjectName": "Chan wai on",
+          "Credit": "Own work",
+          "Artist": "Jesuslovesjohn",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "羅丹": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/羅丹",
+      "page_title": "羅丹",
+      "description": null,
+      "image": null
+    },
+    "李承龍": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/李承龍",
+      "page_title": "李承龍",
+      "description": "台湾政治人物",
+      "image": null
+    },
+    "王閔生": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/王閔生",
+      "page_title": "王閔生",
+      "description": "台灣政治人物",
+      "image": "WangMingSheng.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:WangMingSheng.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​民主進步黨發言人王閔生主持中央黨部記者會。",
+          "ObjectName": "WangMingSheng",
+          "Credit": "Own work",
+          "Artist": "Ammonchen",
+          "LicenseShortName": "CC BY-SA 3.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 3.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      }
+    },
+    "賴宣任": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/賴宣任",
+      "page_title": "賴宣任",
+      "description": null,
+      "image": null
+    },
+    "夏萬浪": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/夏萬浪",
+      "page_title": "夏萬浪",
+      "description": null,
+      "image": null
+    },
+    "劉佩玲": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/劉佩玲",
+      "page_title": "劉佩玲",
+      "description": "台灣力學研究學者",
+      "image": null
+    },
+    "張維學": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/張維學",
+      "page_title": "張維學",
+      "description": null,
+      "image": null
+    },
+    "胡之壯": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/胡之壯",
+      "page_title": "胡之壯",
+      "description": null,
+      "image": null
+    },
+    "何博文": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/何博文",
+      "page_title": "何博文",
+      "description": "民主進步黨副秘書長",
+      "image": "何博文主任委員.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:何博文主任委員.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​民主進步黨新北市黨部何博文主任委員官方肖像（由荻原星後製）",
+          "ObjectName": "何博文主任委員",
+          "Credit": "This image has been  extracted  from another file",
+          "Artist": "Kjacky89",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "徐百弟": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/徐百弟",
+      "page_title": "徐百弟",
+      "description": "香港及臺灣政治人物",
+      "image": "PTCHUI.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:PTCHUI.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​徐百弟肖像",
+          "ObjectName": "PTCHUI",
+          "Credit": "Own work",
+          "Artist": "Earlgarfield",
+          "LicenseShortName": "CC BY 4.0",
+          "UsageTerms": "Creative Commons Attribution 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by/4.0"
+        }
+      }
+    },
+    "游清池": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/游清池",
+      "page_title": "游清池",
+      "description": null,
+      "image": null
+    },
+    "翁藤原": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/翁藤原",
+      "page_title": "翁藤原",
+      "description": null,
+      "image": null
+    },
+    "何淯笙": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/何淯笙",
+      "page_title": "何淯笙",
+      "description": null,
+      "image": null
+    },
+    "蔡明堂": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/蔡明堂",
+      "page_title": "蔡明堂",
+      "description": null,
+      "image": null
+    },
+    "蘇卿彥": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/蘇卿彥",
+      "page_title": "蘇卿彥",
+      "description": null,
+      "image": null
+    },
+    "陳東雲": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳東雲",
+      "page_title": "陳東雲",
+      "description": null,
+      "image": null
+    },
+    "蔣欣璋": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/蔣欣璋",
+      "page_title": "蔣欣璋",
+      "description": null,
+      "image": null
+    },
+    "洪懿馥": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/洪懿馥",
+      "page_title": "洪懿馥",
+      "description": null,
+      "image": null
+    },
+    "蘇輝湟": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/蘇輝湟",
+      "page_title": "蘇輝湟",
+      "description": null,
+      "image": null
+    },
+    "邱吉均": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/邱吉均",
+      "page_title": "邱吉均",
+      "description": null,
+      "image": null
+    },
+    "洪佳君": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/洪佳君",
+      "page_title": "洪佳君",
+      "description": "中華民國政治人物",
+      "image": null
+    },
+    "黃淑珍": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/黃淑珍",
+      "page_title": "黃淑珍",
+      "description": null,
+      "image": null
+    },
+    "羅致政": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/羅致政",
+      "page_title": "羅致政",
+      "description": "臺灣政治人物",
+      "image": "Lo_Chih-Cheng_By_Arvin_0001_(cropped).jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:Lo_Chih-Cheng_By_Arvin_0001_(cropped).jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​立法委員羅致政官方肖像",
+          "ObjectName": "Lo Chih-Cheng By Arvin 0001 (cropped)",
+          "Credit": "This image has been  extracted  from another file",
+          "Artist": "ArvinWu",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "劉書婷": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/劉書婷",
+      "page_title": "劉書婷",
+      "description": null,
+      "image": null
+    },
+    "吳崢": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/吳崢",
+      "page_title": "吳崢",
+      "description": "臺灣政治人物",
+      "image": "20210703_吳崢於榛居.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:20210703_吳崢於榛居.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​吳崢於2021年7月攝於自宅",
+          "ObjectName": "20210703 吳崢於榛居",
+          "Credit": "Own work",
+          "Artist": "Jenhao791225",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "莊銘淵": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/莊銘淵",
+      "page_title": "莊銘淵",
+      "description": null,
+      "image": null
+    },
+    "陳愷寧": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳愷寧",
+      "page_title": "陳愷寧",
+      "description": "臺灣政治人物",
+      "image": null
+    },
+    "吳琪銘": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/吳琪銘",
+      "page_title": "吳琪銘",
+      "description": "臺灣政治人物",
+      "image": "Wu_Chi-Ming_-_by_Huang_Kuan-Ju_02_(cropped).JPG",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:Wu_Chi-Ming_-_by_Huang_Kuan-Ju_02_(cropped).JPG",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​中華民國立法委員吳琪銘",
+          "ObjectName": "Wu Chi-Ming - by Huang Kuan-Ju 02 (cropped)",
+          "Credit": "Own work",
+          "Artist": "Kuan-Ju Huang",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "孟藹倫": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/孟藹倫",
+      "page_title": "孟藹倫",
+      "description": null,
+      "image": null
+    },
+    "袁興": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/袁興",
+      "page_title": "袁興",
+      "description": null,
+      "image": null
+    },
+    "羅明才": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/羅明才",
+      "page_title": "羅明才",
+      "description": "臺灣政治人物",
+      "image": "Lo_Ming-Tsai_-_by_KeroroTW_1_(cropped).jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:Lo_Ming-Tsai_-_by_KeroroTW_1_(cropped).jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​中華民國立法委員羅明才",
+          "ObjectName": "Lo Ming-Tsai - by KeroroTW 1 (cropped)",
+          "Credit": "Own work",
+          "Artist": "KeroroTW",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "張家榛": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/張家榛",
+      "page_title": "張家榛",
+      "description": null,
+      "image": null
+    },
+    "鄭添泉": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/鄭添泉",
+      "page_title": "鄭添泉",
+      "description": null,
+      "image": null
+    },
+    "陳聖": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳聖",
+      "page_title": "陳聖",
+      "description": null,
+      "image": null
+    },
+    "魏趨安": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/魏趨安",
+      "page_title": "魏趨安",
+      "description": null,
+      "image": null
+    },
+    "李佳蒨": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/李佳蒨",
+      "page_title": "李佳蒨",
+      "description": null,
+      "image": null
+    },
+    "黃瑞傳": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/黃瑞傳",
+      "page_title": "黃瑞傳",
+      "description": null,
+      "image": null
+    },
+    "楊木火": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/楊木火",
+      "page_title": "楊木火",
+      "description": null,
+      "image": null
+    },
+    "陳長志": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳長志",
+      "page_title": "陳長志",
+      "description": null,
+      "image": null
+    },
+    "鄭運鵬": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/鄭運鵬",
+      "page_title": "鄭運鵬",
+      "description": "臺灣政治人物",
+      "image": "Cheng_Yun-Peng-2-by_Ring_Chang_(cropped).jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:Cheng_Yun-Peng-2-by_Ring_Chang_(cropped).jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "Portrait of the Legislator, Cheng Yun-peng.",
+          "ObjectName": "Cheng Yun-Peng-2-by Ring Chang (cropped)",
+          "Credit": "This image has been  extracted  from another file",
+          "Artist": "Ring Chang",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      },
+      "resolution": "reuse_existing_photo"
+    },
+    "馬治薇": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/馬治薇",
+      "page_title": "馬治薇",
+      "description": null,
+      "image": null
+    },
+    "黃世杰": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/黃世杰",
+      "page_title": "黃世杰",
+      "description": null,
+      "image": null
+    },
+    "王思玟": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/王思玟",
+      "page_title": "王思玟",
+      "description": null,
+      "image": null
+    },
+    "陳志豪": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳志豪",
+      "page_title": "陳志豪",
+      "description": "香港政治人物",
+      "image": null
+    },
+    "魯明哲": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/魯明哲",
+      "page_title": "魯明哲",
+      "description": "臺灣政治人物",
+      "image": "第十屆立法委員魯明哲肖像_(cropped).jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:第十屆立法委員魯明哲肖像_(cropped).jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​魯明哲肖像",
+          "ObjectName": "第十屆立法委員魯明哲肖像 (cropped)",
+          "Credit": "Own work",
+          "Artist": "Chikailu",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "徐鶯慈": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/徐鶯慈",
+      "page_title": "徐鶯慈",
+      "description": null,
+      "image": null
+    },
+    "游智彬": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/游智彬",
+      "page_title": "游智彬",
+      "description": "臺灣政治人物",
+      "image": null
+    },
+    "戴浙": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/戴浙",
+      "page_title": "戴浙",
+      "description": null,
+      "image": null
+    },
+    "范綱祥": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/范綱祥",
+      "page_title": "范綱祥",
+      "description": "臺灣政治人物",
+      "image": "范綱祥.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:范綱祥.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​律師／環工技師／政治人物　范綱祥",
+          "ObjectName": "范綱祥",
+          "Credit": "Own work",
+          "Artist": "樺寶",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "黃明莉": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/黃明莉",
+      "page_title": "黃明莉",
+      "description": null,
+      "image": null
+    },
+    "甘乃迪": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/甘乃迪",
+      "page_title": "甘乃迪",
+      "description": null,
+      "image": null
+    },
+    "易乃文": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/易乃文",
+      "page_title": "易乃文",
+      "description": null,
+      "image": null
+    },
+    "李慕妍": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/李慕妍",
+      "page_title": "李慕妍",
+      "description": "台灣民眾黨女黨員",
+      "image": null
+    },
+    "葉堂宇": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/葉堂宇",
+      "page_title": "葉堂宇",
+      "description": null,
+      "image": null
+    },
+    "劉睿宸": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/劉睿宸",
+      "page_title": "劉睿宸",
+      "description": null,
+      "image": null
+    },
+    "翁紹庭": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/翁紹庭",
+      "page_title": "翁紹庭",
+      "description": null,
+      "image": null
+    },
+    "蔡其昌": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/蔡其昌",
+      "page_title": "蔡其昌",
+      "description": "中華民國立法委員",
+      "image": "立法院副院長蔡其昌_(cropped).jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:立法院副院長蔡其昌_(cropped).jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​立法院蔡其昌副院長官方肖像照",
+          "ObjectName": "立法院副院長蔡其昌 (cropped)",
+          "Credit": "This image has been  extracted  from another file",
+          "Artist": "Xdwasdf369",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      },
+      "resolution": "reuse_existing_photo"
+    },
+    "賴信全": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/賴信全",
+      "page_title": "賴信全",
+      "description": null,
+      "image": null
+    },
+    "劉燈鐘": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/劉燈鐘",
+      "page_title": "劉燈鐘",
+      "description": null,
+      "image": null
+    },
+    "林靜儀": {
+      "status": "verified_official_photo_added",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/林靜儀",
+      "page_title": "林靜儀",
+      "description": "中華民國政治人物",
+      "image": "林靜儀政務次長.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:林靜儀政務次長.jpg",
+        "official_source_indicated": true,
+        "fields": {
+          "ImageDescription": "​衛生福利部林靜儀政務次長",
+          "ObjectName": "林靜儀政務次長",
+          "Credit": "https://www.mohw.gov.tw/cp-5-78673-1.html  ( link )",
+          "Artist": "衛生福利部",
+          "LicenseShortName": "Attribution",
+          "UsageTerms": "",
+          "LicenseUrl": ""
+        }
+      },
+      "identity_evidence": "https://news.pts.org.tw/article/676188"
+    },
+    "洪麗華": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/洪麗華",
+      "page_title": "洪麗華",
+      "description": null,
+      "image": null
+    },
+    "紀銘修": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/紀銘修",
+      "page_title": "紀銘修",
+      "description": null,
+      "image": null
+    },
+    "謝子涵": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/謝子涵",
+      "page_title": "謝子涵",
+      "description": "前任中華民國行政院發言人",
+      "image": "謝子涵副發言人.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:謝子涵副發言人.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​中華民國行政院謝子涵副發言人官方肖像照",
+          "ObjectName": "謝子涵副發言人",
+          "Credit": "This image has been  extracted  from another file",
+          "Artist": "Resetlai",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "張烱春": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/張烱春",
+      "page_title": "張烱春",
+      "description": null,
+      "image": null
+    },
+    "張廖萬堅": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/張廖萬堅",
+      "page_title": "張廖萬堅",
+      "description": "中華民國教育部政務次長",
+      "image": "張廖萬堅政務次長.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:張廖萬堅政務次長.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​教育部張廖萬堅政務次長",
+          "ObjectName": "張廖萬堅政務次長",
+          "Credit": "https://www.edu.tw/cp.aspx?n=846C92191EDD5C4C&s=9382655DEF2D21C9  ( link )",
+          "Artist": "教育部",
+          "LicenseShortName": "Attribution",
+          "UsageTerms": "",
+          "LicenseUrl": ""
+        }
+      }
+    },
+    "陳志彬": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳志彬",
+      "page_title": "陳志彬",
+      "description": "维基媒体消歧义页",
+      "image": null
+    },
+    "林中翊": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/林中翊",
+      "page_title": "林中翊",
+      "description": null,
+      "image": null
+    },
+    "李海碩": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/李海碩",
+      "page_title": "李海碩",
+      "description": null,
+      "image": null
+    },
+    "蔡善雯": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/蔡善雯",
+      "page_title": "蔡善雯",
+      "description": null,
+      "image": null
+    },
+    "陳維新": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳維新",
+      "page_title": "陳維新",
+      "description": null,
+      "image": null
+    },
+    "彭振芳": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/彭振芳",
+      "page_title": "彭振芳",
+      "description": null,
+      "image": null
+    },
+    "謝旻汎": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/謝旻汎",
+      "page_title": "謝旻汎",
+      "description": null,
+      "image": null
+    },
+    "苗豐隆": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/苗豐隆",
+      "page_title": "苗豐隆",
+      "description": null,
+      "image": null
+    },
+    "林澤培": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/林澤培",
+      "page_title": "林澤培",
+      "description": null,
+      "image": null
+    },
+    "賀姿華": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/賀姿華",
+      "page_title": "賀姿華",
+      "description": null,
+      "image": null
+    },
+    "紀文清": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/紀文清",
+      "page_title": "紀文清",
+      "description": null,
+      "image": null
+    },
+    "黃千庭": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/黃千庭",
+      "page_title": "黃千庭",
+      "description": null,
+      "image": "HK01_Interview.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:HK01_Interview.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​香港01訪問",
+          "ObjectName": "HK01 Interview",
+          "Credit": "Own work",
+          "Artist": "TMS",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "林家興": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/林家興",
+      "page_title": "林家興",
+      "description": "台湾政治人物",
+      "image": "林家興肖像2.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:林家興肖像2.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​林家興肖像.png.jpg",
+          "ObjectName": "林家興肖像2",
+          "Credit": "Own work",
+          "Artist": "Mrfairness",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "林振東": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/林振東",
+      "page_title": "林振東",
+      "description": null,
+      "image": null
+    },
+    "謝志忠": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/謝志忠",
+      "page_title": "謝志忠",
+      "description": "臺灣政治人物，曾任臺中縣議員",
+      "image": null
+    },
+    "周宏昌": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/周宏昌",
+      "page_title": "周宏昌",
+      "description": null,
+      "image": null
+    },
+    "魏耀乾": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/魏耀乾",
+      "page_title": "魏耀乾",
+      "description": null,
+      "image": null
+    },
+    "侯陸太": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/侯陸太",
+      "page_title": "侯陸太",
+      "description": null,
+      "image": null
+    },
+    "林芳竹": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/林芳竹",
+      "page_title": "林芳竹",
+      "description": null,
+      "image": null
+    },
+    "蔡承攸": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/蔡承攸",
+      "page_title": "蔡承攸",
+      "description": null,
+      "image": null
+    },
+    "詹秋嫻": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/詹秋嫻",
+      "page_title": "詹秋嫻",
+      "description": null,
+      "image": null
+    },
+    "姚正玉": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/姚正玉",
+      "page_title": "姚正玉",
+      "description": null,
+      "image": null
+    },
+    "劉清田": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/劉清田",
+      "page_title": "劉清田",
+      "description": null,
+      "image": null
+    },
+    "蕭燐洪": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/蕭燐洪",
+      "page_title": "蕭燐洪",
+      "description": null,
+      "image": null
+    },
+    "陳永和": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳永和",
+      "page_title": "陳永和",
+      "description": null,
+      "image": null
+    },
+    "林義迪": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/林義迪",
+      "page_title": "林義迪",
+      "description": null,
+      "image": null
+    },
+    "曾尹儷": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/曾尹儷",
+      "page_title": "曾尹儷",
+      "description": "台灣民眾黨女黨員",
+      "image": null
+    },
+    "劉承智": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/劉承智",
+      "page_title": "劉承智",
+      "description": null,
+      "image": null
+    },
+    "曹桓榮": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/曹桓榮",
+      "page_title": "曹桓榮",
+      "description": "台湾政治人物",
+      "image": null
+    },
+    "郭璽": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/郭璽",
+      "page_title": "郭璽",
+      "description": null,
+      "image": null
+    },
+    "陳銓霖": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳銓霖",
+      "page_title": "陳銓霖",
+      "description": null,
+      "image": null
+    },
+    "張正達": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/張正達",
+      "page_title": "張正達",
+      "description": null,
+      "image": null
+    },
+    "陳若翠": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳若翠",
+      "page_title": "陳若翠",
+      "description": "臺灣政治人物",
+      "image": null
+    },
+    "黃柏霖": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/黃柏霖",
+      "page_title": "黃柏霖",
+      "description": "台湾政治人物",
+      "image": null
+    },
+    "張芳愉": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/張芳愉",
+      "page_title": "張芳愉",
+      "description": null,
+      "image": null
+    },
+    "楊椒喬": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/楊椒喬",
+      "page_title": "楊椒喬",
+      "description": null,
+      "image": null
+    },
+    "郭倍宏": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/郭倍宏",
+      "page_title": "郭倍宏",
+      "description": "台湾企业家、台湾独立运动人士",
+      "image": "郭倍宏肖像.png",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:郭倍宏肖像.png",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​郭倍宏肖像",
+          "ObjectName": "郭倍宏肖像",
+          "Credit": "https://cmsdb.culture.tw/object/F12A23FE-056E-4339-B654-20159D3F99A4",
+          "Artist": "郭倍宏",
+          "LicenseShortName": "CC BY 4.0",
+          "UsageTerms": "Creative Commons Attribution 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by/4.0"
+        }
+      }
+    },
+    "鍾易仲": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/鍾易仲",
+      "page_title": "鍾易仲",
+      "description": "中華民國政治人物",
+      "image": null
+    },
+    "洪啟修": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/洪啟修",
+      "page_title": "洪啟修",
+      "description": null,
+      "image": null
+    },
+    "王和平統一": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/王和平統一",
+      "page_title": "王和平統一",
+      "description": null,
+      "image": null
+    },
+    "李明璇": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/李明璇",
+      "page_title": "李明璇",
+      "description": "臺灣政治人物",
+      "image": null
+    },
+    "李政憲": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/李政憲",
+      "page_title": "李政憲",
+      "description": null,
+      "image": null
+    },
+    "湛秀英": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/湛秀英",
+      "page_title": "湛秀英",
+      "description": null,
+      "image": null
+    },
+    "陳俊宇": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳俊宇",
+      "page_title": "陳俊宇",
+      "description": "臺灣政治人物",
+      "image": "立法委員_陳俊宇.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:立法委員_陳俊宇.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "Chen Junyu",
+          "ObjectName": "立法委員 陳俊宇",
+          "Credit": "Own work",
+          "Artist": "Chen260",
+          "LicenseShortName": "CC0",
+          "UsageTerms": "Creative Commons Zero, Public Domain Dedication",
+          "LicenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+        }
+      }
+    },
+    "黃琤婷": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/黃琤婷",
+      "page_title": "黃琤婷",
+      "description": null,
+      "image": null
+    },
+    "陳琬惠": {
+      "status": "candidate_official_file_needs_identity_and_visual_review",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳琬惠",
+      "page_title": "陳琬惠",
+      "description": "臺灣政治人物",
+      "image": "陳琬惠肖像_(2).jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:陳琬惠肖像_(2).jpg",
+        "official_source_indicated": true,
+        "fields": {
+          "ImageDescription": "​台灣民眾黨宜蘭縣縣長候選人陳琬惠",
+          "ObjectName": "陳琬惠肖像 (2)",
+          "Credit": "https://eebulletin.cec.gov.tw/111/15%E5%AE%9C%E8%98%AD%E7%B8%A3/01%E7%B8%A3%E9%95%B7/%E5%AE%9C%E8%98%AD%E7%B8%A3%E7%B8%A3%E9%95%B7.pdf",
+          "Artist": "​宜蘭縣選舉委員會",
+          "LicenseShortName": "Attribution",
+          "UsageTerms": "",
+          "LicenseUrl": ""
+        }
+      },
+      "resolution": "reuse_existing_photo"
+    },
+    "林意評": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/林意評",
+      "page_title": "林意評",
+      "description": null,
+      "image": "Lin_Yi_Ping.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:Lin_Yi_Ping.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "Lin Yi Ping",
+          "ObjectName": "Lin Yi Ping",
+          "Credit": "Own work",
+          "Artist": "Otto1219",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "林錦坤": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/林錦坤",
+      "page_title": "林錦坤",
+      "description": null,
+      "image": null
+    },
+    "邱介勲": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/邱介勲",
+      "page_title": "邱介勲",
+      "description": null,
+      "image": null
+    },
+    "詹紀緹": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/詹紀緹",
+      "page_title": "詹紀緹",
+      "description": null,
+      "image": null
+    },
+    "余筱菁": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/余筱菁",
+      "page_title": "余筱菁",
+      "description": null,
+      "image": null
+    },
+    "劉台穠": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/劉台穠",
+      "page_title": "劉台穠",
+      "description": null,
+      "image": null
+    },
+    "劉復嵐": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/劉復嵐",
+      "page_title": "劉復嵐",
+      "description": null,
+      "image": null
+    },
+    "曾聖凱": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/曾聖凱",
+      "page_title": "曾聖凱",
+      "description": null,
+      "image": "Tseng_Sheng-Kai_in_January_2024_pre-election_night_(cropped).jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:Tseng_Sheng-Kai_in_January_2024_pre-election_night_(cropped).jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "January 2024 pre-election night rally",
+          "ObjectName": "Tseng Sheng-Kai in January 2024 pre-election night (cropped)",
+          "Credit": "Own work",
+          "Artist": "Yurika0327",
+          "LicenseShortName": "CC0",
+          "UsageTerms": "Creative Commons Zero, Public Domain Dedication",
+          "LicenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+        }
+      }
+    },
+    "陳超明": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳超明",
+      "page_title": "陳超明",
+      "description": "臺灣政治人物",
+      "image": "Chen_Chao-Ming-01_-_by_Zil_Chang_(cropped).jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:Chen_Chao-Ming-01_-_by_Zil_Chang_(cropped).jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​中華民國立法委員陳超明",
+          "ObjectName": "Chen Chao-Ming-01 - by Zil Chang (cropped)",
+          "Credit": "Own work",
+          "Artist": "whiteaudia5",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "康世明": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/康世明",
+      "page_title": "康世明",
+      "description": "臺灣政治人物",
+      "image": null
+    },
+    "阮厚爵": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/阮厚爵",
+      "page_title": "阮厚爵",
+      "description": "臺灣政治人物",
+      "image": null
+    },
+    "蘇群傑": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/蘇群傑",
+      "page_title": "蘇群傑",
+      "description": null,
+      "image": null
+    },
+    "楊曜聰": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/楊曜聰",
+      "page_title": "楊曜聰",
+      "description": null,
+      "image": null
+    },
+    "洪建興": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/洪建興",
+      "page_title": "洪建興",
+      "description": null,
+      "image": null
+    },
+    "桂麗娜": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/桂麗娜",
+      "page_title": "桂麗娜",
+      "description": null,
+      "image": null
+    },
+    "鄭錫懋": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/鄭錫懋",
+      "page_title": "鄭錫懋",
+      "description": null,
+      "image": null
+    },
+    "蔡念諶": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/蔡念諶",
+      "page_title": "蔡念諶",
+      "description": null,
+      "image": null
+    },
+    "馬文君": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/馬文君",
+      "page_title": "馬文君",
+      "description": "臺灣政治人物",
+      "image": "馬文君.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:馬文君.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​立法委員馬文君",
+          "ObjectName": "馬文君",
+          "Credit": "馬文君辦公室提供",
+          "Artist": "馬文君辦公室 Office of Wen-chun Ma",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "許文忠": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/許文忠",
+      "page_title": "許文忠",
+      "description": null,
+      "image": null
+    },
+    "李圓恩": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/李圓恩",
+      "page_title": "李圓恩",
+      "description": null,
+      "image": null
+    },
+    "林金潭": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/林金潭",
+      "page_title": "林金潭",
+      "description": null,
+      "image": null
+    },
+    "陳癸佑": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳癸佑",
+      "page_title": "陳癸佑",
+      "description": "台湾政治人物",
+      "image": null
+    },
+    "陳俊龍": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳俊龍",
+      "page_title": "陳俊龍",
+      "description": "中国智能控制专家",
+      "image": null
+    },
+    "李昭儀": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/李昭儀",
+      "page_title": "李昭儀",
+      "description": null,
+      "image": null
+    },
+    "吳炳輝": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/吳炳輝",
+      "page_title": "吳炳輝",
+      "description": null,
+      "image": null
+    },
+    "郭炳宏": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/郭炳宏",
+      "page_title": "郭炳宏",
+      "description": null,
+      "image": null
+    },
+    "劉建國": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/劉建國",
+      "page_title": "劉建國",
+      "description": "维基媒体消歧义页",
+      "image": null,
+      "resolution": "reuse_existing_photo"
+    },
+    "廖昱婧": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/廖昱婧",
+      "page_title": "廖昱婧",
+      "description": null,
+      "image": null
+    },
+    "簡銘傑": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/簡銘傑",
+      "page_title": "簡銘傑",
+      "description": null,
+      "image": null
+    },
+    "黃一哲": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/黃一哲",
+      "page_title": "黃一哲",
+      "description": null,
+      "image": null
+    },
+    "曾鈺庭": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/曾鈺庭",
+      "page_title": "曾鈺庭",
+      "description": null,
+      "image": null
+    },
+    "張庭源": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/張庭源",
+      "page_title": "張庭源",
+      "description": null,
+      "image": null
+    },
+    "李孟翰": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/李孟翰",
+      "page_title": "李孟翰",
+      "description": null,
+      "image": null
+    },
+    "徐富癸": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/徐富癸",
+      "page_title": "徐富癸",
+      "description": "中華民國立法委員",
+      "image": "立法委員徐富癸.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:立法委員徐富癸.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​立法委員徐富癸",
+          "ObjectName": "立法委員徐富癸",
+          "Credit": "徐富癸_形象照.jpg",
+          "Artist": "Ellen19931225",
+          "LicenseShortName": "CC BY-SA 4.0",
+          "UsageTerms": "Creative Commons Attribution-Share Alike 4.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      }
+    },
+    "蘇孟淳": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/蘇孟淳",
+      "page_title": "蘇孟淳",
+      "description": null,
+      "image": null
+    },
+    "何秋葺": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/何秋葺",
+      "page_title": "何秋葺",
+      "description": null,
+      "image": null
+    },
+    "吳媚宮": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/吳媚宮",
+      "page_title": "吳媚宮",
+      "description": null,
+      "image": null
+    },
+    "賴坤成": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/賴坤成",
+      "page_title": "賴坤成",
+      "description": "臺灣政治人物",
+      "image": null
+    },
+    "劉櫂豪": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/劉櫂豪",
+      "page_title": "劉櫂豪",
+      "description": "臺灣政治人物",
+      "image": "臺灣國會議員(出身臺東縣之立法委員)劉櫂豪_Congressman_of_Taiwan_from_Taitung_County_Liu,_Chao-hao.jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:臺灣國會議員(出身臺東縣之立法委員)劉櫂豪_Congressman_of_Taiwan_from_Taitung_County_Liu,_Chao-hao.jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​2012年2月1日就任",
+          "ObjectName": "臺灣國會議員(出身臺東縣之立法委員)劉櫂豪 Congressman of Taiwan from Taitung County Liu, Chao-hao",
+          "Credit": "https://www.flickr.com/photos/88876302@N08/8098515131",
+          "Artist": "OpenTaiwan",
+          "LicenseShortName": "CC BY 2.0",
+          "UsageTerms": "Creative Commons Attribution 2.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by/2.0"
+        }
+      },
+      "resolution": "reuse_existing_photo"
+    },
+    "許瑞貴": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/許瑞貴",
+      "page_title": "許瑞貴",
+      "description": null,
+      "image": null
+    },
+    "黃婉茹": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/黃婉茹",
+      "page_title": "黃婉茹",
+      "description": null,
+      "image": null
+    },
+    "陳長宏": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳長宏",
+      "page_title": "陳長宏",
+      "description": null,
+      "image": null
+    },
+    "許願神": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/許願神",
+      "page_title": "許願神",
+      "description": null,
+      "image": null
+    },
+    "周玉梅": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/周玉梅",
+      "page_title": "周玉梅",
+      "description": null,
+      "image": null
+    },
+    "陳慧娟": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳慧娟",
+      "page_title": "陳慧娟",
+      "description": null,
+      "image": null
+    },
+    "王醒之": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/王醒之",
+      "page_title": "王醒之",
+      "description": "台灣社會運動人士",
+      "image": null
+    },
+    "謝海菁": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/謝海菁",
+      "page_title": "謝海菁",
+      "description": null,
+      "image": null
+    },
+    "邱紹祐": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/邱紹祐",
+      "page_title": "邱紹祐",
+      "description": null,
+      "image": null
+    },
+    "黃傑陽": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/黃傑陽",
+      "page_title": "黃傑陽",
+      "description": null,
+      "image": null
+    },
+    "柯美蘭": {
+      "status": "representative_image_not_official_or_unverified",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/柯美蘭",
+      "page_title": "柯美蘭",
+      "description": "臺灣醫師、政治人物",
+      "image": "Ko_Wen-je_and_Ann_Kao_2024_02_(cropped).jpg",
+      "commons_metadata": {
+        "file_url": "https://commons.wikimedia.org/wiki/File:Ko_Wen-je_and_Ann_Kao_2024_02_(cropped).jpg",
+        "official_source_indicated": false,
+        "fields": {
+          "ImageDescription": "​柯文哲、柯美蘭與高虹安一同出席民眾黨於選前舉辦的造勢",
+          "ObjectName": "Ko Wen-je and Ann Kao 2024 02 (cropped)",
+          "Credit": "https://www.flickr.com/photos/tsengphotos/53442199101/",
+          "Artist": "曾 成訓",
+          "LicenseShortName": "CC BY 2.0",
+          "UsageTerms": "Creative Commons Attribution 2.0",
+          "LicenseUrl": "https://creativecommons.org/licenses/by/2.0"
+        }
+      }
+    },
+    "楊清華": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/楊清華",
+      "page_title": "楊清華",
+      "description": null,
+      "image": null
+    },
+    "王榮德": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/王榮德",
+      "page_title": "王榮德",
+      "description": null,
+      "image": null
+    },
+    "趙福龍": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/趙福龍",
+      "page_title": "趙福龍",
+      "description": null,
+      "image": null
+    },
+    "張秀華": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/張秀華",
+      "page_title": "張秀華",
+      "description": "臺灣政治人物",
+      "image": null
+    },
+    "陳玥妗": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/陳玥妗",
+      "page_title": "陳玥妗",
+      "description": null,
+      "image": null
+    },
+    "簡明廉": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/簡明廉",
+      "page_title": "簡明廉",
+      "description": null,
+      "image": null
+    },
+    "林智勲": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/林智勲",
+      "page_title": "林智勲",
+      "description": null,
+      "image": null
+    },
+    "蔡松益": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/蔡松益",
+      "page_title": "蔡松益",
+      "description": null,
+      "image": null
+    },
+    "曹爾凱": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/曹爾凱",
+      "page_title": "曹爾凱",
+      "description": null,
+      "image": null
+    },
+    "尚文凱": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/尚文凱",
+      "page_title": "尚文凱",
+      "description": null,
+      "image": null
+    },
+    "洪和成": {
+      "status": "wikipedia_exact_page_no_image_or_missing",
+      "wikipedia_url": "https://zh.wikipedia.org/wiki/洪和成",
+      "page_title": "洪和成",
+      "description": null,
+      "image": null
+    }
+  }
+}

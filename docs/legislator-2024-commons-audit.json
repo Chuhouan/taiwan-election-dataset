@@ -1,0 +1,1461 @@
+{
+  "description": "Wikimedia Commons 原始文件元資料核查；自動符合仍須確認人物身分及裁切。",
+  "entries": {
+    "游顥": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%B8%B8%E9%A1%A5%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:游顥肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​游顥肖像",
+        "ObjectName": "游顥肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "蔡銘軒": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%94%A1%E9%8A%98%E8%BB%92%E8%AD%B0%E5%93%A1.jpg",
+      "page_title": "File:蔡銘軒議員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​南投縣議員蔡銘軒",
+        "ObjectName": "蔡銘軒議員",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=574&_PARENT_ID=ER11112MB00007&_TYP=REP&TYP=KND0002",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "王美惠": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1_%E7%8E%8B%E7%BE%8E%E6%83%A0.jpg",
+      "page_title": "File:立法委員 王美惠.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法委員 王美惠",
+        "ObjectName": "立法委員 王美惠",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37167",
+        "Artist": "中華民國立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "林國慶": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E5%9C%8B%E6%85%B6%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:林國慶委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​林國慶委員",
+        "ObjectName": "林國慶委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=1389",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "蔡易餘": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%94%A1%E6%98%93%E9%A4%98.jpg",
+      "page_title": "File:立法委員蔡易餘.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​第11屆立法院蔡易餘委員肖像",
+        "ObjectName": "立法委員蔡易餘",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46843",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "陳冠廷": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E5%86%A0%E5%BB%B7%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:陳冠廷肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​陳冠廷肖像",
+        "ObjectName": "陳冠廷肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "林沛祥": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E6%B2%9B%E7%A5%A5%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:林沛祥肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​林沛祥肖像",
+        "ObjectName": "林沛祥肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46778",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "鄭文婷": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%84%AD%E6%96%87%E5%A9%B7%E8%AD%B0%E5%93%A1.jpg",
+      "page_title": "File:鄭文婷議員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​基隆市議員鄭文婷",
+        "ObjectName": "鄭文婷議員",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=574&_PARENT_ID=ER11112CB00012&_TYP=REP&TYP=KND0002",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "蔣月惠": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%B1%8F%E6%9D%B1%E7%B8%A3%E8%AD%B0%E5%93%A1_%E8%94%A3%E6%9C%88%E6%83%A0.jpg",
+      "page_title": "File:屏東縣議員 蔣月惠.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​屏東縣議會 蔣月惠議員官方肖像",
+        "ObjectName": "屏東縣議員 蔣月惠",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=574&_PARENT_ID=ER11112TB00022&_TYP=REP&TYP=KND0002",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "鍾佳濱": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%8D%BE%E4%BD%B3%E6%BF%B1.jpg",
+      "page_title": "File:鍾佳濱.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​鍾佳濱",
+        "ObjectName": "鍾佳濱",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=1912",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "黃明賢": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%BB%83%E6%98%8E%E8%B3%A2%E8%AD%B0%E5%93%A1.jpg",
+      "page_title": "File:黃明賢議員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​屏東縣議員黃明賢",
+        "ObjectName": "黃明賢議員",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=574&_PARENT_ID=ER11112TB00018&_TYP=REP&TYP=KND0002",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "謝衣鳯": {
+      "status": "needs_manual_review",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%AC%9D%E8%A1%A3%E9%B3%B3_1977.jpg",
+      "page_title": "File:謝衣鳳 1977.jpg",
+      "name_in_description_or_title": false,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​出生於1977年，擔任中華民國立法委員",
+        "ObjectName": "謝衣鳳 1977",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=43227",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "鄭俊雄": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%84%AD%E4%BF%8A%E9%9B%84%E8%AD%B0%E5%93%A1.jpg",
+      "page_title": "File:鄭俊雄議員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​彰化縣議員鄭俊雄",
+        "ObjectName": "鄭俊雄議員",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=574&_PARENT_ID=ER11112NB00033&_TYP=REP&TYP=KND0002",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "陳秀寳": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E7%A7%80%E5%AF%B3%E5%A7%94%E5%93%A1_1.jpg",
+      "page_title": "File:陳秀寳委員 1.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "Official portrait of the Member of the 11th Legislative Yuan, Chen Hsiu-pao.",
+        "ObjectName": "陳秀寳委員 1",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46814",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "陳素月": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%99%B3%E7%B4%A0%E6%9C%88.jpg",
+      "page_title": "File:立法委員陳素月.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​第11屆立法委員陳素月肖像",
+        "ObjectName": "立法委員陳素月",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46818",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "吳秉叡": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E5%90%B3%E7%A7%89%E5%8F%A1.jpg",
+      "page_title": "File:立法委員吳秉叡.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​第十一屆立法委員吳秉叡官方肖像",
+        "ObjectName": "立法委員吳秉叡",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "廖先翔": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%BB%96%E5%85%88%E7%BF%94%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:廖先翔肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​廖先翔肖像",
+        "ObjectName": "廖先翔肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "張宏陸": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%BC%B5%E5%AE%8F%E9%99%B8%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:張宏陸委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​張宏陸委員",
+        "ObjectName": "張宏陸委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=38087",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "張智倫": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%BC%B5%E6%99%BA%E5%80%AB%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:張智倫肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法委員張智倫",
+        "ObjectName": "張智倫肖像",
+        "Credit": "https://www.ly.gov.tw/images/Legislators/11054%E5%BC%B5%E6%99%BA%E5%80%AB.jpg",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "曾柏瑜": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9B%BE%E6%9F%8F%E7%91%9C%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:曾柏瑜委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​台灣（中華民國）全社會防衛韌性委員會曾柏瑜委員（民力訓練暨運用）官方肖像照",
+        "ObjectName": "曾柏瑜委員",
+        "Credit": "https://www.president.gov.tw/Page/729",
+        "Artist": "總統府",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "李坤城": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E5%9D%A4%E5%9F%8E%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:李坤城委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法委員（第11屆）李坤城委員肖像",
+        "ObjectName": "李坤城委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "林國春": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E5%9C%8B%E6%98%A5%E8%AD%B0%E5%93%A1.jpg",
+      "page_title": "File:林國春議員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​新北市議員林國春",
+        "ObjectName": "林國春議員",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=573&_PARENT_ID=ER11112FA00017&_TYP=REP&TYP=KND0001",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "林德福": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E5%BE%B7%E7%A6%8F%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:林德福委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​林德福委員",
+        "ObjectName": "林德福委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37767",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "林淑芬": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:Lin_Shu-fen_portrait.jpg",
+      "page_title": "File:Lin Shu-fen portrait.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法委員林淑芬肖像",
+        "ObjectName": "Lin Shu-fen portrait",
+        "Credit": "https://www.ly.gov.tw/Images/Legislators/110032.jpg",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "林金結": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E9%87%91%E7%B5%90%E8%AD%B0%E5%93%A1.jpg",
+      "page_title": "File:林金結議員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​新北市議會林金結議員內政部官方肖像",
+        "ObjectName": "林金結議員",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=573&_PARENT_ID=ER11112FA00035&_TYP=REP",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "洪孟楷": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%B4%AA%E5%AD%9F%E6%A5%B7%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:洪孟楷委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法院第11屆洪孟楷委員官方肖像照",
+        "ObjectName": "洪孟楷委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46794",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "葉元之": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%91%89%E5%85%83%E4%B9%8B%E8%AD%B0%E5%93%A1.jpg",
+      "page_title": "File:葉元之議員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​台北市議員葉元之肖像",
+        "ObjectName": "葉元之議員",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=573&_PARENT_ID=ER11112FA00022&_TYP=REP",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "蘇巧慧": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%98%87%E5%B7%A7%E6%85%A7%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:蘇巧慧委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "Official portrait of the member of the Legislative Yuan of Taiwan, Su Chiao-hui.",
+        "ObjectName": "蘇巧慧委員",
+        "Credit": "https://www.ly.gov.tw/EngPages/List.aspx?nodeid=55239",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "賴品妤": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%B3%B4%E5%93%81%E5%A6%A4.jpg",
+      "page_title": "File:立法委員賴品妤.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​民主進步黨立法委員賴品妤。",
+        "ObjectName": "立法委員賴品妤",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "中華民國立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "邱臣遠": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%82%B1%E8%87%A3%E9%81%A0%E5%89%AF%E5%B8%82%E9%95%B7%E8%82%96%E5%83%8F_%28cropped%29.jpg",
+      "page_title": "File:邱臣遠副市長肖像 (cropped).jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "Official portrait of the Deputy Mayor of Hsinchu City, Chiu Chen-yuan.",
+        "ObjectName": "邱臣遠副市長肖像 (cropped)",
+        "Credit": "This image has been  extracted  from another file",
+        "Artist": "新竹市政府",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "邱顯智": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%82%B1%E9%A1%AF%E6%99%BA.jpg",
+      "page_title": "File:立法委員邱顯智.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​時代力量立法委員邱顯智",
+        "ObjectName": "立法委員邱顯智",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075",
+        "Artist": "​立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "鄭正鈐": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%84%AD%E6%AD%A3%E9%88%90%E5%A7%94%E5%93%A1_%28%E7%AC%AC11%E5%B1%86%29.jpg",
+      "page_title": "File:鄭正鈐委員 (第11屆).jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "Official of the Taiwanese legislator MLY Cheng Cheng-chien.",
+        "ObjectName": "鄭正鈐委員 (第11屆)",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46845",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "林思銘": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E6%80%9D%E9%8A%98%E5%A7%94%E5%93%A1_1.jpg",
+      "page_title": "File:林思銘委員 1.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "Member of Congress of Taiwan, Lin Szu Ming.",
+        "ObjectName": "林思銘委員 1",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46782",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "王婉諭": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E5%A9%89%E8%AB%AD.jpg",
+      "page_title": "File:王婉諭.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​時代力量黨主席、立法委員王婉諭",
+        "ObjectName": "王婉諭",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37187",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "劉仁照": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%A1%83%E5%9C%92%E5%B8%82%E8%AD%B0%E6%9C%83_%E5%B9%B3%E9%8E%AE%E5%8D%80_%E5%8A%89%E4%BB%81%E7%85%A7.png",
+      "page_title": "File:桃園市議會 平鎮區 劉仁照.png",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​桃園市議會 平鎮區 市議員 劉仁照 照片",
+        "ObjectName": "桃園市議會 平鎮區 劉仁照",
+        "Credit": "https://www.tycc.gov.tw/tc/file/person/app/a638073846759845060%E5%B9%B3%E9%8E%AE%E5%8D%804%E5%8A%89%E4%BB%81%E7%85%A7.png",
+        "Artist": "桃園市議會",
+        "LicenseShortName": "CC BY 3.0",
+        "UsageTerms": "Creative Commons Attribution 3.0",
+        "LicenseUrl": "https://creativecommons.org/licenses/by/3.0"
+      }
+    },
+    "彭俊豪": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%BD%AD%E4%BF%8A%E8%B1%AA%E8%AD%B0%E5%93%A1.jpg",
+      "page_title": "File:彭俊豪議員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​桃園市議員彭俊豪肖像",
+        "ObjectName": "彭俊豪議員",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=573&_PARENT_ID=ER11112HA00020&_TYP=REP",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "涂權吉": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%B6%82%E6%AC%8A%E5%90%89%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:涂權吉肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​涂權吉肖像",
+        "ObjectName": "涂權吉肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "牛煦庭": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%89%9B%E7%85%A6%E5%BA%AD%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:牛煦庭肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​牛煦庭肖像",
+        "ObjectName": "牛煦庭肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "萬美玲": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%90%AC%E7%BE%8E%E7%8E%B2%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:萬美玲委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "Official portrait of the Member of the 11th Legislative Yuan, Wan Mei-ling.",
+        "ObjectName": "萬美玲委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46836",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "趙正宇": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%B6%99%E6%AD%A3%E5%AE%87.jpg",
+      "page_title": "File:立法委員趙正宇.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法委員趙正宇頭像",
+        "ObjectName": "立法委員趙正宇",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=1906",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "邱若華": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%82%B1%E8%8B%A5%E8%8F%AF%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:邱若華肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​邱若華肖像",
+        "ObjectName": "邱若華肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "楊曜": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%A5%8A%E6%9B%9C%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:楊曜委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​楊曜委員",
+        "ObjectName": "楊曜委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=38667",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "何欣純": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AC%AC%E5%8D%81%E4%B8%80%E5%B1%86%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E4%BD%95%E6%AC%A3%E7%B4%94%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:第十一屆立法委員何欣純肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法委員何欣純",
+        "ObjectName": "第十一屆立法委員何欣純肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "廖偉翔": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%BB%96%E5%81%89%E7%BF%94%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:廖偉翔肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​廖偉翔肖像",
+        "ObjectName": "廖偉翔肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "楊瓊瓔": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%A5%8A%E7%93%8A%E7%93%94%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:楊瓊瓔委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​楊瓊瓔委員",
+        "ObjectName": "楊瓊瓔委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=38687",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "江啟臣": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%B1%9F%E5%95%9F%E8%87%A3%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:江啟臣委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "立法院第十一屆江啟臣委員官方肖像",
+        "ObjectName": "江啟臣委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "江肇國": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%B1%9F%E8%82%87%E5%9C%8B%E8%AD%B0%E5%93%A1.jpg",
+      "page_title": "File:江肇國議員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​江肇國議員",
+        "ObjectName": "江肇國議員",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=573&_PARENT_ID=ER10712BA00058&_TYP=REP",
+        "Artist": "中華民國內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "羅廷瑋": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%BE%85%E5%BB%B7%E7%91%8B%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:羅廷瑋肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​羅廷瑋肖像",
+        "ObjectName": "羅廷瑋肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "莊競程": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%8E%8A%E7%AB%B6%E7%A8%8B.jpg",
+      "page_title": "File:立法委員莊競程.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​民主進步黨立法委員莊競程。",
+        "ObjectName": "立法委員莊競程",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "中華民國立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "蔡壁如": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%94%A1%E5%A3%81%E5%A6%82.jpg",
+      "page_title": "File:立法委員蔡壁如.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​台灣民眾黨立法委員蔡壁如。",
+        "ObjectName": "立法委員蔡壁如",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "中華民國立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "顏寬恒": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%A1%8F%E5%AF%AC%E6%81%92%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:顏寬恒委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法委員顏寬恒肖像",
+        "ObjectName": "顏寬恒委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=1798",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "黃健豪": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%BB%83%E5%81%A5%E8%B1%AA%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:黃健豪肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​黃健豪肖像",
+        "ObjectName": "黃健豪肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "侯漢廷": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E4%BE%AF%E6%BC%A2%E5%BB%B7%E8%AD%B0%E5%93%A1.jpg",
+      "page_title": "File:侯漢廷議員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​台北市議員侯漢廷",
+        "ObjectName": "侯漢廷議員",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=573&_PARENT_ID=ER11112AA00009&_TYP=REP&TYP=KND0001",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "吳沛憶": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%90%B3%E6%B2%9B%E6%86%B6%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:吳沛憶委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法院吳沛憶委員肖像",
+        "ObjectName": "吳沛憶委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46766   https://www.ly.gov.tw/Images/Legislators/110011.jpg",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "張其祿": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E5%BC%B5%E5%85%B6%E7%A5%BF.jpg",
+      "page_title": "File:立法委員張其祿.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​台灣民眾黨立法委員張其祿。",
+        "ObjectName": "立法委員張其祿",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "​中華民國立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "徐巧芯": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E5%BE%90%E5%B7%A7%E8%8A%AF.jpg",
+      "page_title": "File:立法委員徐巧芯.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法委員徐巧芯。",
+        "ObjectName": "立法委員徐巧芯",
+        "Credit": "https://www.ly.gov.tw/Images/Legislators/110045.jpg",
+        "Artist": "​立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "李彥秀": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E5%BD%A5%E7%A7%80%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:李彥秀肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​李彥秀肖像",
+        "ObjectName": "李彥秀肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "游淑慧": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%B8%B8%E6%B7%91%E6%85%A7%E8%AD%B0%E5%93%A1.jpg",
+      "page_title": "File:游淑慧議員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "Official portrait of the Taipei City Councillor, Cathy Yu.",
+        "ObjectName": "游淑慧議員",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=573&_PARENT_ID=ER10712AA00057&_TYP=REP&TYP=KND0001",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "王鴻薇": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E9%B4%BB%E8%96%87%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:王鴻薇委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​中國國民黨立法委員王鴻薇肖像。",
+        "ObjectName": "王鴻薇委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46057",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "羅智強": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%BE%85%E6%99%BA%E5%BC%B7%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:羅智強肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法委員羅智強",
+        "ObjectName": "羅智強肖像",
+        "Credit": "https://www.ly.gov.tw/images/Legislators/11111%E7%BE%85%E6%99%BA%E5%BC%B7.jpg",
+        "Artist": "​立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "苗博雅": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%8B%97%E5%8D%9A%E9%9B%85%E8%AD%B0%E5%93%A1_1.jpg",
+      "page_title": "File:苗博雅議員 1.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "Official portrait of the Taipei City Councillor, Poya Miao.",
+        "ObjectName": "苗博雅議員 1",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=573&_PARENT_ID=ER11112AA00057&_TYP=REP&TYP=KND0001",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "許淑華": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%8F%B0%E5%8C%97%E5%B8%82%E8%AD%B0%E5%93%A1%E8%A8%B1%E6%B7%91%E8%8F%AF_%282%29.jpg",
+      "page_title": "File:台北市議員許淑華 (2).jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​民主進步黨臺北市議員許淑華官方照片。",
+        "ObjectName": "台北市議員許淑華 (2)",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=573&_PARENT_ID=ER11112AA00030&_TYP=REP",
+        "Artist": "​中華民國內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "賴士葆": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%B3%B4%E5%A3%AB%E8%91%86%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:賴士葆委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​賴士葆委員",
+        "ObjectName": "賴士葆委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=43127",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "高嘉瑜": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%AB%98%E5%98%89%E7%91%9C.jpg",
+      "page_title": "File:立法委員高嘉瑜.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​民主進步黨立法委員高嘉瑜。",
+        "ObjectName": "立法委員高嘉瑜",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "​中華民國立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "李全教": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E5%85%A8%E6%95%99%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:李全教委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​李全教委員",
+        "ObjectName": "李全教委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=1356",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "林俊憲": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E4%BF%8A%E6%86%B2%E5%A7%94%E5%93%A1_1.jpg",
+      "page_title": "File:林俊憲委員 1.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "Official portrait of the Member of the 10th Legislative Yuan of Taiwan, Lin Chun-hsien.",
+        "ObjectName": "林俊憲委員 1",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37627",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "林宜瑾": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E5%AE%9C%E7%91%BE%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:林宜瑾委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​林宜瑾委員",
+        "ObjectName": "林宜瑾委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37587",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "王定宇": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E5%AE%9A%E5%AE%87%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:王定宇委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "Legislator Wang Ting-yu. Official portrait, 2023.",
+        "ObjectName": "王定宇委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46760",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "賴惠員": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%B3%B4%E6%83%A0%E5%93%A1%282023%29.jpg",
+      "page_title": "File:立法委員賴惠員(2023).jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法委員賴惠員官方肖像(2023年)",
+        "ObjectName": "立法委員賴惠員(2023)",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46849",
+        "Artist": "中華民國立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "郭國文": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%83%AD%E5%9C%8B%E6%96%87%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:郭國文委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​郭國文委員",
+        "ObjectName": "郭國文委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=38247",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "陳亭妃": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E4%BA%AD%E5%A6%83%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:陳亭妃委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​民主進步黨立法委員陳亭妃。",
+        "ObjectName": "陳亭妃委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=38347",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "陳以信": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:Chen_I-hsin_portrait.jpg",
+      "page_title": "File:Chen I-hsin portrait.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​陳以信立法委員肖像",
+        "ObjectName": "Chen I-hsin portrait",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=38267",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "陳昆和": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E6%98%86%E5%92%8C%E8%AD%B0%E5%93%A1.jpg",
+      "page_title": "File:陳昆和議員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​臺南市議員陳昆和",
+        "ObjectName": "陳昆和議員",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=573&_PARENT_ID=ER11112DA00008&_TYP=REP&TYP=KND0001",
+        "Artist": "內政部",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "黃建賓": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%BB%83%E5%BB%BA%E8%B3%93%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:黃建賓肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​黃建賓肖像",
+        "ObjectName": "黃建賓肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "張美慧": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%8A%B1%E8%93%AE%E7%B8%A3%E8%AD%B0%E6%9C%83%E5%BC%B5%E8%AD%B0%E5%93%A1%E7%BE%8E%E6%85%A7.jpg",
+      "page_title": "File:花蓮縣議會張議員美慧.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​花蓮縣議會張美慧議員",
+        "ObjectName": "花蓮縣議會張議員美慧",
+        "Credit": "https://www.hlcc.gov.tw/councillor-data.php?index_no=49",
+        "Artist": "花蓮縣議會",
+        "LicenseShortName": "Public domain",
+        "UsageTerms": "Public domain",
+        "LicenseUrl": ""
+      }
+    },
+    "曾玟學": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9B%BE%E7%8E%9F%E5%AD%B8_%282022%29.jpg",
+      "page_title": "File:曾玟學 (2022).jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​苗栗縣議員曾玟學",
+        "ObjectName": "曾玟學 (2022)",
+        "Credit": "http://www.mcc.gov.tw/iframimgtxt_list.php?menu=2651&typeid=2580&typeid2=2603",
+        "Artist": "苗栗縣議會",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "邱鎮軍": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%82%B1%E9%8E%AE%E8%BB%8D%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:邱鎮軍肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​邱鎮軍肖像",
+        "ObjectName": "邱鎮軍肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "陳雪生": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1_%E9%99%B3%E9%9B%AA%E7%94%9F.jpg",
+      "page_title": "File:立法委員 陳雪生.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法委員陳雪生",
+        "ObjectName": "立法委員 陳雪生",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=1874",
+        "Artist": "中華民國立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "陳玉珍": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E7%8E%89%E7%8F%8D%E5%A7%94%E5%93%A1_2.jpg",
+      "page_title": "File:陳玉珍委員 2.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​第11屆立法院陳玉珍委員官方肖像",
+        "ObjectName": "陳玉珍委員 2",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46813  ( https://www.ly.gov.tw/Images/Legislators/110063.jpg )",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "丁學忠": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E4%B8%81%E5%AD%B8%E5%BF%A0%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:丁學忠肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​丁學忠肖像",
+        "ObjectName": "丁學忠肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "蘇治芬": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%98%87%E6%B2%BB%E8%8A%AC.jpg",
+      "page_title": "File:立法委員蘇治芬.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法委員蘇治芬",
+        "ObjectName": "立法委員蘇治芬",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "中華民國立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "李昆澤": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E6%9D%8E%E6%98%86%E6%BE%A4.jpg",
+      "page_title": "File:立法委員李昆澤.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法院第十一屆立法委員李昆澤先生",
+        "ObjectName": "立法委員李昆澤",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "中華民國立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "李柏毅": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E6%9F%8F%E6%AF%85%E8%AD%B0%E5%93%A1_%28%E9%AB%98%E9%9B%84%E5%B8%82%29.jpg",
+      "page_title": "File:李柏毅議員 (高雄市).jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​李柏毅議員 (高雄市)",
+        "ObjectName": "李柏毅議員 (高雄市)",
+        "Credit": "https://cand.moi.gov.tw/of/home.jsp",
+        "Artist": "內政部民政司",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "李眉蓁": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E7%9C%89%E8%93%81%E8%AD%B0%E5%93%A1.jpg",
+      "page_title": "File:李眉蓁議員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​李眉蓁議員",
+        "ObjectName": "李眉蓁議員",
+        "Credit": "https://cand.moi.gov.tw/of/home.jsp?mserno=201011010002&serno=201011010002&menudata=OfMenu&contlink=ap/direct_view.jsp&dataserno=10712A000286",
+        "Artist": "內政部民政司",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "林岱樺": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AC%AC%E5%8D%81%E4%B8%80%E5%B1%86%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E6%9E%97%E5%B2%B1%E6%A8%BA%E8%82%96%E5%83%8F.jpg",
+      "page_title": "File:第十一屆立法委員林岱樺肖像.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​立法委員林岱樺",
+        "ObjectName": "第十一屆立法委員林岱樺肖像",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46780",
+        "Artist": "立法院全球資訊網",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "許智傑": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%A8%B1%E6%99%BA%E5%82%91%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:許智傑委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "Legislator Hsu Chih-chieh",
+        "ObjectName": "許智傑委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "賴瑞隆": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%B3%B4%E7%91%9E%E9%9A%86.jpg",
+      "page_title": "File:立法委員賴瑞隆.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "Official portrait of Lai Jui-lung, Member of the Legislative Yuan of Taiwan.",
+        "ObjectName": "立法委員賴瑞隆",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=1910",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "邱志偉": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%82%B1%E5%BF%97%E5%81%89%E5%A7%94%E5%93%A1.jpg",
+      "page_title": "File:邱志偉委員.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​邱志偉委員",
+        "ObjectName": "邱志偉委員",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37807",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "邱議瑩": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%82%B1%E8%AD%B0%E7%91%A9.jpg",
+      "page_title": "File:立法委員邱議瑩.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​第十一屆立法委員邱議瑩官方肖像",
+        "ObjectName": "立法委員邱議瑩",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "陳美雅": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E7%BE%8E%E9%9B%85.png",
+      "page_title": "File:陳美雅.png",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "​高雄市議員陳美雅",
+        "ObjectName": "陳美雅",
+        "Credit": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=573&_PARENT_ID=ER11112EA00036&_TYP=REP",
+        "Artist": "內政部民政司",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    },
+    "黃捷": {
+      "status": "metadata_matches_manual_identity_pending",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%BB%83%E6%8D%B7%E5%A7%94%E5%93%A1_1.jpg",
+      "page_title": "File:黃捷委員 1.jpg",
+      "name_in_description_or_title": true,
+      "official_source_indicated": true,
+      "metadata": {
+        "ImageDescription": "Official portrait of the Member of the 11th Legislative Yuan, Huang Jie.",
+        "ObjectName": "黃捷委員 1",
+        "Credit": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=37075#",
+        "Artist": "立法院",
+        "LicenseShortName": "Attribution",
+        "UsageTerms": "",
+        "LicenseUrl": ""
+      }
+    }
+  }
+}
