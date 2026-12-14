@@ -456,6 +456,7 @@ export function install(ctx) {
         ]),
       ),
     ];
+    if (__ATLAS_MAINLAND__) lines[0] = lines[0].map(ctx.editionText);
     const cell = (v) => {
       let s = String(v ?? "");
       if (typeof v === "string" && /^[=+@\-]/.test(s)) s = "'" + s;
@@ -467,8 +468,8 @@ export function install(ctx) {
       ),
       a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download =
-      "臺灣選舉-" + ctx.state.e + "-" + mode + "-" + rs.length + "地區.csv";
+    const filename = "臺灣選舉-" + ctx.state.e + "-" + mode + "-" + rs.length + "地區.csv";
+    a.download = __ATLAS_MAINLAND__ ? ctx.editionText(filename) : filename;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     ctx.toast("已匯出 " + rs.length + " 個地區的完整候選人結果");

@@ -20,10 +20,22 @@ class Handler(SimpleHTTPRequestHandler):
   if self.headers.get('If-None-Match')==etag:self.send_response(304);self.send_header('ETag',etag);self.end_headers();return
   compressed='gzip' in self.headers.get('Accept-Encoding','') and path.suffix in ['.json','.js','.css','.html','.svg']
   body=gzip.compress(raw,compresslevel=5) if compressed else raw
-  self.send_response(200);self.send_header('Content-Type',mimetypes.guess_type(path)[0] or 'application/octet-stream');self.send_header('Content-Length',str(len(body)));self.send_header('ETag',etag);self.send_header('Vary','Accept-Encoding')
+  content_type=mimetypes.guess_type(path)[0] or 'application/octet-stream'
+  if path.suffix in ['.html','.txt','.svg','.css','.js','.json']:content_type+='; charset=utf-8'
+  self.send_response(200);self.send_header('Content-Type',content_type);self.send_header('Content-Length',str(len(body)));self.send_header('ETag',etag);self.send_header('Vary','Accept-Encoding')
   self.send_header('Cache-Control','public,max-age=31536000,immutable' if 'v' in parse_qs(urlsplit(self.path).query) and path.suffix in ['.js','.css'] else 'no-cache')
   if compressed:self.send_header('Content-Encoding','gzip')
   self.end_headers();self.wfile.write(body)
  def log_message(self,*a):pass
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--port',type=int,default=4173);a=p.parse_args();print(f'Local preview: http://127.0.0.1:{a.port}',flush=True);PreviewServer(('127.0.0.1',a.port),Handler).serve_forever()
+ p=argparse.ArgumentParser()
+ p.add_argument('--port',type=int)
+ edition=p.add_mutually_exclusive_group()
+ edition.add_argument('--mainland',action='store_true')
+ edition.add_argument('--verify-original',action='store_true')
+ a=p.parse_args()
+ if a.mainland:ROOT=ROOT.with_name('dist-cn')
+ if a.verify_original:ROOT=ROOT.parent/'.scratch'/'dist-original-check'
+ port=a.port if a.port is not None else (4174 if a.mainland else 4175 if a.verify_original else 4173)
+ print(f'Local preview: http://127.0.0.1:{port}',flush=True)
+ PreviewServer(('127.0.0.1',port),Handler).serve_forever()

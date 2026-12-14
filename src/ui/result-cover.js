@@ -95,7 +95,7 @@ export function installCover(ctx, desktop) {
     root.dataset.photo = round.photo;
     root.dataset.tone = round.tone;
     $("#cover-election span").textContent = year;
-    $("#cover-election").lastChild.textContent = "第 " + round.term + " 任總統選舉";
+    $("#cover-election").lastChild.textContent = __ATLAS_MAINLAND__ ? "年台灣地區領導人選舉" : "第 " + round.term + " 任總統選舉";
     $(".cover-name strong").textContent = round.name;
     $(".cover-rate span").textContent = round.rate;
     $(".cover-enter").href = round.href;

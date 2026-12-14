@@ -171,7 +171,7 @@ export function installProductPage(ctx) {
       if (!ctx.data) return;
       const summary = ctx.shareSummary();
       try {
-        await navigator.clipboard.writeText(summary);
+        await navigator.clipboard.writeText(__ATLAS_MAINLAND__ ? ctx.editionText(summary) : summary);
         ctx.toast("已複製分析摘要");
       } catch {
         ctx.toast(summary);

@@ -110,7 +110,8 @@ installOutliers(ctx);
 if (desktop) installStudyPages(ctx);
 installDownloads(ctx);
 installProductPage(ctx);
-installLanguage(ctx);
+const language = installLanguage(ctx);
+if (__ATLAS_MAINLAND__) await language;
 if (document.documentElement.dataset.page !== "legacy")
   import("./ui/knowledge.js").then(({ installKnowledge }) => installKnowledge(ctx));
 if (document.documentElement.dataset.page !== "about") {

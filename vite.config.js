@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import { defineConfig } from "vite";
 export default defineConfig({
+  define: { __ATLAS_MAINLAND__: "false" },
   plugins: [{
     name: "local-election-data",
     configureServer(server) {

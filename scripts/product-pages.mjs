@@ -1,13 +1,15 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homeFindings } from "./home-findings.mjs";
 import { resultCover } from "./result-cover.mjs";
+import { mainlandPage } from "./mainland-page.mjs";
 
-export async function writeProductPages() {
-  await writeFile("dist/fonts-LICENSE.txt", await readFile("src/fonts/Noto-Serif-TC-OFL.txt"));
-  const json = async (file) => JSON.parse(await readFile("dist/" + file, "utf8"));
+export async function writeProductPages(directory = "dist", mainland = false) {
+  const output = file => directory + "/" + file;
+  await writeFile(output("fonts-LICENSE.txt"), await readFile("src/fonts/Noto-Serif-TC-OFL.txt"));
+  const json = async (file) => JSON.parse(await readFile(output(file), "utf8"));
   const [data, topology, metadata, history, historyCounties, builtIndex] = await Promise.all([
     json("data.json"), json("towns-lod0.json"), json("metadata.json"), json("history.json"), json("history-counties.json"),
-    readFile("dist/index.html", "utf8"),
+    readFile(output("index.html"), "utf8"),
   ]);
   const index = builtIndex.replace(/\r+\n/g, "\n");
   const { counties, president } = data;
@@ -43,8 +45,8 @@ export async function writeProductPages() {
     updatedAt: metadata.data_updated_at,
   };
   await Promise.all([
-    writeFile("dist/homepage.json", JSON.stringify(summary)),
-    writeFile("dist/home-counties.json", JSON.stringify({
+    writeFile(output("homepage.json"), JSON.stringify(summary)),
+    writeFile(output("home-counties.json"), JSON.stringify({
       type: "Topology", transform: topology.transform, arcs,
       objects: { counties: countyTopology, towns: islandTowns },
     })),
@@ -72,15 +74,16 @@ export async function writeProductPages() {
     .replace("<!-- RESULT_COVER -->", resultCover(history, historyCounties, {
       type: "Topology", transform: topology.transform, arcs,
       objects: { counties: countyTopology, towns: islandTowns },
-    }))
+    }, mainland))
     .replace("<!-- HOME_SNAPSHOT -->", snapshot);
   const subpage = (page) => index
     .replace('data-page="home"', 'data-page="' + page + '"')
     .replace("<head>", '<head>\n    <base href="../" />');
-  await Promise.all(["explore", "about"].map((page) => mkdir("dist/" + page, { recursive: true })));
+  const format = html => mainland ? mainlandPage(html) : html;
+  await Promise.all(["explore", "about"].map((page) => mkdir(output(page), { recursive: true })));
   await Promise.all([
-    writeFile("dist/index.html", home),
-    writeFile("dist/explore/index.html", subpage("explore")),
-    writeFile("dist/about/index.html", subpage("about")),
+    writeFile(output("index.html"), format(home)),
+    writeFile(output("explore/index.html"), format(subpage("explore"))),
+    writeFile(output("about/index.html"), format(subpage("about"))),
   ]);
 }

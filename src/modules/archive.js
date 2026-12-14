@@ -65,15 +65,13 @@ export function install(ctx) {
     );
   }
   function archiveFilteredContests() {
-    const q = ctx.archiveState.query.trim().replace(/台/g, "臺");
+    const searchKey = text => (__ATLAS_MAINLAND__ ? ctx.normalizeSearchText(text) : text).replace(/台/g,"臺");
+    const q = searchKey(ctx.archiveState.query.trim());
     return (ctx.archiveData?.contests || []).filter(
       (c) =>
         (!ctx.archiveState.county || c.county === ctx.archiveState.county) &&
         (!q ||
-          [c.name, ...c.candidates.map((d) => d.name)]
-            .join(" ")
-            .replace(/台/g, "臺")
-            .includes(q)),
+          searchKey([c.name, ...c.candidates.map((d) => d.name)].join(" ")).includes(q)),
     );
   }
   function renderArchiveCatalog() {
@@ -94,7 +92,7 @@ export function install(ctx) {
     if (s.office && !offices.includes(s.office)) s.office = "";
     ctx.$("#archive-office").innerHTML =
       '<option value="">全部職位</option>' +
-      offices.map((o) => "<option>" + ctx.esc(o) + "</option>").join("");
+      offices.map((o) => "<option value=\"" + ctx.esc(o) + "\">" + ctx.esc(o) + "</option>").join("");
     ctx.$("#archive-office").value = s.office;
     const entries = ctx.archiveCatalogEntries();
     ctx.$("#archive-catalog-count").textContent = entries.length + " 組資料";

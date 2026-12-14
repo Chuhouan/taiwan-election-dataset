@@ -555,7 +555,7 @@ export function install(ctx) {
         },
         parent,
       );
-      node.textContent = text;
+      node.textContent = __ATLAS_MAINLAND__ ? ctx.editionText(String(text)) : text;
       return node;
     }
     const canvas = document.createElement("canvas"),
@@ -564,7 +564,8 @@ export function install(ctx) {
       paint.font = size + "px Microsoft JhengHei, sans-serif";
       const result = [];
       let line = "";
-      for (const c of String(text).replace(/\s+/g, " ")) {
+      const caption = __ATLAS_MAINLAND__ ? ctx.editionText(String(text)) : String(text);
+      for (const c of caption.replace(/\s+/g, " ")) {
         if (line && paint.measureText(line + c).width > max) {
           result.push(line);
           line = c;
@@ -966,7 +967,7 @@ export function install(ctx) {
   function saveBlob(blob, name) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = name;
+    a.download = __ATLAS_MAINLAND__ ? ctx.editionText(name) : name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -989,7 +990,7 @@ export function install(ctx) {
     function add(tag, attrs = {}, text) {
       const node = document.createElementNS(ns, tag);
       for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-      if (text != null) node.textContent = text;
+      if (text != null) node.textContent = __ATLAS_MAINLAND__ ? ctx.editionText(String(text)) : text;
       root.append(node);
       return node;
     }
@@ -997,7 +998,8 @@ export function install(ctx) {
       measure.font = size + 'px "Microsoft JhengHei",sans-serif';
       const result = [];
       let line = "";
-      for (const char of text) {
+      const caption = __ATLAS_MAINLAND__ ? ctx.editionText(text) : text;
+      for (const char of caption) {
         if (measure.measureText(line + char).width > width - 48 && line) {
           result.push(line);
           line = char;

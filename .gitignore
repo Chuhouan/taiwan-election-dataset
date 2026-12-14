@@ -16,6 +16,7 @@ test-results/
 tests/artifacts/*
 !tests/artifacts/.gitkeep
 dist/assets/*.map
+dist-cn/
 
 # Extraction intermediates (regenerable from raw CSVs)
 scripts/_work/

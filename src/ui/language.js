@@ -1,33 +1,46 @@
-const translatedAttributes = ["aria-label", "aria-description", "title", "placeholder", "alt"];
+import {mainlandCopy, presentationAttributes as translatedAttributes} from "./edition-copy.js";
 const hasHan = /\p{Script=Han}/u;
+const preserved = "script, style, [contenteditable], [translate=no]";
+const geography = ".geo-label, .district-label, .village-label, .inset-title, .cover-map text, [data-place-name]";
 
 export function installLanguage(ctx) {
   const button = ctx.$("#language-toggle");
-  if (document.documentElement.dataset.page === "legacy") return;
+  if (document.documentElement.dataset.page === "legacy" && !__ATLAS_MAINLAND__) return;
   const root = document.documentElement;
   const originalText = new Map();
   const originalAttributes = new Map();
-  let convert, converterRequest;
+  let convert, traditionalize, converterRequest;
+  let simplifiedMode = false;
+  const localeKey = __ATLAS_MAINLAND__ ? "atlas-mainland-language" : "atlas-language";
+  const localize = text => {
+    const adjusted = __ATLAS_MAINLAND__ ? mainlandCopy(text) : text;
+    return simplifiedMode ? convert(adjusted) : traditionalize ? traditionalize(adjusted) : adjusted;
+  };
+  if (__ATLAS_MAINLAND__) ctx.editionText = localize;
 
   function replaceText(node) {
     const parent = node.parentElement;
-    if (!parent || parent.closest("script, style, [contenteditable], [translate=no]")) return;
+    if (!parent || parent.closest(preserved) || (__ATLAS_MAINLAND__ && parent.closest(geography))) return;
     const text = node.nodeValue;
     if (!hasHan.test(text)) return;
     const existing = originalText.get(node);
     if (existing?.translated === text) return;
     if (parent.tagName === "OPTION" && !parent.hasAttribute("value"))
       parent.value = parent.textContent;
-    const translated = convert(text);
-    originalText.set(node, { text, translated });
-    if (translated !== text) node.nodeValue = translated;
+    const translated = localize(text);
+    if (translated !== text) {
+      originalText.set(node, { text, translated });
+      node.nodeValue = translated;
+    }
   }
   function replaceAttributes(element) {
+    if (element.closest(preserved) || (__ATLAS_MAINLAND__ && element.closest(geography))) return;
     let saved = originalAttributes.get(element);
     for (const name of translatedAttributes) {
       const value = element.getAttribute(name);
       if (!value || !hasHan.test(value) || saved?.get(name)?.translated === value) continue;
-      const translated = convert(value);
+      const translated = localize(value);
+      if (translated === value) continue;
       if (!saved) { saved = new Map(); originalAttributes.set(element, saved); }
       saved.set(name, { value, translated });
       if (translated !== value) element.setAttribute(name, translated);
@@ -66,27 +79,32 @@ export function installLanguage(ctx) {
     originalAttributes.clear();
   }
   async function setLanguage(simplified) {
-    if (simplified) {
+    if (simplified || __ATLAS_MAINLAND__) {
       if (!converterRequest) converterRequest = import("opencc-js/t2cn")
         .then(({ Converter }) => Converter({ from: "tw", to: "cn" }))
         .catch((error) => { converterRequest = null; throw error; });
       convert = await converterRequest;
-      root.lang = "zh-Hans";
+    }
+    if (__ATLAS_MAINLAND__ && !simplified && !traditionalize) {
+      const {Converter} = await import("opencc-js/cn2t");
+      traditionalize = Converter({from:"cn",to:"tw"});
+    }
+    if (simplifiedMode || __ATLAS_MAINLAND__) useTraditional();
+    simplifiedMode = simplified;
+    root.lang = simplified ? "zh-Hans" : "zh-Hant";
+    if (simplified || __ATLAS_MAINLAND__) {
       replaceTree(root);
       observer.observe(root, {
         subtree: true, characterData: true, childList: true,
         attributes: true, attributeFilter: translatedAttributes,
       });
-    } else {
-      useTraditional();
-      root.lang = "zh-Hant";
     }
     button.textContent = simplified ? "繁" : "簡";
     button.setAttribute("aria-label", simplified ? "切换繁体中文" : "切換簡體中文");
     button.setAttribute("aria-pressed", String(simplified));
-    try { localStorage.setItem("atlas-language", root.lang); } catch {}
+    try { localStorage.setItem(localeKey, root.lang); } catch {}
   }
-  ctx.normalizeSearchText = (text) => convert ? convert(text) : text;
+  ctx.normalizeSearchText = (text) => convert ? convert(__ATLAS_MAINLAND__ ? mainlandCopy(text) : text) : text;
   button.onclick = async () => {
     button.disabled = true;
     try {
@@ -97,8 +115,8 @@ export function installLanguage(ctx) {
       button.disabled = false;
     }
   };
-  try {
-    if (localStorage.getItem("atlas-language") === "zh-Hans")
-      setLanguage(true).catch(() => ctx.toast("語言資源載入失敗，請再試一次。"));
-  } catch {}
+  let preference;
+  try { preference = localStorage.getItem(localeKey); } catch {}
+  if (__ATLAS_MAINLAND__ || preference === "zh-Hans")
+    return setLanguage(preference !== "zh-Hant").catch(() => ctx.toast("語言資源載入失敗，請再試一次。"));
 }

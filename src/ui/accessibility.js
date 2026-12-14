@@ -136,6 +136,7 @@ export function install(ctx) {
     true,
   );
   function csvTable(header, rows, filename) {
+    if (__ATLAS_MAINLAND__) header = header.map(ctx.editionText);
     const csv =
       "\ufeff" +
       [header, ...rows]

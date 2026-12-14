@@ -543,6 +543,7 @@ export function install(ctx) {
           "CEC 2024 final",
         ]),
     ];
+    if (__ATLAS_MAINLAND__) rows[0] = rows[0].map(ctx.editionText);
     const csv =
       "\ufeff" +
       rows

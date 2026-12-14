@@ -628,6 +628,7 @@ export function install(ctx) {
         .attr("stroke", "#bccbd0");
       layer
         .append("text")
+        .attr("data-place-name", "")
         .attr("x", 10)
         .attr("y", top + 16)
         .attr("font-size", 12)
@@ -685,6 +686,7 @@ export function install(ctx) {
         paths[code] = () => a(main) + b(remote);
         layer
           .append("text")
+          .attr("data-place-name", "")
           .attr("x", 74)
           .attr("y", top + h - 5)
           .attr("font-size", 12)

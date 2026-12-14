@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "node scripts/build.mjs",
+    "build:mainland": "node scripts/build.mjs --mainland",
+    "preview:mainland": "python scripts/serve.py --mainland",
     "test": "vitest run",
     "test:data": "python scripts/verify_all.py",
     "test:release": "python scripts/release_gate.py",
@@ -30,6 +32,7 @@
     "axe-core": "^4.11.0",
     "eslint-scope": "^8.4.0",
     "magic-string": "^0.30.0",
+    "parse5": "8.0.0",
     "prettier": "^3.9.10",
     "vite": "^7.2.0",
     "vitest": "^5.1.0"
