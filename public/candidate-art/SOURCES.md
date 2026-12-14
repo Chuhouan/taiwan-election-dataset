@@ -156,3 +156,7 @@
 - 江淵：[維基共享資源來源及授權](https://commons.wikimedia.org/wiki/File:%E6%B1%9F%E8%81%B0%E6%B7%B5%E5%B8%82%E9%95%B7.jpg)
 
 - 洪志恒：[南北傳媒新聞網，CC BY 3.0，原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%87%91%E9%96%80%E9%AB%98%E7%B2%B1%E9%BB%A8%E4%B8%BB%E5%B8%AD%E6%B4%AA%E5%BF%97%E6%81%92_2018.8.27.jpg)；裁切人像。
+
+- 黃宏成台灣阿成世界偉人財神總統：[公民行動影音（civilmediatw）via 陳庭旭，CC BY 3.0，原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%BB%83%E5%AE%8F%E6%88%90%E5%8F%B0%E7%81%A3%E9%98%BF%E6%88%90%E4%B8%96%E7%95%8C%E5%81%89%E4%BA%BA_%E5%98%89%E7%BE%A9%E6%96%B0%E4%BD%8F%E6%B0%91%E5%95%8F%E6%94%BF%E5%BA%A7%E8%AB%87%E6%9C%83_2014.11.16.jpg)；裁切人像。
+
+- 劉曉玫：[Liuhsiaomei，CC BY-SA 4.0，原圖及授權](https://commons.wikimedia.org/wiki/File:Liuhsiaomei.jpg)；裁切頭像。
