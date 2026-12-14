@@ -14,7 +14,7 @@ function installDepth(root, desktop) {
   function render(time) {
     const dt = previous ? Math.min(time-previous,64) : 16;
     previous=time;
-    let moving=gaze.step(dt);
+    let moving=false;
     for (const layer of layers) {
       // Keep the target stationary under the pointer, including small islands.
       if (overCounty && layer.el.matches(".cover-map")) continue;
@@ -26,7 +26,8 @@ function installDepth(root, desktop) {
       layer.el.style.translate=layer.x.toFixed(2)+"px "+layer.y.toFixed(2)+"px";
       if (!settle) moving=true;
     }
-    frame=moving ? requestAnimationFrame(render) : 0;
+    const gazeMoving = gaze.step(dt);
+    frame=moving || gazeMoving ? requestAnimationFrame(render) : 0;
     if (!moving) previous=0;
   }
   function schedule() {
