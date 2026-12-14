@@ -608,6 +608,10 @@ export function install(ctx) {
     ["small-zoom-out", 1 / 1.5],
   ])
     ctx.$("#" + id).onclick = () => {
+      if (ctx.dualMode && ctx.syncSmallCamera && ctx.state.chart === "small") {
+        ctx.mapSvg.call(ctx.zoom.scaleBy, factor);
+        return;
+      }
       const [k, x, y] = ctx.smallMaps.camera,
         next = Math.max(1, Math.min(12, k * factor)),
         ratio = next / k;
@@ -628,6 +632,8 @@ export function install(ctx) {
     ctx.updateUI();
   };
   ctx.$("#small-reset").onclick = () => {
+    if (ctx.dualMode && ctx.syncSmallCamera && ctx.state.chart === "small")
+      ctx.zoomTo(ctx.d3.zoomIdentity, false);
     ctx.smallMaps.camera = [1, 0, 0];
     ctx.updateUI();
   };

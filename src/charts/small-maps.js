@@ -177,6 +177,19 @@ export function install(ctx) {
       return p.difference||ctx.relativeMaps?ctx.sign(v)+" pp":ctx.pct(v);
     };
     const regionSet=ctx.scoped(), layers=[], readouts=[];
+    // Only geographic panes share a camera. Express the same Mercator zoom
+    // around the same point on the island despite different plot margins.
+    const linked = !publication && ctx.goToProductMode && innerWidth >= 1024 && ctx.dualMode && !ctx.isLeg();
+    let syncing = false;
+    const transfer = (t, from, to) => {
+      const ratio = to.scale() / from.scale(), [x,y] = from.translate(), [u,v] = to.translate();
+      const k = t.k;
+      return ctx.d3.zoomIdentity.translate(
+        t.x * ratio + (1-k) * (u - x * ratio),
+        t.y * ratio + (1-k) * (v - y * ratio)
+      ).scale(k);
+    };
+    if (!publication) ctx.syncSmallCamera = null;
     const highPoints=panels.map(p=>ctx.d3.greatest(regionSet,r=>value(r,p)));
     function hover(key) {
       svg
@@ -373,7 +386,7 @@ export function install(ctx) {
       const zoomer = ctx.d3
         .zoom()
         .filter(ev=>!ev.button && (ev.type!=="wheel" || ev.ctrlKey))
-        .scaleExtent([1, 12])
+        .scaleExtent([1, linked ? 28 : 12])
         .extent([
           [0, 0],
           [pw - 12, ph],
@@ -386,9 +399,23 @@ export function install(ctx) {
             const target = ctx.d3.select(this).select(".small-zoom");
             if (!target.empty()) target.property("__zoom", t);
           });
-          if (ev.sourceEvent) ctx.updateHash();
+          if (ev.sourceEvent) {
+            if (linked && ctx.mainProjection && !syncing) {
+              syncing = true;
+              try { ctx.zoomTo(transfer(t, projection, ctx.mainProjection), false); }
+              finally { syncing = false; }
+            }
+            ctx.updateHash();
+          }
         });
       viewport.attr("class", "small-zoom").call(zoomer).on("dblclick.zoom",null);
+      if (linked && i === 0 && ctx.mainProjection) {
+        ctx.syncSmallCamera = transform => {
+          if (syncing || !viewport.node().isConnected) return;
+          viewport.call(zoomer.transform, transfer(transform, ctx.mainProjection, projection));
+        };
+        ctx.syncSmallCamera(ctx.transform);
+      }
       const [k, tx, ty] = ctx.smallMaps.camera;
       viewport.call(
         zoomer.transform,

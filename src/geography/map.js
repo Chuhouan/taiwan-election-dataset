@@ -97,6 +97,7 @@ export function install(ctx) {
       fc(main),
     );
     drawCoast(ctx, pr);
+    ctx.mainProjection = pr;
     let paths = {};
     for (const f of main) paths[f.properties.COUNTYCODE] = ctx.d3.geoPath(pr);
     // Insets are separately projected, then participate in the same zoomable scene.
@@ -465,6 +466,8 @@ export function install(ctx) {
       .on("zoom", (ev) => {
         ctx.transform = ev.transform;
         ctx.world.attr("transform", ctx.transform);
+        if (!building && ctx.dualMode && ctx.state.chart === "small")
+          ctx.syncSmallCamera?.(ev.transform);
         host.classList.toggle("map-transformed",Math.abs(ctx.transform.k-1)>.001 || Math.abs(ctx.transform.x)+Math.abs(ctx.transform.y)>1);
         ctx.$("#zoom-value").textContent = ctx.transform.k.toFixed(1) + "×";
         if (!building) ctx.updateLabels();

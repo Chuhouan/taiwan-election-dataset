@@ -551,6 +551,47 @@ body.dual-view:not(.dual-map-focus,.dual-chart-focus) #chart-divider {
 }
 
 /* Reserve space before D3 measures a chart. Toggling detail or density must not rescale points. */
+@media (min-width:1024px) {
+ :root[data-page=explore] body {
+  .chart-picker{position:relative;flex:none;z-index:55}
+  .chart-picker summary{display:flex;align-items:center;gap:12px;cursor:pointer;color:var(--muted);font-size:13px;padding:8px 12px;border-radius:5px;background:var(--surface-control)}
+  .chart-picker summary b{color:var(--ink);font-size:15px}
+  .chart-picker summary::after{content:"⌄";line-height:1}
+  .chart-picker .atlas-tabs{display:grid;position:absolute;left:0;top:calc(100% + 6px);background:var(--paper);border:1px solid var(--line);padding:6px;min-width:186px;border-radius:6px;box-shadow:0 8px 24px #16232212}
+  .chart-picker:not([open]) .atlas-tabs{display:none}
+  .chart-picker .view-switch:not(:disabled){justify-content:flex-start;gap:12px;padding-inline:12px;height:38px}
+  .chart-picker .view-switch svg{display:block}
+  .workspace-actions>:is(button,details) {color:var(--muted)}
+  .workspace-actions>:is(button,#dual-view,#compare-open,#copy-link,#conditions-open),.workspace-actions summary{font-size:13px}
+  #chart-question,.atlas-history-page h2{font:650 clamp(20px,1.55vw,26px)/1.35 var(--font-stack);letter-spacing:.01em}
+  :is(#context-next,#view-suggestions,#map-notes){display:none!important}
+  &:not(.empty-filter) .reading-findings{display:none!important}
+  &:not(.has-linked-reading,.dual-view,.empty-filter) .linked-reading-band{display:none}
+  &.empty-filter #finding::before{display:none}
+  .linked-reading-band:not(.reading-dual) #linked-reading{padding-right:0}
+  .atlas-history-page[open] .history-workspace-nav .history-copy{margin-left:auto;padding:7px 15px;align-self:center;border-radius:4px;background:var(--action);color:var(--on-action);font-size:14px;border:0}
+  #county-history-chart:is([data-view=maps],[data-view=swipe]){min-height:0}
+  .county-history-plot:has([data-view=maps],[data-view=swipe]){scrollbar-gutter:auto}
+  #county-history-dialog .county-history-body:has(.county-history-method[open]){overflow:auto;grid-template-rows:auto minmax(310px,1fr) auto auto auto}
+  .history-workspace-nav .history-copy + .return-exploration{margin-left:0}
+  #county-history-dialog .history-header{padding:14px var(--gutter) 4px}
+  #county-history-dialog .history-header>div:first-child{display:flex;align-items:baseline;gap:18px;flex-direction:row-reverse}
+  #county-history-dialog .county-history-pair{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+  #county-history-dialog .county-history-readout{padding:12px 0;gap:8px 15px}
+  #county-history-dialog .county-history-pair .history-delta{font-weight:700}
+  #county-history-dialog .history-workspace-nav button.active{border-bottom:2px solid var(--ink)}
+  .detail-sidebar .inspector-summary{padding-block:14px}
+  #inspection-status{color:var(--muted);font-size:13px;margin:4px 0 8px}
+  #detail-result .candidate-portrait{flex:0 0 38px;width:38px;height:38px}
+  #detail-result .result-name{flex:1 1 134px}
+  #detail-result .result-top{align-items:center}
+  #detail-result .result-candidate{padding-block:8px}
+  #detail-result .result-meta{font-variant-numeric:tabular-nums}
+  #inspection-use-scope{background:var(--action);color:var(--on-action);border-color:var(--action);padding:7px 12px;border-radius:4px;font-size:13px}
+  #inspection-status + #inspection-use-scope{margin:0 var(--pad) 12px;align-self:flex-start}
+ }
+}
+@media(max-width:1023px){.history-copy{display:none}}
 :root[data-page=explore] body {
  #chart-reading-guide{align-items:center;min-height:24px}
  #chart-guide-extra details:not([open]){padding-block:2px;background:none;color:var(--accent)}

@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-14T07:05:42.220Z",
-  "initialJSgzip": 206836,
+  "generatedAt": "2026-12-14T09:47:18.635Z",
+  "initialJSgzip": 207406,
   "budgetBytes": 194560,
   "withinBudget": false,
   "files": [
     {
-      "file": "assets/index-BV-wMGM8.js",
+      "file": "assets/index-s5mfF--R.js",
       "entry": true,
       "initial": true,
       "qa": false,
-      "raw": 414569,
-      "gzip": 136420
+      "raw": 416084,
+      "gzip": 136990
     },
     {
       "file": "assets/vendor-d3-CPn8FgN9.js",
@@ -29,12 +29,12 @@
       "gzip": 1903
     },
     {
-      "file": "assets/desktop-experience-MvVnUeR_.js",
+      "file": "assets/desktop-experience-R-x7a4BF.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 26587,
-      "gzip": 10293
+      "raw": 28382,
+      "gzip": 10826
     },
     {
       "file": "assets/scope-VrlNamRx.js",
@@ -101,12 +101,12 @@
       "gzip": 611
     },
     {
-      "file": "assets/home-observation-YxYEMRSk.js",
+      "file": "assets/home-observation-8ggcVDfp.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 3649,
-      "gzip": 1748
+      "raw": 3643,
+      "gzip": 1734
     },
     {
       "file": "assets/candidate-portraits-g4a4dW0r.js",
@@ -117,12 +117,12 @@
       "gzip": 4704
     },
     {
-      "file": "assets/home-findings-Df5hdd52.js",
+      "file": "assets/home-findings-BGmZbNOv.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 9984,
-      "gzip": 4323
+      "raw": 9981,
+      "gzip": 4310
     },
     {
       "file": "assets/t2cn-Bi0MwlQs.js",
@@ -157,12 +157,12 @@
       "gzip": 4806
     },
     {
-      "file": "assets/history-counties-DPzgGfec.js",
+      "file": "assets/history-counties-85NwF_1q.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 48516,
-      "gzip": 15090
+      "raw": 49719,
+      "gzip": 15408
     },
     {
       "file": "assets/history-spatial-D3kdoYnA.js",
@@ -181,12 +181,12 @@
       "gzip": 7180
     },
     {
-      "file": "assets/history-workspace-C3bLoSMM.js",
+      "file": "assets/history-workspace-clNqwuHi.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 2015,
-      "gzip": 1017
+      "raw": 2467,
+      "gzip": 1198
     },
     {
       "file": "assets/villages-DI59n50w.js",

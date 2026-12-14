@@ -72,7 +72,7 @@ export function install(ctx) {
   };
   ctx.countyHistory = {
     kind: "president",
-    view: "matrix",
+    view: ctx.goToProductMode && innerWidth >= 1024 ? "maps" : "matrix",
     metric: "dpp",
     a: 2020,
     b: 2024,
@@ -144,15 +144,24 @@ export function install(ctx) {
   }
   function countyHistoryValue(u, metric = ctx.countyHistory.metric) {
     if (!ctx.countyHistoryAvailable(u)) return null;
-    if (metric === "winner") return u.candidates[0].share;
-    if (metric === "turnout") return u.turnout;
-    if (metric === "margin") return u.margin;
+    if (metric === "winner") return Number.isFinite(u.candidates[0].share) ? u.candidates[0].share : null;
+    if (metric === "turnout") return Number.isFinite(u.turnout) ? u.turnout : null;
+    if (metric === "margin") return Number.isFinite(u.margin) ? u.margin : null;
     const c = u.candidates.find(
       (c) => c.party === ctx.countyHistoryParty[metric],
     );
-    return c ? (c.votes / u.validVotes) * 100 : null;
+    return Number.isFinite(c?.votes) ? (c.votes / u.validVotes) * 100 : null;
+  }
+  // Differences require a documented whole-county series and matching geography.
+  function comparableCounties(a, b) {
+    return ["whole_county_lineage_aggregation", "whole_county_same_ballot_type"].includes(ctx.countyHistoryAsset?.comparability_status) &&
+      !!a?.code && a.code === b?.code && [a, b].every(unit =>
+        unit.comparable !== false && unit.boundary_comparable !== false &&
+        !["incomparable", "not_comparable", "boundary_changed"].includes(unit.comparability_status));
   }
   function countyHistoryDelta(code, metric = ctx.countyHistory.metric) {
+    if (metric === "winner" || !comparableCounties(ctx.countyHistoryElection(ctx.countyHistory.a)?.units[code],
+      ctx.countyHistoryElection(ctx.countyHistory.b)?.units[code])) return null;
     const a = ctx.countyHistoryValue(
         ctx.countyHistoryElection(ctx.countyHistory.a)?.units[code],
         metric,
@@ -161,14 +170,22 @@ export function install(ctx) {
         ctx.countyHistoryElection(ctx.countyHistory.b)?.units[code],
         metric,
       );
-    return a == null || b == null ? null : b - a;
+    return Number.isFinite(a) && Number.isFinite(b) ? b - a : null;
   }
   function countyHistoryStatus(u, metric = ctx.countyHistory.metric) {
-    return !ctx.countyHistoryAvailable(u)
-      ? "缺資料"
-      : ctx.countyHistoryValue(u, metric) == null
-        ? "未提名此黨"
-        : "可用";
+    if (!ctx.countyHistoryAvailable(u)) return "缺資料";
+    const party = ctx.countyHistoryParty[metric];
+    if (party && !u.candidates.some(c => c.party === party)) return "未提名此黨";
+    return Number.isFinite(ctx.countyHistoryValue(u, metric)) ? "可用" : "缺資料";
+  }
+  function comparisonStatus(code, metric = ctx.countyHistory.metric) {
+    const units = [ctx.countyHistory.a, ctx.countyHistory.b].map(year =>
+      ctx.countyHistoryElection(year)?.units[code]);
+    const statuses = units.map(u => countyHistoryStatus(u, metric));
+    if (statuses.includes("缺資料")) return "缺資料";
+    if (!comparableCounties(...units)) return "邊界不可比";
+    if (statuses.includes("未提名此黨")) return "至少一屆未提名此黨";
+    return metric === "winner" ? "分類結果不計數值差" : "可用";
   }
   function countyHistoryMax() {
     return ctx.countyHistory.metric === "margin"
@@ -192,7 +209,7 @@ export function install(ctx) {
   function countyHistoryColor(u, difference = false) {
     const v = difference ? u : ctx.countyHistoryValue(u);
     if (v == null)
-      return !difference && !ctx.countyHistoryAvailable(u)
+      return !difference && countyHistoryStatus(u) === "缺資料"
         ? "url(#history-county-missing)"
         : "#dce2e7";
     if (difference)
@@ -226,10 +243,46 @@ export function install(ctx) {
       ),
     ];
   }
+  function showYearPair(code) {
+    const comparison = ctx.countyHistory;
+    const aUnit = ctx.countyHistoryElection(comparison.a)?.units[code],
+      bUnit = ctx.countyHistoryElection(comparison.b)?.units[code];
+    const comparisonMetric = comparison.view === "trend" ? "dpp" : comparison.metric;
+    const aValue = ctx.countyHistoryValue(aUnit, comparisonMetric), bValue = ctx.countyHistoryValue(bUnit, comparisonMetric);
+    const change = ctx.countyHistoryDelta(code, comparisonMetric);
+    const numeric = Number.isFinite(change);
+    const merged = [aUnit, bUnit].some(unit => unit && Object.keys(unit.originalUnits || {}).length > 1);
+    const status = ctx.$("#county-history-comparability");
+    status.textContent = numeric ? merged ? "已按官方證據合併後比較" : "可直接比較" :
+      comparisonStatus(code, comparisonMetric);
+    status.title = ctx.countyHistoryAsset.derived_method;
+    if (["maps", "swipe", "trend"].includes(comparison.view)) {
+      const pair = document.createElement("p");
+      pair.className = "county-history-pair";
+      const endpoint = (unit, value) => !Number.isFinite(value) ? ctx.countyHistoryStatus(unit, comparisonMetric) :
+        comparisonMetric === "winner" ? unit.candidates[0].party + " " + ctx.pct(value) :
+          comparisonMetric === "margin" ? value.toFixed(2) + " 個百分點" : ctx.pct(value);
+      const prefix = (ctx.countyHistoryAsset.counties[code] || code) + " · " + (comparison.view === "trend" ? "民進黨得票率" : ctx.countyHistoryLabel()) +
+        " · " + comparison.a + " " + endpoint(aUnit, aValue) +
+        " → " + comparison.b + " " + endpoint(bUnit, bValue);
+      pair.textContent = prefix;
+      const delta = document.createElement("span");
+      delta.className = "history-delta";
+      delta.textContent = (numeric ? " · " + comparison.b + " − " + comparison.a + " = " + ctx.sign(change) + " 個百分點" :
+          " · " + status.textContent);
+      pair.append(delta);
+      ctx.$("#county-history-readout").prepend(pair);
+      if (code === comparison.county) animateMotion(delta, "history-delta", [{opacity:0},{opacity:1}], "data", {delay:160,fill:"backwards"});
+    }
+  }
   function countyHistoryReadout(code, year = ctx.countyHistory.b) {
     const u = ctx.countyHistoryElection(year)?.units[code];
-    if (!u) return;
     const readout = ctx.$("#county-history-readout");
+    if (!u) {
+      readout.textContent = (ctx.countyHistoryAsset.counties[code] || code) + " · " + year + " 缺資料";
+      showYearPair(code);
+      return;
+    }
     const matrix = ctx.countyHistory.view === "matrix";
     const detailsOpen = !!readout.querySelector("details")?.open;
     const detail = (label, content) => '<details' + (detailsOpen ? ' open' : '') + '><summary>' + label + '</summary>' + content + '</details>';
@@ -247,6 +300,7 @@ export function install(ctx) {
             '" target="_blank" rel="noopener">中選會說明 ↗</a>'
           : "") +
         "</small>");
+      showYearPair(code);
       return;
     }
     const trend = ctx.countyHistory.view === "trend",
@@ -266,7 +320,7 @@ export function install(ctx) {
       ctx.esc(u.name) +
       "</strong><span>" +
       year +
-      (matrix && metric !== "winner" ? " 年" : " · " + ctx.esc(leader.name) + " 第一名 " + ctx.pct(leader.share)) +
+      (matrix && metric !== "winner" ? " 年" : " · " + ctx.esc(leader.name) + " 第一名 " + (Number.isFinite(leader.share) ? ctx.pct(leader.share) : "缺資料")) +
       "</span>" +
       (trend
         ? "<span>民進黨 " +
@@ -280,13 +334,13 @@ export function install(ctx) {
           ctx.countyHistoryLabel() +
           " " +
           (ctx.countyHistoryValue(u) == null
-            ? "未提名此黨"
+            ? ctx.countyHistoryStatus(u, metric)
             : ctx.countyHistoryFormat(ctx.countyHistoryValue(u))) +
           "</span>") +
       "<span>" +
       ctx.fmt(u.validVotes) +
       " 有效票</span>" +
-      (delta == null || matrix
+      (delta == null || matrix || (ctx.goToProductMode && innerWidth >= 1024)
         ? ""
         : "<span>" +
           (trend ? "民進黨 " : "") +
@@ -303,6 +357,7 @@ export function install(ctx) {
           "</small>"
         : "") +
       detail("統計範圍與歷屆趨勢", originalUnits);
+    showYearPair(code);
     const sequence = ctx.countyHistoryAsset.elections.map((e) => ({ year: e.year, value: ctx.countyHistoryValue(e.units[code], metric) })),
       spark = ctx.d3.select(matrix ? readout : readout.querySelector("details")).append("svg").attr("class", "history-sparkline")
         .attr("width", 190).attr("height", 46).attr("viewBox", "0 0 190 46").attr("role", "img")
@@ -383,25 +438,20 @@ export function install(ctx) {
     )
       el.insertAdjacentHTML(
         "beforeend",
-        '<span class="history-delta-key">B−A <i style="background:linear-gradient(90deg,#435f9e,#f5f5ef,#bd613d)"></i> ≤−30 / 0 / ≥+30 pp</span>',
+        '<span class="history-delta-key">B−A <i style="background:linear-gradient(90deg,#435f9e,#f5f5ef,#bd613d)"></i> ≤−30 / 0 / ≥+30 個百分點</span>',
       );
-    const missing = ctx.countyHistoryAsset.elections.some((e) =>
-        Object.values(e.units).some((u) => !ctx.countyHistoryAvailable(u)),
-      ),
-      uncontested =
-        ["dpp", "kmt"].includes(ctx.countyHistory.metric) &&
-        ctx.countyHistoryAsset.elections.some((e) =>
-          Object.values(e.units).some(
-            (u) =>
-              ctx.countyHistoryAvailable(u) &&
-              ctx.countyHistoryValue(u) == null,
-          ),
-        );
-    if (missing || uncontested)
+    const codes = Object.keys(ctx.countyHistoryAsset.counties);
+    const statuses = new Set(ctx.countyHistoryAsset.elections.flatMap(e =>
+      codes.map(code => countyHistoryStatus(e.units[code]))));
+    const missing = statuses.has("缺資料"), uncontested = statuses.has("未提名此黨");
+    const incompatible = ctx.countyHistory.view === "maps" &&
+      codes.some(code => comparisonStatus(code) === "邊界不可比");
+    if (missing || uncontested || incompatible)
       el.insertAdjacentHTML(
         "beforeend",
         '<span class="history-na-key">' +
           (missing ? '<i class="history-missing-swatch"></i>缺資料' : "") +
+          (incompatible ? '<i class="history-missing-swatch"></i>邊界不可比' : "") +
           (uncontested
             ? '<i class="history-uncontested-swatch"></i>未提名此黨'
             : "") +
@@ -506,7 +556,7 @@ export function install(ctx) {
       .attr("text-anchor", "middle")
       .attr("font-size", 14)
       .attr("fill", (d) =>
-        ctx.countyHistoryAvailable(d.u) ? matrixInk(ctx.d3.rgb(ctx.countyHistoryColor(d.u))) : "#142f40",
+        countyHistoryStatus(d.u) === "可用" ? matrixInk(ctx.d3.rgb(ctx.countyHistoryColor(d.u))) : "#142f40",
       )
       .text((d) =>
         ctx.countyHistoryValue(d.u) == null
@@ -700,16 +750,7 @@ export function install(ctx) {
         return ctx.countyHistoryStatus(
           ctx.countyHistoryElection(spec.year)?.units[code],
         );
-      return !ctx.countyHistoryAvailable(
-        ctx.countyHistoryElection(ctx.countyHistory.a)?.units[code],
-      ) ||
-        !ctx.countyHistoryAvailable(
-          ctx.countyHistoryElection(ctx.countyHistory.b)?.units[code],
-        )
-        ? "缺資料"
-        : value(code) == null
-          ? "至少一屆未提名此黨"
-          : "可用";
+      return comparisonStatus(code);
     };
     layer
       .selectAll(".history-county-shape")
@@ -728,7 +769,7 @@ export function install(ctx) {
       .attr("fill", (f) => {
         const c = f.properties.COUNTYCODE;
         return spec.difference
-          ? state(c) === "缺資料"
+          ? ["缺資料","邊界不可比"].includes(state(c))
             ? "url(#history-county-missing)"
             : ctx.countyHistoryColor(value(c), true)
           : ctx.countyHistoryColor(
@@ -751,7 +792,7 @@ export function install(ctx) {
           " " +
           (value(f.properties.COUNTYCODE) == null
             ? state(f.properties.COUNTYCODE)
-            : ctx.countyHistoryFormat(value(f.properties.COUNTYCODE))),
+            : spec.difference ? ctx.sign(value(f.properties.COUNTYCODE)) + " 個百分點" : ctx.countyHistoryFormat(value(f.properties.COUNTYCODE))),
       )
       .on("pointerenter", (_, f) => {
         const c = f.properties.COUNTYCODE;
@@ -760,9 +801,10 @@ export function install(ctx) {
           .selectAll(".history-county-shape")
           .classed("hovered", (f) => f.properties.COUNTYCODE === c);
       })
-      .on("pointerleave", () =>
-        svg.selectAll(".history-county-shape").classed("hovered", false),
-      )
+      .on("pointerleave", () => {
+        svg.selectAll(".history-county-shape").classed("hovered", false);
+        ctx.countyHistoryReadout(ctx.countyHistory.county);
+      })
       .on("click", (_, f) => ctx.selectCountyHistory(f.properties.COUNTYCODE))
       .on("keydown", (ev, f) => {
         if (ev.key === "Enter" || ev.key === " ") {
@@ -781,7 +823,7 @@ export function install(ctx) {
           (value(c) == null
             ? state(c)
             : spec.difference
-              ? ctx.sign(value(c)) + " pp"
+              ? ctx.sign(value(c)) + " 個百分點"
               : ctx.countyHistoryFormat(value(c)))
         );
       });
@@ -1302,37 +1344,9 @@ export function install(ctx) {
       ctx.$("#county-history-spatial-csv").disabled = false;
     } else ctx.renderCountyHistoryTrend(svg);
     ctx.countyHistoryReadout(ctx.countyHistory.county);
-    const comparison = ctx.countyHistory, code = comparison.county;
-    const aUnit = ctx.countyHistoryElection(comparison.a)?.units[code],
-      bUnit = ctx.countyHistoryElection(comparison.b)?.units[code];
-    const comparisonMetric = comparison.view === "trend" ? "dpp" : comparison.metric;
-    const aValue = ctx.countyHistoryValue(aUnit, comparisonMetric), bValue = ctx.countyHistoryValue(bUnit, comparisonMetric);
-    const numeric = comparisonMetric !== "winner" && Number.isFinite(aValue) && Number.isFinite(bValue);
-    const merged = [aUnit, bUnit].some(unit => unit && Object.keys(unit.originalUnits || {}).length > 1);
-    const status = ctx.$("#county-history-comparability");
-    status.textContent = numeric ? merged ? "已按官方證據合併後比較" : "可直接比較" :
-      comparisonMetric === "winner" ? "分類結果分別查閱，不計數值差" : "目前不提供比較";
-    status.title = ctx.countyHistoryAsset.derived_method;
-    if (["maps", "swipe", "trend"].includes(comparison.view)) {
-      const pair = document.createElement("p");
-      pair.className = "county-history-pair";
-      const endpoint = (unit, value) => !Number.isFinite(value) ? ctx.countyHistoryStatus(unit, comparisonMetric) :
-        comparisonMetric === "winner" ? unit.candidates[0].party + " " + ctx.pct(value) :
-          comparisonMetric === "margin" ? value.toFixed(2) + " 個百分點" : ctx.pct(value);
-      const prefix = (ctx.countyHistoryAsset.counties[code] || code) + " · " + (comparison.view === "trend" ? "民進黨得票率" : ctx.countyHistoryLabel()) +
-        " · " + comparison.a + " " + endpoint(aUnit, aValue) +
-        " → " + comparison.b + " " + endpoint(bUnit, bValue);
-      pair.textContent = prefix;
-      const delta = document.createElement("span");
-      delta.className = "history-delta";
-      delta.textContent = (numeric ? " · " + comparison.b + " − " + comparison.a + " = " + ctx.sign(bValue - aValue) + " 個百分點" :
-          " · " + status.textContent);
-      pair.append(delta);
-      ctx.$("#county-history-readout").prepend(pair);
-      animateMotion(delta, "history-delta", [{opacity:0},{opacity:1}], "data", {delay:160,fill:"backwards"});
-    }
     ctx.$("#county-history-method").textContent =
       ctx.countyHistoryAsset.derived_method +
+      " 差值按未四捨五入的原始比率計算。" +
       (ctx.countyHistory.view === "spatial"
         ? " 空間分析固定使用現今完整縣市統計範圍之Rook共邊拓撲，並取各屆共同非缺值、非未提名且有範圍內鄰接的縣市；海島不按距離補接。每屆地區等權、權重列標準化，999次排列、種子2024，上尾單尾p加1校正；缺值、未提名及孤立縣市排除，不補0。拓撲不是歷史法定界線，結果不能推論個人轉投、因果或直接外推至鄉鎮尺度。"
         : "");

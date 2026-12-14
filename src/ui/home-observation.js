@@ -61,7 +61,7 @@ export function installHomeObservation(ctx) {
     votes.hidden = !!layer;
     mapCaption.textContent = layer ? "顏色越深，得票率越高 · " : "顏色代表第一名政黨 · ";
     const level = ctx.state.level === "town" ? "鄉鎮市區" : "縣市";
-    $("#home-map-title").textContent = layer ? layer + " · 各" + level + "得票率" : "誰在各" + level + "領先？";
+    $("#home-map-title").textContent = layer ? layer + " · 各" + level + "得票率" : "各" + level + "第一名";
     area.dataset.region = local ? key : "national";
     area.dataset.state = fixed ? "pinned" : local ? "hover" : "national";
     caption.textContent = local ? ctx.areaName(r, true) + "候選人結果" : "全國候選人結果";

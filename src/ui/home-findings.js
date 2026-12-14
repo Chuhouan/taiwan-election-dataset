@@ -38,7 +38,7 @@ export async function presentHomeFindings(ctx, exploreURL) {
   if (!highlights.questions) $("#home-change-preview").textContent = `2024 全國投票率 ${rate(change.turnout[1])}，較上屆${turnoutDelta < 0 ? "下降" : "增加"} ${Math.abs(turnoutDelta).toFixed(2)} 個百分點。`;
   host.innerHTML = `
     <section id="home-place" class="home-evidence-block">
-      <header><p class="home-kicker">地區對照 · 2024</p><h3>城市與鄉村的行政分組</h3>
+      <header><p class="home-kicker">地區對照 · 2024</p><h3>行政類型比較</h3>
         <p>比較直轄市的區與縣轄鄉。行政類型只作為城鄉代理，兩組都可能包含不同密度的聚落。</p></header>
       <table class="home-evidence-table">
         <thead><tr><th scope="col">讀數</th><th scope="col">縣轄鄉 · ${village.units} 鄉</th><th scope="col">直轄市的區 · ${city.units} 區</th><th scope="col">區 − 鄉</th></tr></thead>
@@ -48,7 +48,7 @@ export async function presentHomeFindings(ctx, exploreURL) {
       <a href="${exploreURL("chart", { chart: "scatter", l: "town" })}">在分析台查看鄉鎮分布 ↗</a>
     </section>
     <section id="home-change" class="home-evidence-block">
-      <header><p class="home-kicker">全國對照 · ${change.years.join(" → ")}</p><h3>與上屆相比</h3>
+      <header><p class="home-kicker">全國對照 · ${change.years.join(" → ")}</p><h3>全國歷屆結果比較</h3>
         <p>以各屆全國有效票比較同一政黨的總統候選人得票率。投票率依各屆選舉人數計算。</p></header>
       <table class="home-evidence-table">
         <thead><tr><th scope="col">讀數</th>${change.years.map((year) => `<th scope="col">${year}</th>`).join("")}<th scope="col">本屆 − 上屆</th></tr></thead>

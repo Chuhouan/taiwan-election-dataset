@@ -557,6 +557,9 @@ export function install(ctx) {
       const coastal = !f.properties.TOWNCODE && !ctx.dualMode && ctx.w>720 && ctx.transform.k<1.28;
       const offset = coastal && ({"63000":[-99,-19],"10017":[78,-14],"65000":[100,10],"10018":[-80,4],"10020":[-94,10],"10007":[-96,1]})[f.properties.COUNTYCODE];
       if (offset) candidates.unshift(offset);
+      // Chiayi City's anchor falls inside the county's centred label.
+      if (coastal && innerWidth >= 1024 && f.properties.COUNTYCODE === "10010")
+        candidates.unshift([32, 0]);
       for (const [dx, dy] of candidates) {
         const px = x + dx,
           py = y + dy,

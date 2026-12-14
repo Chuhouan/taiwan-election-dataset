@@ -56,6 +56,26 @@ export function install(ctx) {
             document.getElementById(target)?.close();
           ctx.updateHash();
         };
+        if (name === "county" || name === "national") {
+          const copy = document.createElement("button");
+          copy.className = "history-copy";
+          copy.type = "button";
+          copy.textContent = "複製對比連結";
+          let reset;
+          copy.onclick = async () => {
+            if (name === "county") ctx.countyHistoryStop();
+            ctx.updateHash();
+            try {
+              await navigator.clipboard.writeText(location.href);
+              copy.textContent = "已複製連結";
+            } catch {
+              copy.textContent = "請複製網址列連結";
+            }
+            clearTimeout(reset);
+            reset = setTimeout(() => { copy.textContent = "複製對比連結"; }, 2200);
+          };
+          nav.append(copy);
+        }
         nav.append(back);
         dialog.querySelector("header").after(nav);
         dialog.addEventListener("close",()=>{

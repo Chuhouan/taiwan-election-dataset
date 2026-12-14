@@ -1,5 +1,5 @@
 import { partyIcon } from "./party-emblems.js";
-export const searchText = (s) => String(s).replaceAll("臺", "台").replace(/[\s·第選區縣市]/g, "").toLowerCase();
+export const searchText = (s) => String(s).replaceAll("臺", "台").replace(/[\s·第選选區区縣县市]/g, "").toLowerCase();
 export function installSearch(ctx) {
   const input = ctx.$("#search"), box = ctx.$("#search-results");
   const searchText = (text) => normalizeSearchText(ctx.normalizeSearchText?.(text) || text);

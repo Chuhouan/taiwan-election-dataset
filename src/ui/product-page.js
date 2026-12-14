@@ -67,7 +67,13 @@ export function installProductPage(ctx) {
   }
   if (page === "explore") $(".search-wrap").before($(".election-select"));
   else if (page === "home") {
-    $(".home-kicker").prepend($(".election-select"));
+    const desktop = matchMedia("(min-width: 1024px)");
+    const positionElection = () => {
+      if (desktop.matches) $(".search-wrap").before($(".election-select"));
+      else $(".home-kicker").prepend($(".election-select"));
+    };
+    positionElection();
+    desktop.addEventListener("change", positionElection);
     $("#election").onchange = event => {
       const e = event.target.value;
       event.target.value = "president";

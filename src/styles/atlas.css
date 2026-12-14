@@ -267,3 +267,45 @@ html:has(.atlas-history-page[open]){overflow:hidden}
 .home-choice:is(:hover,[aria-pressed=true]) .party-emblem{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--choice-color) 45%,transparent))}
 .legend-parties .party-emblem{inline-size:13px;block-size:13px;min-inline-size:13px;margin-inline:3px}
 :root[data-theme=night] .party-emblem{filter:drop-shadow(0 0 1px #ffffff9e)}
+
+/* Desktop map-first overview. Other viewports retain the existing layout. */
+@media (min-width:1024px) {
+ :root[data-page=home] .analysis-layout{grid-template-columns:minmax(0,7fr) minmax(350px,3fr);min-height:calc(100dvh - var(--atlas-head));}
+ :root[data-page=home] .analysis-layout>.map-workspace{grid-column:1;grid-row:1;border-left:0;border-right:1px solid var(--line);min-width:0;background:var(--paper)}
+ :root[data-page=home] .analysis-layout>#home-summary{grid-column:2;grid-row:1;min-width:0;padding:32px 26px;justify-content:flex-start;gap:16px;background:var(--paper)}
+ :root[data-page=home] #home-summary #home-title{font:750 clamp(26px,2.15vw,38px)/1.3 var(--font-stack);letter-spacing:.015em;margin:0}
+ :root[data-page=home] #home-summary .home-deck{font-size:14px;margin:-8px 0 10px}
+ :root[data-page=home] #home-summary .home-deck strong{font:700 17px var(--font-stack)}
+ :root[data-page=home] #home-summary .home-results tr{grid-template-columns:minmax(0,1fr) auto;align-items:center;row-gap:0;padding-bottom:15px}
+ :root[data-page=home] #home-summary .home-results td:nth-child(2){grid-column:2;grid-row:1;text-align:right}
+ :root[data-page=home] #home-summary .home-results td:last-child{grid-column:2;grid-row:2;text-align:right}
+ :root[data-page=home] #home-summary .candidate-portrait{width:38px;height:38px;flex:0 0 38px}
+ :root[data-page=home] .home-discover-grid,:root[data-page=home] #home-discover-title,:root[data-page=home] #home-place-preview,:root[data-page=home] #home-geographic-result{display:none}
+ :root[data-page=home] .home-discover>p:has(#home-place-preview){display:none}
+ :root[data-page=home] #map-host{background:var(--paper)!important}
+ :root:is([data-page=home],[data-page=explore]) #map .cartographic-plate{display:none}
+ :root[data-page=home] .home-map-label{right:180px}
+ :root[data-page=home] #home-summary .home-results th{display:flex;align-items:center;gap:10px}
+ :root[data-page=home] #home-summary .home-results th small{margin:0;font-size:12px}
+ :root[data-page=home] #home-summary .home-results td{font-variant-numeric:tabular-nums}
+ :root[data-page=home] #home-summary .home-results td:nth-child(2){font:650 22px/1.2 var(--font-stack);letter-spacing:-.02em}
+ :root[data-page=home] #home-summary .home-results td:last-child{color:var(--muted);font-size:14px}
+ :root[data-page=home] #home-summary .home-results :is(.home-candidate-bar,tr::after){height:5px}
+ :root[data-page=home] #home-summary .home-observation>header{height:auto;min-height:36px;flex-wrap:wrap;white-space:normal}
+ :root[data-page=home] #home-summary .home-local-tools{height:auto;min-height:32px;flex-wrap:wrap}
+ :root[data-page=home] #home-summary .home-kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-block:1px solid var(--line-soft);padding:18px 0}
+ :root[data-page=home] #home-summary .home-kpis dd{font:600 21px/1.4 var(--font-stack);font-variant-numeric:tabular-nums}
+ :root[data-page=home] #home-summary .home-kpis dd small{margin-left:4px;font-size:13px}
+ :root[data-page=home] #home-summary .home-kpis>div:last-child{grid-column:2;text-align:right}
+ :root[data-page=home] #home-summary .home-actions a{font-size:14px}
+ :root[data-page=home] #home-summary .home-kicker{display:none}
+ :root[data-page=home] #home-summary .home-observation{margin-block:6px}
+ :root[data-page=home] #home-summary .home-results tbody{gap:clamp(15px,2.8vh,35px)}
+ :root[data-page=home] #home-summary .home-results th{grid-column:1;grid-row:1 / 3;min-width:0;font-size:17px}
+ :root[data-page=home] #home-change .home-method-line + .home-method-line{display:none}
+ :root:is([data-page=home],[data-page=explore]):not([data-theme=night]){
+  --paper:#fdfcf8;--surface-map:#f9f9f5;--ink:#252b2d;--ink-1:var(--ink);--ink-2:#414949;
+  --muted:#586262;--line:#d9dad4;--line-soft:#e5e5df;--accent:#384f54;--accent-ui:var(--accent);--action:#263b40;
+ }
+ :root[data-page=explore] body[data-chart=map] #map-host{background:var(--surface-map)!important}
+}

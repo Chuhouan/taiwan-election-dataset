@@ -222,7 +222,11 @@ export function installReadingPage(ctx) {
       .on("click",(_,b)=>{pin=pin===b?null:b;inspect(pin);});
     svg.on("pointerleave",()=>inspect(pin));
     ctx.$('#reading-distribution').replaceChildren(svg.node());
-    ctx.$("#competition-section h2").textContent=metric==="share"?"各地第一名拿到多少選票？":metric==="votes"?"勝負之間，差了幾票？":"勝負之間，差了多少？";
+    if (innerWidth >= 1024) {
+      ctx.$("#competition-section h2").textContent = {share:"第一名得票率分布",votes:"領先票數分布",margin:"領先差距分布"}[metric];
+      ctx.$("#region-directory h2").textContent = "縣市索引";
+      ctx.$("#region-directory header p").textContent = ctx.isLeg() ? "選取縣市切換選區範圍。各縣市輪廓比例不同。" : "點選縣市查看結果。各縣市輪廓比例不同。";
+    } else ctx.$("#competition-section h2").textContent=metric==="share"?"各地第一名拿到多少選票？":metric==="votes"?"勝負之間，差了幾票？":"勝負之間，差了多少？";
     for(const b of ctx.$$('[data-reading-metric]')) b.classList.toggle('active',b.dataset.readingMetric===metric);
     ctx.$('#reading-close-races').innerHTML=`<div class="reading-race-heading"><h3>競爭最接近的地區</h3><button id="reading-rank-open" type="button">查看完整排名 ↗</button></div><div class="reading-races">`+rs.slice().sort((a,b)=>ctx.marginOf(a)-ctx.marginOf(b)).slice(0,6).map(closeRace).join('')+'</div>';
     ctx.$("#reading-close-races").hidden=!rs.length;
@@ -234,6 +238,12 @@ export function installReadingPage(ctx) {
     };
     ctx.$('#reading-counties').innerHTML=ctx.COUNTY_ORDER.map(code=>[code,ctx.data.counties[code]]).filter(([code])=>ctx.isLeg()||ctx.valid(ctx.records[code+"/000"])).map(([code,name])=>`<button data-reading-county="${code}">${countyShape(code)}<span>${esc(name)}</span><span>↗</span></button>`).join('');
     for(const b of ctx.$$('[data-reading-region]')) b.onclick=()=>{ctx.selectRegion(b.dataset.readingRegion,false);ctx.$('#region-results').scrollIntoView({behavior:'smooth'});};
-    for(const b of ctx.$$('[data-reading-county]')) b.onclick=()=>{const code=b.dataset.readingCounty; if(ctx.isLeg()){ctx.state.county=code;ctx.state.key='';ctx.updateUI();}else{ctx.useCountyScope(code);}back.click();};
+    for(const b of ctx.$$('[data-reading-county]')) b.onclick=()=>{
+      const code=b.dataset.readingCounty;
+      if(ctx.isLeg()){ctx.state.county=code;ctx.state.key='';ctx.updateUI();}
+      else if(innerWidth >= 1024) ctx.selectRegion(code+"/000");
+      else ctx.useCountyScope(code);
+      back.click();
+    };
   }
 }

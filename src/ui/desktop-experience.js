@@ -188,6 +188,13 @@ export function installDesktopExperience(ctx) {
     const r = ctx.records[ctx.state.key], valid = ctx.valid(r) && !ctx.selectedMember;
     $("#inspection-context").hidden = !valid;
     $("#inspection-status").hidden = !valid;
+    const scopeButton = $("#inspection-use-scope");
+    const drillDown = valid && !ctx.isLeg() && r.town === "000" && !countyGroups();
+    const hasTowns = drillDown && Object.values(ctx.records).some(row =>
+      row.county === r.county && row.town !== "000" && ctx.valid(row));
+    const anchor = innerWidth >= 1024 && hasTowns ? $("#inspection-status") : $("#inspection-compare");
+    if (anchor.nextElementSibling !== scopeButton) anchor.after(scopeButton);
+    scopeButton.hidden = innerWidth >= 1024 && drillDown && !hasTowns;
     if (!valid) return;
     $("#inspection-status").textContent = "固定查看　／　" + scope.area + " " + scope.count + " 個" + scope.unit + "範圍不變";
     const national = ctx.hasSharedBallot() ? ctx.records["00000/000"] : null;
@@ -222,7 +229,7 @@ export function installDesktopExperience(ctx) {
     extra.replaceChildren();
     if (!ctx.scoped().length) { extra.hidden = true; return; }
     const { chart, distribution } = ctx.state;
-    if (chart === "ternary" && ctx.ternaryObservations?.length) {
+    if (chart === "ternary" && ctx.ternaryObservations?.length && innerWidth < 1024) {
       const details = document.createElement("details"), summary = document.createElement("summary");
       summary.textContent = "本圖觀察";
       details.append(summary);
@@ -283,8 +290,19 @@ export function installDesktopExperience(ctx) {
     };
     $("#chart-question").textContent = ctx.dualMode ? "地理與統計，並排讀取同一範圍" :
       seats ? "國會席次如何分布？" : chart === "map" ? mapQuestions[metric] || questions.map : chart === "hex" ? "每格一個" + unit + "，比較各地結果" : chart==="scatter" ? statisticalQuestion[distribution] || questions.scatter : questions[chart];
+    if (innerWidth >= 1024) {
+      const titles = {
+        map: unit + " · " + (["share","advantage","bivariate"].includes(metric) ? candidate + " " : "") +
+          (metric === "difference" ? candidate + " − " + ctx.state.otherCandidate :
+            ({winner:"第一名政黨",runner:"第二名政黨",share:"得票率"}[metric] || ctx.metricDefinition().title)),
+        hex: unit + " · 等權格網", bubble: unit + " · 有效票規模", ternary: "三方得票率",
+        small: seats ? "立法委員席次" : "候選人得票率比較",
+        scatter: $("#distribution-style").selectedOptions[0]?.textContent || "統計分布",
+      };
+      $("#chart-question").textContent = ctx.dualMode ? "地圖與" + titles[chart] : titles[chart];
+    }
     $("#chart-guide-context").textContent = ctx.dualMode
-      ? "共享選舉、分析範圍、查看地區 · 各側視角與顯示分別設定"
+      ? chart === "small" && innerWidth >= 1024 ? "共用範圍、選區與地圖縮放" : "共享選舉、分析範圍、查看地區 · 各側視角與顯示分別設定"
       : ctx.CFG[ctx.state.e].year + " " + ctx.CFG[ctx.state.e].title + " · " + scope.area + " " + scope.count + " 個" + scope.unit;
     let encoding = $("#metric-formula").textContent;
     if (chart === "map") encoding = ctx.mapEncoding === "symbols" ? "圓面積為有效票，位置表示地區" :

@@ -9,7 +9,7 @@ test("the county homepage has a lightweight data path and hands its selection to
   const requests = [];
   page.on("request", (request) => requests.push(new URL(request.url()).pathname));
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "賴清德當選總統" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "2024 總統選舉" })).toBeVisible();
   await expect(page.locator(".home-deck")).toContainText("6.56");
   await expect(page.locator(".home-results")).toContainText("40.05%");
   await expect(page.locator("#map .county-geometries .geo[d]")).toHaveCount(22);
@@ -39,7 +39,7 @@ test("the generated national result is readable without JavaScript", async ({ br
   try {
     const page = await context.newPage();
     await page.goto(baseURL);
-    await expect(page.getByRole("heading", { name: "賴清德當選總統" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "2024 總統選舉" })).toBeVisible();
     await expect(page.getByRole("table", { name: "全國候選人結果" })).toContainText("5,586,019");
     await expect(page.locator(".home-source")).toContainText("中央選舉委員會");
   } finally {
@@ -65,7 +65,7 @@ test("knowledge navigation, language, and night theme survive the normal entry p
   await expect(card).toHaveCount(0);
   await page.locator("#language-toggle").click();
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
-  await expect(page.locator("#home-title")).toHaveText("赖清德当选总统");
+  await expect(page.locator("#home-title")).toHaveText("2024 总统选举");
   await page.goto("/about/");
   await expect(page.getByRole("heading", { name: "资料与方法", level: 1 })).toBeVisible();
   await expect(page.locator("#knowledge-index button")).toHaveCount(34);
@@ -86,6 +86,7 @@ test("query links keep filters and open the corresponding charts and historical 
   await expect(page.locator("#national-scores")).toContainText("40.05");
   await page.goBack();
   await expect(page.locator("#scope-summary")).toContainText("24／368");
+  await page.locator(".chart-picker summary").click();
   await page.locator('button[data-chart="ternary"]').click();
   await expect(page.locator("#view-title")).toHaveText("三方競爭");
   await expect(page.locator("#scope-summary")).toContainText("24／368");
@@ -109,7 +110,8 @@ test("homepage shows computed administrative groups and comparable national chan
     .toContainText(/57\.13%.*40\.05%.*-17\.08/);
   await expect(historical.locator("tbody tr").filter({ hasText: "台灣民眾黨" }))
     .toContainText(/未提名.*26\.46%.*不可比/);
-  await page.locator('[data-home-discover="history"]').click();
+  await expect(page.locator('.home-discover-grid')).toBeHidden();
+  await historical.locator("a").click();
   await expect(page).toHaveURL(/history-county=10018/);
   await expect(page.locator("#county-history-dialog")).toBeVisible();
   await expect(page.locator("#county-history-a")).toHaveValue("2020");
@@ -245,14 +247,17 @@ test("condition previews leave the population unchanged until applied", async ({
 test("chart families preserve the selected level and expose parallel views", async ({ page }) => {
   await page.goto("/explore/?mode=chart&l=town&candidate=柯文哲");
   await expect(page.locator("#chart-question")).toBeVisible();
+  await page.locator(".chart-picker summary").click();
   await expect(page.locator("#small-view-tab")).toBeVisible();
   await expect(page.locator(".workspace-actions #dual-view")).toBeVisible();
   await page.locator('[data-chart="hex"]').click();
   await expect(page.locator(".unit")).toHaveCount(368);
-  await expect(page.locator("#chart-question")).toContainText("每格一個鄉鎮市區");
+  await expect(page.locator("#chart-question")).toContainText("鄉鎮市區 · 等權格網");
   await expect(page.locator("#chart-guide-encoding")).toContainText("依縣市分組");
+  await page.locator(".chart-picker summary").click();
   await page.locator('[data-chart="bubble"]').click();
   await expect(page.locator(".bubble-unit")).toHaveCount(368);
+  await page.locator(".chart-picker summary").click();
   await page.locator('[data-chart="scatter"]').click();
   await page.locator("#distribution-style").selectOption("box");
   await expect(page.locator("#stats-candidate")).toHaveValue("柯文哲");
@@ -270,8 +275,8 @@ test("ternary overview restores all points without changing the selected populat
   await page.locator(".ternary-overview").click();
   await expect(page.locator("#ternary-view-count")).toContainText("顯示全部 22 地區");
   expect(await page.locator("#scope-summary").textContent()).toBe(scope);
-  await page.locator("#chart-guide-extra summary").click();
-  await expect(page.locator("#chart-guide-extra button")).toHaveCount(4);
+  await expect(page.locator("#chart-guide-extra")).toBeHidden();
+  await expect(page.locator("#chart-guide-encoding")).toContainText("越靠近");
 });
 
 test("county history carries the inspected region and shows both comparable endpoints", async ({ page }) => {

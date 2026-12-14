@@ -1,4 +1,3 @@
-import { partyIcon } from "../src/ui/party-emblems.js";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homeFindings } from "./home-findings.mjs";
 
@@ -53,9 +52,9 @@ export async function writeProductPages() {
   const escape = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const fmt = (value) => Number(value).toLocaleString("en-US");
   const winner = national.candidates[0];
-  const snapshot = `<div class="home-kicker"><span>1 月 13 日開票</span></div>
-    <h1 id="home-title">${partyIcon(winner.party)}${escape(winner.name)}當選總統</h1>
-    <p class="home-deck">領先${escape(national.candidates[1].name)} <strong>${margin(national).toFixed(2)}</strong> 個百分點</p>
+  const snapshot = `<div class="home-kicker"><span>2024 · 全國結果</span></div>
+    <h1 id="home-title">2024 總統選舉</h1>
+    <p class="home-deck">全國前兩名差距 <strong>${margin(national).toFixed(2)}</strong> 個百分點</p>
     <dl class="home-kpis">
       <div><dt>全國前兩名票差</dt><dd>${fmt(winner.votes-national.candidates[1].votes)}<small>票</small></dd></div>
 
