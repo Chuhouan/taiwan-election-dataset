@@ -1,3 +1,4 @@
+import { partyIcon, partySwatch } from "../ui/party-emblems.js";
 import { motionDuration } from "../core/motion.js";
 import { capabilitiesFor } from "../core/capabilities.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
@@ -536,8 +537,8 @@ export function install(ctx) {
           (!shared ? "disabled" : "") +
           ' title="' +
           (shared ? "查看" + ctx.esc(c.name) + "各地得票率" : "當選"+unit) +
-          '"><span class="score-top"><span class="score-name"><i></i>' +
-          ctx.esc(c.name) +
+          '"><span class="score-top"><span class="score-name">' +
+          (partyIcon(c.party, ctx.state.e) || "<i></i>") + ctx.esc(c.name) +
           "</span><small>" +
           ctx.esc(shared ? (c.party===c.name?"":c.party) : "當選") +
           '</small></span><span class="score-main"><strong>' +
@@ -587,7 +588,7 @@ export function install(ctx) {
             (c.number
               ? '<small class="ballot-number">' + c.number + "</small>"
               : "") +
-            ctx.esc(c.name) +
+            partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) +
             '</span><span class="result-share">' +
             (seat ? c.votes : c.share.toFixed(2)) +
             "<small>" +
@@ -666,7 +667,7 @@ export function install(ctx) {
       if(!ctx.isLeg()){
         ctx.$("#detail-scope").textContent="依各縣市當選人所屬政黨";
         ctx.$("#detail-stats").innerHTML="";
-        ctx.$("#detail-result").innerHTML=r.candidates.map(c=>'<div class="local-wins"><b>'+ctx.esc(c.party)+'</b><strong>'+c.votes+' 縣市</strong></div>').join("");
+        ctx.$("#detail-result").innerHTML=r.candidates.map(c=>'<div class="local-wins"><b>'+partyIcon(c.party, ctx.state.e)+ctx.esc(c.party)+'</b><strong>'+c.votes+' 縣市</strong></div>').join("");
         ctx.$("#detail-chart").replaceChildren();
         ctx.$("#detail-note").textContent="依已收錄縣市統計，候選人在各自選區內比較。";
         return;
@@ -786,10 +787,7 @@ export function install(ctx) {
           ({ candidate: c, r }) =>
             '<button data-overview-region="' +
             ctx.esc(ctx.keyOf(r)) +
-            '"><span><i style="background:' +
-            ctx.color(c.party) +
-            '"></i>' +
-            ctx.esc(c.name) +
+            '"><span>' + partySwatch(c.party, ctx.color(c.party), ctx.state.e) + ctx.esc(c.name) +
             "<small>" +
             ctx.esc(ctx.areaName(r, true)) +
             "</small></span><strong>" +
@@ -875,7 +873,7 @@ export function install(ctx) {
           [...parties].map(p=>{
             const count = ctx.scoped().filter(r=>r.candidates[index]?.party===p).length;
             const preview = count && !ctx.dualMode ? ' data-party-preview="'+ctx.esc(p)+'"' : '';
-            return '<span'+preview+'><i style="background:'+ctx.color(p)+'"></i>'+ctx.esc(p)+' '+count+'</span>';
+            return '<span'+preview+'><i style="background:'+ctx.color(p)+'"></i>'+partyIcon(p, ctx.state.e)+ctx.esc(p)+' '+count+'</span>';
           }).join("")+'</div>';
       }
       if (ctx.state.metric === "margin")
@@ -1008,7 +1006,7 @@ export function install(ctx) {
           '"><td>' +
           regionButton +
           "</td><td>" +
-          ctx.esc(c.name) +
+          partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) +
           '</td><td style="color:' +
           ctx.color(c.party) +
           '">' +
@@ -1097,7 +1095,7 @@ export function install(ctx) {
                 .map(
                   (c) =>
                     '<div class="compare-candidate"><span>' +
-                    ctx.esc(c.name) +
+                    partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) +
                     '</span><span class="track"><i style="background:' +
                     ctx.color(c.party) +
                     ";width:" +

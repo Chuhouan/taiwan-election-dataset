@@ -1,3 +1,4 @@
+import { partyIcon } from "../ui/party-emblems.js";
 import { prepareTip, placeTip } from "../ui/plot-tip.js";
 import {drawCoast} from "./plate.js";
 /** src/geography/map.js — explicit visualization service dependencies. */
@@ -684,7 +685,7 @@ export function install(ctx) {
             '<div class="tip-row"><span><i style="background:' +
             ctx.color(c.party) +
             '"></i>' +
-            ctx.esc(c.name) +
+            partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) +
             "</span><b>" +
             ctx.pct(c.share) +
             "</b></div>",

@@ -1,3 +1,4 @@
+import { partyEmblemURL } from "../ui/party-emblems.js";
 import { motionDuration, animateMotion } from "../core/motion.js";
 import { partySymbolPath } from "./party-symbols.js";
 /** src/charts/ternary.js — explicit visualization service dependencies. */
@@ -26,7 +27,10 @@ export function install(ctx) {
     const cs = ctx.records["00000/000"].candidates,
       rs = ctx.scoped(),
       top = publication ? 35 : ctx.chartToolsBottom() + 42,
-      bottom = ch - (!publication && ctx.dualMode ? cw < 600 ? 116 : 96 : ctx.chartOptions.ternaryFocus ? 32 : 56),
+      bottom = ch - (!publication && ctx.dualMode
+        ? (ctx.chartOptions.ternaryFocus ? 78 : 96)
+        : (ctx.chartOptions.ternaryFocus ? 32 : 56)),
+      compact = !publication && ctx.dualMode && cw < 510,
       side = Math.min(
         cw - 120,
         (Math.max(100, bottom - top - 25) * 2) / Math.sqrt(3),
@@ -48,11 +52,11 @@ export function install(ctx) {
         .attr("class", "ternary-axis-key")
         .attr("pointer-events", "none");
       for (const [index, x, anchor, arrow] of [
-        [1, Math.max(28,cw*.5-side*.7), "start", "↙"],
+        [1, cw < 570 ? 16 : Math.max(28,cw*.5-side*.7), "start", "↙"],
         [0, cw / 2, "middle", "↑"],
-        [2, Math.min(cw-28,cw*.5+side*.7), "end", "↘"],
+        [2, cw < 570 ? cw - 16 : Math.min(cw-28,cw*.5+side*.7), "end", "↘"],
       ]) {
-        key
+        const name = key
           .append("text")
           .attr("x", x)
           .attr("y", top - 19)
@@ -61,6 +65,15 @@ export function install(ctx) {
           .attr("font-weight", 600)
           .attr("fill", ctx.color(cs[index].party))
           .text(cs[index].name + " " + arrow);
+        const emblem = !publication && partyEmblemURL(cs[index].party, ctx.state.e);
+        if (emblem) {
+          const width = name.node().getComputedTextLength();
+          const start = anchor === "end" ? x - width : anchor === "middle" ? x - width/2 : x;
+          if (anchor === "start") name.attr("x", x+17);
+          key.append("image").attr("href", emblem)
+            .attr("x", anchor === "start" ? x : start-17)
+            .attr("y", top-31).attr("width", 13).attr("height", 13);
+        }
       }
     }
     const clipId = publication
@@ -124,13 +137,18 @@ export function install(ctx) {
         .attr("cy", v[1])
         .attr("r", 4)
         .attr("fill", ctx.color(cs[i].party));
-      g.append("text")
+      const nameY = v[1] + (i === 0 ? -20 : 28);
+      const name = g.append("text")
         .attr("x", v[0])
-        .attr("y", v[1] + (i === 0 ? -20 : 28))
+        .attr("y", nameY)
         .attr("text-anchor", "middle")
         .attr("class", "ternary-corner")
         .attr("fill", ctx.color(cs[i].party))
         .text(cs[i].name);
+      const emblem = !publication && !ctx.chartOptions.ternaryFocus && partyEmblemURL(cs[i].party, ctx.state.e);
+      if (emblem) g.append("image").attr("href", emblem)
+        .attr("x", v[0] - name.node().getComputedTextLength()/2 - 17)
+        .attr("y", nameY - 12).attr("width", 13).attr("height", 13);
       g.append("text")
         .attr("x", v[0])
         .attr("y", v[1] + (i === 0 ? -7 : 43))
@@ -365,7 +383,7 @@ export function install(ctx) {
             ctx.updateUI();
           }
         })
-        .attr("transform", `translate(${cw - 100},${top + 5})`);
+        .attr("transform", `translate(${cw - (compact ? 68 : 100)},${top + 5}) scale(${compact ? .72 : 1})`);
       mini
         .append("path")
         .attr("d", "M35,0L0,61L70,61Z")
@@ -396,7 +414,7 @@ export function install(ctx) {
         .attr("y", 78)
         .attr("text-anchor", "middle")
         .attr("class", "ternary-tick")
-        .text("完整三方座標");
+        .text(compact ? "完整座標" : "完整三方座標");
     }
     if (!ctx.chartOptions.ternaryFocus) {
       const [k, x, y] = camera;
@@ -426,7 +444,10 @@ export function install(ctx) {
       const caption = panel.append("text").attr("y",25).attr("class","ternary-caption");
       const rows = cs.map((c,i)=>{
         const row=panel.append("g").attr("transform","translate(0,"+(70+i*56)+")");
-        row.append("text").attr("class","ternary-name").text(c.name);
+        row.append("text").attr("class","ternary-name").attr("x", 22).text(c.name);
+        const emblem = partyEmblemURL(c.party, ctx.state.e);
+        if (emblem) row.append("image").attr("href", emblem)
+          .attr("y", -14).attr("width", 17).attr("height", 17);
         const value=row.append("text").attr("class","ternary-share").attr("x",panelWidth).attr("text-anchor","end");
         row.append("rect").attr("y",10).attr("width",panelWidth).attr("height",6).attr("fill","var(--line)");
         const bar=row.append("rect").attr("y",10).attr("height",6).attr("fill",ctx.color(c.party));
@@ -475,9 +496,9 @@ export function install(ctx) {
         if (inView(extreme) && !annotated.some(n => n.key === extreme.key)) annotated.push(extreme);
       }
     }
-    ctx.drawCallouts(svg, annotated, { left: 26, right: cw - 26, top: top + 12, bottom: bottom - 10,
+    ctx.drawCallouts(svg, compact ? annotated.slice(0, 1) : annotated, { left: 26, right: cw - 26, top: top + 12, bottom: bottom - 10,
       obstacles: [
-        ...(ctx.chartOptions.ternaryFocus ? [{ x: cw - 112, y: top, w: 100, h: 90 }] : []),
+        ...(ctx.chartOptions.ternaryFocus ? [{ x: cw - (compact ? 78 : 112), y: top, w: compact ? 68 : 100, h: compact ? 67 : 90 }] : []),
         ...(canRead ? [{x:0,y:top,w:panelWidth+cw*.03,h:240}] : [])
       ],
     }, "ternary-screen-callouts");

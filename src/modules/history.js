@@ -1,3 +1,4 @@
+import { partyIcon, partySwatch } from "../ui/party-emblems.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -133,7 +134,7 @@ export function install(ctx) {
       panel.dataset.preview = preview;
       panel.innerHTML =
         '<div class="history-detail-year">' + e.year + '<small>' + (preview ? "預覽 · 點選固定" : "已選年份") +
-        '</small></div><h3>' + ctx.esc(w.name) + '</h3><p>' + ctx.esc(w.party) +
+        '</small></div><h3>' + partyIcon(w.party) + ctx.esc(w.name) + '</h3><p>' + ctx.esc(w.party) +
         ' · 全國當選</p><div class="history-big">' +
         (margin ? val(e).toFixed(2) + '<small> 個百分點</small>' : ctx.pct(val(e))) +
         '</div><p>' + summary + '</p><div class="history-change">' +
@@ -148,10 +149,7 @@ export function install(ctx) {
         e.candidates
           .map(
             (c) =>
-              '<div><span><i style="background:' +
-              ctx.historyPartyColor(c.party) +
-              '"></i>' +
-              ctx.esc(c.name) +
+              '<div><span>' + partySwatch(c.party, ctx.historyPartyColor(c.party)) + ctx.esc(c.name) +
               "</span><b>" +
               ctx.pct(c.share) +
               '</b></div><div class="history-track"><i style="width:' +

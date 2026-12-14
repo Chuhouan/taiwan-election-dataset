@@ -21,7 +21,8 @@
 :root:not([data-page=legacy]) .app-header .brand{margin:0;gap:12px;white-space:nowrap}
 :root:not([data-page=legacy]) .app-header .brand b{font:750 20px/1.25 var(--font-stack);letter-spacing:.13em}
 .app-header:has(.atlas-nav) .brand :is(svg:not(.atlas-sign),span),.app-header #product-main-link{display:none}
-.app-header .brand svg.atlas-sign{width:30px;height:30px;display:block;color:var(--accent);flex-shrink:0}
+.app-header .brand svg.atlas-sign{width:30px;height:30px;display:block;color:#b62d25;flex-shrink:0}
+:root[data-theme=night] .app-header .brand svg.atlas-sign{color:#ff8176}
 .atlas-nav{display:flex;align-items:stretch;gap:clamp(16px,2.3vw,50px);height:100%;margin-left:2.1vw;margin-right:auto;white-space:nowrap}
 .atlas-nav a{display:flex;align-items:center;position:relative;color:var(--ink);text-decoration:none;font-size:15px;font-weight:520}
 .atlas-nav a[aria-current],.atlas-nav a:hover{color:var(--accent)}
@@ -214,7 +215,7 @@ html:has(.atlas-history-page[open]){overflow:hidden}
  #home-detail-towns button:hover{background:var(--surface-hover)}
  .home-choice{display:inline-flex;align-items:center;color:inherit;font:inherit;padding:0;gap:6px;transition:color .16s}
  .home-choice::after{content:"";position:absolute;inset:0 0 -5px;z-index:3}
- .home-choice::before{content:"";width:9px;height:9px;background:var(--choice-color);border-radius:50%;transition:box-shadow .18s}
+ .home-choice:not(:has(.party-emblem))::before{content:"";width:9px;height:9px;background:var(--choice-color);border-radius:50%;transition:box-shadow .18s}
  .home-choice:is(:hover,[aria-pressed=true])::before{box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px var(--choice-color)}
  .home-choice:is(:hover,[aria-pressed=true]){color:var(--choice-color)}
  .home-results tr:has(.home-choice[aria-pressed=true]) td:nth-child(2){color:var(--choice-color)}
@@ -250,3 +251,19 @@ html:has(.atlas-history-page[open]){overflow:hidden}
  .home-evidence-table tbody tr:hover td[data-rate]::after{height:5px}
 }
 :root[data-page=home][data-theme=night] .home-results tr:has(.home-choice[aria-pressed=true]) :is(.home-choice,td:nth-child(2)){color:var(--ink)}
+
+.party-emblem{
+  inline-size:1.15em;
+  block-size:1.15em;
+  min-inline-size:1.15em;
+  object-fit:contain;
+  vertical-align:-.17em;
+  margin-inline-end:.35em;
+  pointer-events:none;
+}
+:where(.score-name,.home-choice,.history-candidates span,.tip-row>span,.row-winner) .party-emblem{margin-inline-end:0}
+#home-title .party-emblem{inline-size:.62em;block-size:.62em;min-inline-size:0;vertical-align:.025em;margin-inline-end:.29em}
+.home-choice .party-emblem{inline-size:19px;block-size:19px;min-inline-size:19px}
+.home-choice:is(:hover,[aria-pressed=true]) .party-emblem{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--choice-color) 45%,transparent))}
+.legend-parties .party-emblem{inline-size:13px;block-size:13px;min-inline-size:13px;margin-inline:3px}
+:root[data-theme=night] .party-emblem{filter:drop-shadow(0 0 1px #ffffff9e)}

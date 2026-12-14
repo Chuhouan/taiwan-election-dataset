@@ -33,7 +33,6 @@ export default defineConfig({
     },
   }],
   base: "./",
-  publicDir: false,
   build: {
     outDir: "dist",
     emptyOutDir: false,

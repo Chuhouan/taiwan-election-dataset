@@ -35,7 +35,6 @@ export function installProductPage(ctx) {
   const heading = page === "about" ? "資料與方法" : page === "explore" ? pageNames[productMode()] : "";
   document.title = heading ? heading + "｜" + title : title;
   $(".brand b").textContent = title;
-  $(".brand b").insertAdjacentHTML("beforebegin", '<svg class="atlas-sign" aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="currentColor" d="M2 20 30 14A14.3 14.3 0 0 1 2 20Z"/><path stroke="currentColor" fill="none" stroke-width="2.3" d="m8 11 5 3 8-9"/><path stroke="var(--paper)" stroke-width="1.5" d="m4 24 25-5m-22 9 19-4"/></svg>');
   const nav = document.createElement("div");
   nav.className = "atlas-nav";
   nav.setAttribute("role","navigation");
@@ -125,6 +124,7 @@ export function installProductPage(ctx) {
         <div class="reference-origin"><p class="home-kicker">臺灣選舉觀測　／　讀圖指南</p>
         <h1>資料與方法</h1>
         <section><h2>資料來源</h2><p>選舉結果來自中央選舉委員會。行政區圖形用於結果定位，離島分幅比例不同。歷史縣市比較使用可核對的統計範圍。</p>
+          <p><a href="${url("party-art/SOURCES.md")}">政黨標章與圈選章來源 ↗</a></p>
           <div id="about-evidence" aria-live="polite">讀取資料版本…</div>
           <p><a href="https://db.cec.gov.tw/" target="_blank" rel="noopener">中央選舉委員會選舉資料庫 ↗</a><a href="https://github.com/Chuhouan/taiwan-election-dataset" target="_blank" rel="noopener">原始資料與程式 ↗</a></p>
         </section>

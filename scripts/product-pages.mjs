@@ -1,3 +1,4 @@
+import { partyIcon } from "../src/ui/party-emblems.js";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homeFindings } from "./home-findings.mjs";
 
@@ -53,7 +54,7 @@ export async function writeProductPages() {
   const fmt = (value) => Number(value).toLocaleString("en-US");
   const winner = national.candidates[0];
   const snapshot = `<div class="home-kicker"><span>1 月 13 日開票</span></div>
-    <h1 id="home-title">${escape(winner.name)}當選總統</h1>
+    <h1 id="home-title">${partyIcon(winner.party)}${escape(winner.name)}當選總統</h1>
     <p class="home-deck">領先${escape(national.candidates[1].name)} <strong>${margin(national).toFixed(2)}</strong> 個百分點</p>
     <dl class="home-kpis">
       <div><dt>全國前兩名票差</dt><dd>${fmt(winner.votes-national.candidates[1].votes)}<small>票</small></dd></div>
@@ -62,7 +63,7 @@ export async function writeProductPages() {
     </dl>
     <table class="home-results"><caption>全國候選人結果</caption>
       <thead><tr><th scope="col">候選人</th><th scope="col">得票率</th><th scope="col">票數</th></tr></thead>
-      <tbody>${national.candidates.map((candidate) => `<tr><th scope="row" class="home-candidate-name">${escape(candidate.name)}<small>${escape(candidate.party)}</small><i class="home-candidate-bar" aria-hidden="true" style="--share:${percent(candidate.votes)}%;--party:${candidate.party === "民進黨" ? "#16804f" : candidate.party === "國民黨" ? "#2758b5" : "#267b84"}"></i></th><td data-term="share">${percent(candidate.votes)}%</td><td data-term="valid_votes">${fmt(candidate.votes)}</td></tr>`).join("")}</tbody>
+      <tbody>${national.candidates.map((candidate) => `<tr><th scope="row" class="home-candidate-name" data-party="${escape(candidate.party)}">${escape(candidate.name)}<small>${escape(candidate.party)}</small><i class="home-candidate-bar" aria-hidden="true" style="--share:${percent(candidate.votes)}%;--party:${candidate.party === "民進黨" ? "#16804f" : candidate.party === "國民黨" ? "#2758b5" : "#267b84"}"></i></th><td data-term="share">${percent(candidate.votes)}%</td><td data-term="valid_votes">${fmt(candidate.votes)}</td></tr>`).join("")}</tbody>
     </table>
     <p class="home-source">中央選舉委員會 · 資料整理 ${escape(metadata.data_updated_at)}</p>
     <button class="home-how" type="button" data-term="winner_party">這張圖怎麼看 <span aria-hidden="true">↗</span></button>`;

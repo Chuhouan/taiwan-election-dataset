@@ -1,3 +1,4 @@
+import { partyIcon } from "../ui/party-emblems.js";
 import { placeTip } from "../ui/plot-tip.js";
 import { seatLayout } from "../charts/seat-layout.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
@@ -45,7 +46,7 @@ export function install(ctx) {
   }
   function renderElectedMember(member) {
     const list = member.kind === "不分區";
-    ctx.$("#detail-title").textContent = member.name;
+    ctx.$("#detail-title").innerHTML = partyIcon(member.party) + ctx.esc(member.name);
     ctx.$("#detail-scope").textContent = "2024選舉當選 · " + member.kind;
     ctx.$("#detail-stats").innerHTML =
       '<div class="detail-stat"><small>政黨</small><strong>' +
@@ -275,7 +276,7 @@ export function install(ctx) {
         const change = ctx.previousParliament ? "較上屆 " + (delta > 0 ? "+" : "") + delta + " 席" : "無可比數據";
         tip.innerHTML =
           '<div class="tip-place">' +
-          ctx.esc(d.name) +
+          partyIcon(d.party) + ctx.esc(d.name) +
           "</div><div>" +
           ctx.esc(d.party) +
           " · " +
@@ -320,7 +321,7 @@ export function install(ctx) {
           return '<span data-seat-party="' + ctx.esc(p) + '" title="' + ctx.esc(reading) + '"><i style="background:' +
             ctx.color(p) +
             '"></i>' +
-            p + "<b>" + seats + " 席</b>" +
+            partyIcon(p) + ctx.esc(p) + "<b>" + seats + " 席</b>" +
             (wide ? "<small>差 " + (57-seats) + " 席過半</small>" : "") + "</span>";
         })
         .join("") +

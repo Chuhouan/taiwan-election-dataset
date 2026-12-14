@@ -1,3 +1,4 @@
+import { partyIcon } from "../ui/party-emblems.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -180,7 +181,7 @@ export function install(ctx) {
               '<span><i style="background:' +
               ctx.color(p) +
               '"></i>' +
-              ctx.esc(p) +
+              partyIcon(p) + ctx.esc(p) +
               "</span>",
           )
           .join("") +

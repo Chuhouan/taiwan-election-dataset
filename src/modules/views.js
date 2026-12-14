@@ -1,3 +1,4 @@
+import { partyIcon } from "../ui/party-emblems.js";
 import { prepareTip, placeTip } from "../ui/plot-tip.js";
 import { seatLayout } from "../charts/seat-layout.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
@@ -206,7 +207,7 @@ export function install(ctx) {
               '<span><i style="background:' +
               ctx.color(p) +
               '"></i>' +
-              ctx.esc(p) +
+              partyIcon(p, ctx.state.e) + ctx.esc(p) +
               "</span>",
           )
           .join("") +
@@ -294,7 +295,7 @@ export function install(ctx) {
             '"></i>' +
             (i + 1) +
             " " +
-            ctx.esc(c.name) +
+            partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) +
             "</span><b>" +
             ctx.pct(c.share) +
             "</b></div>",

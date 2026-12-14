@@ -110,7 +110,7 @@ body[data-chart="scatter"]:not(.dual-view):has(.swarm-dot) #legend {
   background: transparent;
   pointer-events: none;
 }
-body[data-chart="scatter"]:has(.swarm-dot) #legend .legend-title { display: none; }
+body[data-chart="scatter"]:not(.dual-view):has(.swarm-dot) #legend .legend-title { display: none; }
 body[data-chart="scatter"]:has(.swarm-dot) #legend .legend-foot {
   margin: 0;
   font-size: var(--font-caption);

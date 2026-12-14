@@ -1,3 +1,4 @@
+import { partyIcon } from "./party-emblems.js";
 import { animateMotion } from "../core/motion.js";
 
 /** A reserved reading band, outside both plotting panes and their legends. */
@@ -30,10 +31,14 @@ export function installLinkedReading(ctx) {
     label.textContent = title;
     const values = document.createElement("div");
     values.className = "linked-parts";
-    for (const text of parts) {
+    for (const part of parts) {
       const span = document.createElement("span");
       span.className = "linked-part";
-      span.textContent = text;
+      if (typeof part === "string") span.textContent = part;
+      else {
+        span.insertAdjacentHTML("afterbegin", partyIcon(part.party));
+        span.append(part.text);
+      }
       values.append(span);
     }
     section.append(label, values);
@@ -77,7 +82,7 @@ export function installLinkedReading(ctx) {
     const candidates = ctx
       .candidateOrder(r)
       .slice(0, 3)
-      .map((c) => c.name + " " + ctx.pct((c.votes / r.total) * 100));
+      .map((c) => ({ party: c.party, text: c.name + " " + ctx.pct((c.votes / r.total) * 100) }));
     const graph =
       ["ternary", "small"].includes(ctx.state.chart) && !ctx.isLeg()
         ? candidates

@@ -1,3 +1,4 @@
+import { partyIcon } from "./party-emblems.js";
 import { interiorThresholds } from "../data/distributions.js";
 
 export function installReadingPage(ctx) {
@@ -124,17 +125,17 @@ export function installReadingPage(ctx) {
       ctx.$("#reading-result-note").textContent="分縣市列出當選人與當地得票率，已收錄 "+list.length+" 個縣市。"+(ctx.state.e==="mayor_2022"?"嘉義市另行選舉未收錄。":"");
       ctx.$("#reading-results").innerHTML='<div class="mayor-list">'+list.map(c=>{
         const a=c.candidates[0];
-        return '<button data-reading-region="'+ctx.keyOf(c)+'"><b>'+esc(ctx.areaName(c))+'</b><span>'+esc(a.name)+' · '+esc(a.party)+'</span><strong>'+ctx.pct(a.votes/c.total*100)+'</strong></button>';
+        return '<button data-reading-region="'+ctx.keyOf(c)+'"><b>'+esc(ctx.areaName(c))+'</b><span>'+partyIcon(a.party, ctx.state.e)+esc(a.name)+' · '+esc(a.party)+'</span><strong>'+ctx.pct(a.votes/c.total*100)+'</strong></button>';
       }).join("")+'</div>';
     } else if (ctx.isLeg()&&!selected) {
       const parties=ctx.d3.rollups(rs,v=>v.length,d=>d.candidates[0].party).sort((a,b)=>b[1]-a[1]);
-      ctx.$('#reading-results').innerHTML=parties.map(([p,n])=>`<div class="reading-result-row"><div><b>${esc(p)}</b><small>區域選區當選席次</small></div><div class="reading-track"><i style="width:${rs.length?n/rs.length*100:0}%;background:${ctx.color(p)}"></i></div><strong>${n}<small>席 / ${rs.length}</small></strong></div>`).join('');
+      ctx.$('#reading-results').innerHTML=parties.map(([p,n])=>`<div class="reading-result-row"><div><b>${partyIcon(p, ctx.state.e)}${esc(p)}</b><small>區域選區當選席次</small></div><div class="reading-track"><i style="width:${rs.length?n/rs.length*100:0}%;background:${ctx.color(p)}"></i></div><strong>${n}<small>席 / ${rs.length}</small></strong></div>`).join('');
     } else ctx.$('#reading-results').innerHTML=(r?.candidates||[]).map(c=>{
       const share = c.votes / r.total * 100;
       const nationalCandidate = hasBenchmark ? national.candidates.find((entry) => entry.name === c.name) : null;
       const base = nationalCandidate ? 100 * nationalCandidate.votes / national.total : null;
       const comparison = base === null ? "" : `<small class="reading-benchmark">全國 ${ctx.pct(base)} · ${ctx.sign(share - base)} 個百分點</small>`;
-      return `<div class="reading-result-row"><div><b>${esc(c.name)}</b>${c.name===c.party?"":"<small>"+esc(c.party)+"</small>"}</div><div class="reading-track"><i style="width:${share}%;background:${ctx.color(c.party)}"></i>${base===null?'':`<em style="left:${base}%" title="全國 ${ctx.pct(base)}"></em>`}</div><strong>${ctx.pct(share)}<small>${ctx.fmt(c.votes)} 票</small>${comparison}</strong></div>`;
+      return `<div class="reading-result-row"><div><b>${partyIcon(c.party, ctx.state.e)}${esc(c.name)}</b>${c.name===c.party?"":"<small>"+esc(c.party)+"</small>"}</div><div class="reading-track"><i style="width:${share}%;background:${ctx.color(c.party)}"></i>${base===null?'':`<em style="left:${base}%" title="全國 ${ctx.pct(base)}"></em>`}</div><strong>${ctx.pct(share)}<small>${ctx.fmt(c.votes)} 票</small>${comparison}</strong></div>`;
     }).join('') || '<p>目前範圍沒有可用結果。</p>';
     if(party)ctx.$("#reading-result-note").textContent=hasBenchmark?"同一政黨的本地得票率與全國基準（細線）":"各政黨票數占全國有效政黨票的比率";
     const rows = ctx.$$("#reading-results .reading-result-row");
@@ -157,7 +158,9 @@ export function installReadingPage(ctx) {
       const chip = document.createElement("span"), n = document.createElement("b");
       const swatch = document.createElement("i");
       swatch.style.background = ctx.color(party);
-      chip.append(swatch,party,n);
+      chip.append(swatch);
+      chip.insertAdjacentHTML("beforeend", partyIcon(party, ctx.state.e));
+      chip.append(party,n);
       legend.append(chip);
       return {party,n};
     });

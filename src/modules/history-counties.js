@@ -1,3 +1,4 @@
+import { partyIcon } from "../ui/party-emblems.js";
 // Choose the higher contrast ink against the actual cell colour, including missing cells.
 export function matrixInk({r,g,b}) {
   const [red,green,blue]=[r,g,b].map(n=>n/255).map(x=>x<=.04045 ? x/12.92 : ((x+.055)/1.055)**2.4);
@@ -353,7 +354,7 @@ export function install(ctx) {
               '<span><i style="background:' +
               ctx.historyPartyColor(p) +
               '"></i>' +
-              ctx.esc(p) +
+              partyIcon(p) + ctx.esc(p) +
               "</span>",
           )
           .join("") +

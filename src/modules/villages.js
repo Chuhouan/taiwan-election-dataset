@@ -1,3 +1,4 @@
+import { partyIcon } from "../ui/party-emblems.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -342,7 +343,7 @@ export function install(ctx) {
             '<div class="village-result"><div><span><i style="background:' +
             ctx.color(c.party) +
             '"></i>' +
-            ctx.esc(c.name) +
+            partyIcon(c.party) + ctx.esc(c.name) +
             "</span><b>" +
             ctx.pct(c.share) +
             '</b></div><div class="history-track"><i style="width:' +
@@ -363,7 +364,7 @@ export function install(ctx) {
       const county = ctx.data.president[ctx.villagePayload.metadata.county + "/000"],
         parent = ctx.data.president[ctx.villagePayload.metadata.county + "/" + r.town];
       if (parent && county) {
-        const rows = cs.map((c) => '<tr><th>' + ctx.esc(c.name) + '</th><td>' + ctx.pct(c.share) + '</td><td>' + ctx.pct(ctx.shareOf(parent, c.name)) + '</td><td>' + ctx.pct(ctx.shareOf(county, c.name)) + '</td></tr>').join("");
+        const rows = cs.map((c) => '<tr><th>' + partyIcon(c.party) + ctx.esc(c.name) + '</th><td>' + ctx.pct(c.share) + '</td><td>' + ctx.pct(ctx.shareOf(parent, c.name)) + '</td><td>' + ctx.pct(ctx.shareOf(county, c.name)) + '</td></tr>').join("");
         ctx.$("#village-detail").insertAdjacentHTML("beforeend", '<section class="village-context"><h4>同場選舉 · 三個尺度</h4><table><thead><tr><th>候選人</th><th>本單位</th><th>鄉鎮</th><th>縣市</th></tr></thead><tbody>' + rows + '<tr><th>有效票</th><td>' + ctx.fmt(r.valid) + '</td><td>' + ctx.fmt(parent.total) + '</td><td>' + ctx.fmt(county.total) + '</td></tr></tbody></table><p>上級比率由原始票數加總計算；地區平均不代表所有村里相同。</p></section>');
       }
     }
@@ -460,7 +461,7 @@ export function install(ctx) {
           "<b>" +
           ctx.esc(r.name) +
           "</b><span>" +
-          ctx.esc(c.name) +
+          partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) +
           " " +
           ctx.pct(c.share) +
           " · " +
@@ -564,7 +565,7 @@ export function install(ctx) {
               '<span><i style="background:' +
               ctx.color(p) +
               '"></i>' +
-              ctx.esc(p) +
+              partyIcon(p) + ctx.esc(p) +
               "</span>",
           )
           .join("") +

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="application-name" content="Taiwan Election Data Atlas" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23172331'/%3E%3Cpath d='M6 18V11m6 7V6m6 12V9' stroke='%23fbfaf7' stroke-width='2'/%3E%3C/svg%3E" />
+    <link rel="icon" href="./vote-stamp.svg" type="image/svg+xml" />
     <title>臺灣選舉觀測</title>
     <noscript><style>
       #theme-toggle, #language-toggle, .map-workspace, .home-how { display: none }
@@ -35,26 +35,23 @@
           document.documentElement.dataset.bootLayout = "wide";
       } catch {}
     </script>
-    <script type="module" crossorigin src="./assets/index-BI7UszQh.js"></script>
+    <script type="module" crossorigin src="./assets/index-Bw1X62X4.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/scope-VrlNamRx.js">
+    <link rel="modulepreload" crossorigin href="./assets/party-emblems-nnDRpJfo.js">
     <link rel="modulepreload" crossorigin href="./assets/motion-DNSTkQLs.js">
     <link rel="modulepreload" crossorigin href="./assets/vendor-d3-CPn8FgN9.js">
     <link rel="modulepreload" crossorigin href="./assets/seat-layout-DSpU8jiI.js">
     <link rel="modulepreload" crossorigin href="./assets/geography-evidence-B0B0xv6V.js">
     <link rel="modulepreload" crossorigin href="./assets/vote-scale-CSaZIf2F.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-c8Dm9eCf.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-DmGalfsm.css">
   </head>
   <body>
     <header class="app-header">
       <a class="brand" href="#" aria-label="回到全臺總覽"
-        ><svg width="27" height="27" viewBox="0 0 27 27" aria-hidden="true">
-          <rect x="1" y="1" width="25" height="25" rx="6" fill="#f2f6fc" />
-          <path
-            d="M7 19V12M13.5 19V7M20 19V10"
-            stroke="#19283f"
-            stroke-width="3"
-          /></svg
-        ><b>臺灣選舉觀測</b><span>TAIWAN ELECTIONS</span></a
+        ><svg class="atlas-sign" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="16" cy="16" r="13.5" />
+          <path d="M16 2.5v27m0-13.5-9.55 9.55" />
+        </svg><b>臺灣選舉觀測</b><span>TAIWAN ELECTIONS</span></a
       >
       <nav>
         <span class="nav-active">選舉結果</span
@@ -136,7 +133,7 @@
     <main class="analysis-layout">
       <section id="home-summary" class="home-summary" aria-labelledby="home-title">
         <div class="home-kicker"><span>1 月 13 日開票</span></div>
-    <h1 id="home-title">賴清德當選總統</h1>
+    <h1 id="home-title"><img class="party-emblem" src="./party-art/dpp.svg" width="16" height="16" alt="" draggable="false">賴清德當選總統</h1>
     <p class="home-deck">領先侯友宜 <strong>6.56</strong> 個百分點</p>
     <dl class="home-kpis">
       <div><dt>全國前兩名票差</dt><dd>914,998<small>票</small></dd></div>
@@ -145,7 +142,7 @@
     </dl>
     <table class="home-results"><caption>全國候選人結果</caption>
       <thead><tr><th scope="col">候選人</th><th scope="col">得票率</th><th scope="col">票數</th></tr></thead>
-      <tbody><tr><th scope="row" class="home-candidate-name">賴清德<small>民進黨</small><i class="home-candidate-bar" aria-hidden="true" style="--share:40.05%;--party:#16804f"></i></th><td data-term="share">40.05%</td><td data-term="valid_votes">5,586,019</td></tr><tr><th scope="row" class="home-candidate-name">侯友宜<small>國民黨</small><i class="home-candidate-bar" aria-hidden="true" style="--share:33.49%;--party:#2758b5"></i></th><td data-term="share">33.49%</td><td data-term="valid_votes">4,671,021</td></tr><tr><th scope="row" class="home-candidate-name">柯文哲<small>民眾黨</small><i class="home-candidate-bar" aria-hidden="true" style="--share:26.46%;--party:#267b84"></i></th><td data-term="share">26.46%</td><td data-term="valid_votes">3,690,466</td></tr></tbody>
+      <tbody><tr><th scope="row" class="home-candidate-name" data-party="民進黨">賴清德<small>民進黨</small><i class="home-candidate-bar" aria-hidden="true" style="--share:40.05%;--party:#16804f"></i></th><td data-term="share">40.05%</td><td data-term="valid_votes">5,586,019</td></tr><tr><th scope="row" class="home-candidate-name" data-party="國民黨">侯友宜<small>國民黨</small><i class="home-candidate-bar" aria-hidden="true" style="--share:33.49%;--party:#2758b5"></i></th><td data-term="share">33.49%</td><td data-term="valid_votes">4,671,021</td></tr><tr><th scope="row" class="home-candidate-name" data-party="民眾黨">柯文哲<small>民眾黨</small><i class="home-candidate-bar" aria-hidden="true" style="--share:26.46%;--party:#267b84"></i></th><td data-term="share">26.46%</td><td data-term="valid_votes">3,690,466</td></tr></tbody>
     </table>
     <p class="home-source">中央選舉委員會 · 資料整理 2026-11-03</p>
     <button class="home-how" type="button" data-term="winner_party">這張圖怎麼看 <span aria-hidden="true">↗</span></button>

@@ -1,3 +1,4 @@
+import { partySwatch } from "./party-emblems.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -124,9 +125,8 @@ export function install(ctx) {
       return (
         '<span class="row-main"><span class="row-name">' +
         ctx.esc(ctx.areaName(r)) +
-        '</span><span class="row-winner"><i style="background:' +
-        ctx.color(c?.party) +
-        '"></i>' +
+        '</span><span class="row-winner">' +
+        partySwatch(c?.party, ctx.color(c?.party), ctx.state.e) +
         ctx.esc(c?.name || "無第二名") +
         " · " +
         ctx.pct(c?.share) +

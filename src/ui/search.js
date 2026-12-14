@@ -1,3 +1,4 @@
+import { partyIcon } from "./party-emblems.js";
 export const searchText = (s) => String(s).replaceAll("臺", "台").replace(/[\s·第選區縣市]/g, "").toLowerCase();
 export function installSearch(ctx) {
   const input = ctx.$("#search"), box = ctx.$("#search-results");
@@ -23,9 +24,9 @@ export function installSearch(ctx) {
     const section = (name, items) => {
       if (!items.length) return;
       const title = document.createElement("strong"); title.className = "search-category"; title.textContent = name; box.append(title);
-      for (const { label, detail = "", action } of items.slice(0, 8)) {
+      for (const { label, detail = "", party, action } of items.slice(0, 8)) {
         const button = document.createElement("button"), text = document.createElement("span"), secondary = document.createElement("small");
-        button.type = "button"; text.textContent = label; secondary.textContent = detail; button.append(text, secondary);
+        button.type = "button"; text.insertAdjacentHTML("afterbegin", partyIcon(party, ctx.state.e)); text.append(label); secondary.textContent = detail; button.append(text, secondary);
         button.onclick = () => { box.hidden = true; input.value = ""; action(); };
         box.append(button);
       }
@@ -42,7 +43,7 @@ export function installSearch(ctx) {
       const id = c.name + (!ctx.hasSharedBallot() ? r.county+(r.district||"") : "");
       if (!searchText(c.name).includes(query) || seen.has(id)) continue;
       seen.add(id);
-      candidateItems.push({ label: c.name, detail: !ctx.hasSharedBallot() ? ctx.areaName(r) : c.party, action: () => {
+      candidateItems.push({ label: c.name, party: c.party, detail: !ctx.hasSharedBallot() ? ctx.areaName(r) : c.party, action: () => {
         if (ctx.openSearchCandidate) ctx.openSearchCandidate(c);
         else if (!ctx.hasSharedBallot()) ctx.selectRegion(ctx.isLeg()?ctx.keyOf(r):r.county+"/000");
         else { ctx.state.chart="map"; ctx.mapEncoding="area";ctx.state.candidate = c.name; ctx.state.metric = "share"; ctx.updateUI(); }

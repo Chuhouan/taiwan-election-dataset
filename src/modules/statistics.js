@@ -1,3 +1,4 @@
+import { partyIcon } from "../ui/party-emblems.js";
 import { motionDuration, animateMotion } from "../core/motion.js";
 import { cumulativeRegions } from "../data/distributions.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
@@ -204,7 +205,7 @@ export function install(ctx) {
       top = ctx.chartToolsBottom() + 48,
       left = mode === "dumbbell" ? (cw<580 ? 116 : 175) : (cw<580 ? 48 : 75),
       right = cw - (mode==="dumbbell" ? (cw<580 ? 78 : 124) : 35),
-      bottom = ch - (mode === "box" && cw<1100 ? 82 : 56),
+      bottom = ch - (mode === "box" && cw<1100 ? 82 : 56) - (ctx.dualMode ? 17 : 0),
       x = ctx.d3.scaleLinear().domain([0, 100]).range([left, right]);
     ctx.$("#stats-candidate").value = candidate;
     ctx.$("#stats-other").value = other;
@@ -212,11 +213,6 @@ export function install(ctx) {
     const narrow = cw<680;
     const upper = Math.max(10, Math.min(100,Math.ceil(((ctx.d3.max(rs,r=>ctx.shareOf(r,candidate))||0)+4)/10)*10));
     svg.style("--plot-color",plotColor);
-    const object=ctx.state.e.startsWith("partylist_")?"政黨":"候選人";
-    ctx.$("#stats-candidate").parentNode.firstChild.textContent=object+(mode==="dumbbell"?" A":"");
-    ctx.$("#stats-other-label").firstChild.textContent=object+" B";
-    ctx.$("#stats-other-label").hidden = mode !== "dumbbell";
-    ctx.$("#relative-control").hidden = true;
     if (mode === "ecdf") {
       const nodes = cumulativeRegions(rs, (r) => ctx.shareOf(r, candidate), ctx.keyOf);
       ctx.ecdfValues = new Map(nodes.map((d) => [d.key, d]));
@@ -226,7 +222,7 @@ export function install(ctx) {
         .attr("class", "scatter-axis")
         .attr("data-axis", "share")
         .attr("transform", `translate(0,${bottom})`)
-        .call(ctx.d3.axisBottom(x).tickFormat((v) => v + "%"));
+        .call(ctx.d3.axisBottom(x).ticks(narrow ? 5 : 10).tickFormat((v) => v + "%"));
       svg
         .append("g")
         .attr("class", "scatter-axis")
@@ -375,9 +371,11 @@ export function install(ctx) {
         .attr("transform", `translate(0,${bottom})`)
         .call(ctx.d3.axisBottom(bx).tickFormat((c) => ctx.data.counties[c]))
         .selectAll("text")
-        .attr("transform", bx.step() < 55 ? "rotate(-52)" : null)
-        .attr("dy",bx.step()<55?".4em":"1.2em")
-        .attr("text-anchor", bx.step()<55?"end":"middle");
+        .attr("transform", bx.step() >= 26 && bx.step() < 55 ? "rotate(-52)" : null)
+        .style("writing-mode", bx.step() < 26 ? "vertical-rl" : null)
+        .style("font-size", bx.step() < 26 ? Math.min(12, Math.floor(bx.step())) + "px" : null)
+        .attr("dy", bx.step() < 26 ? "0" : bx.step() < 55 ? ".4em" : "1.2em")
+        .attr("text-anchor", bx.step() < 26 ? "start" : bx.step() < 55 ? "end" : "middle");
       const bw=Math.min(47,bx.bandwidth()), off=(bx.bandwidth()-bw)/2;
       const base=ctx.shareOf(ctx.national(),candidate);
       if (Number.isFinite(base) && base<=upper) {
@@ -615,6 +613,14 @@ export function install(ctx) {
       ["histogram", "ecdf", "box", "dumbbell"].includes(
         ctx.state.distribution,
       ) && !!ctx.hasSharedBallot();
+    if (template) {
+      const mode = ctx.state.distribution;
+      const object=ctx.state.e.startsWith("partylist_")?"政黨":"候選人";
+      ctx.$("#stats-candidate").parentNode.firstChild.textContent=object+(mode==="dumbbell"?" A":"");
+      ctx.$("#stats-other-label").firstChild.textContent=object+" B";
+      ctx.$("#stats-other-label").hidden = mode !== "dumbbell";
+      ctx.$("#relative-control").hidden = true;
+    }
     ctx.$("#stat-template-controls").hidden =
       ctx.state.chart !== "scatter" || !template;
     for (const option of ctx.$("#distribution-style").options)
@@ -730,7 +736,7 @@ export function install(ctx) {
       left = 70,
       right = cw - 38,
       top = publication ? 65 : ctx.chartToolsBottom() + 62 + legendSpacing,
-      bottom = ch - 78,
+      bottom = ch - (ctx.dualMode && !publication ? 104 : 78),
       settings = ctx.scatterSettings;
     const eligible = rs.filter((r) =>
       ["x", "y"].every(
@@ -768,7 +774,7 @@ export function install(ctx) {
       radius = ctx.d3
         .scaleSqrt()
         .domain([0, ctx.d3.max(rs, (r) => r.total) || 1])
-        .range([0, 20]),
+        .range([0, Math.min(20, cw / 32)]),
       palette = ctx.countyColorScale(),
       inside = (r) => {
         const xv = ctx.axisValue(r, ctx.axes.x),
@@ -806,7 +812,7 @@ export function install(ctx) {
       .call(
         ctx.d3
           .axisBottom(x).tickPadding(18)
-          .ticks(6, settings.xScale === "log" ? "~g" : undefined),
+          .ticks(cw < 520 ? 4 : 6, settings.xScale === "log" ? "~g" : undefined),
       );
     svg
       .append("g")
@@ -1027,14 +1033,15 @@ export function install(ctx) {
               '<span><i style="background:' +
               c.fill +
               '"></i>' +
-              ctx.esc(c.name) +
+              (ctx.axes.color === "party" && !settings.neutral ? partyIcon(c.name, ctx.state.e) : "") + ctx.esc(c.name) +
               "</span>",
           )
           .join("") +
         "</div>",
       colorKey =
-        colorEntries.length > 6
-          ? '<details class="legend-color-details"><summary>縣市色彩圖例 ↗</summary>' +
+        colorEntries.length > (ctx.dualMode && cw < 550 ? 4 : 6)
+          ? '<details class="legend-color-details"><summary>' +
+            (ctx.axes.color === "county" ? "縣市" : "政黨") + '色彩圖例 ↗</summary>' +
             colorLegend +
             "</details>"
           : colorLegend;

@@ -1,3 +1,4 @@
+import { partyIcon } from "../ui/party-emblems.js";
 import { motionDuration } from "../core/motion.js";
 import { seatLayout } from "../charts/seat-layout.js";
 
@@ -110,7 +111,7 @@ export function install(ctx) {
             '"><div class="parliament-history-party-head"><span><i style="background:' +
             color(p.party) +
             '"></i>' +
-            ctx.esc(p.party) +
+            partyIcon(p.party) + ctx.esc(p.party) +
             "</span><b>" +
             p.seats +
             " 席" +

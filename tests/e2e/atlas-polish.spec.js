@@ -240,3 +240,51 @@ test("reading a competition interval keeps its count across hover and navigation
   await expect(page.locator("#scope-summary")).toContainText("368／368");
   await expect(page.locator(".app-header")).toBeInViewport();
 });
+
+test("docked filters leave room for dual axes, legends and the three candidate labels", async ({page}) => {
+  await page.setViewportSize({width:1280,height:800});
+  await open(page,"dual=1&chart=scatter&split=60");
+  await page.locator("#conditions-open").click();
+  for(const mode of ["swarm","scatter","histogram","ecdf","box","dumbbell"]){
+    await page.selectOption("#distribution-style",mode);
+    await expect.poll(()=>page.evaluate(()=>{
+      const box = selector=>document.querySelector(selector).getBoundingClientRect();
+      const labels = [...document.querySelectorAll("#scatter .scatter-axis text,#scatter .scatter-label")]
+        .map(t=>t.getBoundingClientRect()).filter(r=>r.height>0);
+      const key = [...document.querySelectorAll("#legend .legend-title,#legend .legend-parties span,#legend .legend-foot")];
+      return labels.length>0 && Math.max(...labels.map(r=>r.bottom)) < box("#legend").top &&
+        Math.min(...labels.map(r=>r.top)) >= box("#right-pane-head").bottom &&
+        key.some(node=>node.getBoundingClientRect().height>0 && node.textContent.trim());
+    }),{message:mode}).toBeTruthy();
+  }
+  await page.selectOption("#pane-chart-type","ternary");
+  const names = page.locator(".ternary-axis-key text");
+  await expect(names).toHaveCount(3);
+  await expect(page.locator(".ternary-axis-key image")).toHaveCount(3);
+  const edge = await page.locator("#right-pane-head").evaluate(el=>el.getBoundingClientRect().bottom);
+  const labels = await names.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
+  for(const [i,label] of labels.entries()){
+    expect(label.top).toBeGreaterThan(edge);
+    if(i) expect(label.left).toBeGreaterThan(labels[i-1].right);
+  }
+});
+
+test("the vote stamp and candidate emblems load from the site and follow the ballot", async ({page}) => {
+  await page.goto("/");
+  await expect(page.locator(".brand .atlas-sign circle")).toBeVisible();
+  const favicon = await page.locator('link[rel="icon"]').evaluate(el => el.href);
+  const icon = await page.request.get(favicon);
+  expect(icon.ok()).toBe(true);
+  expect(await icon.text()).toContain("M16 2.5v27");
+  const choices = page.locator(".home-choice");
+  await expect(choices).toHaveCount(3);
+  for (const [name, file] of [["賴清德", "dpp.svg"], ["侯友宜", "kmt.svg"], ["柯文哲", "tpp.svg"]]) {
+    const emblem = choices.filter({hasText:name}).locator(".party-emblem");
+    await expect(emblem).toHaveAttribute("src", "./party-art/" + file);
+    await expect.poll(() => emblem.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  }
+  await open(page, "e=partylist_2024&chart=map");
+  await expect(page.locator("#reading-results .party-emblem")).toHaveCount(16);
+  await expect(page.locator("#reading-results b").filter({hasText:"小民參政歐巴桑聯盟"})
+    .locator(".party-emblem")).toHaveAttribute("src","./party-art/obs.webp");
+});

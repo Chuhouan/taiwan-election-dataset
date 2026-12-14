@@ -1,3 +1,4 @@
+import { partyIcon } from "./party-emblems.js";
 export function installSelection(ctx) {
   const targetSelector =
     "#map .geo,#scatter [data-region-key],#scatter [data-region-keys],.bubble-rank-row,#map-notes [data-region-key],.region-row,.district-geo";
@@ -127,7 +128,10 @@ export function installSelection(ctx) {
       dot.style.background = ctx.color(c.party);
       name.textContent = c.name;
       share.textContent = ctx.pct((c.votes / r.total) * 100);
-      item.append(dot, name, share);
+      const emblem = partyIcon(c.party);
+      if (emblem) item.insertAdjacentHTML("beforeend", emblem);
+      else item.append(dot);
+      item.append(name, share);
       candidates.append(item);
     }
     host.append(candidates);

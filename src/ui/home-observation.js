@@ -1,3 +1,4 @@
+import { partyIcon } from "./party-emblems.js";
 /** National context remains fixed; the result bars follow cursor or pinned geography. */
 export function installHomeObservation(ctx) {
   const $ = ctx.$, table = $(".home-results");
@@ -35,7 +36,8 @@ export function installHomeObservation(ctx) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "home-choice";
-    button.textContent = name;
+    button.insertAdjacentHTML("afterbegin", partyIcon(cell.dataset.party));
+    button.append(name);
     button.onclick = () => {
       // The display language may change after hydration. Read the original ballot name.
       const candidate = ctx.national().candidates[row.sectionRowIndex];

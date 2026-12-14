@@ -1,3 +1,4 @@
+import { partyIcon } from "../ui/party-emblems.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -70,7 +71,7 @@ export function install(ctx) {
     const s = ctx.voteSeatSystem();
     ctx.$("#vote-seat-readout").innerHTML =
       "<strong>" +
-      ctx.esc(p.party) +
+      partyIcon(p.party) + ctx.esc(p.party) +
       "</strong><div><b>" +
       ctx.fmt(p.votes) +
       " 票</b><span>得票占比 " +

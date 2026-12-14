@@ -559,3 +559,24 @@ body.dual-view:not(.dual-map-focus,.dual-chart-focus) #chart-divider {
  &:not(.dual-view)[data-chart=scatter] #chart-legend-slot #legend{min-height:20px}
  #map-tooltip.plot-reading .tip-place{line-height:1.25}
 }
+
+/* Keep the axes and key in separate bands, even with the filters docked. */
+:root[data-page=explore] body.dual-view {
+ .pane-head select{background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:4px;font-size:13px}
+ .pane-head select:hover{border-color:var(--accent)}
+ &[data-chart=ternary] #right-pane-controls {
+  #chart-options{width:100%;gap:5px 10px}
+  #ternary-view:not([hidden]){display:contents}
+  #ternary-view-count{min-height:16px;line-height:16px;font-size:12px}
+  .view-modes{flex-wrap:nowrap}
+ }
+ .dual-encoding{min-height:16px}
+ &[data-chart=scatter] #map-host #legend {
+  bottom:7px!important;padding:3px 8px;min-height:0;box-shadow:none;background:transparent;border:0;gap:4px;
+  .legend-title{font-size:12px;line-height:18px;margin:0;color:var(--ink-2)}
+  &:has(>.legend-parties span,>.legend-color-details)>.legend-title{display:none}
+  >.legend-parties{display:flex;gap:4px 12px;flex-wrap:wrap;margin:0;font-size:12px;line-height:18px}
+  .legend-color-details{color:var(--ink)}
+  .legend-color-details[open]>.legend-parties{top:auto;bottom:24px;background:var(--paper);color:var(--ink);min-width:min(340px,32vw)}
+ }
+}
