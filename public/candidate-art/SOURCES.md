@@ -146,3 +146,7 @@
 - 馮光遠：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Neil_Peng_DSC8185_(6293766177).jpg)
 - 劉曉玫：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Liuhsiaomei.jpg)
 - 柯賜海：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Ke%2C_cih-hai_in_an_activity.JPG)
+
+- 魏明谷：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%AD%8F%E6%98%8E%E8%B0%B7%E5%9C%8B%E7%AD%96%E9%A1%A7%E5%95%8F.jpg)
+- 鄭永金：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%84%AD%E6%B0%B8%E9%87%91%E5%A7%94%E5%93%A1.jpg)
+- 鄺麗貞：[原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%84%BA%E9%BA%97%E8%B2%9E%E7%B8%A3%E9%95%B7.jpg)
