@@ -4,11 +4,11 @@ import { readFileSync } from "node:fs";
 
 test.use({ channel: "chrome" });
 
-test("the county homepage has a lightweight data path and hands its selection to the workspace", async ({ page }) => {
+test("the county deep link has a lightweight data path and hands its selection to the workspace", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   const requests = [];
   page.on("request", (request) => requests.push(new URL(request.url()).pathname));
-  await page.goto("/");
+  await page.goto("/?l=county");
   await expect(page.getByRole("heading", { name: "2024 總統選舉" })).toBeVisible();
   await expect(page.locator(".home-deck")).toContainText("6.56");
   await expect(page.locator(".home-results")).toContainText("40.05%");
@@ -39,16 +39,17 @@ test("the generated national result is readable without JavaScript", async ({ br
   try {
     const page = await context.newPage();
     await page.goto(baseURL);
-    await expect(page.getByRole("heading", { name: "2024 總統選舉" })).toBeVisible();
-    await expect(page.getByRole("table", { name: "全國候選人結果" })).toContainText("5,586,019");
-    await expect(page.locator(".home-source")).toContainText("中央選舉委員會");
+    await expect(page.locator("#cover-election")).toContainText("2024");
+    await expect(page.getByRole("list", { name: "2024 全國候選人結果" })).toContainText("5,586,019");
+    await page.locator(".cover-credit summary").click();
+    await expect(page.locator(".cover-credit")).toContainText("中央選舉委員會");
   } finally {
     await context.close();
   }
 });
 
 test("knowledge navigation, language, and night theme survive the normal entry points", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?l=county");
   const toggle = page.getByRole("button", { name: "夜間護眼" });
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
@@ -99,8 +100,8 @@ test("query links keep filters and open the corresponding charts and historical 
   await expect(page.locator("#view-title")).toHaveText("完整國會 113 席");
 });
 
-test("homepage shows computed administrative groups and comparable national changes", async ({ page }) => {
-  await page.goto("/");
+test("county deep link shows computed administrative groups and comparable national changes", async ({ page }) => {
+  await page.goto("/?l=county");
   const places = page.locator("#home-place");
   await expect(places).toContainText("行政類型只作為城鄉代理");
   await expect(places.locator("tbody tr")).toHaveCount(4);

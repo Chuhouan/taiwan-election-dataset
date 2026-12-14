@@ -139,7 +139,7 @@ test("regional seat insets refer to their actual ballot and keep the camera stil
 });
 
 test("candidate layers keep a pinned county, camera and stable homepage dimensions",async({page})=>{
-  await page.goto("/");
+  await page.goto("/?l=county");
   const county = page.locator('#map .county-geometries .geo[data-key="10007/000"]');
   await expect(county).toBeVisible();
   await expect(page.locator(".home-choice")).toHaveCount(3);
@@ -154,7 +154,7 @@ test("candidate layers keep a pinned county, camera and stable homepage dimensio
   await expect(layer).toHaveAttribute("aria-pressed","true");
   await expect(page.locator("#home-map-title")).toContainText("侯友宜");
   await page.locator(".home-reset-layer").click();
-  await expect(page.locator("#home-map-title")).toContainText("領先");
+  await expect(page.locator("#home-map-title")).toHaveText("各縣市第一名");
   await expect(page.locator(".home-observation")).toHaveAttribute("data-state","pinned");
 });
 
@@ -276,7 +276,7 @@ test("the vote stamp and candidate emblems load from the site and follow the bal
   const icon = await page.request.get(favicon);
   expect(icon.ok()).toBe(true);
   expect(await icon.text()).toContain("M16 2.5v27");
-  const choices = page.locator(".home-choice");
+  const choices = page.locator(".cover-results li");
   await expect(choices).toHaveCount(3);
   for (const [name, file] of [["賴清德", "dpp.svg"], ["侯友宜", "kmt.svg"], ["柯文哲", "tpp.svg"]]) {
     const emblem = choices.filter({hasText:name}).locator(".party-emblem");

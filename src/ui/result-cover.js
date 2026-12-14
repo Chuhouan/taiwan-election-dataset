@@ -1,13 +1,75 @@
-import { partyIcon } from "./party-emblems.js";
+function installDepth(root, desktop) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const layers = [
+    [".cover-building", -14, 220],
+    [".cover-person", 21, 130],
+    [".cover-map", 9, 85],
+  ].map(([selector, distance, inertia]) => ({
+    el:root.querySelector(selector), distance, inertia, x:0, y:0,
+  }));
+  let x=0, y=0, frame=0, previous=0, overCounty=false;
+  function render(time) {
+    const dt = previous ? Math.min(time-previous,64) : 16;
+    previous=time;
+    let moving=false;
+    for (const layer of layers) {
+      // Keep the target stationary under the pointer, including small islands.
+      if (overCounty && layer.el.matches(".cover-map")) continue;
+      const dx=x*layer.distance-layer.x, dy=y*layer.distance*.58-layer.y;
+      const settle=Math.abs(dx)+Math.abs(dy)<.04;
+      const factor=settle ? 1 : 1-Math.exp(-dt/layer.inertia);
+      layer.x+=dx*factor;
+      layer.y+=dy*factor;
+      layer.el.style.translate=layer.x.toFixed(2)+"px "+layer.y.toFixed(2)+"px";
+      if (!settle) moving=true;
+    }
+    frame=moving ? requestAnimationFrame(render) : 0;
+    if (!moving) previous=0;
+  }
+  function schedule() {
+    if (!frame) frame=requestAnimationFrame(render);
+  }
+  function center() {
+    x=y=0;
+    overCounty=false;
+    if (reduced.matches || !desktop.matches) {
+      cancelAnimationFrame(frame);
+      previous=frame=0;
+      for (const layer of layers) {
+        layer.el.style.removeProperty("translate");
+        layer.x=layer.y=0;
+      }
+    } else schedule();
+  }
+  root.addEventListener("pointermove",event=>{
+    if (!desktop.matches || reduced.matches || event.pointerType==="touch") return;
+    const box=root.getBoundingClientRect();
+    x=2*(event.clientX-box.left)/box.width-1;
+    y=2*(event.clientY-box.top)/box.height-1;
+    overCounty=!!event.target.closest("[data-place]");
+    schedule();
+  },{passive:true});
+  root.addEventListener("pointerleave",center);
+  window.addEventListener("blur",center);
+  reduced.addEventListener("change",center);
+  desktop.addEventListener("change",center);
+}
 
 // The cover uses the verified national and whole-county series. Deeper routes
 // continue to enter the existing explorer, which owns its own election state.
 export function installCover(ctx, desktop) {
   const root = document.getElementById("result-cover");
-  if (!root) return;
+  if (!root || !document.documentElement.dataset.cover) return;
+  installDepth(root, desktop);
+  const credit = document.querySelector(".cover-credit");
+  document.addEventListener("pointerdown",event=>{
+    if (credit.open && !credit.contains(event.target)) credit.open=false;
+  });
+  document.addEventListener("keydown",event=>{
+    if (event.key==="Escape") credit.open=false;
+  });
   const $ = selector => root.querySelector(selector);
   const rounds = JSON.parse($("#cover-rounds").textContent);
-  const totals = document.querySelector(".cover-totals");
   const explore = document.querySelector('.atlas-nav a[href$="explore/"]');
   const election = document.getElementById("election");
   const historical = () => desktop.matches && root.dataset.past;
@@ -38,15 +100,15 @@ export function installCover(ctx, desktop) {
       a.setAttribute("aria-label", label);
       a.querySelector("title").textContent = label;
     }
-    totals.querySelector("caption").textContent = year+" 總統選舉 · 全國有效票 "+ctx.fmt(round.valid)+" 票";
-    totals.querySelector("tbody").innerHTML = round.candidates.map(c =>
-      "<tr><td>"+ctx.esc(c.name)+"</td><td>"+partyIcon(c.party)+ctx.esc(c.party)+"</td><td>"+ctx.fmt(c.votes)+"</td><td>"+ctx.pct(100*c.votes/round.valid)+"</td></tr>"
-    ).join("");
-    if (!historical()) ctx.scheduleCanvasReflow?.();
+    $(".cover-results").innerHTML = round.results;
+    $(".cover-results").scrollTop=0;
     return true;
   }
   desktop.addEventListener("change", () => {
-    if (!desktop.matches && root.dataset.past) election.value = "president";
+    if (!desktop.matches && root.dataset.past) {
+      election.value = "president";
+      explore.href = "./explore/";
+    }
     if (desktop.matches && root.dataset.past) choose(election.value);
   });
   return { choose, historical };

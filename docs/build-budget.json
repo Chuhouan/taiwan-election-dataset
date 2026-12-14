@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-14T16:09:18.694Z",
-  "initialJSgzip": 208129,
+  "generatedAt": "2026-12-14T16:25:00.206Z",
+  "initialJSgzip": 208571,
   "budgetBytes": 194560,
   "withinBudget": false,
   "files": [
     {
-      "file": "assets/index-3onpbySR.js",
+      "file": "assets/index-D_yAt8WG.js",
       "entry": true,
       "initial": true,
       "qa": false,
-      "raw": 418144,
-      "gzip": 137713
+      "raw": 419297,
+      "gzip": 138155
     },
     {
       "file": "assets/vendor-d3-CPn8FgN9.js",

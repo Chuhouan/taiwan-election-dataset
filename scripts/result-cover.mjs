@@ -1,18 +1,35 @@
 import { geoMercator, geoPath } from "d3";
 import { feature } from "topojson-client";
 import { partyIcon } from "../src/ui/party-emblems.js";
+import { candidatePortrait } from "../src/ui/candidate-portraits.js";
 
 const affiliations = {
   民主進步黨: ["民進黨", "#16804f", "jade"],
   中國國民黨: ["國民黨", "#2758b5", "ink"],
   台灣民眾黨: ["民眾黨", "#267b84", "slate"],
   親民黨: ["親民黨", "#cf7c30", "slate"],
+  新黨: ["新黨", "#ba960e", "slate"],
   無黨籍及未經政黨推薦: ["無黨籍", "#81613d", "slate"],
   連署: ["連署", "#81613d", "slate"],
 };
-const portraits = { 賴清德: "lai", 馬英九: "ma" };
+const portraits = { 李登輝:"lee", 陳水扁:"chen", 馬英九:"ma", 蔡英文:"tsai", 賴清德:"lai" };
 const escape = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;");
 const affiliation = party => affiliations[party] || [party, "#9983b4", "slate"];
+
+function results(election) {
+  const fmt = new Intl.NumberFormat("zh-TW");
+  const rows = election.candidates.map(c => {
+    const [short, color] = affiliation(c.party);
+    const pct = 100*c.votes/election.validVotes;
+    return `<li style="--vote-color:${color};--vote-share:${pct}%">
+      ${candidatePortrait(c.name, "president_"+election.year)}
+      <div class="cover-candidate"><strong>${partyIcon(short==="連署"?"無黨籍":short)}${escape(c.name)}</strong><small>${escape(c.party==="無黨籍及未經政黨推薦"?short:c.party)}</small></div>
+      <div class="cover-votes"><b>${pct.toFixed(2)}<em>%</em></b><small>${fmt.format(c.votes)} 票</small></div>
+    </li>`;
+  });
+  return `<h2>全國得票率 <small>有效票 ${fmt.format(election.validVotes)}</small></h2>
+    <ol aria-label="${election.year} 全國候選人結果">${rows.join("")}</ol>`;
+}
 
 export function coverRound(election, countyElection) {
   const winner = election.candidates.find(c => c.elected);
@@ -34,7 +51,7 @@ export function coverRound(election, countyElection) {
     year:election.year, term:9 + (election.year-1996)/4, name:winner.name,
     tone:affiliation(winner.party)[2], photo:portraits[winner.name] || "",
     rate:(100*winner.votes/election.validVotes).toFixed(2), leaders, legend:legend.join(""),
-    valid:election.validVotes, candidates:election.candidates.map(({name,party,votes})=>({name,party,votes})),
+    results:results(election),
     href:"./explore/?l=county" + (election.year === 2024 ? "" : "&e=president_"+election.year),
   };
 }
@@ -89,12 +106,16 @@ export function resultCover(history, counties, topology) {
       ${countyPlate(topology,d)}
       <div class="cover-legend"><strong>各縣市第一名政黨</strong><div>${d.legend}</div></div>
     </div>
+    <section class="cover-results" aria-live="polite">${d.results}</section>
     <script type="application/json" id="cover-rounds">${JSON.stringify(rounds).replaceAll("<","\\u003c")}</script>
   </section>
-  <div class="cover-totals" hidden><table><caption></caption><thead><tr><th>候選人</th><th>政黨</th><th>得票數</th><th>得票率</th></tr></thead><tbody></tbody></table></div>
   <details class="cover-credit" hidden><summary>資料及影像來源</summary>
+    <div>
     <p>中央選舉委員會 · 全國及各縣市得票率分別以全國及當地有效票為分母。依現行 22 縣市統計範圍彙整各屆第一名，離島獨立比例。<a href="./about/">資料與方法</a> · <a href="./fonts-LICENSE.txt">Noto Serif TC 字體授權</a></p>
-    <p>賴清德肖像 · 總統府提供，駐日代表處，<a href="https://commons.wikimedia.org/wiki/File:賴清德總統.jpg">原圖及政府網站資料開放宣告</a>。馬英九肖像 · 總統府提供，外交部，<a href="https://commons.wikimedia.org/wiki/File:Ma_Ying-jeou_MOFA_Presidential_Portrait_2008.png">原圖及政府網站資料開放宣告</a>。肖像經縮放、遮罩及調色。</p>
+    <p><a href="https://commons.wikimedia.org/wiki/File:Lee_Teng-hui_official_portrait.png">李登輝官方肖像</a> · 李登輝基金會 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。所有封面肖像均經縮放、遮罩及調色。</p>
+    <p>總統府 · 政府網站資料開放宣告（各原圖附授權）<br>
+    <a href="https://commons.wikimedia.org/wiki/File:陳水扁總統.jpg">陳水扁</a>、<a href="https://commons.wikimedia.org/wiki/File:蔡英文官方元首肖像照.png">蔡英文</a>、<a href="https://commons.wikimedia.org/wiki/File:賴清德總統.jpg">賴清德（駐日代表處）</a>、<a href="https://commons.wikimedia.org/wiki/File:Ma_Ying-jeou_MOFA_Presidential_Portrait_2008.png">馬英九（外交部）</a>。</p>
     <p><a href="https://commons.wikimedia.org/wiki/File:Presidential_office_building_(Taipei,_Taiwan_2017)_(38638559425).jpg">Presidential office building (Taipei, Taiwan 2017)</a> · Paul Arps · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>，裁切、灰階及網點處理。</p>
+    </div>
   </details>`;
 }

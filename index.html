@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant" data-page="home">
+<html lang="zh-Hant" data-page="home" data-cover="front">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -21,7 +21,12 @@
         ? "about" : path.endsWith("/explore")
           ? "explore" : location.hash.includes("=") || new URLSearchParams(location.search).get("qa") === "release"
             ? "legacy" : "home";
-      if (document.documentElement.dataset.page === "home" &&
+      // Preserve existing links into the interactive results and their camera.
+      const homeRoute = new URLSearchParams(location.search);
+      if (document.documentElement.dataset.page !== "home" ||
+          ["r","l","m","camera","candidate"].some(key => homeRoute.has(key)))
+        delete document.documentElement.dataset.cover;
+      if (document.documentElement.dataset.cover &&
           matchMedia("(min-width:1024px) and (prefers-reduced-motion:no-preference)").matches) {
         try {
           if (!sessionStorage.getItem("atlas-cover-seen")) {

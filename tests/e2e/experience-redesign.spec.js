@@ -16,7 +16,7 @@ test('competition bins preserve all districts in each measure including the maxi
 });
 
 test('home result bars follow cursor, then restore the pinned county without moving the camera', async ({page})=>{
-  await page.goto('/'); await expect(page.locator('.home-observation')).toBeVisible();
+  await page.goto('/?l=county'); await expect(page.locator('.home-observation')).toBeVisible();
   const pin=page.locator('#map .county-geometries .geo[data-key="10007/000"]');
   await pin.dispatchEvent('pointermove',{clientX:800,clientY:450});
   await expect(page.locator('.home-results caption')).toContainText('彰化縣');

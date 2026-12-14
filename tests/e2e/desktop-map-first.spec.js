@@ -56,6 +56,9 @@ for (const width of [1280,1440]) {
       if (process.env.ATLAS_CAPTURE) await page.screenshot({path:".scratch/"+name+"-"+width+".png"});
     };
     await page.goto("/");
+    await expect(page.locator(".cover-results")).toBeInViewport();
+    await expect(page.locator(".home-discover")).toBeHidden();
+    await page.goto("/?l=county");
     await expect(page.locator(".home-map-label .legend-parties")).toBeVisible();
     await expect(page.locator(".home-choice img.candidate-portrait")).toHaveCount(3);
     await page.locator(".home-choice img").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
@@ -74,7 +77,7 @@ for (const width of [1280,1440]) {
     await expect(page.locator("#home-change tbody tr").first()).toBeVisible();
     await page.locator("#home-change").scrollIntoViewIfNeeded();
     await snap("tables");
-    await page.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
+    await page.goto("/");
     await page.locator("#search").fill("西屯区");
     await page.locator("#search-results button").filter({hasText:"西屯區"}).first().click();
     await expect(page.locator("#detail-title")).toHaveText("西屯區");

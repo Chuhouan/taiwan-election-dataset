@@ -3,7 +3,7 @@ test.use({ channel: "chrome" });
 
 test("presidential candidate portraits load in color on the homepage", async ({ page }) => {
   await page.goto("/");
-  const portraits = page.locator(".home-choice .candidate-portrait");
+  const portraits = page.locator(".cover-results .candidate-portrait");
   await expect(portraits).toHaveCount(3);
   await expect.poll(() => portraits.evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
   const rendered = await portraits.evaluateAll((images) => images.map((image) => ({
