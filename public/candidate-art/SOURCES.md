@@ -139,3 +139,10 @@
 - 黃秀霜：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E5%8F%B0%E5%8D%97%E5%A4%A7%E5%AD%B8%E6%A0%A1%E9%95%B7-2ac.jpg)
 
 童文薰、鄭匡宇、謝福弘、陳光復之彩照已依原圖裁切，以便看清臉部。
+
+歷屆選舉新增彩色照片，依 Commons 原圖頁標明作者和授權；縮圖並裁切至臉部。
+
+- 陳學聖：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E9%99%B3%E5%AD%B8%E8%81%961.jpg)
+- 馮光遠：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Neil_Peng_DSC8185_(6293766177).jpg)
+- 劉曉玫：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Liuhsiaomei.jpg)
+- 柯賜海：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Ke%2C_cih-hai_in_an_activity.JPG)
