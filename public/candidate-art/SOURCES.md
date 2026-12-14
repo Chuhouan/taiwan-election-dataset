@@ -65,3 +65,43 @@
 | president_2024 | 柯文哲／吳欣盈 | [Commons 原圖](https://commons.wikimedia.org/wiki/File:%E6%B0%91%E7%9C%BE%E9%BB%A8%E5%89%B5%E9%BB%A8%E4%B8%BB%E5%B8%AD%E6%9F%AF%E6%96%87%E5%93%B22026%E5%B9%B4%E7%85%A7%E7%89%87.jpg) | ​苗栗縣政府行政處新聞科 | Attribution |
 
 歷屆總統候選人蔡英文：[總統府官方彩色肖像，Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%E8%94%A1%E8%8B%B1%E6%96%87%E5%AE%98%E6%96%B9%E5%85%83%E9%A6%96%E8%82%96%E5%83%8F%E7%85%A7.png)，縮圖轉為 WebP。
+
+歷屆選舉新增彩色照片，依 Commons 原圖頁標明作者和授權；依原圖比例縮圖。
+
+- 朱立倫：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Eric_Chu_Chopped_2017.png)
+- 鄭文燦：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E9%84%AD%E6%96%87%E7%87%A6%E5%89%AF%E9%99%A2%E9%95%B7.jpg)
+- 吳志揚：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E5%90%B3%E5%BF%97%E6%8F%9A%E7%B8%A3%E9%95%B7.jpg)
+- 胡志強：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E8%83%A1%E5%BF%97%E5%BC%B7%E5%B8%82%E9%95%B7.jpg)
+- 楊秋興：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Yang_Chiu-hsing.jpg)
+- 林聰賢：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Lin_Tsong-shyan_at_Reading_Ilan_NIU_2.jpg)
+- 徐耀昌：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E5%BE%90%E5%A7%94%E5%93%A1%E8%80%80%E6%98%8C_(%E7%AC%AC%E4%B8%83%E5%B1%86).jpg)
+- 吳宜臻：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Wu_Yi-chen.jpg)
+- 林滄敏：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E6%9E%97%E6%BB%84%E6%95%8F.jpg)
+- 黃文玲：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Huang_Wen-ling.jpg)
+- 林明溱：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E6%9E%97%E6%98%8E%E6%BA%B1%E7%B8%A3%E9%95%B7.jpg)
+- 李文忠：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Li_Wen-Chung_in_Nantou.jpg)
+- 李進勇：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E9%80%B2%E5%8B%87%E4%B8%BB%E4%BB%BB%E5%A7%94%E5%93%A1.jpg)
+- 張花冠：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E5%BC%B5%E8%8A%B1%E5%86%A0%E7%B8%A3%E9%95%B7.jpg)
+- 翁重鈞：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E7%BF%81%E9%87%8D%E9%88%9E%E5%A7%94%E5%93%A1.jpg)
+- 潘孟安：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E6%BD%98%E5%AD%9F%E5%AE%89%E7%A7%98%E6%9B%B8%E9%95%B7_2.jpg)
+- 簡太郎：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Chien_Tailang_20140628.jpg)
+- 黃健庭：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E9%BB%83%E5%A7%94%E5%93%A1%E5%81%A5%E5%BA%AD_(%E7%AC%AC%E4%B8%83%E5%B1%86).jpg)
+- 傅崐萁：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E7%AC%AC10%E5%B1%86%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E5%82%85%E5%B4%90%E8%90%81.jpg)
+- 柯賜海：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Ke%2C_cih-hai_in_an_activity.JPG)
+- 林右昌：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E6%9E%97%E5%9F%BA%E9%9A%86%E5%B8%82%E5%B8%82%E9%95%B7%E5%8F%B3%E6%98%8C_(%E7%AC%AC%E5%8D%81%E4%B8%83%E5%B1%86).png)
+- 謝立功：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Hsieh_Li-kung5.jpg)
+- 林智堅：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E6%9E%97%E6%99%BA%E5%A0%85%E5%B8%82%E9%95%B7.jpg)
+- 蔡仁堅：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Hsin_Chu_Mayor_James_Tsai.png)
+- 涂醒哲：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E6%B6%82%E9%86%92%E5%93%B2%E5%B8%82%E9%95%B7_1.JPG)
+- 劉增應：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E5%8A%89%E5%A2%9E%E6%87%89_Liu_Cheng-ying_(cropped).jpg)
+- 楊綏生：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E6%A5%8A%E7%B6%8F%E7%94%9F%E7%B8%A3%E9%95%B7.jpg)
+- 李沃士：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E6%B2%83%E5%A3%AB.jpg)
+- 蘇貞昌：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E8%A1%8C%E6%94%BF%E9%99%A2%E9%99%A2%E9%95%B7%E8%98%87%E8%B2%9E%E6%98%8C%E8%82%96%E5%83%8F.jpg)
+- 韓國瑜：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E9%99%A2%E9%95%B7%E9%9F%93%E5%9C%8B%E7%91%9C.jpg)
+- 陳歐珀：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E9%99%B3%E6%AD%90%E7%8F%80%E5%A7%94%E5%93%A1.jpg)
+- 徐欣瑩：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E5%BE%90%E6%AC%A3%E7%91%A9%E5%A7%94%E5%93%A1.jpg)
+- 鄭朝方：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E7%AB%B9%E5%8C%97%E5%B8%82%E5%B8%82%E9%95%B7%E9%84%AD%E6%9C%9D%E6%96%B9_(cropped).jpg)
+- 吳育仁：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E5%9C%8B%E6%B0%91%E9%BB%A8%E7%AB%8B%E5%A7%94%E5%90%B3%E8%82%B2%E4%BB%81.jpg)
+- 吳芳銘：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:%E5%90%B3%E8%8A%B3%E6%98%8E%E8%99%95%E9%95%B7.jpg)
+- 劉曉玫：[圖片來源及授權](https://commons.wikimedia.org/wiki/File:Liuhsiaomei.jpg)
+
