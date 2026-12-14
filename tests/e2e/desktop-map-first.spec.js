@@ -59,6 +59,7 @@ for (const width of [1280,1440]) {
     await expect(page.locator(".home-map-label .legend-parties")).toBeVisible();
     await expect(page.locator(".home-choice img.candidate-portrait")).toHaveCount(3);
     await page.locator(".home-choice img").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
+    await page.locator(".analysis-layout").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}));
     const map = await page.locator(".map-workspace").boundingBox();
     const results = await page.locator("#home-summary").boundingBox();
     expect(map.width / width).toBeCloseTo(.7,1);

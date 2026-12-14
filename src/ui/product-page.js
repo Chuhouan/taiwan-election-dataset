@@ -1,5 +1,6 @@
 import { productAddress, productMode, productQuery, readRoute } from "../core/product-route.js";
 import { capabilityNote, electionCapabilities, capabilitiesFor } from "../core/capabilities.js";
+import { installCover } from "./result-cover.js";
 
 const pageNames = { map: "地圖探索", chart: "圖表比較", history: "歷史與席次", filter: "條件與 A/B" };
 
@@ -74,18 +75,26 @@ export function installProductPage(ctx) {
     };
     positionElection();
     desktop.addEventListener("change", positionElection);
+    const cover = installCover(ctx, desktop);
     $("#election").onchange = event => {
       const e = event.target.value;
+      if (cover?.choose(e)) return;
       event.target.value = "president";
       if (e !== "president") location.assign(url("explore/", new URLSearchParams({e,l:"county"})));
     };
     $("#search").addEventListener("focus", async () => {
+      if (cover?.historical()) {
+        try { await ctx.ensureHistory(); }
+        catch { ctx.toast("歷屆鄉鎮資料未能載入"); }
+        if ($("#search").value) $("#search").oninput();
+        return;
+      }
       if (ctx.homeCompact && await ctx.ensureHomeTowns() && $("#search").value) $("#search").oninput();
     });
     ctx.openSearchRegion = r => location.assign(exploreURL("map",{
-      l:r.town==="000"?"county":"town", r:ctx.keyOf(r), inspect:"1", detail:"1", camera:null
+      e:cover?.historical() || "president", l:r.town==="000"?"county":"town", r:ctx.keyOf(r), inspect:"1", detail:"1", camera:null
     }));
-    ctx.openSearchCandidate = c => location.assign(exploreURL("map",{m:"share", candidate:c.name, r:null, inspect:null}));
+    ctx.openSearchCandidate = c => location.assign(exploreURL("map",{e:cover?.historical() || "president",m:"share", candidate:c.name, r:null, inspect:null}));
     $(".home-kpis").insertAdjacentHTML("afterend", '<div class="home-actions"><a href="'+url("explore/?mode=history&national-history=2024")+'">看歷屆變化　↗</a></div>');
     $(".home-actions").prepend(mainLink);
     mainLink.textContent = "探索鄉鎮市區　→";
@@ -281,7 +290,7 @@ export function installProductPage(ctx) {
     if (!townsRequest) townsRequest = Promise.all([
       ctx.loadJSON("data.json"), ctx.loadJSON("towns-lod0.json"),
     ]).then(([data, topology]) => {
-      ctx.data = data;
+      ctx.data = { ...ctx.data, ...data };
       ctx.records = data[ctx.state.e];
       ctx.topology = topology;
       ctx.counties = ctx.topojson.feature(topology, topology.objects.counties).features;

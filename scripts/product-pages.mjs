@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homeFindings } from "./home-findings.mjs";
+import { resultCover } from "./result-cover.mjs";
 
 export async function writeProductPages() {
   await writeFile("dist/fonts-LICENSE.txt", await readFile("src/fonts/Noto-Serif-TC-OFL.txt"));
@@ -67,7 +68,11 @@ export async function writeProductPages() {
     <p class="home-source">中央選舉委員會 · 資料整理 ${escape(metadata.data_updated_at)}</p>
     <button class="home-how" type="button" data-term="winner_party">這張圖怎麼看 <span aria-hidden="true">↗</span></button>`;
   const home = index
-
+    .replace("<head>", '<head><link rel="preload" media="(min-width:1024px)" as="image" href="./cover/office.jpg"><link rel="preload" media="(min-width:1024px)" as="image" href="./cover/lai.webp">')
+    .replace("<!-- RESULT_COVER -->", resultCover(history, historyCounties, {
+      type: "Topology", transform: topology.transform, arcs,
+      objects: { counties: countyTopology, towns: islandTowns },
+    }))
     .replace("<!-- HOME_SNAPSHOT -->", snapshot);
   const subpage = (page) => index
     .replace('data-page="home"', 'data-page="' + page + '"')

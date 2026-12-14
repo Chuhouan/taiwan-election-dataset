@@ -34,7 +34,7 @@ export function installSearch(ctx) {
     const exact = s => (ctx.normalizeSearchText?.(s) || s).replaceAll("臺","台").replace(/\s/g,"");
     const raw = exact(input.value);
     const rank = r => exact(ctx.areaName(r,true))===raw ? 3 : exact(ctx.areaName(r))===raw ? 2 : r.town==="000"?1:0;
-    const records = Object.values(ctx.records).filter((r) => ctx.valid(r) && (!ctx.isLeg() || r.town === "000"));
+    const records = Object.values(ctx.coverRecords?.() || ctx.records).filter((r) => ctx.valid(r) && (!ctx.isLeg() || r.town === "000"));
     section("地區", records.filter((r) => searchText(ctx.areaName(r, true)).includes(query))
       .sort((a, b) => rank(b)-rank(a))
       .map((r) => ({ label: ctx.areaName(r, true), detail: "檢視結果", action: () => ctx.openSearchRegion ? ctx.openSearchRegion(r) : ctx.selectRegion(ctx.keyOf(r)) })));

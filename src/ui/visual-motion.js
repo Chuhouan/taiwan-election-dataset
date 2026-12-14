@@ -698,6 +698,7 @@ export function installVisualMotion(ctx) {
   );
   if (document.documentElement.dataset.page === "home") {
     ctx.presentPageArrival = () => {
+      if (document.querySelector("#result-cover")?.offsetHeight) return;
       let seen = false;
       try {
         seen = sessionStorage.getItem("atlas-result-seen") === "1";

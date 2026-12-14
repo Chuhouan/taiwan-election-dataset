@@ -13,6 +13,8 @@ export default defineConfig({
             html = html.replace("<head>", '<head><base href="/" />');
             try {
               const built = await readFile(resolve("dist/index.html"), "utf8");
+              const cover = built.match(/<section hidden id="result-cover"[\s\S]*?<\/details>/);
+              if (path === "/" && cover) html = html.replace("<!-- RESULT_COVER -->", cover[0]);
               const snapshot = built.match(/<section id="home-summary"[^>]*>([\s\S]*?)<\/section>/);
               if (snapshot) html = html.replace("<!-- HOME_SNAPSHOT -->", snapshot[1]);
             } catch {}

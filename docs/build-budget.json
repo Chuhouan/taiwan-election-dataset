@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-14T09:47:18.635Z",
-  "initialJSgzip": 207406,
+  "generatedAt": "2026-12-14T16:09:18.694Z",
+  "initialJSgzip": 208129,
   "budgetBytes": 194560,
   "withinBudget": false,
   "files": [
     {
-      "file": "assets/index-s5mfF--R.js",
+      "file": "assets/index-3onpbySR.js",
       "entry": true,
       "initial": true,
       "qa": false,
-      "raw": 416084,
-      "gzip": 136990
+      "raw": 418144,
+      "gzip": 137713
     },
     {
       "file": "assets/vendor-d3-CPn8FgN9.js",
@@ -61,12 +61,12 @@
       "gzip": 5339
     },
     {
-      "file": "assets/visual-motion-Bfz7AuRD.js",
+      "file": "assets/visual-motion-BCe6Mfes.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 19823,
-      "gzip": 7431
+      "raw": 19887,
+      "gzip": 7453
     },
     {
       "file": "assets/chart-captions-CAMrlpyb.js",
