@@ -1,0 +1,2358 @@
+{
+  "description": "2024 區域立委候選人照片核對狀態；地區代碼為縣市／選區。",
+  "entries": {
+    "游顥": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%B8%B8%E9%A1%A5%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "10008/02"
+      ]
+    },
+    "蔡培慧": {
+      "status": "reuse_existing",
+      "source": "./candidate-art/mayor_2022-f2f566834c5b.webp",
+      "districts": [
+        "10008/02"
+      ]
+    },
+    "蔡銘軒": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%94%A1%E9%8A%98%E8%BB%92%E8%AD%B0%E5%93%A1.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "10008/01"
+      ]
+    },
+    "王美惠": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1_%E7%8E%8B%E7%BE%8E%E6%83%A0.jpg",
+      "creator": "中華民國立法院",
+      "license": "Attribution",
+      "districts": [
+        "10020/01"
+      ]
+    },
+    "林國慶": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E5%9C%8B%E6%85%B6%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "10010/02"
+      ]
+    },
+    "蔡易餘": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%94%A1%E6%98%93%E9%A4%98.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "10010/01"
+      ]
+    },
+    "詹琬蓁": {
+      "status": "default_photo_unclear",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%A9%B9%E7%90%AC%E8%93%81%E8%AD%B0%E5%93%A1.jpg",
+      "reason": "画面中人臉太小或有多位人物，無法確認適合頭像。",
+      "districts": [
+        "10010/01"
+      ]
+    },
+    "陳冠廷": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E5%86%A0%E5%BB%B7%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "10010/02"
+      ]
+    },
+    "林沛祥": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E6%B2%9B%E7%A5%A5%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "10017/01"
+      ]
+    },
+    "鄭文婷": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%84%AD%E6%96%87%E5%A9%B7%E8%AD%B0%E5%93%A1.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "10017/01"
+      ]
+    },
+    "蔣月惠": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%B1%8F%E6%9D%B1%E7%B8%A3%E8%AD%B0%E5%93%A1_%E8%94%A3%E6%9C%88%E6%83%A0.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "10013/01"
+      ]
+    },
+    "鍾佳濱": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%8D%BE%E4%BD%B3%E6%BF%B1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "10013/01"
+      ]
+    },
+    "黃明賢": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%BB%83%E6%98%8E%E8%B3%A2%E8%AD%B0%E5%93%A1.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "10013/01"
+      ]
+    },
+    "吳音寧": {
+      "status": "default_photo_unclear",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%8F%B0%E5%8C%97%E8%BE%B2%E7%94%A2%E9%81%8B%E9%8A%B7%E5%85%AC%E5%8F%B8%E7%B8%BD%E7%B6%93%E7%90%86%E5%90%B3%E9%9F%B3%E5%AF%A7.png",
+      "reason": "画面中人臉太小或有多位人物，無法確認適合頭像。",
+      "districts": [
+        "10007/03"
+      ]
+    },
+    "謝衣鳯": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%AC%9D%E8%A1%A3%E9%B3%B3_1977.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "10007/03"
+      ]
+    },
+    "鄭俊雄": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%84%AD%E4%BF%8A%E9%9B%84%E8%AD%B0%E5%93%A1.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "10007/04"
+      ]
+    },
+    "陳秀寳": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E7%A7%80%E5%AF%B3%E5%A7%94%E5%93%A1_1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "10007/01"
+      ]
+    },
+    "陳素月": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%99%B3%E7%B4%A0%E6%9C%88.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "10007/04"
+      ]
+    },
+    "黃秀芳": {
+      "status": "reuse_existing",
+      "source": "./candidate-art/mayor_2022-c7fabae77540.webp",
+      "districts": [
+        "10007/02"
+      ]
+    },
+    "吳秉叡": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E5%90%B3%E7%A7%89%E5%8F%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "65000/04"
+      ]
+    },
+    "廖先翔": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%BB%96%E5%85%88%E7%BF%94%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "65000/12"
+      ]
+    },
+    "張宏陸": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%BC%B5%E5%AE%8F%E9%99%B8%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "65000/06"
+      ]
+    },
+    "張智倫": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%BC%B5%E6%99%BA%E5%80%AB%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "65000/08"
+      ]
+    },
+    "曾柏瑜": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9B%BE%E6%9F%8F%E7%91%9C%E5%A7%94%E5%93%A1.jpg",
+      "creator": "總統府",
+      "license": "Attribution",
+      "districts": [
+        "65000/11"
+      ]
+    },
+    "李坤城": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E5%9D%A4%E5%9F%8E%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "65000/03"
+      ]
+    },
+    "李有宜": {
+      "status": "default_photo_unclear",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E6%9C%89%E5%AE%9C_20240426.jpg",
+      "reason": "画面中人臉太小或有多位人物，無法確認適合頭像。",
+      "districts": [
+        "65000/02"
+      ]
+    },
+    "林國春": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E5%9C%8B%E6%98%A5%E8%AD%B0%E5%93%A1.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "65000/06"
+      ]
+    },
+    "林德福": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E5%BE%B7%E7%A6%8F%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "65000/09"
+      ]
+    },
+    "林淑芬": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:Lin_Shu-fen_portrait.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "65000/02"
+      ]
+    },
+    "林金結": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E9%87%91%E7%B5%90%E8%AD%B0%E5%93%A1.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "65000/10"
+      ]
+    },
+    "洪孟楷": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%B4%AA%E5%AD%9F%E6%A5%B7%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "65000/01"
+      ]
+    },
+    "葉元之": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%91%89%E5%85%83%E4%B9%8B%E8%AD%B0%E5%93%A1.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "65000/07"
+      ]
+    },
+    "蘇巧慧": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%98%87%E5%B7%A7%E6%85%A7%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "65000/05"
+      ]
+    },
+    "賴品妤": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%B3%B4%E5%93%81%E5%A6%A4.jpg",
+      "creator": "中華民國立法院",
+      "license": "Attribution",
+      "districts": [
+        "65000/12"
+      ]
+    },
+    "邱臣遠": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%82%B1%E8%87%A3%E9%81%A0%E5%89%AF%E5%B8%82%E9%95%B7%E8%82%96%E5%83%8F_%28cropped%29.jpg",
+      "creator": "新竹市政府",
+      "license": "Attribution",
+      "districts": [
+        "65000/08"
+      ]
+    },
+    "林志潔": {
+      "status": "default_photo_unclear",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E5%BF%97%E6%BD%94%E5%A7%94%E5%93%A1_1.jpg",
+      "reason": "画面中人臉太小或有多位人物，無法確認適合頭像。",
+      "districts": [
+        "10018/01"
+      ]
+    },
+    "邱顯智": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%82%B1%E9%A1%AF%E6%99%BA.jpg",
+      "creator": "​立法院",
+      "license": "Attribution",
+      "districts": [
+        "10018/01"
+      ]
+    },
+    "鄭正鈐": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%84%AD%E6%AD%A3%E9%88%90%E5%A7%94%E5%93%A1_%28%E7%AC%AC11%E5%B1%86%29.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "10018/01"
+      ]
+    },
+    "徐欣瑩": {
+      "status": "reuse_existing",
+      "source": "./candidate-art/history-5490fcb93afa.webp",
+      "districts": [
+        "10004/01"
+      ]
+    },
+    "林思銘": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E6%80%9D%E9%8A%98%E5%A7%94%E5%93%A1_1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "10004/02"
+      ]
+    },
+    "王婉諭": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E5%A9%89%E8%AB%AD.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "10004/02"
+      ]
+    },
+    "劉仁照": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%A1%83%E5%9C%92%E5%B8%82%E8%AD%B0%E6%9C%83_%E5%B9%B3%E9%8E%AE%E5%8D%80_%E5%8A%89%E4%BB%81%E7%85%A7.png",
+      "creator": "桃園市議會",
+      "license": "CC BY 3.0",
+      "districts": [
+        "68000/05"
+      ]
+    },
+    "呂玉玲": {
+      "status": "default_photo_unclear",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%91%82%E7%8E%89%E7%8E%B2%E5%A7%94%E5%93%A1_1.jpg",
+      "reason": "画面中人臉太小或有多位人物，無法確認適合頭像。",
+      "districts": [
+        "68000/05"
+      ]
+    },
+    "彭俊豪": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%BD%AD%E4%BF%8A%E8%B1%AA%E8%AD%B0%E5%93%A1.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "68000/03"
+      ]
+    },
+    "涂權吉": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%B6%82%E6%AC%8A%E5%90%89%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "68000/02"
+      ]
+    },
+    "牛煦庭": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%89%9B%E7%85%A6%E5%BA%AD%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "68000/01"
+      ]
+    },
+    "萬美玲": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%90%AC%E7%BE%8E%E7%8E%B2%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "68000/04"
+      ]
+    },
+    "賴香伶": {
+      "status": "reuse_existing",
+      "source": "./candidate-art/mayor_2022-ddb212df8d99.webp",
+      "districts": [
+        "68000/05"
+      ]
+    },
+    "趙正宇": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%B6%99%E6%AD%A3%E5%AE%87.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "68000/06"
+      ]
+    },
+    "邱若華": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%82%B1%E8%8B%A5%E8%8F%AF%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "68000/06"
+      ]
+    },
+    "吳政杰": {
+      "status": "default_photo_unclear",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%90%B3%E6%94%BF%E6%9D%B0_2023.jpg",
+      "reason": "画面中人臉太小或有多位人物，無法確認適合頭像。",
+      "districts": [
+        "10016/01"
+      ]
+    },
+    "楊曜": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%A5%8A%E6%9B%9C%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "10016/01"
+      ]
+    },
+    "何欣純": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AC%AC%E5%8D%81%E4%B8%80%E5%B1%86%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E4%BD%95%E6%AC%A3%E7%B4%94%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "66000/07"
+      ]
+    },
+    "廖偉翔": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%BB%96%E5%81%89%E7%BF%94%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "66000/04"
+      ]
+    },
+    "楊瓊瓔": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%A5%8A%E7%93%8A%E7%93%94%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "66000/03"
+      ]
+    },
+    "江啟臣": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%B1%9F%E5%95%9F%E8%87%A3%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "66000/08"
+      ]
+    },
+    "江肇國": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%B1%9F%E8%82%87%E5%9C%8B%E8%AD%B0%E5%93%A1.jpg",
+      "creator": "中華民國內政部",
+      "license": "Attribution",
+      "districts": [
+        "66000/06"
+      ]
+    },
+    "羅廷瑋": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%BE%85%E5%BB%B7%E7%91%8B%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "66000/06"
+      ]
+    },
+    "莊競程": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%8E%8A%E7%AB%B6%E7%A8%8B.jpg",
+      "creator": "中華民國立法院",
+      "license": "Attribution",
+      "districts": [
+        "66000/05"
+      ]
+    },
+    "蔡壁如": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%94%A1%E5%A3%81%E5%A6%82.jpg",
+      "creator": "中華民國立法院",
+      "license": "Attribution",
+      "districts": [
+        "66000/01"
+      ]
+    },
+    "顏寬恒": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%A1%8F%E5%AF%AC%E6%81%92%E5%A7%94%E5%93%A1.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "66000/02"
+      ]
+    },
+    "黃健豪": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%BB%83%E5%81%A5%E8%B1%AA%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "66000/05"
+      ]
+    },
+    "侯漢廷": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E4%BE%AF%E6%BC%A2%E5%BB%B7%E8%AD%B0%E5%93%A1.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "63000/01"
+      ]
+    },
+    "吳思瑤": {
+      "status": "default_photo_unclear",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%90%B3%E6%80%9D%E7%91%A4.jpg",
+      "reason": "画面中人臉太小或有多位人物，無法確認適合頭像。",
+      "districts": [
+        "63000/01"
+      ]
+    },
+    "吳沛憶": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%90%B3%E6%B2%9B%E6%86%B6%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "63000/05"
+      ]
+    },
+    "張其祿": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E5%BC%B5%E5%85%B6%E7%A5%BF.jpg",
+      "creator": "​中華民國立法院",
+      "license": "Attribution",
+      "districts": [
+        "63000/08"
+      ]
+    },
+    "徐巧芯": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E5%BE%90%E5%B7%A7%E8%8A%AF.jpg",
+      "creator": "​立法院",
+      "license": "Attribution",
+      "districts": [
+        "63000/07"
+      ]
+    },
+    "李彥秀": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E5%BD%A5%E7%A7%80%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "63000/04"
+      ]
+    },
+    "游淑慧": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%B8%B8%E6%B7%91%E6%85%A7%E8%AD%B0%E5%93%A1.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "63000/02"
+      ]
+    },
+    "王鴻薇": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E9%B4%BB%E8%96%87%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "63000/03"
+      ]
+    },
+    "羅智強": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%BE%85%E6%99%BA%E5%BC%B7%E8%82%96%E5%83%8F.jpg",
+      "creator": "​立法院",
+      "license": "Attribution",
+      "districts": [
+        "63000/06"
+      ]
+    },
+    "苗博雅": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%8B%97%E5%8D%9A%E9%9B%85%E8%AD%B0%E5%93%A1_1.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "63000/06"
+      ]
+    },
+    "許淑華": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%8F%B0%E5%8C%97%E5%B8%82%E8%AD%B0%E5%93%A1%E8%A8%B1%E6%B7%91%E8%8F%AF_%282%29.jpg",
+      "creator": "​中華民國內政部",
+      "license": "Attribution",
+      "districts": [
+        "63000/07"
+      ]
+    },
+    "賴士葆": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%B3%B4%E5%A3%AB%E8%91%86%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "63000/08"
+      ]
+    },
+    "高嘉瑜": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%AB%98%E5%98%89%E7%91%9C.jpg",
+      "creator": "​中華民國立法院",
+      "license": "Attribution",
+      "districts": [
+        "63000/04"
+      ]
+    },
+    "李全教": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E5%85%A8%E6%95%99%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "67000/04"
+      ]
+    },
+    "林俊憲": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E4%BF%8A%E6%86%B2%E5%A7%94%E5%93%A1_1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "67000/05"
+      ]
+    },
+    "林宜瑾": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E5%AE%9C%E7%91%BE%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "67000/04"
+      ]
+    },
+    "王定宇": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E5%AE%9A%E5%AE%87%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "67000/06"
+      ]
+    },
+    "賴惠員": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%B3%B4%E6%83%A0%E5%93%A1%282023%29.jpg",
+      "creator": "中華民國立法院",
+      "license": "Attribution",
+      "districts": [
+        "67000/01"
+      ]
+    },
+    "郭國文": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%83%AD%E5%9C%8B%E6%96%87%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "67000/02"
+      ]
+    },
+    "陳亭妃": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E4%BA%AD%E5%A6%83%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "67000/03"
+      ]
+    },
+    "陳以信": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:Chen_I-hsin_portrait.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "67000/06"
+      ]
+    },
+    "陳昆和": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E6%98%86%E5%92%8C%E8%AD%B0%E5%93%A1.jpg",
+      "creator": "內政部",
+      "license": "Attribution",
+      "districts": [
+        "67000/02"
+      ]
+    },
+    "黃建賓": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%BB%83%E5%BB%BA%E8%B3%93%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "10014/01"
+      ]
+    },
+    "傅崐萁": {
+      "status": "reuse_existing",
+      "source": "./candidate-art/history-962d584e353e.webp",
+      "districts": [
+        "10015/01"
+      ]
+    },
+    "張美慧": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%8A%B1%E8%93%AE%E7%B8%A3%E8%AD%B0%E6%9C%83%E5%BC%B5%E8%AD%B0%E5%93%A1%E7%BE%8E%E6%85%A7.jpg",
+      "creator": "花蓮縣議會",
+      "license": "Public domain",
+      "districts": [
+        "10015/01"
+      ]
+    },
+    "曾玟學": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9B%BE%E7%8E%9F%E5%AD%B8_%282022%29.jpg",
+      "creator": "苗栗縣議會",
+      "license": "Attribution",
+      "districts": [
+        "10005/02"
+      ]
+    },
+    "邱鎮軍": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%82%B1%E9%8E%AE%E8%BB%8D%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "10005/02"
+      ]
+    },
+    "李問": {
+      "status": "reuse_existing",
+      "source": "./candidate-art/mayor_2022-70e1af370a3c.webp",
+      "districts": [
+        "09007/01"
+      ]
+    },
+    "陳雪生": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1_%E9%99%B3%E9%9B%AA%E7%94%9F.jpg",
+      "creator": "中華民國立法院",
+      "license": "Attribution",
+      "districts": [
+        "09007/01"
+      ]
+    },
+    "陳玉珍": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E7%8E%89%E7%8F%8D%E5%A7%94%E5%93%A1_2.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "09020/01"
+      ]
+    },
+    "丁學忠": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E4%B8%81%E5%AD%B8%E5%BF%A0%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "10009/01"
+      ]
+    },
+    "蘇治芬": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%98%87%E6%B2%BB%E8%8A%AC.jpg",
+      "creator": "中華民國立法院",
+      "license": "Attribution",
+      "districts": [
+        "10009/01"
+      ]
+    },
+    "邱良閱": {
+      "status": "default_photo_unclear",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%9B%B2%E6%9E%97%E7%B8%A3%E8%82%89%E5%93%81%E5%B8%82%E5%A0%B4%E5%89%AF%E7%B8%BD%E7%B6%93%E7%90%86_%E9%82%B1%E8%89%AF%E9%96%B1.jpg",
+      "reason": "画面中人臉太小或有多位人物，無法確認適合頭像。",
+      "districts": [
+        "10009/02"
+      ]
+    },
+    "李昆澤": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E6%9D%8E%E6%98%86%E6%BE%A4.jpg",
+      "creator": "中華民國立法院",
+      "license": "Attribution",
+      "districts": [
+        "64000/05"
+      ]
+    },
+    "李柏毅": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E6%9F%8F%E6%AF%85%E8%AD%B0%E5%93%A1_%28%E9%AB%98%E9%9B%84%E5%B8%82%29.jpg",
+      "creator": "內政部民政司",
+      "license": "Attribution",
+      "districts": [
+        "64000/03"
+      ]
+    },
+    "李眉蓁": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E7%9C%89%E8%93%81%E8%AD%B0%E5%93%A1.jpg",
+      "creator": "內政部民政司",
+      "license": "Attribution",
+      "districts": [
+        "64000/03"
+      ]
+    },
+    "林岱樺": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AC%AC%E5%8D%81%E4%B8%80%E5%B1%86%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E6%9E%97%E5%B2%B1%E6%A8%BA%E8%82%96%E5%83%8F.jpg",
+      "creator": "立法院全球資訊網",
+      "license": "Attribution",
+      "districts": [
+        "64000/04"
+      ]
+    },
+    "許智傑": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%A8%B1%E6%99%BA%E5%82%91%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "64000/07"
+      ]
+    },
+    "賴瑞隆": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E8%B3%B4%E7%91%9E%E9%9A%86.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "64000/08"
+      ]
+    },
+    "邱志偉": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%82%B1%E5%BF%97%E5%81%89%E5%A7%94%E5%93%A1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "64000/02"
+      ]
+    },
+    "邱議瑩": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%82%B1%E8%AD%B0%E7%91%A9.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "64000/01"
+      ]
+    },
+    "陳美雅": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E7%BE%8E%E9%9B%85.png",
+      "creator": "內政部民政司",
+      "license": "Attribution",
+      "districts": [
+        "64000/06"
+      ]
+    },
+    "黃捷": {
+      "status": "added_official_photo",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%BB%83%E6%8D%B7%E5%A7%94%E5%93%A1_1.jpg",
+      "creator": "立法院",
+      "license": "Attribution",
+      "districts": [
+        "64000/06"
+      ]
+    },
+    "張斯綱": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/01"
+      ]
+    },
+    "陳執中": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/01"
+      ]
+    },
+    "賴宗育": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/01"
+      ]
+    },
+    "張臺勝": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/01"
+      ]
+    },
+    "許盛鋒": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/01"
+      ]
+    },
+    "胡金城": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/01"
+      ]
+    },
+    "王世堅": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/02"
+      ]
+    },
+    "何梅娟": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/02"
+      ]
+    },
+    "熊嘉玲": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/02"
+      ]
+    },
+    "郭啟源": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/02"
+      ]
+    },
+    "謝佩芬": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/03"
+      ]
+    },
+    "陳源發": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/03"
+      ]
+    },
+    "楊時睿": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/03"
+      ]
+    },
+    "陳一郎": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/03"
+      ]
+    },
+    "余新造": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/03"
+      ]
+    },
+    "高士恩": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/03"
+      ]
+    },
+    "吳欣岱": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/04"
+      ]
+    },
+    "林秋彤": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/04"
+      ]
+    },
+    "黃啟彬": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/04"
+      ]
+    },
+    "鍾小平": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/05"
+      ]
+    },
+    "于美人": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/05"
+      ]
+    },
+    "孫智麗": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/05"
+      ]
+    },
+    "李慧曦": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/05"
+      ]
+    },
+    "張華特": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/05"
+      ]
+    },
+    "蘇諍": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/05"
+      ]
+    },
+    "陳燕玉": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/05"
+      ]
+    },
+    "許敬民": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/05"
+      ]
+    },
+    "林志成": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/05"
+      ]
+    },
+    "崔建章": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/06"
+      ]
+    },
+    "張雪卿": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/06"
+      ]
+    },
+    "朱翊銘": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/06"
+      ]
+    },
+    "陳韋安": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/07"
+      ]
+    },
+    "羅丹": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/07"
+      ]
+    },
+    "李承龍": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/07"
+      ]
+    },
+    "王閔生": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/08"
+      ]
+    },
+    "賴宣任": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/08"
+      ]
+    },
+    "夏萬浪": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/08"
+      ]
+    },
+    "劉佩玲": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/08"
+      ]
+    },
+    "張維學": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/08"
+      ]
+    },
+    "胡之壯": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "63000/08"
+      ]
+    },
+    "何博文": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/01"
+      ]
+    },
+    "徐百弟": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/01"
+      ]
+    },
+    "游清池": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/01"
+      ]
+    },
+    "翁藤原": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/01"
+      ]
+    },
+    "何淯笙": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/02"
+      ]
+    },
+    "蔡明堂": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/03"
+      ]
+    },
+    "蘇卿彥": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/03"
+      ]
+    },
+    "陳東雲": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/03"
+      ]
+    },
+    "蔣欣璋": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/04"
+      ]
+    },
+    "洪懿馥": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/04"
+      ]
+    },
+    "蘇輝湟": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/04"
+      ]
+    },
+    "邱吉均": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/04"
+      ]
+    },
+    "洪佳君": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/05"
+      ]
+    },
+    "黃淑珍": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/06"
+      ]
+    },
+    "羅致政": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/07"
+      ]
+    },
+    "劉書婷": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/07"
+      ]
+    },
+    "吳崢": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/08"
+      ]
+    },
+    "莊銘淵": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/09"
+      ]
+    },
+    "陳愷寧": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/09"
+      ]
+    },
+    "吳琪銘": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/10"
+      ]
+    },
+    "孟藹倫": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/10"
+      ]
+    },
+    "袁興": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/10"
+      ]
+    },
+    "羅明才": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/11"
+      ]
+    },
+    "張家榛": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/11"
+      ]
+    },
+    "鄭添泉": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/11"
+      ]
+    },
+    "陳聖": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/11"
+      ]
+    },
+    "魏趨安": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/11"
+      ]
+    },
+    "李佳蒨": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/12"
+      ]
+    },
+    "黃瑞傳": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/12"
+      ]
+    },
+    "楊木火": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/12"
+      ]
+    },
+    "陳長志": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "65000/12"
+      ]
+    },
+    "鄭運鵬": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/01"
+      ]
+    },
+    "馬治薇": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/01"
+      ]
+    },
+    "黃世杰": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/02"
+      ]
+    },
+    "王思玟": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/02"
+      ]
+    },
+    "陳志豪": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/02"
+      ]
+    },
+    "魯明哲": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/03"
+      ]
+    },
+    "徐鶯慈": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/03"
+      ]
+    },
+    "游智彬": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/03"
+      ]
+    },
+    "戴浙": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/03"
+      ]
+    },
+    "范綱祥": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/04"
+      ]
+    },
+    "黃明莉": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/04"
+      ]
+    },
+    "甘乃迪": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/04"
+      ]
+    },
+    "易乃文": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/05"
+      ]
+    },
+    "李慕妍": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/06"
+      ]
+    },
+    "葉堂宇": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/06"
+      ]
+    },
+    "劉睿宸": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/06"
+      ]
+    },
+    "翁紹庭": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "68000/06"
+      ]
+    },
+    "蔡其昌": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/01"
+      ]
+    },
+    "賴信全": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/01"
+      ]
+    },
+    "劉燈鐘": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/01"
+      ]
+    },
+    "林靜儀": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/02"
+      ]
+    },
+    "洪麗華": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/02"
+      ]
+    },
+    "紀銘修": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/02"
+      ]
+    },
+    "謝子涵": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/03"
+      ]
+    },
+    "張烱春": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/03"
+      ]
+    },
+    "張廖萬堅": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/04"
+      ]
+    },
+    "陳志彬": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/04"
+      ]
+    },
+    "林中翊": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/04"
+      ]
+    },
+    "李海碩": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/04"
+      ]
+    },
+    "蔡善雯": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/05"
+      ]
+    },
+    "陳維新": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/05"
+      ]
+    },
+    "彭振芳": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/05"
+      ]
+    },
+    "謝旻汎": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/05"
+      ]
+    },
+    "苗豐隆": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/05"
+      ]
+    },
+    "林澤培": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/05"
+      ]
+    },
+    "賀姿華": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/06"
+      ]
+    },
+    "紀文清": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/06"
+      ]
+    },
+    "黃千庭": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/06"
+      ]
+    },
+    "林家興": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/07"
+      ]
+    },
+    "林振東": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/07"
+      ]
+    },
+    "謝志忠": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "66000/08"
+      ]
+    },
+    "周宏昌": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "67000/01"
+      ]
+    },
+    "魏耀乾": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "67000/01"
+      ]
+    },
+    "侯陸太": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "67000/01"
+      ]
+    },
+    "林芳竹": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "67000/01"
+      ]
+    },
+    "蔡承攸": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "67000/01"
+      ]
+    },
+    "詹秋嫻": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "67000/02"
+      ]
+    },
+    "姚正玉": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "67000/03"
+      ]
+    },
+    "劉清田": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "67000/04"
+      ]
+    },
+    "蕭燐洪": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "67000/05"
+      ]
+    },
+    "陳永和": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "67000/06"
+      ]
+    },
+    "林義迪": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/01"
+      ]
+    },
+    "曾尹儷": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/01"
+      ]
+    },
+    "劉承智": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/01"
+      ]
+    },
+    "曹桓榮": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/02"
+      ]
+    },
+    "郭璽": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/03"
+      ]
+    },
+    "陳銓霖": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/03"
+      ]
+    },
+    "張正達": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/03"
+      ]
+    },
+    "陳若翠": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/04"
+      ]
+    },
+    "黃柏霖": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/05"
+      ]
+    },
+    "張芳愉": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/05"
+      ]
+    },
+    "楊椒喬": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/05"
+      ]
+    },
+    "郭倍宏": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/06"
+      ]
+    },
+    "鍾易仲": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/07"
+      ]
+    },
+    "洪啟修": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/07"
+      ]
+    },
+    "王和平統一": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/07"
+      ]
+    },
+    "李明璇": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/08"
+      ]
+    },
+    "李政憲": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/08"
+      ]
+    },
+    "湛秀英": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "64000/08"
+      ]
+    },
+    "陳俊宇": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10002/01"
+      ]
+    },
+    "黃琤婷": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10002/01"
+      ]
+    },
+    "陳琬惠": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10002/01"
+      ]
+    },
+    "林意評": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10002/01"
+      ]
+    },
+    "林錦坤": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10002/01"
+      ]
+    },
+    "邱介勲": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10002/01"
+      ]
+    },
+    "詹紀緹": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10004/01"
+      ]
+    },
+    "余筱菁": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10004/01"
+      ]
+    },
+    "劉台穠": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10004/01"
+      ]
+    },
+    "劉復嵐": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10004/01"
+      ]
+    },
+    "曾聖凱": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10004/02"
+      ]
+    },
+    "陳超明": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10005/01"
+      ]
+    },
+    "康世明": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10005/01"
+      ]
+    },
+    "阮厚爵": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10007/01"
+      ]
+    },
+    "蘇群傑": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10007/01"
+      ]
+    },
+    "楊曜聰": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10007/02"
+      ]
+    },
+    "洪建興": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10007/03"
+      ]
+    },
+    "桂麗娜": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10007/03"
+      ]
+    },
+    "鄭錫懋": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10007/04"
+      ]
+    },
+    "蔡念諶": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10007/04"
+      ]
+    },
+    "馬文君": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10008/01"
+      ]
+    },
+    "許文忠": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10008/01"
+      ]
+    },
+    "李圓恩": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10008/01"
+      ]
+    },
+    "林金潭": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10008/01"
+      ]
+    },
+    "陳癸佑": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10008/02"
+      ]
+    },
+    "陳俊龍": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10009/01"
+      ]
+    },
+    "李昭儀": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10009/01"
+      ]
+    },
+    "吳炳輝": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10009/01"
+      ]
+    },
+    "郭炳宏": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10009/01"
+      ]
+    },
+    "劉建國": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10009/02"
+      ]
+    },
+    "廖昱婧": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10010/02"
+      ]
+    },
+    "簡銘傑": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10010/02"
+      ]
+    },
+    "黃一哲": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10010/02"
+      ]
+    },
+    "曾鈺庭": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10013/01"
+      ]
+    },
+    "張庭源": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10013/01"
+      ]
+    },
+    "李孟翰": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10013/01"
+      ]
+    },
+    "徐富癸": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10013/02"
+      ]
+    },
+    "蘇孟淳": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10013/02"
+      ]
+    },
+    "何秋葺": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10013/02"
+      ]
+    },
+    "吳媚宮": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10013/02"
+      ]
+    },
+    "賴坤成": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10014/01"
+      ]
+    },
+    "劉櫂豪": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10014/01"
+      ]
+    },
+    "許瑞貴": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10014/01"
+      ]
+    },
+    "黃婉茹": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10014/01"
+      ]
+    },
+    "陳長宏": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10014/01"
+      ]
+    },
+    "許願神": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10015/01"
+      ]
+    },
+    "周玉梅": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10015/01"
+      ]
+    },
+    "陳慧娟": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10016/01"
+      ]
+    },
+    "王醒之": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10017/01"
+      ]
+    },
+    "謝海菁": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10017/01"
+      ]
+    },
+    "邱紹祐": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10017/01"
+      ]
+    },
+    "黃傑陽": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10017/01"
+      ]
+    },
+    "柯美蘭": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10018/01"
+      ]
+    },
+    "楊清華": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10018/01"
+      ]
+    },
+    "王榮德": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10018/01"
+      ]
+    },
+    "趙福龍": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10018/01"
+      ]
+    },
+    "張秀華": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10020/01"
+      ]
+    },
+    "陳玥妗": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10020/01"
+      ]
+    },
+    "簡明廉": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10020/01"
+      ]
+    },
+    "林智勲": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10020/01"
+      ]
+    },
+    "蔡松益": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "10020/01"
+      ]
+    },
+    "曹爾凱": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "09007/01"
+      ]
+    },
+    "尚文凱": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "09020/01"
+      ]
+    },
+    "洪和成": {
+      "status": "not_reviewed",
+      "reason": "尚未完成身分與圖片來源核對，候選人詳情採用預設頭像。",
+      "districts": [
+        "09020/01"
+      ]
+    }
+  }
+}

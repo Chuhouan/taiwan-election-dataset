@@ -102,13 +102,13 @@
       ],
       "wikipedia": "https://zh.wikipedia.org/wiki/%E9%82%B1%E6%B7%91%E5%AA%9E",
       "commons_search": "https://commons.wikimedia.org/w/index.php?search=%E9%82%B1%E6%B7%91%E5%AA%9E&title=Special:MediaSearch&type=image",
-      "status": "needs_image_review",
+      "status": "candidate_file_reviewed_no_suitable",
       "files": [
         "File:2009健康城市全國工作坊暨第一屆台灣健康城市獎項評選頒獎典禮.jpg"
       ],
-      "wikipedia_review": "article_found_images_unverified",
+      "wikipedia_review": "article_images_reviewed_no_suitable",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "搜尋返回圖片；尚須確認人物身分、圖像品質與授權，搜尋命中可能為同名者。",
+      "reason": "共享資源命中為 2009 年多人合影，由個人拍攝；未找到可確認臉部位置且為官方肖像的圖片。維基百科所列圖片為選舉地圖。其他來源仍待核查。",
       "wikipedia_files": [
         "File:Yilan 2014.png"
       ]
@@ -179,7 +179,7 @@
       ],
       "wikipedia": "https://zh.wikipedia.org/wiki/%E9%99%B3%E6%B7%91%E8%8A%AC",
       "commons_search": "https://commons.wikimedia.org/w/index.php?search=%E9%99%B3%E6%B7%91%E8%8A%AC&title=Special:MediaSearch&type=image",
-      "status": "needs_image_review",
+      "status": "candidate_file_reviewed_no_suitable",
       "files": [
         "File:Beach handball at the 2018 Summer Youth Olympics – Girls Main Round – TPE-ARG 641.jpg",
         "File:Girls Beach Handball 2018 YOG - ASA vs TPE (52).jpg",
@@ -195,7 +195,7 @@
       ],
       "wikipedia_review": "article_found_no_images",
       "commons_search_scope": "候選人姓名逐字搜尋共享資源檔案；僅檢查檔案副檔名，尚未逐圖核對人物、顏色及授權。",
-      "reason": "搜尋返回圖片；尚須確認人物身分、圖像品質與授權，搜尋命中可能為同名者。",
+      "reason": "搜尋命中大多為 2018 青年奧運沙灘手球運動員照片，不能證明是 2014 苗栗縣長候選人；其餘合照未能核實為候選人本人。其他來源仍待核查。",
       "wikipedia_files": []
     },
     {
