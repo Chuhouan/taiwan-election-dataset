@@ -11,6 +11,12 @@
   font-weight: 400;
 }
 @font-face {
+  font-family: "Atlas Simplified Kai";
+  src: url("../fonts/atlas-sc-kai.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 500;
+}
+@font-face {
   font-family: "Atlas Simplified";
   src: url("../fonts/atlas-sc.woff2") format("woff2");
   font-display: swap;
@@ -24,13 +30,31 @@
   --font-stack: var(--mainland-type);
   --headline-font: var(--mainland-type);
 }
-:root[data-edition="mainland"]:lang(zh-Hans)[data-page="home"] .cover-name strong {
-  font-family: var(--mainland-type);
-}
 /* Geographic labels retain the atlas's original glyphs. */
 @media (min-width: 1024px) {
   :root[data-edition="mainland"]:lang(zh-Hans) body :is(#map .geo-label,#map .district-label,#village-map .village-label,#map .inset-title,.cover-map text:not(.cover-scale),#county-history-chart [data-place-name]) {
     font-family: "Atlas Taipei", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  }
+}
+@media (min-width: 1024px) {
+  :root[data-edition="mainland"]:lang(zh-Hans)[data-page]:not([data-page="legacy"]) {
+    --headline-font: "Atlas Simplified Kai", var(--mainland-type);
+  }
+  :root[data-edition="mainland"]:lang(zh-Hans) .app-header .brand b,
+  :root[data-edition="mainland"]:lang(zh-Hans)[data-page="home"] .cover-name strong,
+  :root[data-edition="mainland"]:lang(zh-Hans)[data-page="explore"] body .stage-identity #chart-question,
+  :root[data-edition="mainland"]:lang(zh-Hans)[data-page="explore"] body :is(.atlas-history-page .history-header h2, .atlas-study-page h2, #village-title),
+  :root[data-edition="mainland"]:lang(zh-Hans)[data-page="about"] .reference-origin h1 {
+    font-weight: 500;
+  }
+  :root[data-edition="mainland"]:lang(zh-Hans)[data-page="home"] #cover-election {
+    gap: 0;
+    font-weight: 500;
+    letter-spacing: .035em;
+  }
+  :root[data-edition="mainland"]:lang(zh-Hans)[data-page="home"] #cover-election span {
+    border: 0;
+    padding-inline-end: .18em;
   }
 }
 @media (min-width: 1024px) {

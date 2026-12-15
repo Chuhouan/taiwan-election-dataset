@@ -31,3 +31,5 @@
 本次以公开桌面路径、抽样导出和原版回归为验收范围，未逐条审核历史档案原典，也未进行法律审查。
 
 大陆版简体界面使用 [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) 的本地可变字重 WOFF2 子集。子集命名为 Atlas Simplified，随附 SIL OFL 1.1 授权文件。
+
+大陆版桌面站名、主标题和封面当选人姓名使用 [霞鹜文楷 Medium v1.521](https://github.com/lxgw/LxgwWenKai/releases/tag/v1.521) 的 WOFF2 子集 Atlas Simplified Kai。字形轮廓保持原样。授权见 `public/type/LXGW-WenKai-OFL.txt`。
