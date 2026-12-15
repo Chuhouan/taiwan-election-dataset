@@ -6,29 +6,27 @@ function installDepth(root, desktop) {
   const layers = [
     [".cover-building", -14, 220],
     [".cover-person", 21, 130],
-    [".cover-map", 9, 85],
   ].map(([selector, distance, inertia]) => ({
     el:root.querySelector(selector), distance, inertia, x:0, y:0,
   }));
-  let x=0, y=0, frame=0, previous=0, overCounty=false;
+  let x=0, y=0, frame=0, previous=0;
   function render(time) {
     const dt = previous ? Math.min(time-previous,64) : 16;
     previous=time;
     let moving=false;
     for (const layer of layers) {
-      // Keep the target stationary under the pointer, including small islands.
-      if (overCounty && layer.el.matches(".cover-map")) continue;
       const dx=x*layer.distance-layer.x, dy=y*layer.distance*.58-layer.y;
       const settle=Math.abs(dx)+Math.abs(dy)<.04;
       const factor=settle ? 1 : 1-Math.exp(-dt/layer.inertia);
       layer.x+=dx*factor;
       layer.y+=dy*factor;
-      layer.el.style.translate=layer.x.toFixed(2)+"px "+layer.y.toFixed(2)+"px";
+      const position=layer.x.toFixed(2)+"px "+layer.y.toFixed(2)+"px";
+      if (layer.el.style.translate !== position) layer.el.style.translate=position;
       if (!settle) moving=true;
     }
     const gazeMoving = gaze.step(dt);
     frame=moving || gazeMoving ? requestAnimationFrame(render) : 0;
-    if (!moving) previous=0;
+    if (!frame) previous=0;
   }
   function schedule() {
     if (!frame) frame=requestAnimationFrame(render);
@@ -36,7 +34,6 @@ function installDepth(root, desktop) {
   function center() {
     gaze.release();
     x=y=0;
-    overCounty=false;
     if (reduced.matches || !desktop.matches) {
       cancelAnimationFrame(frame);
       previous=frame=0;
@@ -52,7 +49,6 @@ function installDepth(root, desktop) {
     const box=root.getBoundingClientRect();
     x=2*(event.clientX-box.left)/box.width-1;
     y=2*(event.clientY-box.top)/box.height-1;
-    overCounty=!!event.target.closest("[data-place]");
     schedule();
   },{passive:true});
   root.addEventListener("pointerleave",center);

@@ -1,6 +1,51 @@
 import { test, expect } from "@playwright/test";
 
 test.use({ channel: "chrome", reducedMotion: "reduce" });
+
+test("hover readouts do not resize plots or replace marks under a stationary mouse", async ({page}) => {
+  for (const [query,selector] of [
+    ["l=county", '#map .county-geometries .geo[data-key="10007/000"]'],
+    ["l=county&mode=chart&chart=bubble", "#scatter .bubble-unit .hit-area"],
+    ["l=county&mode=chart&chart=bubble&dual=1", "#scatter .bubble-unit .hit-area"],
+    ["l=town&mode=chart&chart=ternary", "#scatter .ternary-dot"],
+    ["l=county&mode=chart&chart=scatter&distribution=scatter", "#scatter .scatter-dot"],
+  ]) {
+    await page.goto("/explore/?"+query);
+    const mark=page.locator(selector).first();
+    await expect(mark).toBeVisible();
+    await page.mouse.move(4,4);
+    await expect(page.locator(".map-workspace")).toHaveAttribute("data-layout-ready","true");
+    const frame=page.locator("#map-host");
+    const before=await frame.boundingBox();
+    const hit=await page.locator(selector).evaluateAll(marks=>{
+      for (const [index,el] of marks.entries()) {
+        const {x,y,width,height}=el.getBoundingClientRect();
+        const px=x+width/2, py=y+height/2;
+        if(document.elementFromPoint(px,py)===el)return {index,px,py};
+      }
+      return null;
+    });
+    expect(hit,query).not.toBeNull();
+    await page.mouse.move(hit.px,hit.py);
+    await expect(page.locator(".linked-place")).not.toBeEmpty();
+    // Sample consecutive paints with the cursor parked over the chart.
+    const samples=await page.locator(selector).nth(hit.index).evaluate(async el=>{
+      const positions=[];
+      for(let i=0;i<16;i++){
+        await new Promise(requestAnimationFrame);
+        if(!el.isConnected)return [];
+        const {x,y,width,height}=el.getBoundingClientRect();
+        positions.push({x,y,width,height});
+      }
+      return positions;
+    });
+    expect(samples).toHaveLength(16);
+    // The highlight may thicken the outline once, but its hit area and the
+    // geometry on successive paints should not oscillate.
+    expect(samples.slice(4),query).toEqual(Array(12).fill(samples[4]));
+    expect(await frame.boundingBox()).toEqual(before);
+  }
+});
 test.setTimeout(45000);
 
 test("comparison preserves real zero and excludes missing, unopposed and incompatible values", async ({page}) => {

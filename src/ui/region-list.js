@@ -171,13 +171,12 @@ export function install(ctx) {
   );
   function highlightRegionList(key, r) {
     if (!r || (ctx.goToProductMode && !document.body.classList.contains("list-open"))) return;
-    ctx
-      .$$(".region-row.hovering")
-      .forEach((n) => n.classList.remove("hovering"));
-    (
+    const target =
       document.querySelector('.region-row[data-region="' + key + '"]') ||
-      document.querySelector('.region-row[data-region="' + r.county + '/000"]')
-    )?.classList.add("hovering");
+      document.querySelector('.region-row[data-region="' + r.county + '/000"]');
+    if (target?.classList.contains("hovering")) return;
+    for (const row of ctx.$$(".region-row.hovering")) row.classList.remove("hovering");
+    target?.classList.add("hovering");
   }
   function wireRegionListEvents(selection) {
     selection.on("pointerenter.list", (_, d) => {

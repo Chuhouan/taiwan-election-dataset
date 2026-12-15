@@ -386,14 +386,14 @@ export function install(ctx) {
           ctx.showTooltip(ev, ctx.records[key], key);
           if (ctx.hoveredLabelKey !== key) {
             ctx.hoveredLabelKey = key;
-            ctx.updateLabels();
+            ctx.updateCartographicLabels();
           }
         })
         .on("pointerleave", (event) => {
           ctx.$("#map-tooltip").hidden = true;
           if (event.relatedTarget?.closest?.(".geo")) return;
           ctx.hoveredLabelKey = "";
-          ctx.updateLabels();
+          ctx.updateCartographicLabels();
         })
         .on("click", (ev, f) => {
           ev.stopPropagation();
@@ -672,7 +672,7 @@ export function install(ctx) {
     const tip = ctx.$("#map-tooltip");
     if (ctx.presentHomeObservation) { ctx.presentHomeObservation(r); tip.hidden = true; return; }
     if (ctx.dualMode && ctx.showLinkedReading) { ctx.showLinkedReading(r); tip.hidden = true; return; }
-    if (!tip.hidden && tip.dataset.place === r.county+"/"+r.town && tip.offsetParent)
+    if (!tip.hidden && tip.dataset.place === String(r.id ?? r.county+"/"+r.town))
       return placeTip(tip,ev,r);
     tip.innerHTML =
       '<div class="tip-place">' +

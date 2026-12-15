@@ -1,14 +1,31 @@
 // Keep the pointer clear of the reading, including when the plot is partly scrolled.
+const pendingTips = new WeakMap();
 export function placeTip(tip, event, row) {
+  tip.dataset.place = String(row.id ?? row.county+"/"+row.town);
+  const pending = pendingTips.get(tip);
+  if (pending) {
+    pending.x = event.clientX;
+    pending.y = event.clientY;
+    return;
+  }
+  const point = {x:event.clientX,y:event.clientY};
+  pendingTips.set(tip,point);
+  requestAnimationFrame(()=>{
+    pendingTips.delete(tip);
+    if (!tip.hidden && tip.offsetParent) positionTip(tip,point);
+  });
+}
+
+function positionTip(tip, point) {
   const host = tip.offsetParent.getBoundingClientRect();
   const w = tip.offsetWidth, h = tip.offsetHeight;
-  const x = event.clientX - host.left, y = event.clientY - host.top;
+  const x = point.x - host.left, y = point.y - host.top;
   const minY = Math.max(10, 10-host.top);
   const maxY = Math.min(innerHeight-host.top, host.height)-h-10;
   const left = Math.max(10,Math.min(host.width-w-10, x+w+32 < host.width ? x+21 : x-w-21));
   const top = Math.max(minY,Math.min(maxY,y-h*.42));
-  tip.style.transform = "translate3d(" + Math.round(left) + "px," + Math.round(top) + "px,0)";
-  tip.dataset.place = row.id ?? row.county+"/"+row.town;
+  const transform = "translate3d(" + Math.round(left) + "px, " + Math.round(top) + "px, 0px)";
+  if (tip.style.transform !== transform) tip.style.transform = transform;
 }
 
 export function prepareTip(tip, event, row, ctx) {
@@ -23,5 +40,5 @@ export function prepareTip(tip, event, row, ctx) {
   });
   tip.hidden = false;
   tip.classList.add("plot-reading");
-  if (tip.offsetParent) placeTip(tip,event,row);
+  placeTip(tip,event,row);
 }

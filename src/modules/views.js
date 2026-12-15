@@ -279,7 +279,7 @@ export function install(ctx) {
     if (ctx.showLinkedReading && (ctx.dualMode || ctx.state.chart === "ternary")) {
       ctx.showLinkedReading(r); tip.hidden = true; return;
     }
-    if (!tip.hidden && tip.dataset.place === r.county+"/"+r.town && tip.offsetParent)
+    if (!tip.hidden && tip.dataset.place === String(r.id ?? r.county+"/"+r.town))
       return placeTip(tip,ev,r);
     tip.innerHTML =
       '<div class="tip-place">' +

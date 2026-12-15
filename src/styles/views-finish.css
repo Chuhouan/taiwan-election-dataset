@@ -167,6 +167,16 @@ body[data-chart="scatter"]:has(.county-box, .histogram-bin, .ecdf-dot, .dumbbell
   --map-hover-brightness: 1.16;
 }
 .map-group-layer { pointer-events: none; }
+/* Hover outlines and glyphs are visual overlays. Hit areas stay the same size. */
+#map :is(.geo,.district-geo),
+#scatter :is(.scatter-dot,.swarm-dot,.ternary-dot,.ecdf-dot,.parliament-seat) {
+  pointer-events: fill;
+}
+#map :is(.geo-label,.district-label,.label-leaders,.city-anchor),
+#scatter .bubble-unit :is(.unit-shape,.unit-halo),
+#map-tooltip {
+  pointer-events: none;
+}
 .map-group-mark {
   font-size: var(--font-caption);
   font-weight: 750;

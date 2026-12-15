@@ -266,7 +266,7 @@ export function install(ctx) {
       })
       .on("pointermove", (ev, d) => {
         const tip = ctx.$("#map-tooltip");
-        if (!tip.hidden && tip.dataset.place === String(d.id) && tip.offsetParent)
+        if (!tip.hidden && tip.dataset.place === String(d.id))
           return placeTip(tip,ev,d);
         tip.hidden = false;
         tip.classList.add("plot-reading");
@@ -283,7 +283,7 @@ export function install(ctx) {
           ctx.esc(d.kind) +
           "</div><div>本屆 " + total + " 席 · " + change + "</div><div>" +
           (total >= 57 ? "達全院過半門檻" : "距全院過半 " + (57 - total) + " 席") + "</div>";
-        if (tip.offsetParent) placeTip(tip,ev,d);
+        placeTip(tip,ev,d);
       })
       .on("pointerleave", () => (ctx.$("#map-tooltip").hidden = true));
     const chosen = nodes.find(isSelected);

@@ -566,7 +566,22 @@ body.dual-view:not(.dual-map-focus,.dual-chart-focus) #chart-divider {
   #chart-question,.atlas-history-page h2{font:650 clamp(20px,1.55vw,26px)/1.35 var(--font-stack);letter-spacing:.01em}
   :is(#context-next,#view-suggestions,#map-notes){display:none!important}
   &:not(.empty-filter) .reading-findings{display:none!important}
-  &:not(.has-linked-reading,.dual-view,.empty-filter) .linked-reading-band{display:none}
+  /* Readouts may wrap or disappear, but must never resize the plot under the mouse. */
+  .linked-reading-band:not(.reading-dual) {
+    box-sizing:border-box;
+    height:49px;
+    min-height:49px;
+    overflow:auto;
+  }
+  &:not(.has-linked-reading,.dual-view,.empty-filter) .linked-reading-band {
+    visibility:hidden;
+  }
+  .linked-reading-band.reading-dual {
+    box-sizing:border-box;
+    height:96px;
+    min-height:96px;
+    overflow:auto;
+  }
   &.empty-filter #finding::before{display:none}
   .linked-reading-band:not(.reading-dual) #linked-reading{padding-right:0}
   .atlas-history-page[open] .history-workspace-nav .history-copy{margin-left:auto;padding:7px 15px;align-self:center;border-radius:4px;background:var(--action);color:var(--on-action);font-size:14px;border:0}

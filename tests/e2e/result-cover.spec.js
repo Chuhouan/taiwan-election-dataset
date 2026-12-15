@@ -127,7 +127,7 @@ test("pointer depth, return, reduced motion and map hits",async ({page})=>{
   console.log("layer displacement in pixels",dx);
   expect(dx[0]).toBeLessThan(-20);
   expect(dx[1]).toBeGreaterThan(30);
-  expect(dx[2]).toBeGreaterThan(12);
+  expect(dx[2]).toBe(0);
   expect(dx.slice(3)).toEqual([0,0]);
   await page.mouse.move(820,30);
   await expect.poll(positions).toEqual(initial);
