@@ -1,3 +1,4 @@
+import { electedMark } from "../ui/elected-mark.js";
 import { partyIcon } from "../ui/party-emblems.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
@@ -343,7 +344,7 @@ export function install(ctx) {
             '<div class="village-result"><div><span><i style="background:' +
             ctx.color(c.party) +
             '"></i>' +
-            partyIcon(c.party) + ctx.esc(c.name) +
+            partyIcon(c.party) + ctx.esc(c.name) + (c.elected ? electedMark : "") +
             "</span><b>" +
             ctx.pct(c.share) +
             '</b></div><div class="history-track"><i style="width:' +
@@ -353,7 +354,6 @@ export function install(ctx) {
             '"></i></div><small>' +
             ctx.fmt(c.votes) +
             " 票" +
-            (c.elected ? " · " + (leg ? "選區當選" : "全國當選") : "") +
             "</small></div>",
         )
         .join("") +

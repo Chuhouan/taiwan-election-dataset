@@ -1,6 +1,7 @@
 import { geoMercator, geoPath } from "d3";
 import { feature } from "topojson-client";
 import { partyIcon } from "../src/ui/party-emblems.js";
+import { electedMark } from "../src/ui/elected-mark.js";
 import { candidatePortrait } from "../src/ui/candidate-portraits.js";
 
 const affiliations = {
@@ -99,7 +100,7 @@ export function resultCover(history, counties, topology, mainland = false) {
     <div class="cover-person" aria-hidden="true"></div>
     <div class="cover-type">
       <h1 id="cover-election"><span>${d.year}</span>${mainland ? "年台灣地區領導人選舉" : "第 " + d.term + " 任總統選舉"}</h1>
-      <div class="cover-name"><small>當選人</small><strong>${escape(d.name)}</strong></div>
+      <div class="cover-name">${electedMark}<strong>${escape(d.name)}</strong></div>
       <div class="cover-rate"><small>全國得票率</small><span>${d.rate}</span><em>%</em></div>
       <a class="cover-enter" href="${d.href}">進入分析 <svg width="33" height="16" viewBox="0 0 33 16" fill="none" aria-hidden="true"><path d="M0 8h31M24 1l7 7-7 7" stroke="currentColor" stroke-width="1.5"/></svg></a>
     </div>

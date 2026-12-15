@@ -553,8 +553,6 @@ export function install(ctx) {
         "／選舉人 " +
         ctx.fmt(r.eligible) +
         " · 中選會";
-      for (const n of ctx.$$("#detail-result .elected"))
-        n.textContent = ctx.hasSharedBallot() ? "全國當選" : "選區當選";
     }
   }
 

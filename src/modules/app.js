@@ -1,3 +1,4 @@
+import { electedMark } from "../ui/elected-mark.js";
 import { partyIcon, partySwatch } from "../ui/party-emblems.js";
 import { candidatePortrait } from "../ui/candidate-portraits.js";
 import { motionDuration } from "../core/motion.js";
@@ -591,14 +592,13 @@ export function install(ctx) {
               ? '<small class="ballot-number">' + c.number + "</small>"
               : "") +
             (seat ? "" : candidatePortrait(c.name, ctx.state.e)) +
-            partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) +
+            partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) + (c.elected ? electedMark : "") +
             '</span><span class="result-share">' +
             (seat ? c.votes : c.share.toFixed(2)) +
             "<small>" +
             (seat ? "席" : "%") +
             '</small></span></div><div class="result-meta"><span>' +
             ctx.esc(c.runningMate ? "副總統 " + c.runningMate : c.party) +
-            (c.elected ? '<b class="elected">當選</b>' : "") +
             "</span><span>" +
             (seat ? ctx.pct(c.share) : ctx.fmt(c.votes) + " 票") +
             '</span></div><div class="result-bar"><i style="background:' +

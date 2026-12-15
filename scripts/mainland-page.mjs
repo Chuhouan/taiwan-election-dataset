@@ -13,7 +13,10 @@ export function mainlandPage(html) {
     preserveGeography ||= classes.includes("cover-map");
     if (node.nodeName === "#text" && !preserveGeography) node.value = simplify(mainlandCopy(node.value));
     const attrs = node.attrs || [];
-    if (node.tagName === "html") attrs.find(a=>a.name==="lang").value="zh-Hans";
+    if (node.tagName === "html") {
+      attrs.find(a=>a.name==="lang").value="zh-Hans";
+      attrs.push({name:"data-edition",value:"mainland"});
+    }
     if (node.tagName === "option" && !attrs.some(a=>a.name==="value")) {
       const original = node.childNodes?.map(child=>child.value || "").join("").trim();
       if (original) attrs.push({name:"value",value:original});

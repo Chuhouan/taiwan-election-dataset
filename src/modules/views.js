@@ -401,9 +401,6 @@ export function install(ctx) {
     ctx.$("#detail-result").innerHTML = ctx.resultCandidates({
       candidates: cs,
     });
-    ctx
-      .$$("#detail-result .elected")
-      .forEach((n) => (n.textContent = "全國當選"));
     ctx.$("#detail-chart").innerHTML =
       '<div class="chart-caption"><span>所選地區前兩名差距</span><span>' +
       ctx.fmt(cs[0].votes - cs[1].votes) +

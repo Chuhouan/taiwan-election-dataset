@@ -426,9 +426,6 @@ body {
   line-height: 1.7;
 }
 .ballot-number,
-.elected {
-  font-size: var(--font-caption);
-}
 .result-candidate {
   margin-bottom: 20px;
 }

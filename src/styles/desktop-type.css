@@ -10,6 +10,29 @@
   font-display: swap;
   font-weight: 400;
 }
+@font-face {
+  font-family: "Atlas Simplified";
+  src: url("../fonts/atlas-sc.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+}
+:root[data-edition="mainland"]:lang(zh-Hans) {
+  --mainland-type: "Atlas Simplified", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+}
+:root[data-edition="mainland"]:lang(zh-Hans),
+:root[data-edition="mainland"]:lang(zh-Hans)[data-page]:not([data-page="legacy"]) {
+  --font-stack: var(--mainland-type);
+  --headline-font: var(--mainland-type);
+}
+:root[data-edition="mainland"]:lang(zh-Hans)[data-page="home"] .cover-name strong {
+  font-family: var(--mainland-type);
+}
+/* Geographic labels retain the atlas's original glyphs. */
+@media (min-width: 1024px) {
+  :root[data-edition="mainland"]:lang(zh-Hans) body :is(#map .geo-label,#map .district-label,#village-map .village-label,#map .inset-title,.cover-map text:not(.cover-scale),#county-history-chart [data-place-name]) {
+    font-family: "Atlas Taipei", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  }
+}
 @media (min-width: 1024px) {
   :root[data-page]:not([data-page="legacy"]) {
     --font-stack: "Atlas Taipei", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Microsoft YaHei", sans-serif;

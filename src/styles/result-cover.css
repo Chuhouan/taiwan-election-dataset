@@ -72,6 +72,7 @@
   #cover-election{display:flex;gap:.82em;align-items:center;font:550 clamp(14px,1.12cqw,22px)/1.45 var(--font-stack);letter-spacing:.06em}
   #cover-election span{font:normal 1.45em/1 Georgia,serif;letter-spacing:.04em;border-right:1px solid;padding-right:.6em}
   .cover-name{margin-top:min(8cqh,5cqw)}
+  .cover-name .elected-mark{display:block;width:20px;height:20px;margin-inline-start:0}
   .cover-type small{display:block;font:550 clamp(13px,1cqw,19px)/1.4 var(--font-stack);letter-spacing:.17em}
   .cover-name strong{display:block;margin:1.4cqh 0 0 -.05em;font:800 min(4.7cqw,11cqh)/1.16 AtlasNames,var(--headline-font);letter-spacing:.045em}
   .cover-rate{margin-top:min(4.4cqh,2.8cqw)}

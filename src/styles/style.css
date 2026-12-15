@@ -1076,15 +1076,14 @@ p {
 .result-meta > span:first-child {
   min-width: 0;
 }
-.elected {
-  font-size: var(--font-caption);
-  background: #e8f6ef;
-  color: #18865e;
-  padding: 2px var(--space-1);
-  border-radius: var(--radius-control);
-  margin-left: 5px;
-  white-space: nowrap;
+.elected-mark {
+  display: inline-block;
+  flex: none;
+  margin-inline-start: .35em;
+  vertical-align: -.13em;
+  color: #b62d25;
 }
+:root[data-theme="night"] .elected-mark {color: #ff8176}
 .result-bar {
   height: 5px;
   border-radius: var(--radius-control);

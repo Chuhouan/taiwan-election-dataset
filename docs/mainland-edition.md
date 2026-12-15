@@ -29,3 +29,5 @@
 原始下载保留原件。应用生成的 CSV 改展示列名和文件名，数据行（含原始职位及来源字段）保持原值。应用生成的 SVG 和由其栅格化的 PNG 改展示文案，SVG 元数据保留溯源信息，图形和导出布局复用同一实现。
 
 本次以公开桌面路径、抽样导出和原版回归为验收范围，未逐条审核历史档案原典，也未进行法律审查。
+
+大陆版简体界面使用 [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) 的本地可变字重 WOFF2 子集。子集命名为 Atlas Simplified，随附 SIL OFL 1.1 授权文件。

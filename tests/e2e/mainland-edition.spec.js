@@ -11,10 +11,17 @@ test("covers, history and analysis use edition wording with unchanged routes",as
   await expect(page.locator(".cover-legend strong")).toHaveText("各县市得票领先政党");
   await expect(page.locator(".cover-map text").first()).toHaveText("連江縣");
   await expect(page.locator(".cover-results h2")).toContainText("13,947,506");
+  const coverMark=page.locator(".cover-name .elected-mark");
+  await expect(coverMark).toBeVisible();
+  await expect(coverMark).toHaveAccessibleName("当选");
+  await expect(page.locator(".cover-name")).toHaveText("赖清德");
+  await page.evaluate(()=>document.fonts.ready);
+  expect(await page.locator(".cover-name strong").evaluate(el=>getComputedStyle(el).fontFamily)).toContain("Atlas Simplified");
   await page.selectOption("#election","president_2000");
   await expect(page.locator("#cover-election")).toHaveText("2000年台湾地区领导人选举");
   await page.click("#language-toggle");
   await expect(page.locator("#cover-election")).toHaveText("2000年臺灣地區領導人選舉");
+  expect(await page.locator(".cover-name strong").evaluate(el=>getComputedStyle(el).fontFamily)).toContain("Atlas Kai");
   await expect(page.locator("#election")).toHaveValue("president_2000");
   await page.click("#language-toggle");
   await page.locator(".cover-enter").click();
@@ -22,6 +29,9 @@ test("covers, history and analysis use edition wording with unchanged routes",as
   await expect(page.locator("#scope-summary")).toContainText("22／22");
   await page.goto("/explore/?e=legislator");
   await expect(page.locator("#election option:checked")).toContainText("台湾地区民意代表选举");
+  await page.goto("/explore/?e=legislator&r=63000%3A01%2F000&inspect=1");
+  await expect(page.locator("#detail-result .elected-mark")).toBeVisible();
+  await expect(page.locator("#detail-result")).not.toContainText(/选区当选|全台当选/);
   await page.goto("/explore/?mode=history&history-region=maps&history-county=10018&history-a=2020&history-b=2024");
   await expect(page.locator("#county-history-title")).toHaveText("县市历史分析");
   await expect(page.locator(".county-history-pair")).toContainText("个百分点");
