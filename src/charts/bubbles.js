@@ -2,6 +2,9 @@ import { motionDuration } from "../core/motion.js";
 import "../styles/bubbles.css";
 import { packVoteGroups } from "./bubble-layout.js";
 import { rankVoteRegions } from "../data/vote-scale.js";
+import { packIsland } from "./island-bubbles.js";
+
+const islandCounties = ["09007", "09020", "10016"];
 
 export function installBubbles(ctx) {
   let query = "",
@@ -205,6 +208,14 @@ export function installBubbles(ctx) {
         key: ctx.keyOf(r),
         radius: Math.sqrt(r.total / max) * 70,
       }));
+    if (mode === "geo" && !ctx.state.county && !ctx.isLeg()) {
+      const placed = coastLayout(nodes, rect);
+      if (placed) {
+        layoutSignature = signature;
+        cached = placed;
+        return placed.map(d=>({...d}));
+      }
+    }
     if (mode === "rank") {
       const cols = Math.max(
           1,
@@ -262,10 +273,46 @@ export function installBubbles(ctx) {
     cached = nodes;
     return nodes.map((d) => ({ ...d }));
   }
+  function coastLayout(nodes, rect) {
+    const mainland = nodes.filter(d=>!islandCounties.includes(d.r.county));
+    if (mainland.length < 3) return null;
+    const mainlandGeometry = ctx.topojson.merge(ctx.topology,
+      ctx.topology.objects.counties.geometries.filter(f=>!islandCounties.includes(f.properties.COUNTYCODE)));
+    const island = ctx.d3.greatest(mainlandGeometry.coordinates.map(coordinates=>({type:"Polygon",coordinates})),ctx.d3.geoArea);
+    if (!island) return null;
+    const center = rect.x+rect.width*.53;
+    const width = Math.min(rect.width*.69,rect.height*.68);
+    const plot = {...rect,x:center-width/2,width};
+    const projection = ctx.d3.geoMercator().fitExtent([[plot.x+4,plot.y+3],[plot.x+width-4,plot.y+plot.height-3]],island);
+    const outline=[];
+    for(const coordinates of island.coordinates[0]){
+      const point=projection(coordinates);
+      const last=outline.at(-1);
+      if(!last || Math.hypot(point[0]-last[0],point[1]-last[1])>=1.35)outline.push(point);
+    }
+    mainland.forEach(d=>{
+      const geo=ctx.geoByKey[d.key];
+      [d.ax,d.ay]=geo ? ctx.d3.geoPath(projection).centroid(geo.f) : [center,plot.y+plot.height/2];
+    });
+    const packed=packIsland(mainland,outline,plot);
+    if(packed.nodes.length!==mainland.length || packed.scale<=0)return null;
+    const groups = islandCounties.map((county,i)=>{
+      const items=nodes.filter(d=>d.r.county===county)
+        .map(node=>({node,r:node.radius*packed.scale+1.5}));
+      if(!items.length)return [];
+      ctx.d3.packSiblings(items);
+      const centerX=(Math.min(...items.map(d=>d.x-d.r))+Math.max(...items.map(d=>d.x+d.r)))/2;
+      const centerY=(Math.min(...items.map(d=>d.y-d.r))+Math.max(...items.map(d=>d.y+d.r)))/2;
+      const x=plot.x-Math.min(46,rect.width*.07), y=plot.y+plot.height*(.29+i*.18);
+      return items.map(d=>({...d.node,radius:d.r-1.5,x:x+d.x-centerX,y:y+d.y-centerY,inset:{county,x,y}}));
+    });
+    return [...packed.nodes,...groups.flat()];
+  }
   function draw() {
     const { width: cw, height: ch } = ctx.chartDimensions(),
       records = ctx.overviewRecords(),
       bars = ctx.chartOptions.bubbleLayout === "bar",
+      coast = ctx.chartOptions.bubbleLayout === "geo" && !ctx.state.county && !ctx.isLeg(),
       compact = bars && cw < 900,
       baseTop = ctx.chartToolsBottom() + 24,
       top = baseTop + (compact ? 36 : 0),
@@ -275,9 +322,9 @@ export function installBubbles(ctx) {
       bottom = ch - 105,
       rect = {
         x: 26,
-        y: top + 56,
+        y: top + (coast ? 19 : 56),
         width: Math.max(80, plotWidth - 52),
-        height: Math.max(90, bottom - top - 65),
+        height: Math.max(90, bottom - top - (coast ? 18 : 65)),
       },
       svg = ctx.d3
         .select("#scatter")
@@ -298,8 +345,19 @@ export function installBubbles(ctx) {
     ranking = rankVoteRegions(records);
     const previousLayout = layoutSignature;
     svg.selectAll(".unit.moving").classed("moving", false);
-    const nodes = layout(records, rect, ctx.chartOptions.bubbleLayout),
-      units = svg
+    const nodes = layout(records, rect, ctx.chartOptions.bubbleLayout);
+    const insets = [...new Map(nodes.filter(d=>d.inset).map(d=>[d.inset.county,d.inset])).values()];
+    svg.selectAll("text.bubble-island-name").data(insets,d=>d.county).join("text")
+      .attr("class","bubble-island-name")
+      .attr("data-place-name","")
+      .attr("x",d=>d.x)
+      .attr("y",d=>d.y-15)
+      .attr("text-anchor","middle")
+      .attr("font-size",12)
+      .attr("fill","var(--muted)")
+      .attr("pointer-events","none")
+      .text(d=>ctx.data.counties[d.county]);
+    const units = svg
         .select(".bubble-stage")
         .selectAll(".unit")
         .data(nodes, (d) => d.key)
@@ -508,7 +566,9 @@ export function installBubbles(ctx) {
     ctx.$("#view-description").textContent = bars
       ? "依地區第一名分群 · 圓面積＝有效票，非政黨得票 · 完整排行同步選取"
       : ctx.chartOptions.bubbleLayout === "geo"
-        ? "近似地理、位置經避讓 · 圓面積＝有效票，非地表範圍"
+        ? insets.length
+          ? "本島沿海岸輪廓排布 · 離島分列 · 圓面積＝有效票"
+          : "近似地理、位置經避讓 · 圓面積＝有效票，非地表範圍"
         : ctx.chartOptions.bubbleLayout === "rank"
           ? "依有效票排序 · 所有圓使用同一面積比例"
           : "緊密排列，非地理位置 · 小地區可由地區排名精確查詢";
