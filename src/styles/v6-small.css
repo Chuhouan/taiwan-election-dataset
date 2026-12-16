@@ -1,0 +1,72 @@
+@media (min-width: 1024px) {
+  :root[data-page="explore"] body #scatter .small-panel {
+    .small-masthead .small-name {
+      font: 700 21px var(--headline-font);
+      fill: var(--ink);
+    }
+    .small-masthead .small-percent {
+      font:
+        500 27px Georgia,
+        var(--font-stack);
+      fill: var(--ink);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+    .small-masthead .small-unit {
+      font: 500 13px var(--font-stack);
+    }
+    .small-range,
+    .small-zero-label,
+    .small-base,
+    .small-kind,
+    .small-island-label {
+      fill: var(--muted);
+      font: 500 12px var(--font-stack);
+      font-variant-numeric: tabular-nums;
+    }
+    .small-zero-label {
+      font-size: 10px;
+    }
+    .small-island-rule {
+      stroke: var(--line);
+      vector-effect: non-scaling-stroke;
+    }
+    .small-indicator {
+      fill: var(--ink);
+      stroke: var(--ink);
+      stroke-width: 1;
+    }
+    .small-place {
+      fill: var(--ink);
+      font: 600 14px var(--font-stack);
+    }
+    .small-local-value {
+      fill: var(--ink);
+      font: 600 14px var(--font-stack);
+      font-variant-numeric: tabular-nums;
+    }
+    .small-readout[data-reading="region"] :is(.small-local-value, .small-kind) {
+      fill: var(--accent);
+    }
+    .small-geo {
+      pointer-events: visibleFill;
+    }
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  #scatter .small-indicator {
+    transition: transform 0.15s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root[data-page="explore"] body #scatter .small-panel[data-narrow="true"] {
+    .small-range,
+    .small-island-label {
+      font-size: 11px;
+    }
+    .small-place,
+    .small-local-value {
+      font-size: 12px;
+    }
+  }
+}

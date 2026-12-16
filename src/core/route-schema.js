@@ -18,6 +18,7 @@ export const routeEnums = {
   "map-encoding": ["area", "margin", "symbols"], "color-mode": ["standard", "accessible"],
   "label-density": ["sparse", "standard", "rich"], "boundary-style": ["county", "town", "subtle"],
   "island-insets": ["compact", "expanded"], seats: ["full", "regional"], "seat-focus": ["all", "區域", "不分區", "原住民"],
+  view: ["plot","compare"], "seat-order": ["party","kind"],
   "parliament-view": ["chamber", "flow"],
   "f2-logic": ["and", "or"], "f-inter": ["and", "or"],
 };

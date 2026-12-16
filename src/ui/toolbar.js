@@ -124,7 +124,7 @@ export function install(ctx) {
       )
         document.body.classList.toggle(
           "detail-closed",
-          !ctx.state.key,
+          !ctx.state.key || (ctx.atlasDesktop?.matches && (ctx.state.chart==="map" || !!ctx.presentationChart)),
         );
       ctx.presentationChart = ctx.state.chart;
       document.body.classList.toggle(

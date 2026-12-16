@@ -1,3 +1,4 @@
+import { candidatePortrait } from "../ui/candidate-portraits.js";
 import { electedMark } from "../ui/elected-mark.js";
 import { partyIcon, partySwatch } from "../ui/party-emblems.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
@@ -134,6 +135,7 @@ export function install(ctx) {
       panel.dataset.year = e.year;
       panel.dataset.preview = preview;
       panel.innerHTML =
+        candidatePortrait(w.name, "president_" + e.year) +
         '<div class="history-detail-year">' + e.year + '<small>' + (preview ? "預覽 · 點選固定" : "已選年份") +
         '</small></div><h3>' + partyIcon(w.party) + ctx.esc(w.name) + electedMark + '</h3><p>' + ctx.esc(w.party) +
         '</p><div class="history-big">' +

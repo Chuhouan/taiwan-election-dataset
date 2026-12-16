@@ -1,24 +1,32 @@
 {
-  "generatedAt": "2026-12-16T12:25:30.287Z",
-  "initialJSgzip": 193367,
+  "generatedAt": "2026-12-16T14:46:47.857Z",
+  "initialJSgzip": 192807,
   "budgetBytes": 194560,
   "withinBudget": true,
   "files": [
     {
-      "file": "assets/index-DxpEMv1K.js",
+      "file": "assets/index-DSucpkpk.js",
       "entry": true,
       "initial": true,
       "qa": false,
-      "raw": 368387,
-      "gzip": 121487
+      "raw": 362306,
+      "gzip": 119771
     },
     {
-      "file": "assets/vendor-d3-CPn8FgN9.js",
+      "file": "assets/vendor-d3-DUNWbUwd.js",
       "entry": false,
       "initial": true,
       "qa": false,
-      "raw": 178422,
-      "gzip": 61869
+      "raw": 181970,
+      "gzip": 63285
+    },
+    {
+      "file": "assets/reading-page-TLqZTYHJ.js",
+      "entry": false,
+      "initial": false,
+      "qa": false,
+      "raw": 14944,
+      "gzip": 6124
     },
     {
       "file": "assets/workspace-dock-hzE5-qL1.js",
@@ -29,12 +37,12 @@
       "gzip": 1909
     },
     {
-      "file": "assets/desktop-experience-CH6FCUik.js",
+      "file": "assets/desktop-experience-CvdqCxEE.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 29180,
-      "gzip": 11016
+      "raw": 28733,
+      "gzip": 10913
     },
     {
       "file": "assets/scope-VrlNamRx.js",
@@ -45,6 +53,14 @@
       "gzip": 631
     },
     {
+      "file": "assets/atlas-shell-C0xjRrd7.js",
+      "entry": false,
+      "initial": false,
+      "qa": false,
+      "raw": 26841,
+      "gzip": 11407
+    },
+    {
       "file": "assets/knowledge-DcimaYCB.js",
       "entry": false,
       "initial": false,
@@ -53,20 +69,20 @@
       "gzip": 7634
     },
     {
-      "file": "assets/units-BAd_zW8b.js",
+      "file": "assets/units-ReQskDre.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 14283,
-      "gzip": 5339
+      "raw": 16049,
+      "gzip": 6144
     },
     {
-      "file": "assets/visual-motion-DmDNSn1m.js",
+      "file": "assets/visual-motion-C8Fa73e_.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 19996,
-      "gzip": 7499
+      "raw": 20078,
+      "gzip": 7526
     },
     {
       "file": "assets/chart-captions-CAMrlpyb.js",
@@ -101,20 +117,20 @@
       "gzip": 611
     },
     {
+      "file": "assets/atlas-library-C8GW3Aks.js",
+      "entry": false,
+      "initial": false,
+      "qa": false,
+      "raw": 2731,
+      "gzip": 1493
+    },
+    {
       "file": "assets/home-observation-BdHTtCyV.js",
       "entry": false,
       "initial": false,
       "qa": false,
       "raw": 3643,
       "gzip": 1733
-    },
-    {
-      "file": "assets/candidate-portraits-g4a4dW0r.js",
-      "entry": false,
-      "initial": true,
-      "qa": false,
-      "raw": 16233,
-      "gzip": 4704
     },
     {
       "file": "assets/home-findings-BGmZbNOv.js",
@@ -133,12 +149,12 @@
       "gzip": 53998
     },
     {
-      "file": "assets/ternary-5Bhtuzyq.js",
+      "file": "assets/ternary-qTynrL2k.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 17325,
-      "gzip": 6611
+      "raw": 20392,
+      "gzip": 7754
     },
     {
       "file": "assets/party-symbols-DJS3L85_.js",
@@ -149,25 +165,25 @@
       "gzip": 790
     },
     {
-      "file": "assets/small-maps-D4Kz1fAT.js",
+      "file": "assets/small-maps-DqpE0Ml2.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 8870,
-      "gzip": 3925
+      "raw": 13652,
+      "gzip": 5742
     },
     {
-      "file": "assets/statistical-plots-DIrMb0be.js",
+      "file": "assets/statistical-plots-CP3vEbPH.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 26275,
-      "gzip": 9528
+      "raw": 29996,
+      "gzip": 10892
     },
     {
       "file": "assets/distributions-zx1AZjuL.js",
       "entry": false,
-      "initial": true,
+      "initial": false,
       "qa": false,
       "raw": 363,
       "gzip": 260
@@ -181,36 +197,44 @@
       "gzip": 995
     },
     {
-      "file": "assets/annotations-C-FYhHUE.js",
+      "file": "assets/annotations-CRCC6KL8.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 1839,
-      "gzip": 915
+      "raw": 2291,
+      "gzip": 1129
     },
     {
-      "file": "assets/bubbles-4H-O8mVp.js",
+      "file": "assets/bubbles-apN55-VR.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 23683,
-      "gzip": 10053
+      "raw": 26504,
+      "gzip": 11105
     },
     {
-      "file": "assets/history-DCRp1wNv.js",
+      "file": "assets/history-DBc0OzVV.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 12138,
-      "gzip": 4830
+      "raw": 12222,
+      "gzip": 4868
     },
     {
-      "file": "assets/history-counties-6FFVkGYF.js",
+      "file": "assets/candidate-portraits-g4a4dW0r.js",
+      "entry": false,
+      "initial": true,
+      "qa": false,
+      "raw": 16233,
+      "gzip": 4704
+    },
+    {
+      "file": "assets/history-counties-BgHi5oJH.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 49956,
-      "gzip": 15454
+      "raw": 53644,
+      "gzip": 16831
     },
     {
       "file": "assets/history-spatial-D3kdoYnA.js",
@@ -229,7 +253,7 @@
       "gzip": 7192
     },
     {
-      "file": "assets/history-workspace-clNqwuHi.js",
+      "file": "assets/history-workspace-CRV9d7a4.js",
       "entry": false,
       "initial": false,
       "qa": false,
@@ -277,12 +301,12 @@
       "gzip": 4493
     },
     {
-      "file": "assets/parliament-history-CbRjfTJJ.js",
+      "file": "assets/parliament-history-C70NM-3d.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 12744,
-      "gzip": 4960
+      "raw": 13720,
+      "gzip": 5331
     },
     {
       "file": "assets/seat-layout-DSpU8jiI.js",

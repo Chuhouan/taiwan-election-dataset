@@ -1,0 +1,13 @@
+function x(n){const s=n.$(".atlas-about");if(!s||s.querySelector(".al-catalog"))return;const p=["president","partylist","legislator","mayor"].map(e=>Object.entries(n.CFG).filter(([t])=>t.split("_")[0]===e)).filter(e=>e.length),u=p.flat(),r=[...new Set(u.map(([,e])=>e.year))].sort((e,t)=>e-t),q=e=>new URL("explore/?e="+encodeURIComponent(e)+"&chart=map&l=county",document.baseURI).href,m='<svg width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="16" cy="16" r="13.7"/><path d="M16 2.3v27.4M16 16L6.4 25.6"/></svg>',i=s.querySelector("h1"),h=i.parentElement,w=i.nextElementSibling,a=document.createElement("div");a.className="al-catalog";const C=r.map((e,t)=>'<span data-yr="'+t+'">'+e+"</span>").join(""),L=p.map(e=>{const t=n.esc(e[0][1].title);return'<div class="al-rail"><b>'+t+"</b>"+r.map((o,l)=>{const S=e.find(([,k])=>k.year===o);if(!S)return'<span aria-hidden="true" class="al-miss" data-yr="'+l+'"></span>';const[$,j]=S;return'<a aria-label="'+j.year+" "+t+' · 開啟地圖" data-yr="'+l+'" data-id="'+$+'" href="'+q($)+'">'+m+"</a>"}).join("")+"</div>"}).join("");a.style.setProperty("--al-years",r.length),a.innerHTML=`
+  <div class="al-shelf">
+    <div class="al-mast">
+      <div class="al-bound"><span>${r[0]}</span><i></i><span>${r.at(-1)}</span></div>
+      <p><strong>${p.length}</strong> 類選舉　<strong>${u.length}</strong> 組資料</p>
+      <nav aria-label="本頁索引"><a href="${n.esc(location.pathname+location.search)}#al-sources">資料來源 ↓</a><a href="${n.esc(location.pathname+location.search)}#al-terms">術語索引 ↓</a></nav>
+    </div>
+    <div class="al-sheet">
+      <div class="al-years"><b>選舉索引</b>${C}</div>
+      ${L}
+      <div class="al-key"><span>${m} 開啟該屆版圖</span><span><i></i> 此年無收錄</span><span id="al-preview"></span></div>
+    </div>
+  </div>`;const y=matchMedia("(min-width:1024px)"),v=h.querySelector("section"),g=s.querySelector(".reference-index"),f=()=>{y.matches?(s.prepend(a),a.querySelector(".al-mast").prepend(i),v.id="al-sources",g.id="al-terms"):a.isConnected&&(h.insertBefore(i,w),a.remove(),v.removeAttribute("id"),g.removeAttribute("id"))};f(),y.addEventListener("change",f);let b;function c(e){const t=e?.closest("a[data-id]");if(t===b)return;b=t;for(const l of a.querySelectorAll("[data-yr]"))l.classList.toggle("is-year",!!t&&l.dataset.yr===t.dataset.yr);const o=n.CFG[t?.dataset.id];a.querySelector("#al-preview").textContent=o?o.year+" · "+o.title+"　↗":""}const d=a.querySelector(".al-sheet");d.onpointerover=e=>c(e.target),d.onpointerleave=()=>c(null),d.onfocusin=e=>c(e.target),d.onfocusout=()=>c(null)}export{x as installAtlasLibrary};

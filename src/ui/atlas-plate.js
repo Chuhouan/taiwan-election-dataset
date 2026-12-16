@@ -1,0 +1,224 @@
+import { partyIcon } from "./party-emblems.js";
+import { candidatePortrait } from "./candidate-portraits.js";
+
+export function installAtlasPlate(ctx) {
+  const { $, fmt, esc } = ctx,
+    body = document.body;
+  const plate = document.createElement("section");
+  plate.id = "atlas-plate";
+  plate.setAttribute("aria-label", "版圖讀數");
+  $("#map-host").append(plate);
+  plate.innerHTML = '<div id="plate-numbers"></div><nav></nav>';
+  const actions = plate.querySelector("nav");
+  const button = (name, call) => {
+    const node = document.createElement("button");
+    node.type = "button";
+    node.textContent = name;
+    node.onclick = call;
+    actions.append(node);
+    return node;
+  };
+  const drill = button("轄內鄉鎮", () => $("#inspection-use-scope").click()),
+    compare = button("加入對照", () => $("#inspection-compare").click()),
+    history = button("歷屆變化", () => $("#inspection-history").click()),
+    details = button("完整結果", () => $("#detail-toggle").click()),
+    rank = button("地區對照 ↗", () =>
+      ctx.setAtlasView("compare", ctx.state.key ? "rank" : false),
+    );
+  const numbers = $("#plate-numbers");
+  let fixed,
+    primary,
+    displayed,
+    rows = [],
+    ranks,
+    counts,
+    title;
+  const isMap = () =>
+    ctx.atlasDesktop.matches && ctx.state.chart === "map" && !ctx.dualMode;
+  ctx.compactInspection = () =>
+    ctx.atlasView === "compare" ||
+    (isMap() &&
+      !$("#map-host").classList.contains("map-transformed") &&
+      $("#map-host").clientWidth >= 950 &&
+      !body.classList.contains("conditions-open"));
+  ctx.usePlateReading = () => !plate.hidden && plate.offsetWidth > 0;
+  const header = (name, kind) =>
+    "<header><strong>" +
+    esc(name) +
+    "</strong><small>" +
+    kind +
+    "</small></header>";
+  const lead = (n, unit, note) =>
+    '<div class="plate-lead"><b>' +
+    n +
+    "</b>" +
+    unit +
+    "<span>" +
+    note +
+    "</span></div>";
+  function row(name, party, rate, number, person) {
+    return (
+      '<li style="--pigment:' +
+      ctx.color(party) +
+      ";--share:" +
+      rate +
+      '%">' +
+      (person ? candidatePortrait(name, ctx.state.e) : "") +
+      "<span>" +
+      partyIcon(party, ctx.state.e) +
+      esc(name) +
+      "</span><b>" +
+      number +
+      "</b></li>"
+    );
+  }
+  function paint(r) {
+    if (
+      !isMap() ||
+      !body.classList.contains("detail-closed") ||
+      !rows.length ||
+      plate.hidden
+    )
+      return;
+    if (!ctx.valid(r)) r = fixed;
+    if (displayed === r) return;
+    displayed = r;
+    const concrete = !!r;
+    const place = concrete ? ctx.areaName(r, true) : title;
+    let html = header(
+      place,
+      concrete ? (r === fixed ? "固定查看" : "游標位置") : "分析範圍",
+    );
+    if (!concrete && counts) {
+      const unit = ctx.isLeg() ? "席" : "地區";
+      html +=
+        lead(rows.length, " " + unit, "") +
+        "<p>" +
+        (ctx.isLeg() ? "區域席次" : "各地第一名政黨") +
+        "</p><ol>" +
+        counts
+          .slice(0, 4)
+          .map(([party, n]) =>
+            row(party, party, (100 * n) / rows.length, n + " " + unit, false),
+          )
+          .join("") +
+        "</ol>";
+      if (counts.length > 4) html += "<small>僅列領先地區數前四名</small>";
+    } else {
+      const datum = r || primary;
+      if (!datum?.total) return;
+      const [a, b] = datum.candidates;
+      const index = ranks.get(r);
+      const metric = ctx.state.metric;
+      if (r && metric !== "winner" && ctx.markReadout) {
+        const mark = ctx.markReadout(r);
+        const value = Number.isFinite(mark.value)
+          ? mark.unit === "票"
+            ? fmt(mark.value)
+            : mark.value.toFixed(2)
+          : "—";
+        html += lead(
+          value,
+          " " + esc(mark.unit),
+          metric === "bivariate" ? "投票率 " + ctx.pct(ctx.turnoutOf(r)) : "",
+        );
+        html +=
+          "<p>" +
+          esc(mark.label) +
+          (metric === "runner" ? " · 第二名" : "") +
+          "</p>";
+      } else {
+        html += b
+          ? lead(
+              fmt(a.votes - b.votes),
+              " 票",
+              (((a.votes - b.votes) * 100) / datum.total).toFixed(2) +
+                " 個百分點",
+            )
+          : lead(fmt(datum.total), " 票", "有效票");
+        html +=
+          "<p>" +
+          (b ? "前兩名差距" : "同額競選") +
+          (index ? "　百分點由小至大　" + index + " / " + ranks.size : "") +
+          "</p>";
+      }
+      html +=
+        "<ol>" +
+        datum.candidates
+          .slice(0, 3)
+          .map((c) => {
+            const share = (c.votes * 100) / datum.total;
+            const list = ctx.state.e.startsWith("partylist_");
+            return row(
+              list ? c.party : c.name,
+              c.party,
+              share,
+              share.toFixed(2) + "<small>%</small>",
+              !list,
+            );
+          })
+          .join("") +
+        "</ol>";
+      if (datum.candidates.length > 3) html += "<small>列得票率前三名</small>";
+    }
+    numbers.innerHTML = html;
+  }
+  ctx.refreshAtlasPlate = () => {
+    const visible =
+      isMap() &&
+      body.classList.contains("detail-closed") &&
+      ctx.atlasView !== "compare";
+    plate.hidden = !visible;
+    if (!visible) return;
+    rows = ctx.scoped();
+    if (!rows.length) {
+      plate.hidden = true;
+      return;
+    }
+    const key = ctx.records[ctx.state.key];
+    fixed = ctx.valid(key) ? key : null;
+    displayed = undefined;
+    primary = null;
+    counts = null;
+    title = ctx.state.brushed.length
+      ? "篩選合計"
+      : ctx.data.counties[ctx.state.county] || "全臺";
+    if (ctx.hasSharedBallot())
+      primary =
+        ctx.aggregateCurrentSelection() ||
+        ctx.records[(ctx.state.county || "00000") + "/000"];
+    else {
+      const totals = new Map();
+      for (const r of rows) {
+        const party = r.candidates[0].party;
+        totals.set(party, 1 + (totals.get(party) || 0));
+      }
+      counts = [...totals].sort((a, b) => b[1] - a[1]);
+    }
+    const sorted = rows
+      .filter((r) => r.candidates.length > 1)
+      .sort((a, b) => ctx.marginOf(a) - ctx.marginOf(b));
+    ranks = new Map(sorted.map((r, i) => [r, i + 1]));
+    drill.hidden =
+      !fixed ||
+      fixed.town !== "000" ||
+      ctx.isLeg() ||
+      $("#inspection-use-scope").hidden ||
+      $("#inspection-use-scope").disabled;
+    drill.textContent = $("#inspection-use-scope").textContent.includes(
+      "縣市層級",
+    )
+      ? "只看此縣市"
+      : "轄內鄉鎮";
+    compare.hidden = !fixed;
+    compare.textContent = ctx.state.pins.includes(ctx.state.key)
+      ? "查看對照"
+      : "加入對照";
+    history.hidden = !fixed || $("#inspection-history").hidden;
+    history.textContent = fixed?.town === "000" ? "歷屆變化" : "所屬縣市歷屆";
+    details.hidden = !fixed;
+    rank.textContent = fixed && ranks.has(fixed) ? "完整排名 ↗" : "地區對照 ↗";
+    paint(fixed);
+  };
+  ctx.readAtlasPlate = paint;
+}

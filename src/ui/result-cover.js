@@ -95,6 +95,8 @@ export function installCover(ctx, desktop) {
     $(".cover-name strong").textContent = round.name;
     $(".cover-rate span").textContent = round.rate;
     $(".cover-enter").href = round.href;
+    const compare = document.querySelector('[data-workspace="compare"]');
+    if (compare) compare.href = "./explore/?view=compare&l=county&e=" + encodeURIComponent(id);
     explore.href = historical() ? round.href : "./explore/";
     $(".cover-legend div").innerHTML = round.legend;
     for (const a of root.querySelectorAll("[data-place]")) {

@@ -173,7 +173,7 @@ export function install(ctx) {
             ? ["≤−50 pp", "0", "≥+50 pp"]
             : [
                 ctx.state.metric === "enp" ? "1" : "0",
-                (ctx.state.metric==="enp" ? (max+1)/2 : ["leadVotes","validVotes"].includes(ctx.state.metric) ? ctx.fmt(Math.round(max/2)) : Math.round(max * 50) / 100) + (metric.unit ? " " + metric.unit : ""),
+                (ctx.state.metric==="enp" ? (max+1)/2 : ["leadVotes","validVotes"].includes(ctx.state.metric) ? (max/2).toLocaleString("en-US") : Math.round(max * 50) / 100) + (metric.unit ? " " + metric.unit : ""),
                 String(Math.round(max * 100) / 100),
               ],
         ) +

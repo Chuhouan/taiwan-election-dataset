@@ -1,3 +1,4 @@
+import { pointer } from "d3";
 import { partyIcon } from "../ui/party-emblems.js";
 // Choose the higher contrast ink against the actual cell colour, including missing cells.
 export function matrixInk({r,g,b}) {
@@ -121,6 +122,72 @@ export function install(ctx) {
   const matrixPlot = ctx.$(".county-history-plot");
   ctx.$("#county-history-time").insertAdjacentHTML("beforeend",
     '<span id="county-history-comparability" role="status"></span>');
+  // Both handles use the same change handlers as the selectors. Keep the
+  // rail itself stable during scrubbing so pointer capture survives redraws.
+  const ruler = document.createElement("div");
+  ruler.id = "history-ruler";
+  ruler.role = "group";
+  ruler.setAttribute("aria-label", "比較年份，點選年份或拖動 A、B");
+  ctx.$("#county-history-year-slider").before(ruler);
+  let dragging = null, pendingFrame = 0;
+  function renderRuler() {
+    const { a, b, view } = ctx.countyHistory, years = ctx.countyHistoryType().years;
+    const single = view === "spatial";
+    if (ruler.dataset.range !== years.join()) {
+      ruler.dataset.range = years.join();
+      ruler.innerHTML = years.map(year =>
+        '<button type="button" data-edition-year="' + year + '">' + year + '</button>').join("");
+    }
+    const position = year => years.indexOf(year) / Math.max(1, years.length - 1) * 100;
+    ruler.style.setProperty("--start", (single ? position(b) : Math.min(position(a), position(b))) + "%");
+    ruler.style.setProperty("--end", (single ? position(b) : Math.max(position(a), position(b))) + "%");
+    for (const button of ruler.children) {
+      const year = +button.dataset.editionYear;
+      const tag = [!single && year === a && "A", year === b && "B"].filter(Boolean).join("·");
+      button.dataset.handle = tag;
+      button.setAttribute("aria-pressed", String(!!tag));
+      button.title = tag ? year + " · 拖動 " + tag : year + " · 移至較近年份";
+    }
+  }
+  function chooseYear(key, year) {
+    const input = ctx.$("#county-history-" + key);
+    if (year == null || +input.value === year) return;
+    input.value = year;
+    input.dispatchEvent(new Event("change", {bubbles:true}));
+  }
+  function closestHandle(year) {
+    const { a, b, view } = ctx.countyHistory;
+    return view === "spatial" || Math.abs(year - b) <= Math.abs(year - a) ? "b" : "a";
+  }
+  function getRailYear(x) {
+    const years = ctx.countyHistoryType().years, rect = ruler.getBoundingClientRect();
+    const index = Math.round((x - rect.left) / rect.width * (years.length - 1));
+    return years[Math.max(0, Math.min(years.length - 1, index))];
+  }
+  ruler.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    ctx.countyHistoryStop();
+    const year = getRailYear(event.clientX);
+    dragging = {id:event.pointerId, key:closestHandle(year)};
+    ruler.setPointerCapture(event.pointerId);
+    chooseYear(dragging.key, year);
+  };
+  ruler.onpointermove = event => {
+    if (dragging?.id !== event.pointerId) return;
+    cancelAnimationFrame(pendingFrame);
+    pendingFrame = requestAnimationFrame(() => {
+      if (dragging) chooseYear(dragging.key, getRailYear(event.clientX));
+    });
+  };
+  ruler.onpointerup = event => {
+    if (dragging?.id === event.pointerId) chooseYear(dragging.key, getRailYear(event.clientX));
+  };
+  ruler.onlostpointercapture = () => { dragging = null; cancelAnimationFrame(pendingFrame); };
+  ruler.onclick = event => {
+    if (event.detail !== 0 || !event.target.dataset.editionYear) return;
+    const year = +event.target.dataset.editionYear;
+    chooseYear(closestHandle(year), year);
+  };
   matrixPlot.addEventListener("scroll", () => {
     matrixPlot.style.setProperty("--matrix-scroll-x", matrixPlot.scrollLeft + "px");
     matrixPlot.style.setProperty("--matrix-scroll-y", matrixPlot.scrollTop + "px");
@@ -213,8 +280,8 @@ export function install(ctx) {
         ? "url(#history-county-missing)"
         : "#dce2e7";
     if (difference)
-      return ctx.d3.interpolateRgbBasis(["#435f9e", "#f5f5ef", "#bd613d"])(
-        (Math.max(-30, Math.min(30, v)) + 30) / 60,
+      return ctx.d3.interpolateRgb("#f5f5ef", v < 0 ? "#435f9e" : "#bd613d")(
+        Math.min(30, Math.abs(v)) / 30,
       );
     return ctx.countyHistory.metric === "winner"
       ? ctx.historyPartyColor(u.candidates[0].party)
@@ -275,8 +342,18 @@ export function install(ctx) {
       delta.textContent = (numeric ? " · " + comparison.b + " − " + comparison.a + " = " + ctx.sign(change) + " 個百分點" :
           " · " + status.textContent);
       pair.append(delta);
+      if (comparison.view === "maps") {
+        const values = [endpoint(aUnit, aValue), endpoint(bUnit, bValue), numeric ? ctx.sign(change) : status.textContent];
+        const place = ctx.countyHistoryAsset.counties[code] || code;
+        ctx.$$("#county-history-chart .history-map-value").forEach((node, index) => {
+          const value = values[index], isNumber = Number.isFinite([aValue, bValue, change][index]);
+          node.textContent = index < 2 && comparisonMetric === "margin" && isNumber ? value.split(" ")[0] : value;
+          node.setAttribute("font-size", isNumber && comparisonMetric !== "winner" ? 30 : 16);
+          node.previousElementSibling.textContent = place + (isNumber && (index === 2 || comparisonMetric === "margin") ? " · 個百分點" : "");
+        });
+      }
       ctx.$("#county-history-readout").prepend(pair);
-      if (code === comparison.county) animateMotion(delta, "history-delta", [{opacity:0},{opacity:1}], "data", {delay:160,fill:"backwards"});
+      if (code === comparison.county && comparison.view === "swipe") animateMotion(delta, "history-delta", [{opacity:0},{opacity:1}], "data", {delay:160,fill:"backwards"});
     }
   }
   function countyHistoryReadout(code, year = ctx.countyHistory.b) {
@@ -363,7 +440,7 @@ export function install(ctx) {
       detail("統計範圍與歷屆趨勢", originalUnits);
     showYearPair(code);
     const sequence = ctx.countyHistoryAsset.elections.map((e) => ({ year: e.year, value: ctx.countyHistoryValue(e.units[code], metric) })),
-      spark = ctx.d3.select(matrix ? readout : readout.querySelector("details")).append("svg").attr("class", "history-sparkline")
+      spark = ctx.d3.select(matrix && ctx.atlasDesktop?.matches ? readout : readout.querySelector("details")).append("svg").attr("class", "history-sparkline")
         .attr("width", 190).attr("height", 46).attr("viewBox", "0 0 190 46").attr("role", "img")
         .attr("aria-label", u.name + "歷屆同一指標趨勢；缺資料保留斷點"),
       sx = ctx.d3.scalePoint().domain(sequence.map((r) => r.year)).range([6, 184]),
@@ -385,9 +462,10 @@ export function install(ctx) {
         ? (metric==="winner" ? previous.candidates[0].name+" " : "")+ctx.countyHistoryFormat(prior.value)
         : prior ? ctx.countyHistoryStatus(previous,metric) : "";
       const diff = prior && Number.isFinite(prior.value) && Number.isFinite(now.value) && metric!=="winner"
-        ? "　"+ctx.sign(now.value-prior.value)+" 個百分點" : "";
+        ? (comparableCounties(previous, u) ? "　"+ctx.sign(now.value-prior.value)+" 個百分點" : "　邊界不可比") : "";
       pair.textContent = prior ? "上屆 "+prior.year+"　"+label+lastValue+diff : "首屆資料";
-      readout.querySelector("details").before(pair,spark.node());
+      readout.querySelector("details").before(pair);
+      if (ctx.atlasDesktop?.matches) readout.querySelector("details").before(spark.node());
     }
   }
   function countyHistoryPct(v) {
@@ -444,6 +522,8 @@ export function install(ctx) {
         "beforeend",
         '<span class="history-delta-key">B−A <i style="background:linear-gradient(90deg,#435f9e,#f5f5ef,#bd613d)"></i> ≤−30 / 0 / ≥+30 個百分點</span>',
       );
+    if (ctx.countyHistory.view === "maps")
+      el.insertAdjacentHTML("beforeend", '<small class="history-map-key">現今縣市示意 · 離島獨立比例</small>');
     const codes = Object.keys(ctx.countyHistoryAsset.counties);
     const statuses = new Set(ctx.countyHistoryAsset.elections.flatMap(e =>
       codes.map(code => countyHistoryStatus(e.units[code]))));
@@ -530,7 +610,9 @@ export function install(ctx) {
               : ctx.countyHistoryFormat(ctx.countyHistoryValue(d.u))),
         )
         .attr("transform", (d) => `translate(${x(d.year)},${y(d.code)})`)
-        .on("pointerenter", (_, d) => {
+        .on("pointermove", (event, d) => {
+          if (hoverCell === d || event.buttons) return;
+          hoverCell = d;
           track(d);
           ctx.countyHistoryReadout(d.code, d.year);
         })
@@ -594,8 +676,11 @@ export function install(ctx) {
       yearHeader.selectAll(".tick text").classed("trace",year=>year===d.year);
     }
     const fixed = {code:ctx.countyHistory.county,year:ctx.countyHistory.b};
+    let hoverCell = null;
     track(fixed);
     cell.node()?.parentElement.addEventListener("pointerleave",()=>{
+      if (!hoverCell) return;
+      hoverCell = null;
       track(fixed);
       ctx.countyHistoryReadout(fixed.code,fixed.year);
     });
@@ -745,6 +830,9 @@ export function install(ctx) {
     return paths;
   }
   function countyHistoryMapShapes(layer, paths, spec, svg) {
+    // New paths under a stationary cursor emit pointerenter on a redraw.
+    // Only preview on a real move, once per county, never on page load.
+    let preview = null;
     const value = (code) =>
       spec.difference
         ? ctx.countyHistoryDelta(code)
@@ -800,14 +888,18 @@ export function install(ctx) {
             ? state(f.properties.COUNTYCODE)
             : spec.difference ? ctx.sign(value(f.properties.COUNTYCODE)) + " 個百分點" : ctx.countyHistoryFormat(value(f.properties.COUNTYCODE))),
       )
-      .on("pointerenter", (_, f) => {
+      .on("pointermove", (event, f) => {
         const c = f.properties.COUNTYCODE;
+        if (preview === c || event.buttons) return;
+        preview = c;
         ctx.countyHistoryReadout(c, spec.year || ctx.countyHistory.b);
         svg
           .selectAll(".history-county-shape")
           .classed("hovered", (f) => f.properties.COUNTYCODE === c);
       })
       .on("pointerleave", () => {
+        if (preview === null) return;
+        preview = null;
         svg.selectAll(".history-county-shape").classed("hovered", false);
         ctx.countyHistoryReadout(ctx.countyHistory.county);
       })
@@ -890,8 +982,8 @@ export function install(ctx) {
   }
   function renderCountyHistoryMaps(svg) {
     const width = Math.max(1000, ctx.$("#county-history-chart").clientWidth),
-      height = Math.max(360, ctx.$("#county-history-chart").clientHeight),
-      mapHeight = height - 35,
+      height = Math.max(340, ctx.$("#county-history-chart").clientHeight),
+      mapHeight = height - 36,
       defs = svg.select("defs"),
       layers = [],
       panels = [],
@@ -927,13 +1019,15 @@ export function install(ctx) {
     svg.attr("viewBox", `0 0 ${width} ${height}`);
     specs.forEach((spec, i) => {
       const g = svg.append("g").attr("transform", `translate(${i * span},0)`);
-      g.append("text")
-        .attr("x", 12)
-        .attr("y", 22)
-        .attr("font-size", 15)
-        .attr("font-weight", 700)
-        .attr("fill", "#1a3345")
-        .text(spec.title);
+      const head = g.append("g").attr("class", "history-panel-title");
+      head.append("text").attr("x", 14).attr("y", 17).attr("font-size", 12)
+        .text(spec.difference ? "B − A · 變化" : (i ? "B" : "A") + " · " + ctx.countyHistoryLabel());
+      head.append("text").attr("x", 12).attr("y", 53).attr("class", "history-edition")
+        .attr("font-size", spec.difference ? 25 : 39)
+        .text(spec.difference ? ctx.countyHistory.b + " − " + ctx.countyHistory.a : spec.year);
+      head.append("text").attr("x", pw - 7).attr("y", 17).attr("font-size", 12).attr("text-anchor", "end");
+      head.append("text").attr("class", "history-map-value").attr("text-anchor", "end")
+        .attr("x", pw - 7).attr("y", 52);
       const id = "history-map-clip-" + i;
       defs
         .append("clipPath")
@@ -943,7 +1037,7 @@ export function install(ctx) {
         .attr("y", 35)
         .attr("width", pw)
         .attr("height", mapHeight - 35);
-      const viewport = g.append("g").attr("clip-path", `url(#${id})`);
+      const viewport = g.append("g").attr("transform", "translate(0,28)").attr("clip-path", `url(#${id})`);
       viewport
         .append("rect")
         .attr("y", 35)
@@ -961,12 +1055,6 @@ export function install(ctx) {
         svg,
       );
       drawHistorySwingArrows(layer, panelPaths, spec);
-      g.append("text")
-        .attr("x", 10)
-        .attr("y", height - 6)
-        .attr("font-size", 12)
-        .attr("fill", "#607280")
-        .text("現今縣市示意 · 離島獨立比例");
       if (i < specs.length - 1)
         g.append("line")
           .attr("x1", span - 6)
@@ -1150,6 +1238,25 @@ export function install(ctx) {
       .attr("transform", `translate(0,${height - 55})`)
       .call(ctx.d3.axisBottom(x).tickSize(0))
       .call((g) => g.select(".domain").remove());
+    const probe = svg.append("g").attr("class", "history-v6-probe").attr("pointer-events", "none");
+    probe.append("rect").attr("x", -29).attr("y", 38).attr("width", 58).attr("height", height - 107);
+    probe.append("line").attr("y1", 38).attr("y2", height - 68);
+    let inspected;
+    const inspect = year => {
+      if (inspected === year) return;
+      inspected = year;
+      probe.attr("transform", "translate(" + x(year) + ",0)");
+      svg.selectAll("circle[data-year]").attr("r", d => d.year === year ? 7 : 4.5);
+      ctx.countyHistoryReadout(code, year);
+    };
+    svg.on("pointermove.trendProbe", event => {
+      const [mx] = pointer(event, svg.node());
+      const closest = ctx.d3.least(years, d => Math.abs(x(d.year) - mx));
+      inspect(closest.year);
+    }).on("pointerleave.trendProbe", () => inspect(ctx.countyHistory.b))
+      .on("click.trendProbe", event => {
+        if (!event.target.closest("[data-year]") && inspected) ctx.selectCountyHistory(code, inspected);
+      });
     for (let i = 1; i < years.length; i++) {
       const before = years[i - 1].units[code], after = years[i].units[code],
         oldUnits = Object.values(before?.originalUnits || {}).sort().join(","),
@@ -1218,6 +1325,7 @@ export function install(ctx) {
         .append("title")
         .text((d) => d.year + " " + s.name + " " + ctx.pct(d.value));
     }
+    inspect(ctx.countyHistory.b);
     svg
       .append("text")
       .attr("x", 65)
@@ -1272,6 +1380,7 @@ export function install(ctx) {
     ctx
       .$("#county-history-year-slider")
       .setAttribute("aria-valuetext", s.b + "年");
+    renderRuler();
     ctx.$("#county-history-subtitle").textContent =
       t.title + " · " + t.years[0] + "—" + t.years.at(-1) + " · 22縣市統計範圍";
   }
@@ -1302,7 +1411,7 @@ export function install(ctx) {
     }
     ctx.countyHistoryControls();
     const svg = ctx.d3.select("#county-history-chart");
-    svg
+    svg.on(".trendProbe", null)
       .attr("data-ready", "false")
       .attr("data-spatial-n", null)
       .attr("data-spatial-I", null)

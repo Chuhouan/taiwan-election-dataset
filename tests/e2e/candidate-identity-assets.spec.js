@@ -15,13 +15,23 @@ test("presidential candidate portraits load in color on the homepage", async ({ 
 });
 
 test("missing and failed portraits show the neutral fallback", async ({ page }) => {
-  await page.route("**/candidate-art/*.webp", (route) => route.abort());
+  const blocked = new Set();
+  await page.route("**/candidate-art/*.webp", (route) => {
+    blocked.add(route.request().url());
+    return route.abort();
+  });
   await page.goto("/explore/?e=mayor_2022&r=10015%2F000&inspect=1");
+  // The atlas starts with a compact readout. Lazy portraits in the full
+  // inspector only request their files after the reader opens it.
+  await page.locator("#atlas-plate nav button").filter({ hasText: "完整結果" }).click();
+  await expect(page.locator("#detail-title")).toHaveText("花蓮縣");
   const candidates = page.locator("#detail-result .result-candidate");
   await expect(candidates).toHaveCount(3);
   const portraits = candidates.locator(".candidate-portrait");
   await expect(portraits).toHaveCount(3);
+  await expect(portraits.last()).toBeVisible();
   await expect.poll(() => portraits.evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0 && image.src.endsWith('/candidate-art/default.svg')))).toBe(true);
+  expect(blocked.size).toBeGreaterThan(0);
 });
 
 test("legislative district results use matched official portraits and defaults", async ({ page }) => {

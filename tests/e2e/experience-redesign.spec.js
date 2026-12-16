@@ -6,9 +6,14 @@ const ready = async page => {await expect(page.locator('#chart-question')).not.t
 
 test('competition bins preserve all districts in each measure including the maximum', async ({page})=>{
   await page.goto('/explore/?l=town&detail=0'); await ready(page);
+  await page.locator('.atlas-nav [data-workspace="compare"]').click();
   for(const metric of ['margin','votes','share']){
-    await page.locator(`[data-reading-metric="${metric}"]`).click();
-    const bins=await page.locator('.competition-bin').evaluateAll(ns=>ns.map(n=>({n:+n.dataset.count,lo:+n.dataset.lo,hi:+n.dataset.hi,w:+n.getAttribute('width'),t:n.textContent})));
+    await page.selectOption('#ac-field',metric);
+    const bins=await page.locator('#ac-hist [data-bin]').evaluateAll(ns=>ns.map(n=>{
+      const t=n.getAttribute("aria-label");
+      const [lo,hi]=t.replaceAll(",","").match(/[0-9.]+/g).map(Number);
+      return {n:Number(n.querySelector("span").textContent),lo,hi,w:n.querySelector("i").getBoundingClientRect().width,t};
+    }));
     expect(bins.reduce((n,b)=>n+b.n,0)).toBe(368);
     expect(bins.every(b=>b.hi>b.lo&&b.w>0)).toBe(true);
     expect(bins.some(b=>b.t.includes('50–50'))).toBe(false);
@@ -124,7 +129,19 @@ for(const width of [1280,1440,1920]) test(`desktop hierarchy, chart controls and
       return {shell:box('.workspace-context'),state:box('.analysis-state'),toolbar:box('.map-toolbar'),heading:box('.workspace-heading'),plot:box('#map-host'),legend:box('#legend'),controls:box('#primary-chart-controls')};
     });
     expect(bounds.heading.y).toBeLessThan(180);
-    expect(bounds.plot.y).toBeGreaterThanOrEqual(bounds.toolbar.b-1);
+    if (chart==='map') {
+      // The map now runs beneath the masthead. Test the visible island
+      // against the actual controls rather than the full-bleed sea.
+      await expect(page.locator('#atlas-plate')).toBeInViewport();
+      await expect.poll(()=>page.evaluate(()=>{
+        const tools=document.querySelector('.map-toolbar').getBoundingClientRect();
+        const marks=document.querySelectorAll('#map .county-geometries .geo[d]');
+        return marks.length===22 && [...marks].every(el=>{
+          const r=el.getBoundingClientRect();
+          return r.right<=tools.left || tools.right<=r.left || tools.bottom<=r.top || tools.top>=r.bottom;
+        });
+      })).toBe(true);
+    } else expect(bounds.plot.y).toBeGreaterThanOrEqual(bounds.toolbar.b-1);
     if(chart==='scatter')expect(bounds.plot.y).toBeGreaterThanOrEqual(bounds.legend.b-1);
     if(chart==='ternary'){
       await page.locator('[data-ternary-view="full"]').click();

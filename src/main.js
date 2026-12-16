@@ -1,5 +1,5 @@
 import { installStudyPages } from "./ui/study-page.js";
-import { installReadingPage } from "./ui/reading-page.js";
+const reading = import("./ui/reading-page.js");
 import { installStage } from "./ui/stage.js";
 import appManifest from "../package.json";
 import { selectionTransition } from "./core/selection.js";
@@ -66,7 +66,7 @@ const ctx = createContext({
 });
 const publicHomepage = document.documentElement.dataset.page === "home";
 const desktop = document.documentElement.dataset.page === "explore"
-    ? Promise.all([import("./ui/workspace-dock.js"), import("./ui/desktop-experience.js")])
+    ? Promise.all([import("./ui/workspace-dock.js"), import("./ui/desktop-experience.js"), import("./ui/atlas-shell.js")])
     : null;
 installTheme();
 installLazyFeatures(ctx);
@@ -94,7 +94,7 @@ service2(ctx);
 ctx.mountLazyLaunchers();
 installWorkspace(ctx);
 installStage(ctx);
-installReadingPage(ctx);
+(await reading).installReadingPage(ctx);
 installSelection(ctx);
 installResearch(ctx);
 installSavedViews(ctx);
@@ -120,9 +120,10 @@ if (document.documentElement.dataset.page !== "about") {
     installChartCaptions(ctx);
   }
   if (desktop) {
-    const [{ installWorkspaceDock }, { installDesktopExperience }] = await desktop;
+    const [{ installWorkspaceDock }, { installDesktopExperience }, { installAtlasShell }] = await desktop;
     installWorkspaceDock(ctx);
     installDesktopExperience(ctx);
+    installAtlasShell(ctx);
   }
   await ctx.init();
   if (document.documentElement.dataset.mode === "filter" && ctx.data && ctx.canFilter() &&

@@ -1,0 +1,50 @@
+@media (min-width: 1024px) {
+  #scatter .alternative-stage .unit:not(.bubble-unit) {
+    :is(.unit-name, .unit-value, .unit-candidate) {
+      fill: var(--unit-ink, #fffefa) !important;
+      stroke: none;
+      letter-spacing: 0;
+    }
+    .unit-name {
+      font-size: var(--unit-county) !important;
+      font-family: var(--font-stack);
+      font-weight: 600;
+    }
+    .unit-value {
+      font-size: var(--unit-metric) !important;
+      font-family: Arial, var(--font-stack);
+      font-weight: 500;
+    }
+    .unit-candidate {
+      font-size: var(--unit-person) !important;
+      font-weight: 400;
+    }
+  }
+  #scatter .hex-ranking-row {
+    .hex-rank-order,
+    .hex-rank-value {
+      font-variant-numeric: tabular-nums;
+      font-family: Arial, var(--font-stack);
+    }
+    :not(.hex-rank-hit) {
+      pointer-events: none;
+    }
+    &:is(:hover, :focus-visible, .linked-region, .pinned-selection, .selected)
+      .hex-rank-hit {
+      fill: var(--surface-hover);
+    }
+    &:is(:hover, :focus-visible, .linked-region, .pinned-selection, .selected)
+      .hex-rank-name {
+      fill: var(--accent);
+    }
+    &:is(:hover, :focus-visible, .linked-region, .pinned-selection, .selected)
+      .hex-rank-bar {
+      stroke: none;
+    }
+    &:is(:hover, :focus-visible, .linked-region, .pinned-selection, .selected)
+      .hex-rank-dot {
+      stroke: var(--ink);
+      stroke-width: 1;
+    }
+  }
+}

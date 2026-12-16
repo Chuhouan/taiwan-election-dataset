@@ -47,6 +47,18 @@ export function install(ctx) {
     `<dialog id="parliament-history-dialog" aria-labelledby="parliament-history-title"><header class="history-header"><div><span>2008 — 2024 · 第7–11屆立委 · 各屆選舉當選結果</span><h2 id="parliament-history-title">立委席次組成與跨屆對照</h2></div><div class="history-downloads"><button id="parliament-history-csv">CSV</button><button id="parliament-history-svg">SVG</button><button id="parliament-history-png">PNG</button><button id="parliament-history-close" aria-label="關閉歷屆席次">×</button></div></header><div class="parliament-history-toolbar"><label>視圖<select id="parliament-history-view"><option value="chamber">議會席次圖</option><option value="flow">組成對照圖</option></select></label><div id="parliament-history-years" class="history-years" aria-label="選舉年份"></div><button id="parliament-history-play" aria-pressed="false">播放跨屆動畫</button><label>播放速度<select id="parliament-history-speed"><option value="2400">慢 · 2.4秒</option><option value="1600" selected>標準 · 1.6秒</option><option value="1000">快 · 1秒</option></select></label></div><div class="parliament-history-body"><svg id="parliament-history-chart" viewBox="0 0 1100 560" role="img" aria-label="立委歷屆席次組成圖"></svg><aside id="parliament-history-detail" class="parliament-history-detail"></aside></div><p id="parliament-history-method" class="history-method"></p><footer class="history-source">資料：中選會各屆選舉資料庫原始候選人、政黨分配及當選名單；每屆按區域73、不分區34、平地3、山地3核對合計113席。<a href="https://db.cec.gov.tw/ElecTable" target="_blank" rel="noopener">中央選舉委員會選舉資料庫 ↗</a></footer></dialog>`,
   );
 
+  const chamberBody = ctx.$(".parliament-history-body");
+  let emphasized="";
+  function spotlight(party) {
+    if(!ctx.atlasDesktop?.matches || party===emphasized)return;
+    emphasized=party;
+    for(const el of chamberBody.querySelectorAll("[data-party]")){
+      el.classList.toggle("seat-muted", !!party && party!==el.dataset.party);
+      el.classList.toggle("seat-emphasis", !!party && party===el.dataset.party);
+    }
+  }
+  chamberBody.addEventListener("pointerover",ev=>spotlight(ev.target.closest("[data-party]")?.dataset.party||""));
+  chamberBody.addEventListener("pointerleave",()=>spotlight(""));
   const color = (p) => PARTY_COLORS[p] || "#9983b4";
   const orderIndex = (p) => {
     const i = PARTY_ORDER.indexOf(p);
@@ -145,9 +157,15 @@ export function install(ctx) {
       height = 520;
     svg.attr("viewBox", `0 0 ${width} ${height}`).attr("data-view", "chamber");
     svg.selectAll(".parliament-flow").remove();
+    const desktop=ctx.atlasDesktop?.matches;
     const seats = seatsOf(t),
       { slots, cx, cy } = seatLayout(width, height, 0, [15, 19, 23, 26, 30]);
     const nodes = seats.map((s, i) => ({ ...s, ...slots[i], index: i }));
+    svg.selectAll(".historic-gate").remove();
+    if(desktop){
+      const gate=svg.insert("g",":first-child").attr("class","historic-gate").attr("pointer-events","none");
+      gate.append("path").attr("d","M"+cx+",14V"+(cy-144)).attr("stroke","#b27b4b").attr("stroke-dasharray","3,5");
+    }
     svg
       .selectAll(".parliament-seat")
       .data(nodes, (d) => d.aggregateKey)
@@ -170,9 +188,9 @@ export function install(ctx) {
       .duration(motionDuration("layout"))
       .attr("cx", (d) => d.x)
       .attr("cy", (d) => d.y)
-      .attr("r", 9)
+      .attr("r", desktop ? 14 : 9)
       .attr("fill", (d) => color(d.party))
-      .attr("stroke", "#ffffff")
+      .attr("stroke", desktop ? "none" : "#ffffff")
       .attr("stroke-width", 1.2);
     svg
       .selectAll(".parliament-seat")
@@ -199,8 +217,8 @@ export function install(ctx) {
         .attr("fill", "#536575");
     majority
       .attr("x", cx)
-      .attr("y", cy - 12)
-      .text(t.year + " 第" + t.term + "屆 · 113席 · 過半57席");
+      .attr("y", desktop ? cy - 50 : cy - 12)
+      .text(desktop ? "113 席" : t.year + " 第" + t.term + "屆 · 113席 · 過半57席");
     let caption = svg.select(".parliament-caption");
     if (caption.empty())
       caption = svg
@@ -211,9 +229,9 @@ export function install(ctx) {
         .attr("fill", "#687d89");
     caption
       .attr("x", cx)
-      .attr("y", cy + 22)
+      .attr("y", desktop ? cy - 12 : cy + 22)
       .text(
-        t.parties.map((p) => p.party + " " + p.seats).join("　"),
+        desktop ? "過半 57 席" : t.parties.map((p) => p.party + " " + p.seats).join("　"),
       );
     svg.attr("data-ready", "true").attr("data-year", t.year);
   }
@@ -270,6 +288,12 @@ export function install(ctx) {
         .append("g")
         .attr("class", "parliament-flow-column")
         .attr("data-year", layout.term.year);
+      if(ctx.atlasDesktop?.matches)g.style("cursor","pointer").on("click",()=>{
+        if(ctx.parliamentHistoryYear===layout.term.year)return;
+        ctx.parliamentHistoryYear=layout.term.year;
+        ctx.renderParliamentHistory();
+      });
+      g.classed("current-term",layout.term.year===ctx.parliamentHistoryYear);
       g.append("text")
         .attr("x", layout.x + colWidth / 2)
         .attr("y", 34)
@@ -314,6 +338,7 @@ export function install(ctx) {
   function renderParliamentHistory() {
     if (!ctx.parliamentHistory) return;
     const t = term();
+    spotlight("");
     ctx.parliamentHistoryYear = t.year;
     ctx.$("#parliament-history-view").value = ctx.parliamentHistoryView;
     ctx.$(".parliament-history-body").dataset.view = ctx.parliamentHistoryView;

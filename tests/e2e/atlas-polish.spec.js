@@ -53,7 +53,8 @@ test("county change recalculates the filtered population and restores it through
   await open(page,"mode=filter&f-candidate=柯文哲&f-share=30&f-turnout=70&f-margin=5");
   const scope = page.locator("#scope-summary");
   await expect(scope).toContainText("24／368");
-  await page.locator('[data-reading-county="63000"]').click();
+  await page.locator("#search").fill("臺北市");
+  await page.locator("#search-results button").filter({hasText:"臺北市"}).first().click();
   await expect(scope).toContainText("正在查看：臺北市");
   await expect(scope).toContainText("24／368");
   await page.reload();
@@ -70,13 +71,18 @@ test("county change recalculates the filtered population and restores it through
 });
 
 test("rankings keep separate local contests and national party votes distinct", async({page})=>{
-  await open(page,"e=mayor_2022&chart=ternary");
-  await expect(page.locator(".mayor-list button")).toHaveCount(21);
+  await open(page,"e=mayor_2022&chart=ternary&l=county");
+  await page.locator('.atlas-nav [data-workspace="compare"]').click();
+  await expect(page.locator("#ac-rows [data-ac-row]")).toHaveCount(21);
+  await expect(page.locator("#ac-key")).toContainText("當地前兩名");
+  await page.locator("#ac-back").click();
   await expect(page.locator(".ternary-dot")).toHaveCount(0);
   await expect(page.locator("#national-scores")).toContainText("縣市");
   await open(page,"e=partylist_2024&chart=ternary");
-  await expect(page.locator("#reading-results")).not.toContainText("席");
-  await expect(page.locator("#reading-results .reading-result-row")).toHaveCount(16);
+  await page.locator('.atlas-nav [data-workspace="compare"]').click();
+  await expect(page.locator("#ac-current")).not.toContainText("席");
+  await expect(page.locator("#ac-current .ac-names .ac-person")).toHaveCount(16);
+  await page.locator("#ac-back").click();
   await page.locator("#national-baseline > summary").click();
   const rects=await page.locator("#national-scores .national-card").evaluateAll(ns=>ns.map(n=>n.getBoundingClientRect().toJSON()));
   expect(rects.length).toBe(16);
@@ -89,7 +95,7 @@ test("rankings keep separate local contests and national party votes distinct", 
 test("historical ballots determine the axes and candidate menus",async({page})=>{
   await open(page,"e=president_2008&chart=ternary");
   await expect(page.locator(".ternary-dot")).toHaveCount(0);
-  await expect(page.locator('[data-chart="ternary"]')).toBeHidden();
+  await expect(page.locator('.view-switch[data-chart="ternary"]')).toBeHidden();
   await open(page,"e=president_2012&chart=ternary");
   await expect(page.locator("#scatter")).toContainText("馬英九");
   await expect(page.locator("#scatter")).not.toContainText("賴清德");
@@ -193,12 +199,12 @@ test("a map reading stays visible, and a party preview does not filter the scope
   const height = (await page.locator("#map-host").boundingBox()).height;
   const county = page.locator('#map .county-geometries .geo[data-key="10007/000"]');
   await county.hover();
-  await expect(page.locator("#map-tooltip.plot-reading")).toBeVisible();
+  await expect(page.locator("#plate-numbers")).toContainText("彰化縣");
   await expect(page.locator("#map .party-muted")).toHaveCount(0);
   await expect(page.locator("#scope-summary")).toContainText("22／22");
   await page.waitForTimeout(240);
   expect((await page.locator("#map-host").boundingBox()).height).toBe(height);
-  await expect(page.locator("#map-tooltip.plot-reading")).toBeVisible();
+  await expect(page.locator("#plate-numbers")).toContainText("彰化縣");
 });
 
 test("dragging the divider persists a non-preset ratio without resetting the selection",async({page})=>{
@@ -256,14 +262,16 @@ test("the contribution probe shares a pin between the line and the sorted eviden
 
 test("reading a competition interval keeps its count across hover and navigation",async({page})=>{
   await open(page,"l=town");
-  const band = page.locator(".competition-ranges rect");
+  await page.locator('.atlas-nav [data-workspace="compare"]').click();
+  const band = page.locator("#ac-hist [data-bin]:enabled");
   await band.nth(3).click();
-  const fixed = page.locator(".competition-range"), text = await fixed.textContent();
-  await band.nth(5).hover();
+  const fixed = page.locator("#ac-bin-note"), text = await fixed.textContent();
+  await expect(band.nth(3)).toHaveAttribute("aria-pressed","true");
+  await band.first().hover();
   await expect(fixed).not.toHaveText(text);
   await page.mouse.move(12,12);
   await expect(fixed).toHaveText(text);
-  await page.locator(".chapter-back").click();
+  await page.locator("#ac-back").click();
   await expect(page.locator("#scope-summary")).toContainText("368／368");
   await expect(page.locator(".app-header")).toBeInViewport();
 });
@@ -312,7 +320,8 @@ test("the vote stamp and candidate emblems load from the site and follow the bal
     await expect.poll(() => emblem.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   }
   await open(page, "e=partylist_2024&chart=map");
-  await expect(page.locator("#reading-results .party-emblem")).toHaveCount(16);
-  await expect(page.locator("#reading-results b").filter({hasText:"小民參政歐巴桑聯盟"})
+  await page.locator('.atlas-nav [data-workspace="compare"]').click();
+  await expect(page.locator("#ac-current .ac-names .party-emblem")).toHaveCount(16);
+  await expect(page.locator("#ac-current .ac-names .ac-person").filter({hasText:"小民參政歐巴桑聯盟"})
     .locator(".party-emblem")).toHaveAttribute("src","./party-art/obs.webp");
 });

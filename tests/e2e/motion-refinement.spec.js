@@ -112,7 +112,7 @@ for (const width of [1280, 1440, 1920])
       expect(result.marksBottom).toBeLessThan(result.legendTop);
       expect(result.plotBottom).toBeLessThanOrEqual(result.bandTop);
       expect(result.overflow).toBe(false);
-      expect(result.scroll).toBe(true);
+      expect(result.scroll).toBe(false);
     });
 
 for (const width of [1280, 1440, 1920])
@@ -127,7 +127,6 @@ for (const width of [1280, 1440, 1920])
       document.querySelector("#scatter").style.height = "84%";
     });
     for (const chart of ["hex", "bubble"]) {
-      await page.locator(".chart-picker > summary").click();
       await page.locator(`button[data-chart="${chart}"]`).click();
       await expect(page.locator(".region-transfer")).toHaveCount(1);
       const errors = await page.evaluate(async () => {
@@ -155,7 +154,6 @@ for (const width of [1280, 1440, 1920])
         });
       });
       expect(Math.max(...errors)).toBeLessThan(1);
-      await page.locator(".chart-picker > summary").click();
       await page.locator('button[data-chart="map"]').click();
       await page.waitForTimeout(850);
     }
@@ -166,14 +164,15 @@ test("scroll settles the transfer and the fixed county survives chart changes", 
 }) => {
   await page.goto("/explore/?l=county&r=10004/000&detail=0");
   await ready(page);
-  await page.locator(".chart-picker > summary").click();
   await page.locator('button[data-chart="hex"]').click();
   await expect(page.locator(".region-transfer")).toHaveCount(1);
   expect(
     await page.locator(".region-transfer .transfer-label").count(),
   ).toBeLessThanOrEqual(7);
   await expect(page.locator(".transfer-fixed-label")).toHaveText("新竹縣");
-  await page.evaluate(() => scrollBy(0, 45));
+  // The desktop plot is viewport-bound in V6. Exercise the same scroll
+  // cancellation signal without relying on an obsolete lower chapter.
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
   await page.waitForTimeout(200);
   await expect(page.locator(".region-transfer,.motion-receiving")).toHaveCount(
     0,
@@ -181,7 +180,6 @@ test("scroll settles the transfer and the fixed county survives chart changes", 
   await expect(page.locator("#linked-reading .linked-place")).toHaveText(
     "新竹縣",
   );
-  await page.locator(".chart-picker > summary").click();
   await page.locator('button[data-chart="bubble"]').click();
   await page.waitForTimeout(900);
   await expect(page.locator("#linked-reading")).toContainText("固定查看");
@@ -204,7 +202,6 @@ test("interrupted bubble layout always restores labels and a fixed readout", asy
   await expect(page.locator("#linked-reading .linked-place")).toHaveText(
     "新北市",
   );
-  await page.locator(".chart-picker > summary").click();
   await page.locator('button[data-chart="hex"]').click();
   await page.waitForTimeout(900);
   await expect(page.locator(".unit.moving")).toHaveCount(0);
@@ -251,13 +248,23 @@ test("single-screen cover hands off to the same district and a comparable histor
   await place.click();
   await expect(page.locator("#scope-summary")).toContainText("新竹市");
   await expect(page.locator("#scope-summary")).toContainText("22／22");
-  await page.locator("#inspection-history").click();
+  await page.locator("#atlas-plate nav button").filter({hasText:"歷屆變化"}).click();
   await expect(page.locator("#county-history-dialog")).toBeVisible();
   await expect(page.locator("#county-history-county")).toHaveValue("10018");
   await page.locator("#county-history-metric").selectOption("dpp");
   await expect(page.locator(".county-history-pair")).toContainText(
     /55\.26%.*34\.79%.*-20\.46/,
   );
+  const other = page.locator('.history-county-shape[data-year="2024"][data-county="10013"]');
+  const pair = page.locator(".county-history-pair");
+  // A redraw beneath a stationary pointer can fire enter without movement.
+  await other.dispatchEvent("pointerenter");
+  await expect(pair).toContainText("新竹市");
+  await other.hover();
+  await expect(pair).toContainText("屏東縣");
+  await expect(page.locator(".history-county-shape.hovered")).toHaveCount(3);
+  await page.mouse.move(10,10);
+  await expect(pair).toContainText("新竹市");
 });
 
 test("125 percent equivalent browser metrics keep the transfer aligned", async ({
@@ -271,7 +278,6 @@ test("125 percent equivalent browser metrics keep the transfer aligned", async (
     const page = await context.newPage();
     await page.goto("/explore/?l=county");
     await ready(page);
-    await page.locator(".chart-picker > summary").click();
     await page.locator('[data-chart="hex"]').click();
     await expect(page.locator(".region-transfer")).toHaveCount(1);
     const difference = await page.evaluate(async () => {

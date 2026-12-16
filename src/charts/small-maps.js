@@ -1,19 +1,26 @@
+import { candidatePortrait } from "../ui/candidate-portraits.js";
+import { partyEmblemURL } from "../ui/party-emblems.js";
+import { animateMotion } from "../core/motion.js";
+import "../styles/v6-small.css";
+
 /** src/charts/small-maps.js — explicit visualization service dependencies. */
 export function install(ctx) {
   Object.assign(ctx, { drawSmallIslands, drawSmallMultiples });
   function drawSmallIslands(layer, paths, pw, ph) {
     const iw = Math.min(78, pw * 0.22),
-      ih = Math.max(58, Math.min(112, (ph - 18) / 3)),
+      ih = Math.max(42, Math.min(112, (ph - 18) / 3)),
       ids = ["09007", "09020", "10016"];
     ids.forEach((id, j) => {
       const county = ctx.counties.find((f) => f.properties.COUNTYCODE === id),
         top = j * (ih + 6),
         fs = ctx.towns.filter((f) => f.properties.COUNTYCODE === id);
+      layer.append("path").attr("class","small-island-rule")
+        .attr("d","M4,"+(top+1)+"H"+iw).attr("pointer-events","none");
       layer
         .append("text")
         .attr("x", 4)
         .attr("y", top + 13)
-        .attr("class", "ternary-tick")
+        .attr("class", "ternary-tick small-island-label").attr("pointer-events","none")
         .text(county.properties.COUNTYNAME);
       if (id === "09007") {
         const parts = fs.map((f, i) => ({
@@ -119,11 +126,16 @@ export function install(ctx) {
   ) {
     const host = dimensions || ctx.chartDimensions(),
       cw = host.width,
-      ch = publication ? host.height : Math.max(host.height, 420),
+      ch = publication ? host.height : Math.max(host.height, innerWidth>=1024 ? 312 : 420),
       svg = (target || ctx.d3.select("#scatter")).attr(
         "viewBox",
         `0 0 ${cw} ${ch}`,
       );
+    const desktop = !publication && innerWidth >= 1024;
+    const previous = new Map();
+    if (desktop && ctx.altMode==="small") svg.selectAll(".small-panel").each(function(){
+      previous.set(this.dataset.candidate,Number(this.dataset.columnX));
+    });
     svg.selectAll("*").remove();
     if (!publication) ctx.altMode = "small";
     const national = ctx.records["00000/000"],
@@ -138,10 +150,12 @@ export function install(ctx) {
         name: ctx.smallMaps.a + " − " + ctx.smallMaps.b,
         difference: true,
       });
-    const header = publication ? 0 : ctx.chartToolsBottom() + 16,
+    const header = publication ? 0 : ctx.chartToolsBottom() + (desktop ? 7 : 16),
       pw = cw / panels.length,
-      top = header + 71,
-      bottom = ch - 36,
+      roomy = desktop && pw>=240, wide = roomy && pw>=315,
+      inset = roomy ? Math.min(38,pw*.077) : 9,
+      top = header + (desktop ? (wide ? 116 : 108) : 71),
+      bottom = ch - (desktop ? 10 : 36),
       ph = Math.max(90, bottom - top),
       ids = ["09007", "09020", "10016"],
       fc = (features) => ({ type: "FeatureCollection", features }),
@@ -155,6 +169,11 @@ export function install(ctx) {
           !ctx.state.county || f.properties.COUNTYCODE === ctx.state.county,
       ),
       defs = svg.append("defs");
+    const missingId = publication ? "publication-small-missing" : "small-missing";
+    const missing = defs.append("pattern").attr("id",missingId).attr("patternUnits","userSpaceOnUse")
+      .attr("width",5).attr("height",5);
+    missing.append("rect").attr("width",5).attr("height",5).attr("fill","#e5e3dc");
+    missing.append("path").attr("d","M0,5L5,0").attr("stroke","#888680");
     const differenceScale = ctx.d3
         .scaleLinear()
         .domain([-50, 0, 50])
@@ -174,7 +193,7 @@ export function install(ctx) {
     const format=(r,p)=>{
       const v=value(r,p);
       if (v==null) return "無資料";
-      return p.difference||ctx.relativeMaps?ctx.sign(v)+" pp":ctx.pct(v);
+      return p.difference||ctx.relativeMaps ? ctx.sign(v)+(wide ? " 個百分點" : " pp") : ctx.pct(v);
     };
     const regionSet=ctx.scoped(), layers=[], readouts=[];
     // Only geographic panes share a camera. Express the same Mercator zoom
@@ -191,49 +210,121 @@ export function install(ctx) {
     };
     if (!publication) ctx.syncSmallCamera = null;
     const highPoints=panels.map(p=>ctx.d3.greatest(regionSet,r=>value(r,p)));
+    // Update only the two affected regions across the entire sheet. The
+    // pointer can move inside a town without reclassifying every SVG path.
+    const regions = new Map();
+    let activeKey;
     function hover(key) {
-      svg
-        .selectAll(".small-geo")
-        .classed("small-hover", (f) => ctx.geoKey(f) === key);
+      if (key===activeKey) return;
+      for(const node of regions.get(activeKey) || []) node.classList.remove("small-hover");
+      for(const node of regions.get(key) || []) node.classList.add("small-hover");
+      activeKey=key;
       for (let i = 0; i < panels.length; i++) {
-        const pinned=ctx.records[key];
-        const r=pinned || highPoints[i];
-        readouts[i].text(r ? (pinned ? "" : "最高　")+ctx.areaName(r,pw>300)+"　"+format(r,panels[i]) : "無符合地區");
+        const pinned=ctx.records[key], r=pinned || highPoints[i];
+        const {line,kind,place,result,indicator,position}=readouts[i];
+        const prefix = pinned ? (ctx.state.key===key ? "固定" : "查看") : "最高";
+        if (!desktop) {
+          line.text(r ? (pinned ? "" : "最高　")+ctx.areaName(r,pw>300)+"　"+format(r,panels[i]) : "無符合地區");
+          continue;
+        }
+        kind.text(r && roomy ? prefix+"　" : "");
+        place.text(r ? (roomy ? "" : (pinned ? "" : "最高 ")) + ctx.areaName(r,wide) : "無符合地區");
+        result.text(r ? format(r,panels[i]) : "");
+        const metric=value(r,panels[i]);
+        indicator.attr("visibility",metric==null?"hidden":null)
+          .style("transform","translateX("+position(metric??0)+"px)");
+        line.attr("data-reading",pinned ? "region" : "extreme");
       }
     }
+    if (!publication) ctx.readSmallRegion = r=>hover(r ? ctx.keyOf(r) : ctx.state.key || "");
     panels.forEach((p, i) => {
       const x = i * pw,
         g = svg
           .append("g")
           .attr("class", "small-panel")
-          .attr("data-candidate", p.name),
+          .attr("data-candidate", p.name)
+          .attr("data-column-x",x)
+          .attr("data-narrow",!roomy),
         clipId = (publication ? "publication-small-clip-" : "small-clip-") + i;
       if (i)
         g.append("line")
           .attr("x1", x)
           .attr("x2", x)
           .attr("y1", header + 8)
-          .attr("y2", bottom + 25)
-          .attr("stroke", "#dde5ee");
+          .attr("y2", bottom)
+          .attr("stroke", "var(--line)");
+      const from=previous.get(p.name);
+      if (Number.isFinite(from) && Math.abs(from-x)>1 && previous.size===panels.length) {
+        animateMotion(g.node(),"small-order",[
+          {transform:"translateX("+(from-x)+"px)",opacity:.68},
+          {transform:"translateX(0px)",opacity:1}
+        ],"data");
+      }
+      const nationalMode=ctx.relativeMaps && !p.difference;
+      const totalValue=nationalMode && regionSet.length
+        ? ctx.pct(ctx.shareOf(national,p.name)) : format(regionSet.length ? scope : null,p);
+      const bodyX=x+inset, endX=x+pw-inset;
+      const party = !p.difference && partyEmblemURL(p.party,ctx.state.e);
       const line=g.append("g").attr("class","small-masthead");
-      const label=line.append("text")
-        .attr("class","small-name")
-        .attr("fill",p.difference?"var(--ink)":ctx.color(p.party))
-        .style("font-size",p.difference?"15px":pw<300?"17px":"21px")
-        .text(p.name);
-      const amount=line.append("text")
-        .attr("class","small-percent")
-        .style("font-size",pw<300?"21px":"26px")
-        .text(ctx.relativeMaps && !p.difference && regionSet.length
-          ? "全國 "+ctx.pct(ctx.shareOf(national,p.name))
-          : format(regionSet.length?scope:null,p));
-      const gap=14, offset=label.node().getComputedTextLength()+gap;
-      amount.attr("x",offset);
-      const size=offset+amount.node().getComputedTextLength();
-      line.attr("transform","translate("+(x+pw/2)+","+(header+24)+") scale("+Math.min(1,(pw-14)/Math.max(1,size))+") translate("+(-size/2)+",0)");
+      if (desktop) {
+        const photo = p.difference ? 0 : wide ? 49 : roomy ? 39 : pw>=144 ? 32 : 0;
+        const portraitX = bodyX, photoY=header + (wide ? 0 : 4);
+        if (photo) {
+          const source=document.createElement("template");
+          source.innerHTML=candidatePortrait(p.name,ctx.state.e);
+          defs.append("clipPath").attr("id",clipId+"-portrait").append("circle")
+            .attr("cx",portraitX+photo/2).attr("cy",photoY+photo/2).attr("r",photo/2);
+          line.append("image").attr("class","small-portrait")
+            .attr("href",source.content.firstElementChild?.getAttribute("src"))
+            .attr("clip-path","url(#"+clipId+"-portrait)").attr("preserveAspectRatio","xMidYMid slice")
+            .attr("width",photo).attr("height",photo).attr("x",portraitX).attr("y",photoY)
+            .on("error",function(){ctx.d3.select(this).on("error",null).attr("href","./candidate-art/default.svg")});
+        }
+        const titleX=bodyX+(photo ? photo + (roomy?10:6) : 0), icon=wide?18:14;
+        const titleY=header+(wide?21:16);
+        if(party) line.append("image").attr("class","small-emblem")
+          .attr("x",titleX).attr("y",titleY-icon+2).attr("width",icon).attr("height",icon).attr("href",party);
+        const textX=titleX+(party ? icon+5 : 0);
+        const label=line.append("text").attr("class","small-name").attr("x",textX).attr("y",titleY)
+          .style("font-size",p.difference ? (wide?18:14)+"px" : (wide?22:roomy?18:15)+"px")
+          .text(p.name);
+        const secondLine=!roomy || p.difference && pw<380;
+        const amount=line.append("text").attr("class","small-percent")
+          .attr("x",secondLine?titleX:endX).attr("y",header+(secondLine?37:wide?34:30))
+          .attr("text-anchor",secondLine?"start":"end")
+          .style("font-size",(secondLine?19:wide?30:25)+"px");
+        const suffix = totalValue.match(/( 個百分點| pp|%)$/)?.[0] || "";
+        amount.append("tspan").text(totalValue.slice(0,totalValue.length-suffix.length));
+        amount.append("tspan").attr("class","small-unit").text(suffix.trim());
+        const room = secondLine ? endX-textX : endX-textX-amount.node().getComputedTextLength()-7;
+        const titleWidth=label.node().getComputedTextLength();
+        if (titleWidth > room) label.attr("lengthAdjust","spacingAndGlyphs").attr("textLength",Math.max(40,room));
+        if (amount.node().getComputedTextLength()>endX-titleX) amount.attr("lengthAdjust","spacingAndGlyphs").attr("textLength",endX-titleX);
+        if (!secondLine) {
+          const votes=(nationalMode ? national : scope)?.candidates.find(c=>c.name===p.name)?.votes;
+          const meta=nationalMode ? "全國基準" : p.difference ? "範圍得票率差" :
+            (scope===national ? "全國" : "範圍內");
+          line.append("text").attr("class","small-base").attr("x",titleX).attr("y",header+(wide?43:36))
+            .text(regionSet.length ? meta+(wide && votes!=null ? " · "+ctx.fmt(votes)+" 票" : "") : "無符合地區");
+        }
+      } else {
+        const label=line.append("text").attr("class","small-name")
+          .style("font-size",p.difference?"15px":pw<300?"17px":"21px").text(p.name);
+        const amount=line.append("text").attr("class","small-percent")
+          .style("font-size",pw<300?"21px":"26px")
+          .text((nationalMode && regionSet.length ? "全國 " : "")+totalValue);
+        const offset=label.node().getComputedTextLength()+14;
+        amount.attr("x",offset);
+        const size=offset+amount.node().getComputedTextLength();
+        line.attr("transform","translate("+(x+pw/2)+","+(header+24)+") scale("+Math.min(1,(pw-14)/Math.max(1,size))+") translate("+(-size/2)+",0)");
+      }
       const rampId =
           (publication ? "publication-small-ramp-" : "small-ramp-") + i,
-        rampWidth = Math.min(100, pw * 0.3),
+        signed = p.difference || ctx.relativeMaps,
+        limit = p.difference ? 50 : ctx.relativeMaps ? 25 : 65,
+        rampWidth = desktop ? Math.max(20,pw-2*inset-(signed?roomy?112:68:roomy?84:62)) : Math.min(100, pw * 0.3),
+        rampY = header + (desktop ? wide ? 64 : 54 : 40),
+        rampLeft = x + pw/2 - rampWidth/2,
         ramp = defs.append("linearGradient").attr("id", rampId),
         rampColors = p.difference
           ? ["#a55335", "#f6f6f4", "#326d85"]
@@ -247,10 +338,10 @@ export function install(ctx) {
           .attr("stop-color", c),
       );
       g.append("rect")
-        .attr("x", x + pw / 2 - rampWidth / 2)
-        .attr("y", header + 40)
+        .attr("x", rampLeft)
+        .attr("y", rampY)
         .attr("width", rampWidth)
-        .attr("height", 7)
+        .attr("height", desktop ? 5 : 7)
         .attr("fill", "url(#" + rampId + ")");
       for (const [dx, text, anchor] of [
         [
@@ -266,18 +357,19 @@ export function install(ctx) {
       ])
         g.append("text")
           .attr("x", x + pw / 2 + dx)
-          .attr("y", header + 48)
+          .attr("y", rampY + 7)
           .attr("font-size", 12)
           .attr("fill", "#627581")
           .attr("text-anchor", anchor)
-          .text(text);
-      if (p.difference || ctx.relativeMaps)
+          .attr("class","small-range")
+          .text(desktop && !roomy ? text.replace(" pp","").replace(/[≤≥]/g,"") : text);
+      if ((p.difference || ctx.relativeMaps) && (roomy || !desktop))
         g.append("text")
           .attr("class", "small-zero-label")
           .attr("x", x + pw / 2)
-          .attr("y", header + 61)
+          .attr("y", rampY + (roomy || !desktop ? 18 : 14))
           .attr("text-anchor", "middle")
-          .attr("font-size", 12)
+          .attr("font-size", desktop?10:12)
           .attr("fill", "#536575")
           .text("0");
       defs
@@ -301,7 +393,7 @@ export function install(ctx) {
       layers.push(layer);
       const projection = ctx.d3.geoMercator().fitExtent(
           [
-            [Math.min(90, pw * 0.24), 5],
+            [ctx.state.county ? 8 : Math.min(90, pw * 0.24), 5],
             [pw - 20, ph - 8],
           ],
           fc(main),
@@ -316,13 +408,19 @@ export function install(ctx) {
         .data(features)
         .join("path")
         .attr("class", "small-geo")
+        .attr("pointer-events","visibleFill")
+        .each(function(f){
+          const key=ctx.geoKey(f);
+          if (!regions.has(key)) regions.set(key,[]);
+          regions.get(key).push(this);
+        })
         .attr("data-region-key", ctx.geoKey)
         .attr("d", (f) => paths[f.properties.COUNTYCODE](f))
         .attr("fill", (f) => {
           const r = ctx.records[ctx.geoKey(f)];
-          if (!r || !r.total) return "url(#scatter-missing)";
+          if (!r || !r.total) return "url(#"+missingId+")";
           const v = value(r, p);
-          if (v == null) return "url(#scatter-missing)";
+          if (v == null) return "url(#"+missingId+")";
           return p.difference
             ? differenceScale(v)
             : ctx.relativeMaps
@@ -338,7 +436,7 @@ export function install(ctx) {
             : 1,
         )
         .attr("stroke","#fff")
-        .attr("stroke-width",.4)
+        .attr("stroke-width",desktop && pw<220 ? .22 : .4)
         .attr("vector-effect", "non-scaling-stroke")
         .attr("tabindex", 0)
         .attr("role", "button")
@@ -353,7 +451,9 @@ export function install(ctx) {
         )
         .on("pointermove", (ev, f) => {
           hover(ctx.geoKey(f));
-          ctx.chartTip(ev, ctx.records[ctx.geoKey(f)]);
+          const region=ctx.records[ctx.geoKey(f)];
+          if(desktop && ctx.showLinkedReading) ctx.showLinkedReading(region);
+          else if (region) ctx.chartTip(ev,region);
         })
         .on("pointerleave", () => {
           hover(ctx.state.key || "");
@@ -366,15 +466,25 @@ export function install(ctx) {
             ctx.selectRegion(ctx.geoKey(f), false);
           }
         });
-      readouts.push(
-        g
-          .append("text")
-          .attr("x", x + pw / 2)
-          .attr("y", bottom + 21)
-          .attr("text-anchor", "middle")
-          .attr("class", "small-readout")
-          .style("font-size", pw<300?"12px":"14px"),
-      );
+      if (desktop) {
+        const line=g.append("g").attr("class","small-readout").attr("pointer-events","none");
+        const at=top-10;
+        const label=line.append("text").attr("x",bodyX).attr("y",at-(roomy?0:14));
+        const kind=label.append("tspan").attr("class","small-kind");
+        const place=label.append("tspan").attr("class","small-place");
+        const result=line.append("text").attr("x",endX).attr("y",at).attr("text-anchor","end")
+          .attr("class","small-local-value");
+        const position=ctx.d3.scaleLinear().domain([signed?-limit:0,limit])
+          .range([rampLeft,rampLeft+rampWidth]).clamp(true);
+        if (signed && !roomy) line.append("path")
+          .attr("d","M"+(x+pw/2)+","+rampY+"v8").attr("stroke","var(--ink)").attr("stroke-width",.8);
+        const indicator=line.append("path").attr("class","small-indicator")
+          .attr("d","M-4,"+(rampY-6)+"h8l-4,5Z M0,"+(rampY-2)+"v9");
+        readouts.push({line,kind,place,result,indicator,position});
+      } else readouts.push({line:g.append("text")
+        .attr("x", x + pw / 2).attr("y", bottom + 21)
+        .attr("text-anchor", "middle").attr("class", "small-readout")
+        .style("font-size", pw<300?"12px":"14px")});
       if (publication) {
         const [k, tx, ty] = ctx.smallMaps.camera;
         layer.attr(

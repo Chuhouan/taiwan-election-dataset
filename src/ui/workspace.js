@@ -64,7 +64,8 @@ export function installWorkspace(ctx) {
       if(request!==ctx.chartRequestId)return;
     }
     ctx.state.chart=chart;
-    ctx.updateUI();
+    ctx.pushChartRoute=true;
+    try { ctx.updateUI(); } finally { ctx.pushChartRoute=false; }
   };
   pane.insertAdjacentHTML(
     "beforeend",

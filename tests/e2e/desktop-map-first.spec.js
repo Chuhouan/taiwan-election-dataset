@@ -79,6 +79,8 @@ test("county result stays in the national scope until choosing its town data", a
   await page.goto("/explore/?l=county");
   await page.locator('#map .county-geometries [data-key="10007/000"]').click();
   await expect(page.locator("#scope-summary")).toContainText("22／22");
+  await expect(page.locator("#plate-numbers")).toContainText("彰化縣");
+  await page.locator("#atlas-plate nav button").filter({hasText:"完整結果"}).click();
   await expect(page.locator("#inspection-use-scope")).toBeInViewport();
   if (process.env.ATLAS_CAPTURE) await page.screenshot({path:".scratch/county-1440.png"});
   await page.locator("#inspection-use-scope").click();
@@ -125,6 +127,9 @@ for (const width of [1280,1440]) {
     await page.goto("/");
     await page.locator("#search").fill("西屯区");
     await page.locator("#search-results button").filter({hasText:"西屯區"}).first().click();
+    const full=page.locator("#atlas-plate nav button").filter({hasText:"完整結果"});
+    await expect(page.locator("#plate-numbers")).toContainText("西屯區");
+    await full.click();
     await expect(page.locator("#detail-title")).toHaveText("西屯區");
     await expect(page.locator("#scope-summary")).toContainText("368／368");
     await expect(page.locator("#inspection-status")).toContainText("範圍不變");
@@ -161,7 +166,6 @@ for (const width of [1280,1440]) {
 
 test("linked geographic views keep the same selection and zoom",async ({page})=>{
   await page.goto("/explore/?l=county");
-  await page.locator(".chart-picker summary").click();
   await page.locator("#small-view-tab").click();
   await page.locator("#dual-view").click();
   await expect(page.locator(".small-map-layer")).toHaveCount(3);

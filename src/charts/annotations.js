@@ -47,6 +47,13 @@ export function installAnnotations(ctx) {
       .attr("pointer-events", "auto");
     const measure = layer.append("text").attr("font-size", 12).attr("visibility", "hidden"),
       maxWidth = bounds.right - bounds.left;
+    const plot = ["ternary-screen-callouts","scatter-value-callouts","swarm-annotations"].includes(className);
+    if (plot && className === "swarm-annotations") {
+      bounds = {...bounds, obstacles:svg.selectAll(".swarm-dot").nodes().map(node=>({
+        x: node.cx.baseVal.value - 4, y: node.cy.baseVal.value - 4, w:8, h:8,
+      }))};
+    }
+    if (plot) layer.classed("plate-labels",true);
     const measured = items.map((d) => {
       let label = d.label;
       measure.text(label);
@@ -61,11 +68,14 @@ export function installAnnotations(ctx) {
       const g = layer.append("g").attr("data-callout-key", d.key || "");
       g.append("title").text(d.fullLabel);
       if (d.key) g.style("cursor", "pointer").on("click", () => ctx.selectRegion(d.key));
+      // Leave the centre of the observation clear. The short horizontal
+      // landing connects each leader to its label even in a dense point cloud.
+      const x = Math.min(d.x+d.w-5,Math.max(d.x+5,d.anchorX)), y = d.y+11;
+      const elbow = x+Math.sign(d.anchorX-x)*Math.min(10,Math.abs(x-d.anchorX)/2);
+      const distance = Math.hypot(elbow-d.anchorX,y-d.anchorY) || 1;
+      const inset = plot ? Math.min(7/distance,1) : 0;
       g.append("path").attr("pointer-events","none")
-        .attr(
-          "d",
-          `M${d.anchorX},${d.anchorY}L${d.x + Math.min(d.w - 6, Math.max(6, d.anchorX - d.x))},${d.y + 11}`,
-        )
+        .attr("d",`M${d.anchorX+(elbow-d.anchorX)*inset},${d.anchorY+(y-d.anchorY)*inset}L${elbow},${y}H${x}`)
         .attr("stroke", "#617785")
         .attr("fill", "none");
       g.append("circle").attr("pointer-events","none")

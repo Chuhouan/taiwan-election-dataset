@@ -87,7 +87,6 @@ test("query links keep filters and open the corresponding charts and historical 
   await expect(page.locator("#national-scores")).toContainText("40.05");
   await page.goBack();
   await expect(page.locator("#scope-summary")).toContainText("24／368");
-  await page.locator(".chart-picker summary").click();
   await page.locator('button[data-chart="ternary"]').click();
   await expect(page.locator("#view-title")).toHaveText("三方競爭");
   await expect(page.locator("#scope-summary")).toContainText("24／368");
@@ -153,8 +152,9 @@ test("legends and SVG ticks have short readouts, and 30 live labels follow the l
   await expect(page.locator(".search-category").first()).toBeVisible();
   const probes = [
     "title", ".brand b", "#product-main-link", "#language-toggle", "#theme-toggle",
-    ...["map", "chart", "history", "filter"].map((mode) => `[data-product-mode="${mode}"]`),
-    ".atlas-modes > a", "#election option:checked", "#copy-link", "#copy-summary",
+    ...["explore","compare","history","seats","about"].map(key=>`.atlas-nav [data-workspace="${key}"]`),
+    ...["map","hex","bubble","ternary","small","scatter"].map(key=>`.view-switch[data-chart="${key}"]`),
+    "#chart-question", "#election option:checked", "#copy-link", "#copy-summary",
     "#national-turnout", "#score-title", ".score-name", "#selection-bar", "#scope-summary",
     "#view-title", "#stage-metric", ".legend-title", ".legend-parties span", "#metric-formula",
     "#distribution-style option:checked", "#axis-x option:checked", "#axis-y option:checked",
@@ -210,6 +210,8 @@ test("inspection and explicit scope actions keep the map camera and independent 
   const camera = await page.locator("#map .map-world").getAttribute("transform").catch(() => null);
   await page.locator('#map .county-geometries .geo[data-key="63000/000"]').dispatchEvent("click");
   await expect(page.locator("#scope-summary .scope-pin")).toContainText("正在查看：臺北市");
+  const full=page.locator("#atlas-plate nav button").filter({hasText:"完整結果"});
+  if (await full.isVisible()) await full.click();
   await expect(page.locator("#inspection-status")).toContainText("範圍不變");
   await expect(page.locator("#scope-summary")).toContainText("22／22");
   await expect(page.locator("#inspection-baseline")).toContainText("較全國");
@@ -248,17 +250,14 @@ test("condition previews leave the population unchanged until applied", async ({
 test("chart families preserve the selected level and expose parallel views", async ({ page }) => {
   await page.goto("/explore/?mode=chart&l=town&candidate=柯文哲");
   await expect(page.locator("#chart-question")).toBeVisible();
-  await page.locator(".chart-picker summary").click();
   await expect(page.locator("#small-view-tab")).toBeVisible();
   await expect(page.locator(".workspace-actions #dual-view")).toBeVisible();
   await page.locator('[data-chart="hex"]').click();
   await expect(page.locator(".unit")).toHaveCount(368);
   await expect(page.locator("#chart-question")).toContainText("鄉鎮市區 · 等權格網");
   await expect(page.locator("#chart-guide-encoding")).toContainText("依縣市分組");
-  await page.locator(".chart-picker summary").click();
   await page.locator('[data-chart="bubble"]').click();
   await expect(page.locator(".bubble-unit")).toHaveCount(368);
-  await page.locator(".chart-picker summary").click();
   await page.locator('[data-chart="scatter"]').click();
   await page.locator("#distribution-style").selectOption("box");
   await expect(page.locator("#stats-candidate")).toHaveValue("柯文哲");

@@ -87,6 +87,7 @@ export function installReadingPage(ctx) {
   else buttons[0]?.classList.add("current");
   let metric = "margin";
   for (const button of ctx.$$("[data-section]")) button.onclick = () => {
+    if (ctx.atlasDesktop?.matches) return ctx.setAtlasView(button.dataset.section==="exploration" ? "plot" : "compare");
     render();
     ctx.$(".chapter-menu").open = false;
     if (button.dataset.section === "exploration") back.click();
@@ -103,6 +104,7 @@ export function installReadingPage(ctx) {
   let initialReading;
   ctx.presentReadingPage = () => {
     clearTimeout(initialReading);
+    if (ctx.atlasDesktop?.matches) return;
     if (!window.scrollY && document.documentElement.dataset.page === "explore")
       initialReading = setTimeout(render, 60);
     else render();

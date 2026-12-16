@@ -67,9 +67,10 @@ export function install(ctx) {
     if (host.clientWidth < 1 || host.clientHeight < 1) return;
     const compactMap = ctx.dualMode && host.clientWidth < 450,
       singleMap = !ctx.dualMode && ctx.state.chart === "map";
+    const atlasMap = singleMap && ctx.atlasDesktop?.matches && host.clientWidth >= 950;
     const paneTop = ctx.dualMode
       ? Math.max(110, ctx.$("#left-pane-head").getBoundingClientRect().bottom - host.getBoundingClientRect().top + 16)
-      : 30;
+      : atlasMap ? 52 : 30;
     ctx.$(".map-workspace").classList.toggle("map-compact", compactMap);
     ctx.$(".map-workspace").dataset.mapMetric = ctx.state.metric;
     const previous =
@@ -103,10 +104,10 @@ export function install(ctx) {
     // Insets are separately projected, then participate in the same zoomable scene.
     // Frame size follows geographic complexity (island count × extent), not equal boxes.
     const ix = ctx.dualMode ? 18 : Math.min(70,ctx.w*.04),
-      iyBase = ctx.dualMode ? paneTop + 15 : singleMap ? 24 : 180,
+      iyBase = ctx.dualMode ? paneTop + 15 : atlasMap ? ctx.state.metric==="bivariate"? Math.min(236,ctx.h*.39):Math.min(194,ctx.h*.32) : singleMap ? 24 : 180,
       iwBase = Math.min(190, ctx.w * 0.22),
       availH = ctx.dualMode ? Math.max(210,ctx.h-iyBase-64)
-        : Math.max(246, ctx.h - (singleMap ? 90 : 210));
+        : atlasMap ? ctx.h-iyBase-62 : Math.max(246, ctx.h - (singleMap ? 90 : 210));
     const insetMeta = islandIds.map((id) => {
       const f = ctx.counties.find((x) => x.properties.COUNTYCODE === id),
         bounds = ctx.d3.geoBounds(f),
@@ -128,8 +129,8 @@ export function install(ctx) {
     const insetBox = {};
     let iyCursor = iyBase;
     for (const m of insetMeta) {
-      const minimum = ctx.dualMode ? Math.min(82,(availH-20)/3) : compactMap ? 64 : 90,
-        ih = ctx.dualMode ? minimum + Math.max(0,availH-20-minimum*3)*m.weight/weightSum : Math.max(
+      const minimum = ctx.dualMode ? Math.min(82,(availH-20)/3) : atlasMap ? Math.min(100,availH/3) : compactMap ? 64 : 90,
+        ih = atlasMap ? Math.min(176, minimum + (availH-3*minimum)*m.weight/weightSum) : ctx.dualMode ? minimum + Math.max(0,availH-20-minimum*3)*m.weight/weightSum : Math.max(
           minimum,
           Math.min(150, (availH * m.weight) / weightSum),
         ),
@@ -684,7 +685,9 @@ export function install(ctx) {
     if (!r || ctx.isLeg()) return;
     const tip = ctx.$("#map-tooltip");
     if (ctx.presentHomeObservation) { ctx.presentHomeObservation(r); tip.hidden = true; return; }
-    if (ctx.dualMode && ctx.showLinkedReading) { ctx.showLinkedReading(r); tip.hidden = true; return; }
+    if ((ctx.dualMode || ctx.usePlateReading?.()) && ctx.showLinkedReading) {
+      ctx.showLinkedReading(r); tip.hidden = true; return;
+    }
     if (!tip.hidden && tip.dataset.place === String(r.id ?? r.county+"/"+r.town))
       return placeTip(tip,ev,r);
     tip.innerHTML =

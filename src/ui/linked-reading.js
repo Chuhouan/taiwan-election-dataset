@@ -49,6 +49,8 @@ export function installLinkedReading(ctx) {
   ctx.showLinkedReading = (r) => {
     if (lastRow===r && lastEpoch===ctx.renderEpoch && !ctx.renderingUI && lastEpoch!=null) return;
     lastRow=r;
+    ctx.readAtlasPlate?.(r);
+    if (ctx.state.chart === 'small' && !ctx.isLeg()) ctx.readSmallRegion?.(r);
     lastEpoch=ctx.renderEpoch;
     if (ctx.state.chart==="bubble") ctx.readBubble?.(r);
     const host = $("#linked-reading"),

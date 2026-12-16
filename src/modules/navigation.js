@@ -38,7 +38,10 @@ export function install(ctx) {
     drawer: null,
   };
   function parseRoute() {
-    const validation = validateRoute(readRoute(), {
+    const route = readRoute();
+    ctx.atlasView = route.get("view") === "compare" ? "compare" : "plot";
+    ctx.restoreLedger?.(ctx.atlasView==="compare"?route:null);
+    const validation = validateRoute(route, {
       records: ctx.data, counties: ctx.data.counties, extraMetrics: Object.keys(ctx.EXTRA_METRICS),
     }), p = validation.params,
       e = ctx.CFG[p.get("e")] ? p.get("e") : "president",
@@ -149,7 +152,7 @@ export function install(ctx) {
     ctx.$("#small-difference").checked = ctx.smallMaps.difference;
     ctx.$("#small-a").value = ctx.smallMaps.a;
     ctx.$("#small-b").value = ctx.smallMaps.b;
-    document.body.classList.toggle("detail-closed", p.has("detail") ? p.get("detail") === "0" : !ctx.state.key);
+    document.body.classList.toggle("detail-closed", p.has("detail") ? p.get("detail") === "0" : !ctx.state.key || (ctx.atlasDesktop?.matches && ctx.state.chart==="map"));
     document.body.classList.toggle("list-open", p.get("list") === "1");
     ctx.routeCamera = ctx.cameraFromRoute(p.get("camera"));
     ctx.routeViewportPending = true;
@@ -239,6 +242,7 @@ export function install(ctx) {
     ctx.serializeAnalysisRoute(p);
     ctx.serializeSeatRoute(p);
     ctx.serializeMemberRoute(p);
+    if (ctx.atlasView === "compare") { p.set("view","compare"); ctx.serializeLedger?.(p); }
     ctx.serializeStatisticsRoute(p);
     ctx.serializeComparisonRoute(p);
     ctx.serializeChartRoute(p);
@@ -258,7 +262,8 @@ export function install(ctx) {
       next = productAddress(location.pathname, query, location.hash.includes("=") ? "" : location.hash);
     }
     if (next === ctx.lastRoute) return;
-    history.replaceState(null, "", next);
+    if (ctx.pushChartRoute) { history.pushState(null,"",next); ctx.pushChartRoute=false; }
+    else history.replaceState(null, "", next);
     ctx.lastRoute = next;
   }
   function hydrateRoute() {
@@ -294,6 +299,8 @@ export function install(ctx) {
     ctx.updateHash();
   }
   async function restoreRoute() {
+    ctx.chartRequestId++;
+    ctx.pushChartRoute=false;
     const generation = ctx.restoreGeneration = (ctx.restoreGeneration || 0) + 1;
     await ctx.ensureRouteFeatures();
     if (/_\d{4}$/.test(readRoute().get("e") || "") && !ctx.historyReady) await ctx.ensureHistory();
@@ -330,7 +337,8 @@ export function install(ctx) {
   document.addEventListener(
     "click",
     (ev) => {
-      if (!ctx.routeReady || !ev.target.closest("button,[role=button]")) return;
+      if (!ctx.routeReady || !ev.target.closest("button,[role=button],a[data-workspace]") ||
+          ev.target.closest("button.view-switch")) return;
       const before = location.href;
       setTimeout(() => {
         const after = location.href;
@@ -345,8 +353,8 @@ export function install(ctx) {
   );
   document.addEventListener(
     "change",
-    () => {
-      if (!ctx.routeReady) return;
+    (ev) => {
+      if (!ctx.routeReady || ev.target.id==="pane-chart-type") return;
       const before = location.href;
       setTimeout(() => {
         const after = location.href;
@@ -372,7 +380,8 @@ export function install(ctx) {
             ".map-controls",
             "#map-notes",
             ".north-mark",
-            ".workspace-heading",
+            ctx.atlasDesktop?.matches ? ".stage-identity" : ".workspace-heading",
+            "#atlas-plate",
             ".map-toolbar",
             ".map-metrics",
           ]
@@ -383,6 +392,9 @@ export function install(ctx) {
       )
       .map((el) => {
         const r = el.getBoundingClientRect();
+        if (el.matches(".stage-identity,#legend") && ctx.atlasDesktop?.matches &&
+            getComputedStyle(ctx.$(".workspace-heading")).position==="absolute")
+          return [0,0, Math.min(ctx.w*.36,445),r.bottom-host.top+6];
         return [
           r.left - host.left - 5,
           r.top - host.top - 5,

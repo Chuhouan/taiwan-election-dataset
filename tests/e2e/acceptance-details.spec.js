@@ -348,8 +348,9 @@ test("analysis state controls clear only their own layer", async ({ page }) => {
 test("region inspector keeps the summary visible while switching sections", async ({ page }) => {
   await page.goto("/#e=president&chart=map&l=county&r=66000/000&inspect=1&detail=1");
   await expect(page.locator("#detail-title")).toHaveText("臺中市");
-  await expect(page.locator("#inspector-winner")).toHaveText("賴清德");
-  await expect(page.locator("#inspector-share")).toHaveText("37.58%");
+  await expect(page.locator("#inspector-winner")).toHaveText("賴清德領先侯友宜");
+  await expect(page.locator("#detail-result")).toContainText("37.58%");
+  await expect(page.locator("#inspector-share")).toHaveText("89,066 票");
   await expect(page.locator("#detail-stats")).toContainText("1,707,203");
   await page.locator('[data-inspector-tab="compare"]').click();
   await expect(page.locator("#detail-chart .margin-callout")).toBeVisible();
@@ -360,7 +361,7 @@ test("region inspector keeps the summary visible while switching sections", asyn
   await expect(page.locator("#detail-note")).toContainText("中選會");
   await page.locator('[data-inspector-tab="result"]').click();
   await expect(page.locator("#detail-result .result-candidate")).toHaveCount(3);
-  await expect(page.locator("#inspector-share")).toHaveText("37.58%");
+  await expect(page.locator("#inspector-share")).toHaveText("89,066 票");
 });
 
 test("view switcher and contextual settings preserve the displayed selection", async ({ page }) => {
@@ -369,7 +370,7 @@ test("view switcher and contextual settings preserve the displayed selection", a
   await expect(tabs).toHaveCount(6);
   await expect(tabs.locator("svg")).toHaveCount(6);
   await page.locator('[data-chart="hex"]').click();
-  await expect(tabs.filter({ hasText: "等權格網" })).toHaveAttribute("aria-pressed", "true");
+  await expect(tabs.filter({ hasText: "等格" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#hex-labels")).toBeHidden();
   await page.locator("#chart-options .stage-settings summary").click();
   await page.locator("#hex-labels").selectOption("detail");

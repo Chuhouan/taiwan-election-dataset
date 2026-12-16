@@ -139,7 +139,7 @@ test("homepage miniatures use real result data and a return visit skips the long
     page.locator('[data-home-discover="votes"] .home-mini-chart circle'),
   ).toHaveCount(5);
   expect(
-    await page.evaluate(() => sessionStorage.getItem("atlas-result-seen")),
+    await page.evaluate(() => sessionStorage.getItem("atlas-cover-seen")),
   ).toBe("1");
   await page.reload();
   await ready(page);

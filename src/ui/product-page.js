@@ -41,12 +41,15 @@ export function installProductPage(ctx) {
   nav.setAttribute("role","navigation");
   nav.setAttribute("aria-label","全站導覽");
   for (const [key,label,path] of [
-    ["home","全國結果","./"],["explore","地圖與圖表","explore/"],
-    ["history","歷屆比較","explore/?mode=history&national-history=2024"],["about","資料與方法","about/"],
+    ["home","全國結果","./"],["explore","選舉版圖","explore/"],
+    ["compare","地區分析","explore/?view=compare&l=county"],
+    ["history","歷屆比較","explore/?mode=history&national-history=2024"],
+    ["seats","國會席次","explore/?e=legislator&chart=small&detail=0"],["about","資料與方法","about/"],
   ]) {
     const link = document.createElement("a");
     link.href = url(path);
     link.textContent = label;
+    link.dataset.workspace=key;
     if (key === page) link.setAttribute("aria-current","page");
     if (key === "history" && page === "explore") {
       link.onclick = event => {
@@ -61,6 +64,7 @@ export function installProductPage(ctx) {
     nav.append(link);
   }
   $(".brand").after(nav);
+  if (page !== "explore") import("../styles/v6-atlas.css");
   $("#theme-toggle").title = "切換日間與夜間配色";
   if (page !== "about") {
     $("#theme-toggle").before($(".search-wrap"));
@@ -92,7 +96,7 @@ export function installProductPage(ctx) {
       if (ctx.homeCompact && await ctx.ensureHomeTowns() && $("#search").value) $("#search").oninput();
     });
     ctx.openSearchRegion = r => location.assign(exploreURL("map",{
-      e:cover?.historical() || "president", l:r.town==="000"?"county":"town", r:ctx.keyOf(r), inspect:"1", detail:"1", camera:null
+      e:cover?.historical() || "president", l:r.town==="000"?"county":"town", r:ctx.keyOf(r), inspect:"1", detail:desktop.matches?"0":"1", camera:null
     }));
     ctx.openSearchCandidate = c => location.assign(exploreURL("map",{e:cover?.historical() || "president",m:"share", candidate:c.name, r:null, inspect:null}));
     $(".home-kpis").insertAdjacentHTML("afterend", '<div class="home-actions"><a href="'+url("explore/?mode=history&national-history=2024")+'">看歷屆變化　↗</a></div>');
@@ -153,6 +157,7 @@ export function installProductPage(ctx) {
         </div>
         <section class="reference-index"><h2>術語索引</h2><div id="knowledge-index"></div></section>
       </main>`);
+    import("./atlas-library.js").then(({installAtlasLibrary})=>installAtlasLibrary(ctx));
     ctx.loadJSON("metadata.json").then((metadata) => {
       $("#about-evidence").textContent = "資料整理 " + metadata.data_updated_at +
         " · 行政區圖資 " + metadata.boundary_version.administrative + " · " + metadata.verification_status;

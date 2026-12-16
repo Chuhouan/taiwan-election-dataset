@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
+test.use({channel:"chrome"});
 test("axe AA and keyboard regions", async ({ page }) => {
-  await page.goto("/?qa=release");
+  await page.goto("/explore/?qa=release");
   await page.locator("#qa-audit").click();
   await expect(page.locator("#qa-audit")).toBeEnabled({ timeout: 30000 });
   const report = JSON.parse(await page.locator("#qa-report").textContent());

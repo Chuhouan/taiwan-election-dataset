@@ -1,3 +1,5 @@
+import "../styles/v6-stat.css";
+import { candidatePortrait } from "../ui/candidate-portraits.js";
 import { bindPointPicker, pointTarget } from "../charts/point-picking.js";
 import { partyEmblemURL } from "../ui/party-emblems.js";
 import { motionDuration, animateMotion } from "../core/motion.js";
@@ -21,6 +23,7 @@ export function install(ctx) {
     svg.on(".zoom", null);
     svg.selectAll("*").remove();
     const camera = ctx.ternaryCamera || [1, 0, 0];
+    const focusedTicks=[];
     let baseK = 1,
       baseX = 0,
       baseY = 0;
@@ -100,7 +103,7 @@ export function install(ctx) {
     g.append("path")
       .attr("d", "M" + vs.map((v) => v.join(",")).join("L") + "Z")
       .attr("fill", "var(--paper)")
-      .attr("stroke", "var(--line)");
+      .attr("stroke", "var(--line)").attr("vector-effect","non-scaling-stroke");
     // A faint wash goes from each corner to its opposite edge.
     const defs=svg.select("defs");
     vs.forEach(([x,y],i)=>{
@@ -112,8 +115,10 @@ export function install(ctx) {
       g.append("path").attr("d","M"+vs.map(v=>v.join(",")).join("L")+"Z")
         .attr("fill","url(#"+id+")").attr("pointer-events","none");
     });
-    for (let i = 1; i < 10; i++) {
-      let t = i / 10;
+    // 5% subdivision in the magnified coordinate system, 10% at full scale.
+    const divisions = ctx.chartOptions.ternaryFocus && th >= 200 ? 20 : 10;
+    for (let i = 1; i < divisions; i++) {
+      const t = i / divisions, minor = divisions === 20 && i % 2;
       [
         [point(t, 0, 1 - t), point(t, 1 - t, 0)],
         [point(0, t, 1 - t), point(1 - t, t, 0)],
@@ -122,10 +127,22 @@ export function install(ctx) {
         g
           .append("path")
           .attr("d", "M" + p.map((v) => v.join(",")).join("L"))
-          .attr("stroke", "var(--ink-2)").attr("stroke-opacity",.16).attr("vector-effect","non-scaling-stroke")
+          .attr("stroke", "var(--ink-2)").attr("stroke-opacity", minor ? .13 : .24)
+          .attr("stroke-dasharray", minor ? "1 4" : null).attr("vector-effect","non-scaling-stroke")
           .attr("stroke-width", 0.8),
       );
+      if (minor) continue;
+      if (!ctx.chartOptions.ternaryFocus && side>=310 && i%2===0) {
+        // Same direction as the constant-share projection on each edge.
+        for (const [candidate, [x,y], dx, dy, anchor] of [
+          [1, point(0,t,1-t), 0, 17, "middle"],
+          [2, point(1-t,0,t), 9, 4, "start"],
+        ]) g.append("text").attr("class","ternary-tick ternary-edge-value")
+          .attr("x",x+dx).attr("y",y+dy).attr("text-anchor",anchor)
+          .attr("style","fill:"+ctx.color(cs[candidate].party)).text(Math.round(t*100)+"%");
+      }
       g.append("text")
+        .attr("style","fill:"+ctx.color(cs[0].party))
         .attr("x", point(t, 1 - t, 0)[0] - 8)
         .attr("y", point(t, 1 - t, 0)[1] + 3)
         .attr("text-anchor", "end")
@@ -340,6 +357,7 @@ export function install(ctx) {
         if (sy < top + 10 || sy > ch - 65 || sx > cw - 60)
           this.setAttribute("display", "none");
         else {
+          focusedTicks.push({x:sx-34,y:sy-13,w:36,h:17});
           this.setAttribute("x", (sx - tx) / k);
           this.setAttribute("y", (sy - ty) / k);
           this.setAttribute("text-anchor", "end");
@@ -390,6 +408,18 @@ export function install(ctx) {
         .attr("d", "M35,0L0,61L70,61Z")
         .attr("fill", "#fff")
         .attr("stroke", "#9daab5");
+      // Reuse the original simplex before magnification to show clipped observations.
+      // A single path per party avoids hundreds of redundant nodes on redraw.
+      const miniX = d => (d.x - cx + side/2) * 70 / side;
+      const miniY = d => (d.y - top) * 61 / th;
+      for (const [party, group] of ctx.d3.group(nodes,d=>d.r.candidates[0].party)) {
+        mini.append("path").attr("class","overview-observations").attr("pointer-events","none")
+          .attr("d",group.map(d=>"M"+miniX(d)+","+miniY(d)+"h.1").join(""))
+          .attr("stroke",ctx.color(party)).attr("opacity",.64)
+          .attr("stroke-linecap","round").attr("stroke-width",nodes.length>50 ? 1.7 : 2.4);
+      }
+      if (focus) mini.append("circle").attr("cx",miniX(focus)).attr("cy",miniY(focus))
+        .attr("r",3).attr("fill","none").attr("stroke","var(--ink)").attr("pointer-events","none");
       const mx = (x) =>
           Math.max(
             0,
@@ -431,42 +461,87 @@ export function install(ctx) {
       }));
     }
     svg.attr("data-ternary-scale", baseK * camera[0]);
-    // Only occupy the margin outside the triangular coordinate system.
-    const panelWidth = Math.min(250,cw*.17);
+    // Grow the results column only in the clear margin to the left of the simplex.
+    // On pan/zoom the data always take priority.
+    const panelWidth = Math.max(230, Math.min(286, cw * .192));
+    const panelX = Math.round(cw*.035), panelY = top + 14;
+    const rowH = Math.max(55, Math.min(92, (bottom-panelY-54)/3));
+    const panelBottom = panelY + 54 + rowH * 3;
     const k = baseK*camera[0], originX = (baseX+cx*baseK)*camera[0]+camera[1]*cw;
     const originY = (baseY+top*baseK)*camera[0]+camera[2]*ch;
-    const leftEdge = originX - Math.min(side*k/2,(top+260-originY)/Math.sqrt(3));
-    const canRead = !ctx.dualMode && !publication && cw>=1120 && bottom-top>=285 &&
-      !ctx.state.brushEnabled && leftEdge>panelWidth+85 && ctx.chartOptions.densityMode!=="hexbin";
+    const leftEdge = originX - Math.min(side*k/2,(panelBottom-originY)/Math.sqrt(3));
+    const canRead = !ctx.dualMode && !publication && cw>=1070 && panelBottom<=bottom + 1 &&
+      !ctx.state.brushEnabled && leftEdge>panelWidth+panelX+48;
     if (canRead) {
-      const panel = svg.append("g").attr("class","ternary-comparison").attr("pointer-events","none")
-        .attr("transform","translate("+Math.round(cw*.03)+","+(top+32)+")");
-      const place = panel.append("text").attr("class","ternary-place");
-      const caption = panel.append("text").attr("y",25).attr("class","ternary-caption");
+      const panel = svg.append("g").attr("class","ternary-comparison")
+        .attr("pointer-events","none").attr("transform","translate("+panelX+","+panelY+")");
+      const place = panel.append("text").attr("y",18).attr("class","ternary-place");
+      const caption = panel.append("text").attr("y",42).attr("class","ternary-caption");
+      const national = ctx.records["00000/000"];
+      const photo = Math.round(Math.min(rowH*.60,48)), textX = photo+12;
+      const binned = ctx.chartOptions.densityMode==="hexbin";
       const rows = cs.map((c,i)=>{
-        const row=panel.append("g").attr("transform","translate(0,"+(70+i*56)+")");
-        row.append("text").attr("class","ternary-name").attr("x", 22).text(c.name);
-        const emblem = partyEmblemURL(c.party, ctx.state.e);
-        if (emblem) row.append("image").attr("href", emblem)
-          .attr("y", -14).attr("width", 17).attr("height", 17);
-        const value=row.append("text").attr("class","ternary-share").attr("x",panelWidth).attr("text-anchor","end");
-        row.append("rect").attr("y",10).attr("width",panelWidth).attr("height",6).attr("fill","var(--line)");
-        const bar=row.append("rect").attr("y",10).attr("height",6).attr("fill",ctx.color(c.party));
-        const national=panelWidth*c.votes/ctx.records["00000/000"].total;
-        const marker=row.append("path").attr("d","M"+national+",6v14").attr("stroke","var(--ink)").attr("stroke-width",1.5);
-        return {value,bar,marker};
+        const row=panel.append("g").attr("transform","translate(0,"+(54+i*rowH)+")");
+        const color=ctx.color(c.party), clip=clipId+"-portrait-"+i, y=rowH*.34;
+        const source=document.createElement("template");
+        source.innerHTML=candidatePortrait(c.name,ctx.state.e);
+        defs.append("clipPath").attr("id",clip).append("circle")
+          .attr("cx",photo/2).attr("cy",y).attr("r",photo/2);
+        row.append("image").attr("href",source.content.firstElementChild?.getAttribute("src"))
+          .attr("clip-path","url(#"+clip+")").attr("preserveAspectRatio","xMidYMid slice")
+          .attr("width",photo).attr("height",photo).attr("y",y-photo/2)
+          .on("error",function(){ctx.d3.select(this).on("error",null).attr("href","./candidate-art/default.svg")});
+        const emblem = partyEmblemURL(c.party,ctx.state.e);
+        if (emblem) row.append("image").attr("href",emblem).attr("x",textX)
+          .attr("y",y-17).attr("width",16).attr("height",16);
+        row.append("text").attr("class","ternary-name").attr("y",y-3)
+          .attr("x",textX + (emblem ? 22 : 0)).text(c.name);
+        const note=row.append("text").attr("class","ternary-benchmark").attr("x",textX).attr("y",y+17);
+        const share=row.append("text").attr("class","ternary-share")
+          .attr("x",panelWidth).attr("y",y-2).attr("text-anchor","end");
+        const value=share.append("tspan");
+        share.append("tspan").attr("class","ternary-unit").text("%");
+        const diff=row.append("text").attr("class","ternary-delta")
+          .attr("x",panelWidth).attr("y",y+17).attr("text-anchor","end");
+        const barY = rowH*.84;
+        row.append("rect").attr("y",barY).attr("width",panelWidth).attr("height",3).attr("fill","var(--line)");
+        const bar=row.append("rect").attr("y",barY).attr("height",3).attr("fill",color);
+        const pct=100*c.votes/national.total;
+        const marker=row.append("path").attr("d","M"+(panelWidth*pct/100)+","+(barY-3)+"v9")
+          .attr("stroke","var(--ink)").attr("stroke-width",1.3);
+        return {value,bar,marker,note,diff,pct};
       });
       displayShares = d=>{
-        const r = d?.r || ctx.records["00000/000"];
-        place.text(d ? ctx.areaName(r,true) : "全國得票率");
-        caption.text(d ? (d === focus ? "固定查看" : "游標讀數") + "　·　細線為全國" : "指向任一點，與全國對照");
-        rows.forEach(({value,bar,marker},i)=>{
-          const v=ctx.shareOf(r,cs[i].name);
-          value.text(ctx.pct(v));
+        const r = d?.r || national;
+        place.text(d?.aggregate || (d ? ctx.areaName(r,true) : "全國得票率"));
+        caption.text(d?.aggregate ? "合計 "+ctx.fmt(r.total)+" 有效票 · 細線為全國" :
+          d ? (d === focus ? "固定查看" : "游標讀數") + "　·　細線為全國得票率" :
+          binned ? "指向任一格，查看合計得票率" : "指向任一點，與全國對照");
+        rows.forEach(({value,bar,marker,note,diff,pct},i)=>{
+          const v=d?.shares?.[i] ?? ctx.shareOf(r,cs[i].name);
+          value.text(v.toFixed(2));
+          note.text(d ? ctx.pct(pct) : ctx.fmt(cs[i].votes)+" 票");
+          const delta = Number((v-pct).toFixed(2));
+          diff.text(d ? (delta>0 ? "+" : "")+delta.toFixed(2)+" 個百分點" : "");
           bar.attr("width",panelWidth*v/100);
           marker.attr("visibility",d?"visible":"hidden");
         });
       };
+      if (binned) {
+        // Hexagons are added by the density renderer after the axes. Listen on
+        // the parent so this also works after zooming or changing the weights.
+        g.on("pointerover.bin",function(ev) {
+          const bin=ev.target.closest(".hexbin-layer path")?.__data__;
+          if(!bin?.nodes?.length) return;
+          const total=ctx.d3.sum(bin.nodes,d=>d.r.total);
+          if(!total) return;
+          const shares=cs.map(c=>100*ctx.d3.sum(bin.nodes,d=>
+            d.r.candidates.find(v=>v.name===c.name)?.votes)/total);
+          displayShares({aggregate:bin.nodes.length+" 地區合計",r:{total},shares});
+        }).on("pointerout.bin",ev=>{
+          if(ev.target.closest(".hexbin-layer path")) displayShares(focus);
+        });
+      }
     }
     project(focus);
     if (!publication) {
@@ -505,9 +580,17 @@ export function install(ctx) {
     }
     ctx.drawCallouts(svg, compact ? annotated.slice(0, 1) : annotated, { left: 26, right: cw - 26, top: top + 12, bottom: bottom - 10,
       obstacles: [
+        ...focusedTicks,
+        ...(!ctx.chartOptions.ternaryFocus ? [1,2,3,4].flatMap(i=>{
+          const t=i/5;
+          return [point(0,t,1-t),point(1-t,0,t),point(t,1-t,0)].map(([x,y],axis)=>({
+            x:x*camera[0]+camera[1]*cw+[-17,6,-38][axis],
+            y:y*camera[0]+camera[2]*ch+(axis===0 ? 5:-7),w:32,h:16,
+          }));
+        }) : []),
         ...brushNodes.filter(inView).map(d=>({x:d.x-4,y:d.y-4,w:8,h:8})),
         ...(ctx.chartOptions.ternaryFocus ? [{ x: cw - (compact ? 78 : 112), y: top, w: compact ? 68 : 100, h: compact ? 67 : 90 }] : []),
-        ...(canRead ? [{x:0,y:top,w:panelWidth+cw*.03,h:240}] : [])
+        ...(canRead ? [{x:0,y:top,w:panelWidth+panelX,h:panelBottom-top}] : [])
       ],
     }, "ternary-screen-callouts");
     svg

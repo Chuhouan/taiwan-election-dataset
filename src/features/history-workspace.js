@@ -1,3 +1,4 @@
+import "../styles/v6-history.css";
 /** One history workspace, three peer views; exploration state stays underneath. */
 export function install(ctx) {
   const entries = [

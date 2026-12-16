@@ -1,0 +1,346 @@
+#seat-order-label {
+  display: none;
+}
+.seat-party-name {
+  font-style: normal;
+}
+@media (min-width: 1024px) {
+  :root[data-page="explore"]
+    body[data-chart="small"][data-election="legislator"] {
+    & #seat-order-label:not([hidden]) {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-left: 15px;
+    }
+    & #map-host,
+    & #chart-pane {
+      background: var(--v6-paper);
+    }
+    &
+      #map-host:not(.seats-overview):has(.chamber-architecture)
+      #legend:not(:has(.regional-count)) {
+      display: none;
+    }
+    & #scatter {
+      & .chamber-count,
+      & .seat-total {
+        font-family: Georgia, serif;
+        letter-spacing: -0.02em;
+        fill: var(--v6-ink);
+      }
+      & .seat-majority-gate text {
+        fill: var(--v6-accent);
+      }
+      & .seat-majority-gate line {
+        stroke: var(--v6-accent);
+      }
+      & .seat-selection-title,
+      & .seat-selection-subtitle {
+        fill: var(--v6-ink);
+      }
+      & .seat-selection-subtitle {
+        fill: var(--v6-quiet);
+      }
+      & .seat-dot:hover {
+        stroke: var(--v6-ink);
+        stroke-width: 2px;
+        fill-opacity: 1;
+      }
+      & .seat-dot.seat-peer {
+        fill-opacity: 1;
+      }
+      &:has(.seat-muted) .list-seat-rims {
+        opacity: 0.18;
+      }
+    }
+    & #map-host:is(.seats-overview, :has(.regional-count)) #legend {
+      & .legend-title small {
+        font: 400 13px var(--font-stack);
+        color: var(--v6-accent);
+      }
+      & .seat-types-key span {
+        padding: 5px 2px;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+        &:hover,
+        &[aria-pressed="true"] {
+          color: var(--v6-accent);
+          border-color: currentColor;
+        }
+      }
+      & .seat-kind-regional {
+        border: none;
+      }
+      & .seat-kind-indigenous {
+        border-color: var(--v6-accent);
+      }
+    }
+  }
+  @container (min-width:920px) {
+    :root[data-page="explore"]
+      body[data-chart="small"]
+      #exploration
+      #map-host:is(.seats-overview, :has(.regional-count))
+      #legend {
+      position: absolute !important;
+      display: block;
+      transform: translateY(-50%);
+      width: 27% !important;
+      overflow: visible;
+      pointer-events: auto;
+      background: none;
+      border: none;
+      padding: 0 !important;
+      box-shadow: none;
+      & .legend-parties {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+      & .regional-scope {
+        font-size: 13px;
+        color: var(--v6-quiet);
+        line-height: 1.6;
+      }
+      max-width: 420px;
+      inset: 50% 3.5% auto auto !important;
+      color: var(--v6-ink);
+      & .legend-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font: 700 clamp(20px, 1.8vw, 32px)/1.25 var(--headline-font);
+        margin-bottom: 10px;
+      }
+      & .legend-parties {
+        margin-bottom: 8px;
+      }
+      & :is([data-seat-party], .regional-count) {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "party n" "scale scale";
+        gap: 6px 10px;
+        padding: clamp(10px, 1.75vh, 24px) 0;
+        justify-items: start;
+        align-items: baseline;
+        border-top: 1px solid var(--v6-rule);
+        & .seat-party-name {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          color: var(--v6-ink);
+          font-size: clamp(15px, 1.15vw, 20px);
+        }
+        & .seat-party-name img {
+          width: 21px;
+          height: 21px;
+          margin: 0;
+        }
+        & b {
+          font:
+            400 clamp(25px, 2.15vw, 40px)/1 Georgia,
+            var(--font-stack);
+          justify-self: end;
+          color: var(--v6-ink);
+        }
+        & small {
+          font: 400 13px var(--font-stack);
+          color: var(--v6-quiet);
+          grid-column: auto;
+        }
+        & .chamber-gap {
+          grid-row: 1;
+          grid-column: 1;
+          justify-self: end;
+          align-self: center;
+          margin-right: 12px;
+        }
+        & .seat-party-name {
+          grid-area: party;
+        }
+        & b {
+          grid-area: n;
+        }
+        & > i:not(.chamber-scale) {
+          display: none;
+        }
+        @container (max-width:1100px) {
+          & .chamber-gap {
+            display: none;
+          }
+        }
+        & > i.chamber-scale {
+          display: block;
+          width: 100%;
+          height: 5px;
+          grid-area: scale;
+          border-radius: 0;
+          background: linear-gradient(
+            to right,
+            var(--party) var(--share),
+            var(--v6-rule) var(--share)
+          );
+        }
+        &:hover {
+          background: color-mix(in srgb, var(--v6-ink) 4%, transparent);
+        }
+      }
+      & .seat-types-key {
+        display: flex;
+        gap: 6px;
+        justify-content: space-between;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      & .seat-hover-reading {
+        margin-top: 2px;
+        font-size: 12px;
+        color: var(--v6-accent);
+        width: 100%;
+        pointer-events: none;
+      }
+      @media (max-height: 800px) {
+        & :is([data-seat-party], .regional-count) {
+          padding-block: 8px;
+        }
+      }
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  :root[data-page="explore"] body #parliament-history-dialog[open] {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--v6-paper);
+    color: var(--v6-ink);
+    .history-header {
+      padding: 14px var(--v6-edge);
+      background: var(--v6-bar);
+      color: #faf8f1;
+    }
+    .history-header > div:first-child {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: baseline;
+      gap: 20px;
+    }
+    .history-header span {
+      color: #cadcd9;
+    }
+    #parliament-history-title {
+      font: 600 clamp(22px, 1.8vw, 38px) var(--headline-font);
+      color: #faf8f1;
+      margin: 0;
+    }
+    .parliament-history-toolbar {
+      background: none;
+      padding: 10px var(--v6-edge);
+      border-color: var(--v6-rule);
+    }
+    .parliament-history-toolbar > label { color: var(--v6-quiet); }
+    .parliament-history-toolbar:has(#parliament-history-play[hidden]) > label:last-child { display:none; }
+    #parliament-history-years button {
+      font: clamp(19px, 1.8vw, 34px) var(--v6-type);
+      border-radius: 0;
+    }
+    .parliament-history-body {
+      padding: 2vh var(--v6-edge);
+      grid-template-columns: minmax(0, 1fr) minmax(310px, 27vw);
+      gap: 4vw;
+    }
+    .parliament-history-body[data-view="chamber"] .parliament-history-detail {
+      margin-block: auto;
+    }
+    .parliament-history-party-head,
+    .history-detail-year {
+      color: var(--v6-ink);
+    }
+    .parliament-history-party-head {
+      font-size: 16px;
+    }
+    .history-detail-year {
+      font: clamp(30px, 3.4vw, 52px) var(--v6-type);
+    }
+    .parliament-history-kinds,
+    .parliament-history-election,
+    .history-note,
+    .history-source,
+    #parliament-history-method {
+      color: var(--v6-quiet);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    #parliament-history-method,
+    .history-source {
+      padding: 8px var(--v6-edge);
+      margin: 0;
+      background: none;
+    }
+    #parliament-history-chart {
+      background: none;
+      border: 0;
+      max-height: 100%;
+      width: 100%;
+    }
+    .parliament-history-body[data-view="flow"] #parliament-history-chart {
+      height: min(46dvh, 36vw);
+      margin-bottom: 10px;
+    }
+    .parliament-flow-column text {
+      stroke: none;
+      pointer-events: none;
+      font-weight: 600;
+    }
+    .parliament-flow-column text:first-child {
+      fill: var(--v6-ink);
+      font: 26px var(--v6-type);
+    }
+    .parliament-flow-column.current-term text:first-child {
+      fill: var(--v6-accent);
+      text-decoration: underline;
+    }
+    .parliament-flow-column text:nth-child(2),
+    .parliament-caption {
+      fill: var(--v6-quiet);
+    }
+    .parliament-caption {
+      font-size: 20px;
+    }
+    .parliament-majority {
+      font: 500 44px var(--v6-type), var(--font-stack);
+      fill: var(--v6-ink);
+    }
+    .parliament-history-party-head em:is(.up,.down) { color:var(--v6-ink); font-size:14px; }
+    .seat-muted {
+      opacity: 0.24;
+    }
+    .seat-emphasis.parliament-flow-link {
+      fill-opacity: 0.64;
+    }
+    .seat-emphasis.parliament-history-party {
+      color: var(--v6-accent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      [data-party] {
+        transition: opacity 110ms ease;
+      }
+    }
+    @media (max-height: 780px) {
+      .parliament-history-party {
+        margin-bottom: 8px;
+      }
+      .history-detail-year {
+        font-size: 28px;
+      }
+    }
+  }
+}

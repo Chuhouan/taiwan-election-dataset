@@ -1,3 +1,5 @@
+import { arc as arcShape, rollups } from "d3";
+import "../styles/v6-parliament.css";
 import { partyIcon } from "../ui/party-emblems.js";
 import { placeTip } from "../ui/plot-tip.js";
 import { seatLayout } from "../charts/seat-layout.js";
@@ -105,6 +107,14 @@ export function install(ctx) {
       "beforeend",
       '<label id="seat-focus-label">聚焦類型<select id="seat-focus"><option value="all">全部席次</option><option value="區域">區域73席</option><option value="不分區">不分區34席</option><option value="原住民">原住民6席</option></select></label>',
     );
+  ctx.$("#seat-mode-control").insertAdjacentHTML("beforeend",
+    '<label id="seat-order-label">排列<select id="seat-order"><option value="party">依政黨</option><option value="kind">依席次類別</option></select></label>');
+  ctx.$("#seat-order").onchange = () => {
+    if (ctx.fullParliament && ctx.parliamentData) {
+      ctx.drawSeatArc();
+      ctx.updateHash();
+    }
+  };
   ctx.$("#seat-focus").onchange = (ev) => {
     ctx.seatFocus = ev.target.value;
     ctx.selectedMember = "";
@@ -122,12 +132,86 @@ export function install(ctx) {
   }
   ctx.$("#seat-mode").onchange = () => {
     ctx.fullParliament = ctx.$("#seat-mode").value === "full";
+    if (!ctx.fullParliament) {
+      ctx.selectedMember = "";
+      ctx.lastDetail = "";
+    }
     ctx.updateUI();
   };
 
+  // Split each row into two wings. There are exactly 57 seats on the
+  // left of the central threshold, with an aisle clear of all hit targets.
+  function chamber(width, height, regional = false) {
+    const counts = regional ? [10, 13, 15, 17, 18] : [15, 19, 23, 26, 30];
+    const left = regional ? [5, 7, 7, 9, 9] : [8, 9, 12, 13, 15];
+    const radius = Math.min(width / 2.32, (height - 74) / 1.11);
+    const cx = width / 2, cy = (height + 1.11 * radius) / 2 + 8;
+    const slots = [];
+    counts.forEach((count, row) => {
+      const r = radius * (.48 + row * .13);
+      [left[row], count - left[row]].forEach((n, wing) => {
+        const gap = Math.asin(radius * .061 / r);
+        for (let i = 0; i < n; i++) {
+          const a = i / (n-1) * (Math.PI / 2 - gap);
+          const angle = wing ? a : Math.PI - a;
+          slots.push({angle, x:cx + r*Math.cos(angle), y:cy - r*Math.sin(angle)});
+        }
+      });
+    });
+    return {cx, cy, radius, slots:slots.sort((a,b) => b.angle - a.angle)};
+  }
+  function chamberDrawing(svg, layout, groups, total) {
+    const {cx,cy,radius} = layout;
+    const group = svg.insert("g", ":first-child").attr("class","chamber-architecture")
+      .attr("pointer-events","none").attr("transform","translate(" + cx + "," + cy + ")");
+    const arc = arcShape().startAngle(-Math.PI/2).endAngle(Math.PI/2);
+    for (let i=0;i<5;i++) {
+      const r = (.48 + i*.13) * radius;
+      group.append("path").attr("d",arc.innerRadius(r-radius*.052).outerRadius(r+radius*.052)())
+        .attr("fill","var(--v6-ink)").attr("fill-opacity",.038);
+    }
+    for (const k of [.398,1.067]) {
+      group.append("path").attr("d",arc.innerRadius(k*radius).outerRadius(k*radius+1)())
+        .attr("fill","var(--v6-ink)").attr("fill-opacity",.27);
+    }
+    let count = 0;
+    groups.forEach(([color,n]) => {
+      const start = count/total;
+      count += n;
+      group.append("path").attr("fill",color).attr("d",arc.innerRadius(1.082*radius)
+        .outerRadius(1.098*radius).startAngle((start-.5)*Math.PI+.005).endAngle((count/total-.5)*Math.PI-.005)());
+    });
+  }
+  function regionalDrawing() {
+    const svg = ctx.d3.select("#scatter"), dots = svg.selectAll(".seat-dot");
+    if (dots.size() !== 73) return;
+    const {width,height} = svg.node().viewBox.baseVal;
+    const wide = width >= 920;
+    const layout = chamber(wide ? width * .68 : width, height, true);
+    const {cx,cy,radius,slots} = layout;
+    const counts = rollups(dots.data(), values => values.length, d => ctx.color(ctx.winner(d.r).party));
+    chamberDrawing(svg, layout, counts, 73);
+    if (wide) {
+      const summary = rollups(dots.data(), rows => rows.length, d => ctx.winner(d.r).party);
+      ctx.$("#legend").innerHTML = '<div class="legend-title">區域立委<small>73 席</small></div><div class="legend-parties">' +
+        summary.map(([party,n]) => '<span class="regional-count"><em class="seat-party-name">' +
+          partyIcon(party) + ctx.esc(party) + '</em><b>' + n + ' <small>席</small></b><i class="chamber-scale" style="--share:' +
+          (100*n/73) + '%;--party:' + ctx.color(party) + '"></i></span>').join("") +
+        '</div><div class="regional-scope">僅計區域選區，未含不分區及原住民席次。</div>';
+      ctx.$$("#legend .regional-count").forEach((node,i) => {
+        node.onpointerenter = () => dots.classed("seat-muted",d => ctx.winner(d.r).party !== summary[i][0]);
+        node.onpointerleave = () => dots.classed("seat-muted",false);
+      });
+    }
+    dots.attr("cx",(_,i)=>slots[i].x).attr("cy",(_,i)=>slots[i].y).attr("r",radius*.046)
+      .attr("stroke",d => d.key === ctx.state.key ? "var(--v6-ink)" : "none");
+    svg.select(".seat-total").attr("x",cx).attr("y",cy-radius*.16).style("font-size",Math.min(44,radius*.13)+"px");
+    svg.select(".small-name").attr("x",cx).attr("y",cy-radius*.06).style("font-size",Math.min(14,radius*.045)+"px");
+  }
   function drawSeatArc() {
     if (!ctx.fullParliament) {
       ctx.drawRegionalSeatArc();
+      if (ctx.goToProductMode && innerWidth >= 1024) regionalDrawing();
       return;
     }
     if (!ctx.parliamentData) {
@@ -151,7 +235,9 @@ export function install(ctx) {
       cw = Math.max(300, host.width),
       ch = Math.max(350, host.height),
       svg = ctx.d3.select("#scatter").attr("viewBox", `0 0 ${cw} ${ch}`);
-    const savedSeats = svg.selectAll(".seat-dot").nodes();
+    const desktop = !!ctx.goToProductMode && innerWidth >= 1024;
+    const savedSeats = svg.selectAll(".seat-dot[data-member-id]").nodes();
+    const from = new Map(savedSeats.map(node => [node.dataset.memberId, node.__data__]));
     for (const node of savedSeats) node.remove();
     svg.selectAll("*").remove();
     for (const node of savedSeats) svg.node().append(node);
@@ -159,20 +245,18 @@ export function install(ctx) {
       rs = ctx.parliamentData.members
         .slice()
         .sort((a, b) => order.indexOf(a.party) - order.indexOf(b.party));
-    const wide = cw>=920 && ctx.goToProductMode;
-    const plotWidth=wide ? cw*.73 : cw;
-    const { radius, cx, cy, slots } = seatLayout(
-      plotWidth,
-      ch,
-      Math.max(ctx.goToProductMode ? 12 : 170, ctx.chartToolsBottom()),
-      [15, 19, 23, 26, 30],
-    );
-    const arcs=svg.insert("g",":first-child").attr("class","seat-guides").attr("pointer-events","none");
-    for(let row=0;row<5;row++){
-      const r=radius*(.48+row*.13);
-      arcs.append("path").attr("d","M"+(cx-r)+","+cy+"a"+r+","+r+" 0 0 1 "+(r*2)+",0")
-        .attr("fill","none").attr("stroke","var(--line)").attr("stroke-width",.8);
-    }
+    const wide = cw >= 920 && desktop;
+    const byKind = desktop && ctx.$("#seat-order").value === "kind";
+    const section = d => d.kind.includes("原住民") ? "原住民" : d.kind;
+    const kinds = ["區域","不分區","原住民"];
+    if (byKind) rs.sort((a,b) => kinds.indexOf(section(a)) - kinds.indexOf(section(b)));
+    const plotWidth = wide ? cw * .68 : cw;
+    const layout = desktop ? chamber(plotWidth,ch) : seatLayout(
+      plotWidth, ch, Math.max(ctx.goToProductMode ? 12 : 170, ctx.chartToolsBottom()), [15,19,23,26,30]);
+    const {radius,cx,cy,slots} = layout;
+    if (desktop) chamberDrawing(svg, layout, byKind ?
+      kinds.map((kind,i)=>[["#647985","#9faaa6","#aa734a"][i],rs.filter(d=>section(d)===kind).length]) :
+      order.map(p=>[ctx.color(p), ctx.parliamentData.counts[p]]), 113);
     const isSelected = (d) =>
       d.id === ctx.selectedMember ||
       (d.kind === "區域" &&
@@ -186,11 +270,12 @@ export function install(ctx) {
       .attr("data-member-id", (d) => d.id)
       .attr("cx", (d) => d.x)
       .attr("cy", (d) => d.y)
-      .attr("r", Math.max(4, Math.min(14, radius / 26)))
+      .attr("r", desktop ? radius * .043 : Math.max(4, Math.min(14, radius / 26)))
       .attr("fill", d => ctx.color(d.party))
       .attr("fill-opacity", d => ctx.seatInFocus(d) ? 1 : .16)
-      .attr("stroke", (d) =>
-        isSelected(d)
+      .attr("stroke", (d) => desktop
+        ? isSelected(d) ? "var(--v6-ink)" : !ctx.seatInFocus(d) || d.kind === "區域" ? "none" : d.kind === "不分區" ? "var(--v6-paper)" : "var(--v6-accent)"
+        : isSelected(d)
           ? "#172331"
           : !ctx.seatInFocus(d)
             ? "#c5ced5"
@@ -201,7 +286,7 @@ export function install(ctx) {
                 : "#956b33",
       )
       .attr("stroke-width", (d) =>
-        isSelected(d) ? 4 : d.kind.includes("原住民") ? 2.5 : 1,
+        isSelected(d) ? 3 : d.kind.includes("原住民") ? 2.5 : desktop ? 2 : 1,
       )
       .attr("tabindex", 0)
       .attr("role", "button")
@@ -209,9 +294,23 @@ export function install(ctx) {
     circles
       .classed("selected", isSelected)
       .attr("data-seat-kind", (d) => d.kind);
+    if (desktop) svg.append("g").attr("pointer-events","none").attr("class","list-seat-rims")
+      .selectAll("circle").data(nodes.filter(d => d.kind === "不分區" && ctx.seatInFocus(d)))
+      .join("circle").attr("cx", d=>d.x).attr("cy", d=>d.y).attr("r", radius*.043)
+      .attr("fill","none").attr("stroke",d=>ctx.color(d.party)).attr("stroke-width",1.25);
+    const animateOrder = desktop && from.size && svg.attr("data-chamber-order") !== String(byKind) &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function moveSeat(d) {
+        const before = from.get(d.id);
+        if (!before) return;
+        this.getAnimations().forEach(a => a.cancel());
+        this.animate([{transform:"translate("+(before.x-d.x)+"px,"+(before.y-d.y)+"px)"},{transform:"none"}],
+          {duration:420,easing:"cubic-bezier(.2,.7,.16,1)"});
+    }
+    svg.attr("data-chamber-order",String(byKind));
     svg.selectAll(".seat-majority-gate").remove();
     const gateAngle = (slots[56].angle + slots[57].angle) / 2,
-      gate = svg.append("g").attr("class", "seat-majority-gate");
+      gate = svg.append("g").attr("class", "seat-majority-gate").attr("pointer-events","none");
     gate
       .append("line")
       .attr("x1", cx + Math.cos(gateAngle) * radius * 0.4)
@@ -237,9 +336,10 @@ export function install(ctx) {
       .attr("class", "seat-hit-area")
       .attr("cx", (d) => d.x)
       .attr("cy", (d) => d.y)
-      .attr("r", 12)
+      .attr("r", desktop ? Math.max(10, radius * .05) : 12)
       .attr("fill", "transparent")
       .attr("aria-hidden", "true");
+    if (animateOrder) svg.selectAll(".seat-dot,.seat-hit-area,.list-seat-rims circle").each(moveSeat);
     function detail(m) {
       document.body.classList.remove("detail-closed");
       ctx.$("#detail-toggle").setAttribute("aria-expanded", "true");
@@ -287,27 +387,46 @@ export function install(ctx) {
       })
       .on("pointerleave", () => (ctx.$("#map-tooltip").hidden = true));
     const chosen = nodes.find(isSelected);
-    svg
+    const selection = svg.append("g").attr("pointer-events", "none");
+    const centerName = chosen ? chosen.name : ctx.seatFocus === "all" ? "無單一政黨過半" :
+      ctx.seatFocus + " " + nodes.filter(ctx.seatInFocus).length + " 席";
+    if (desktop) selection.append("text").attr("class","chamber-count")
+      .attr("x",cx).attr("y",cy - radius*.221).attr("text-anchor","middle")
+      .attr("font-size",radius*.145).text("113");
+
+    selection
       .append("text")
       .attr("class", "seat-selection-title")
       .attr("x", cx)
-      .attr("y", cy - 58)
+      .attr("y", cy - radius*.092)
       .attr("text-anchor", "middle")
-      .attr("font-size", chosen ? 24 : Math.min(24,radius/10))
+      .attr("font-size", Math.min(27,radius*.073,radius*.64/centerName.length))
       .attr("font-weight", 600)
       .attr("fill", "#263f50")
-      .text(chosen ? chosen.name : "無單一政黨過半");
-    svg
+      .text(centerName);
+    selection
       .append("text")
       .attr("class", "seat-selection-subtitle")
       .attr("x", cx)
-      .attr("y", cy - 31)
+      .attr("y", cy - radius*.009)
       .attr("text-anchor", "middle")
       .attr("font-size", 13)
       .attr("fill", "#536575")
       .text(
         chosen ? chosen.party + " · " + chosen.kind : "第 11 屆立法院",
       );
+    if (desktop) {
+      const title = selection.select(".seat-selection-title");
+      const subtitle = selection.select(".seat-selection-subtitle");
+      const original = [title.text(),subtitle.text()];
+      const preview = (name, detail) => {
+        title.attr("font-size", Math.min(27,radius*.073,radius*.64/name.length)).text(name);
+        subtitle.attr("font-size", Math.min(13,radius*.65/detail.length)).text(detail);
+      };
+      svg.selectAll(".seat-dot,.seat-hit-area")
+        .on("pointerenter.seat", (_,d) => preview(d.name, d.party + " · " + d.kind))
+        .on("pointerleave.seat", () => preview(...original));
+    }
     ctx.$("#legend").innerHTML =
       '<div class="legend-title">2024當選席次 · 當選時政黨</div><div class="legend-parties">' +
       order
@@ -321,11 +440,34 @@ export function install(ctx) {
           return '<span data-seat-party="' + ctx.esc(p) + '" title="' + ctx.esc(reading) + '"><i style="background:' +
             ctx.color(p) +
             '"></i>' +
-            '<span class="seat-party-name">' + partyIcon(p) + ctx.esc(p) + "</span><b>" + seats + " 席</b>" +
-            (wide ? "<small>差 " + (57-seats) + " 席過半</small>" : "") + "</span>";
+            '<em class="seat-party-name">' + partyIcon(p) + ctx.esc(p) + "</em><b>" + seats + " <small>席</small></b>" +
+            (wide ? '<small class="chamber-gap">差 ' + (57-seats) + ' 席過半</small><i class="chamber-scale" style="--share:' + seats / 57 * 100 + '%;--party:' + ctx.color(p) + '"></i>' : "") + "</span>";
         })
         .join("") +
       '</div><div class="seat-types-key"><span data-seat-kind-key="區域"><i class="seat-kind-regional"></i>區域73</span><span data-seat-kind-key="不分區"><i class="seat-kind-list"></i>不分區34</span><span data-seat-kind-key="原住民"><i class="seat-kind-indigenous"></i>原住民6</span></div><div class="legend-foot">每點一名2024當選人，非實際座次；57席為完整113席的過半門檻。</div>';
+    if (desktop) {
+      const legend = ctx.$("#legend");
+      const title = legend.querySelector(".legend-title");
+      title.textContent = "當選時政黨";
+      if (wide) title.insertAdjacentHTML("beforeend", "<small>過半 57 席</small>");
+      legend.querySelectorAll("[data-seat-kind-key]").forEach(button => {
+        button.role = "button";
+        button.tabIndex = 0;
+        button.title = "聚焦此類席次，再次點選取消";
+        button.setAttribute("aria-pressed", String(ctx.seatFocus === button.dataset.seatKindKey));
+        button.onclick = () => {
+          const input = ctx.$("#seat-focus");
+          input.value = ctx.seatFocus === button.dataset.seatKindKey ? "all" : button.dataset.seatKindKey;
+          input.dispatchEvent(new Event("change",{bubbles:true}));
+        };
+        button.onkeydown = event => {
+          if (event.key === " " || event.key === "Enter") {
+            event.preventDefault();
+            button.click();
+          }
+        };
+      });
+    }
     ctx.$("#finding").classList.remove("selection-active");
     ctx.$("#finding").textContent =
       ctx.seatFocus === "all"
@@ -400,10 +542,13 @@ export function install(ctx) {
   function serializeSeatRoute(p) {
     if (!ctx.fullParliament) p.set("seats", "regional");
     if (ctx.seatFocus !== "all") p.set("seat-focus", ctx.seatFocus);
+    if (ctx.isLeg() && ctx.state.chart === "small" && ctx.fullParliament && ctx.$("#seat-order").value === "kind")
+      p.set("seat-order", "kind");
   }
   function parseSeatRoute(p) {
     ctx.fullParliament = p.get("seats") !== "regional";
     ctx.$("#seat-mode").value = ctx.fullParliament ? "full" : "regional";
+    ctx.$("#seat-order").value = p.get("seat-order") === "kind" ? "kind" : "party";
     const focus = p.get("seat-focus");
     ctx.seatFocus = ["區域", "不分區", "原住民"].includes(focus)
       ? focus
@@ -439,6 +584,7 @@ export function install(ctx) {
         "區域73、不分區34、原住民6 · 當選時政黨歸屬";
     }
     ctx.$("#seat-focus-label").hidden = !active;
+    ctx.$("#seat-order-label").hidden = !active;
     if (active && ctx.seatFocus !== "all") {
       const n = ctx.parliamentData.members.filter(ctx.seatInFocus).length;
       ctx.$("#scope-summary").textContent =

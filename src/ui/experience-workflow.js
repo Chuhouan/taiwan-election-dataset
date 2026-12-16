@@ -35,25 +35,6 @@ export function installExperienceWorkflow(ctx) {
   const actions = $(".workspace-actions");
   shell.append(tabs,actions);
   const desktop = matchMedia("(min-width: 1024px)");
-  const picker = document.createElement("details");
-  picker.className = "chart-picker";
-  picker.innerHTML = '<summary>圖表 <b></b></summary>';
-  function positionPicker() {
-    if (desktop.matches) {
-      shell.prepend(picker);
-      picker.append(tabs);
-    } else {
-      picker.replaceWith(tabs);
-    }
-  }
-  positionPicker();
-  desktop.addEventListener("change", positionPicker);
-  tabs.addEventListener("click", event => {
-    if (event.target.closest("button")) picker.open = false;
-  });
-  document.addEventListener("pointerdown", event => {
-    if (!picker.contains(event.target)) picker.open = false;
-  });
   actions.prepend($("#conditions-open"));
   actions.append($(".research-menu"));
   $("#compare-open").before($("#copy-link"));
@@ -62,7 +43,8 @@ export function installExperienceWorkflow(ctx) {
     $("#copy-link").textContent = desktop.matches ? "複製分析連結" : "分享";
     $(".workspace-more > summary").textContent = desktop.matches ? "顯示與分享" : "顯示設定";
     if (desktop.matches) {
-      research.querySelector("strong").after($("#conditions-open"), $("#compare-open"));
+      research.querySelector("strong").after($("#compare-open"));
+      actions.prepend($("#conditions-open"));
       menu.prepend($("#copy-link"));
     } else {
       actions.prepend($("#conditions-open"));
@@ -128,7 +110,6 @@ export function installExperienceWorkflow(ctx) {
       undo.hidden = !ctx.previousRange || ctx.previousRange.e!==ctx.state.e || ctx.isLeg();
       $("#research-summary").textContent = "分析工具";
       const {chart} = ctx.state;
-      picker.querySelector("b").textContent = tabs.querySelector('[data-chart="'+chart+'"]').textContent.trim();
       $(".metric-selector").hidden = ctx.dualMode || !["map","hex","bubble"].includes(chart);
       const inline = chart==="map" && ["winner","runner"].includes(ctx.state.metric) && ctx.mapEncoding==="area";
       if(inline && legendSlot.parentElement!==$(".workspace-heading > div:first-child")) $(".workspace-heading > div:first-child").append(legendSlot);

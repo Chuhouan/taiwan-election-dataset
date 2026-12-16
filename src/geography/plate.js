@@ -18,6 +18,20 @@ export function drawCoast(ctx, projection) {
       if (x<Math.max(w*.24,x0-45) || x>Math.min(w*.74,x1+45) || y<24 || y>h-18)continue;
       crosses+="M"+(x-2.4)+","+y+"h4.8M"+x+","+(y-2.4)+"v4.8";
     }
+    if(ctx.atlasDesktop?.matches && w>=950) {
+      const lattice=plate.append("g").attr("class","map-graticule");
+      for(let i=120;i<=122;i++) {
+        const x=projection([i,24])[0];
+        lattice.append("path").attr("d","M"+x+",34V"+(h-40));
+        lattice.append("text").attr("x",x).attr("y",h-24).attr("text-anchor","middle").text(i+"° E");
+      }
+      for(let i=22;i<=25;i++) {
+        const y=projection([121,i])[1];
+        if(y>h-36 || y<34 || (!["winner","runner"].includes(ctx.state.metric) && y<184))continue;
+        lattice.append("path").attr("d","M"+w*.274+","+y+"H"+w*.691);
+        lattice.append("text").attr("x",w*.268).attr("text-anchor","end").attr("y",y+4).text(i+"° N");
+      }
+    }
     plate.append("path").attr("d",crosses).attr("class","sea-cross");
   }
   for(const size of [24,13,5]){
@@ -25,7 +39,7 @@ export function drawCoast(ctx, projection) {
       .attr("stroke-width",size).attr("stroke-linejoin","round").attr("vector-effect","non-scaling-stroke");
   }
   if(w>=760 && !ctx.dualMode) {
-    const x=w-48,y=46;
+    const x=w-48,y=ctx.atlasDesktop?.matches ? 118 : 46;
     const rose=ctx.mapSvg.append("g").attr("class","north-mark").attr("aria-hidden","true")
       .attr("pointer-events","none").attr("transform","translate("+x+" "+y+")");
     rose.append("text").attr("y",-21).attr("text-anchor","middle").text("N");

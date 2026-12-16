@@ -160,7 +160,7 @@ export function install(ctx) {
     ctx.$("#search").value = "";
     ctx.$("#search-results").hidden = true;
     const opening = ctx.goToProductMode && !ctx.dualMode && document.body.classList.contains("detail-closed");
-    if (ctx.goToProductMode && !ctx.dualMode)
+    if (ctx.goToProductMode && !ctx.dualMode && !ctx.compactInspection?.())
       document.body.classList.remove("detail-closed");
     // Paint the inspection and pin before refitting the map to a narrower pane.
     ctx.updateUI(opening && !doZoom && !ctx.isLeg() && ctx.state.chart==="map");
@@ -284,7 +284,10 @@ export function install(ctx) {
   ctx.metricMaximumRecords = null;
   ctx.metricMaximumCache = new Map();
 
-  ctx.visualScheduler = ctx.createScheduler(() => ctx.updateUI());
+  ctx.visualScheduler = ctx.createScheduler((reasons) => {
+    ctx.pushChartRoute=reasons.includes("chart");
+    try {ctx.updateUI();} finally {ctx.pushChartRoute=false;}
+  });
   ctx.renderingUI = false;
   ctx.pendingUI = false;
   ctx.renderEpoch = 0;
@@ -343,6 +346,7 @@ export function install(ctx) {
       ctx.presentProductPage?.();
       ctx.presentWorkspaceDock?.();
       ctx.presentDesktopExperience?.();
+      ctx.presentAtlasShell?.();
       // Labels, view controls and contextual actions can change a pane's size.
       // Commit that layout before capturing motion endpoints or serving a reading.
       const needsMap = ctx.goToProductMode && hasResults && (ctx.state.chart==="map" || ctx.dualMode) &&

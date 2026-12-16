@@ -53,7 +53,6 @@ for (const [width,height] of [[1280,720],[1440,900]]) {
     await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
     await expect(page.locator(".bubble-reading")).toContainText("松山區");
     await expect(page.locator("#map-tooltip")).toBeHidden();
-    await page.locator(".chart-picker > summary").click();
     await page.locator('button[data-chart="map"]').click();
     await expect(page.locator(".town-geometries .geo").first()).toBeVisible();
     await expect(page.locator("#metric-mode")).toBeVisible();
@@ -69,7 +68,7 @@ for (const [width,height] of [[1280,720],[1440,900]]) {
     await expect(page.locator(selector)).toHaveCount(368);
     await page.evaluate(()=>document.fonts.ready);
     await expect(page.locator('.map-workspace[data-layout-ready="true"]')).toBeVisible();
-    await expect(page.locator("#reading-counties button").first()).toBeVisible();
+    await expect(page.locator("#scatter [data-region-key]").first()).toBeVisible();
     await page.locator("#scatter").evaluate(n=>n.scrollIntoView({block:"center",behavior:"instant"}));
     const info=await page.locator(selector).evaluateAll((points,key)=>{
       let visible=0,target,failed=[];
@@ -96,7 +95,7 @@ for (const [width,height] of [[1280,720],[1440,900]]) {
 test("coincident scatter centers offer both districts without changing the range", async ({page})=>{
   await page.goto("/explore/?l=town&mode=chart&chart=scatter&distribution=scatter");
   await expect(page.locator(".scatter-dot")).toHaveCount(368);
-  await expect(page.locator("#reading-counties button").first()).toBeVisible();
+  await expect(page.locator("#scatter [data-region-key]").first()).toBeVisible();
   await page.locator("#scatter").evaluate(n=>n.scrollIntoView({block:"center",behavior:"instant"}));
   // Only move a mark in this browser fixture. Both records retain their real identities.
   const target=await page.locator(".scatter-dot").evaluateAll(points=>{

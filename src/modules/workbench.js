@@ -521,6 +521,7 @@ export function install(ctx) {
       document.body.classList.add("detail-closed");
     }
     document.body.classList.toggle("detail-closed");
+    ctx.refreshAtlasPlate?.();
     ctx
       .$("#detail-toggle")
       .setAttribute(

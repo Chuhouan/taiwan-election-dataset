@@ -1,3 +1,5 @@
+import "../styles/v6-units.css";
+import { color } from "d3";
 import { compactUnitName, textFitsHex } from "./unit-labels.js";
 import { markReadout } from "../data/mark-readout.js";
 /** src/charts/units.js — explicit visualization service dependencies. */
@@ -144,125 +146,56 @@ export function install(ctx) {
       .attr("font-size",12).attr("fill","var(--muted)").text(d=>d.count);
   }
   function drawHexRanking(svg, rs, cw, top, bottom, publication = false) {
-    const g = svg.selectAll(".hex-ranking").data([null]).join("g").attr("class", "hex-ranking"),
-      left = cw * 0.62,
-      right = cw - 30,
-      low = ["winner", "runner", "margin", "competitive"].includes(
-        ctx.state.metric,
-      ),
-      value = (r) =>
-        ["winner", "runner", "margin", "competitive"].includes(ctx.state.metric)
-          ? ctx.marginOf(r)
-          : ctx.listMetric(r),
-      limit = Math.max(
-        3,
-        Math.min(rs.length, Math.floor((bottom - top - 105) / 26)),
-      ),
-      rank = rs
-        .slice()
-        .sort((a, b) => (low ? value(a) - value(b) : value(b) - value(a)))
-        .slice(0, limit),
-      unit = [
-        "winner",
-        "runner",
-        "margin",
-        "competitive",
-        "advantage",
-        "difference",
-      ].includes(ctx.state.metric)
-        ? "pp"
-        : (ctx.EXTRA_METRICS[ctx.state.metric]?.unit ?? "%"),
-      title = low
-        ? "競爭最接近的縣市"
-        : ctx.state.metric === "share"
-          ? ctx.state.candidate + "得票率最高的縣市"
-          : (ctx.EXTRA_METRICS[ctx.state.metric]?.title || "投票率") + "排名",
-      x = ctx.d3
-        .scaleLinear()
-        .domain([
-          Math.min(0, ctx.d3.min(rank, value)),
-          ctx.d3.max(rank, value) || 1,
-        ])
-        .range([left + 76, right - 70]);
-    g.selectAll(":scope > text").remove();
-    g.append("text")
-      .attr("x", left)
-      .attr("y", top + 10)
-      .attr("class", "scatter-label")
-      .style("font-size", "15px")
-      .style("font-weight", 600)
-      .text(title);
-    g.append("text")
-      .attr("x", left)
-      .attr("y", top + 32)
-      .attr("class", "scatter-label")
-      .text("顯示 " + limit + "／" + rs.length + " 縣市 · 完整清單見地區排名");
-    const rows = g
-      .selectAll(".hex-ranking-row")
-      .data(rank.map((r) => ({ r, key: ctx.keyOf(r) })), d => d.key)
-      .join(enter => enter.append("g").attr("transform", (_, i) => `translate(0,${top+55+i*26})`))
-      .attr("class", "hex-ranking-row").order();
-    rows.interrupt("rank").transition("rank").duration(ctx.motionCross ? 0 : ctx.duration())
-      .attr("transform", (_, i) => `translate(0,${top + 55 + i * 26})`);
-    rows
-      .selectAll(".hex-rank-hit").data(d=>[d]).join("rect").attr("class","hex-rank-hit")
-      .attr("x", left - 6)
-      .attr("y", -15)
-      .attr("width", right - left + 12)
-      .attr("height", 25)
-      .attr("fill", "transparent");
-    rows
-      .selectAll(".hex-rank-name").data(d=>[d]).join("text").attr("class","hex-rank-name")
-      .attr("x", left)
-      .attr("y", 0)
-      .attr("font-size", 12)
-      .attr("fill", "#536b79")
-      .text((d) => ctx.areaName(d.r));
-    rows
-      .selectAll(".hex-rank-bar").data(d=>[d]).join("rect")
-      .attr("class", "hex-rank-bar")
-      .attr("data-value", (d) => value(d.r))
-      .attr("x", (d) => Math.min(x(0), x(value(d.r))))
-      .attr("y", -10)
-      .attr("width", (d) => Math.abs(x(value(d.r)) - x(0)))
-      .attr("height", 10)
-      .attr("fill", (d) => ctx.fill(d.r, d.key));
-    rows
-      .selectAll(".hex-rank-value").data(d=>[d]).join("text").attr("class","hex-rank-value")
-      .attr("x", right)
-      .attr("y", 0)
-      .attr("text-anchor", "end")
-      .attr("font-size", 12)
-      .attr("fill", "#536b79")
-      .text(
-        (d) =>
-          (["leadVotes", "validVotes"].includes(ctx.state.metric)
-            ? ctx.fmt(value(d.r))
-            : value(d.r).toFixed(2)) +
-          " " +
-          unit,
-      );
+    if (!rs.length || bottom-top<115) {svg.selectAll(".hex-ranking").remove();return}
+    const group=svg.selectAll(".hex-ranking").data([null]).join("g").attr("class","hex-ranking");
+    const left=cw*.588,right=cw-38,metric=ctx.state.metric;
+    const low=["winner","runner","margin","competitive"].includes(metric);
+    const value=r=>low?(r.candidates.length>1?ctx.marginOf(r):null):ctx.markReadout(r).value;
+    const sorted=rs.map(r=>({r,key:ctx.keyOf(r),v:value(r)})).filter(d=>Number.isFinite(d.v))
+      .sort((a,b)=>low?a.v-b.v:b.v-a.v);
+    const unit=low?"個百分點":ctx.markReadout(rs[0]).unit;
+    const title=low?"前兩名差距":metric==="bivariate"||metric==="share"?ctx.state.candidate+"得票率":
+      metric==="swing"?ctx.state.swingParty+"得票率變化":ctx.metricDefinition().title;
+    const usable=bottom-top-85;
+    const rank=sorted.slice(0,Math.max(1,Math.floor(usable/32)));
+    const step=Math.min(38,usable/Math.max(1,rank.length));
+    const px=ctx.d3.scaleLinear().domain([Math.min(0,ctx.d3.min(rank,d=>d.v)??0),Math.max(0,ctx.d3.max(rank,d=>d.v)??0)])
+      .range([left+112,right-(unit==="票"?91:64)]);
+    if (px.domain()[0]===px.domain()[1])px.domain([0,1]);
+    const ink=publication?"#203238":"var(--ink)",sub=publication?"#526670":"var(--muted)",line=publication?"#d8dddd":"var(--line)";
+    group.selectAll(":scope > text,:scope > line").remove();
+    function print(x,y,content,size,color=ink,anchor="start"){
+      return group.append("text").attr("x",x).attr("y",y).attr("font-size",size)
+        .attr("fill",color).attr("text-anchor",anchor).text(content);
+    }
+    print(left,top+13,title,21).style("font-family","var(--headline-font)").attr("font-weight",700);
+    print(right,top+11,(low?"由小至大":"由大至小")+(unit?" · "+unit:""),13,sub,"end");
+    group.append("line").attr("x1",left).attr("x2",right).attr("y1",top+28).attr("y2",top+28).attr("stroke",line);
+    const y=i=>top+31+step*(i+.5);
+    const rows=group.selectAll(".hex-ranking-row").data(rank,d=>d.key)
+      .join(enter=>enter.append("g").attr("transform",(_,i)=>`translate(0,${y(i)})`))
+      .attr("class","hex-ranking-row").order();
+    rows.interrupt("rank").transition("rank").duration(ctx.motionCross?0:ctx.duration())
+      .attr("transform",(_,i)=>`translate(0,${y(i)})`);
+    const element=(tag,name)=>rows.selectAll("."+name).data(d=>[d]).join(tag).attr("class",name);
+    element("rect","hex-rank-hit").attr("x",left-7).attr("y",-step/2).attr("width",right-left+14).attr("height",step).attr("fill","transparent");
+    element("text","hex-rank-order").attr("x",left).attr("y",4).attr("font-size",12).attr("fill",sub).text(d=>String(rank.indexOf(d)+1).padStart(2,"0"));
+    element("text","hex-rank-name").attr("x",left+33).attr("y",5).attr("font-size",14).attr("font-weight",600).attr("fill",ink).text(d=>ctx.areaName(d.r));
+    element("line","hex-rank-track").attr("x1",px.range()[0]).attr("x2",px.range()[1]).attr("stroke",line);
+    element("rect","hex-rank-bar").attr("stroke",sub).attr("stroke-opacity",.25).attr("x",d=>Math.min(px(0),px(d.v))).attr("y",-2).attr("height",4)
+      .attr("data-value",d=>d.v).attr("width",d=>Math.abs(px(d.v)-px(0))).attr("fill",d=>ctx.fill(d.r,d.key));
+    element("circle","hex-rank-dot").attr("stroke",sub).attr("stroke-opacity",.55).attr("cx",d=>px(d.v)).attr("r",5.2).attr("fill",d=>ctx.fill(d.r,d.key));
+    element("text","hex-rank-value").attr("x",right).attr("y",5).attr("text-anchor","end").attr("font-size",15).attr("fill",ink)
+      .text(d=>unit==="票"?ctx.fmt(d.v):d.v.toFixed(2));
     if (!publication) ctx.wireChart(rows);
-    else rows.attr("data-region-key", (d) => d.key);
-    const counts = ctx.d3
-      .rollups(
-        rs,
-        (v) => v.length,
-        (r) => r.candidates[0].party,
-      )
-      .sort((a, b) => b[1] - a[1]);
-    g.append("text")
-      .attr("x", left)
-      .attr("y", bottom - 19)
-      .attr("font-size", 12)
-      .attr("fill", "#657985")
-      .text("第一名縣市數：" + counts.map(([p, n]) => p + " " + n).join(" · "));
-    g.append("text")
-      .attr("x", left)
-      .attr("y", bottom + 2)
-      .attr("font-size", 12)
-      .attr("fill", "#657985")
-      .text("總統依全國票數決定當選，不按縣市數。");
+    else rows.attr("data-region-key", d=>d.key);
+    if(low)rows.attr("aria-label",d=>ctx.areaName(d.r)+" · 前兩名差距 "+d.v.toFixed(2)+" 個百分點");
+    print(left,bottom-9,"顯示 "+rank.length+"／"+rs.length+" 縣市"+(sorted.length<rs.length?" · 缺值 "+(rs.length-sorted.length):""),13,sub);
+    if(!publication&&ctx.setAtlasView)print(right,bottom-9,"查看完整地區對照　↗",14,"var(--accent)","end")
+      .attr("role","button").attr("tabindex",0).style("cursor","pointer")
+      .on("click",()=>ctx.setAtlasView("compare")).on("keydown",ev=>{
+        if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ctx.setAtlasView("compare")}
+      });
   }
 
   function drawPublicationHex(svg, width, height) {
@@ -524,6 +457,26 @@ export function install(ctx) {
       const hidden=labels.filter(label=>layout.headings || !textFitsHex(label.getBBox(),label.__data__.radius));
       for(const label of hidden)label.style.opacity="0";
     }
+    if(ctx.state.chart==="hex"){
+      all.style("--unit-county",d=>Math.max(11,Math.min(21,d.radius*.355))+"px")
+        .style("--unit-metric",d=>Math.max(10,Math.min(19,d.radius*.31))+"px")
+        .style("--unit-person",d=>Math.max(10,Math.min(14,d.radius*.24))+"px");
+      all.each(function(d) {
+        const base=color(ctx.fill(d.r,d.key))?.rgb();
+        if (!base) return;
+        const luminance=[base.r,base.g,base.b].reduce((s,c,i)=>s+[.2126,.7152,.0722][i]*Math.pow((c/255+.055)/1.055,2.4),0);
+        this.style.setProperty("--unit-ink",luminance>.19?"#071724":"#fffefa");
+      });
+      if(!ctx.isLeg()&&nodes.length<=55&&!(ctx.dualMode&&cw<760)){
+        const name=all.select(".unit-name"),metric=all.select(".unit-value"),person=all.select(".unit-candidate");
+        name.attr("y",d=>ctx.chartOptions.hexLabels==="simple"||d.radius<31?Math.min(6,d.radius*.13):ctx.chartOptions.hexLabels==="detail"&&d.radius>=43?-13:-5);
+        name.text(d=>d.radius<31?compactUnitName(d.r,ctx.areaName(d.r)):ctx.areaName(d.r));
+        metric.style("opacity",d=>d.radius<31||ctx.chartOptions.hexLabels==="simple"?0:1).attr("y",d=>ctx.chartOptions.hexLabels==="detail"&&d.radius>=43?5:14);
+        person.attr("y",d=>Math.min(23,d.radius*.49));
+        const omitted=all.selectAll("text").nodes().filter(el=>!textFitsHex(el.getBBox(),el.__data__.radius,1));
+        for (const text of omitted) text.style.opacity="0";
+      }
+    }
     all.each(function (d) {
       if (ctx.state.chart !== "bubble") return;
       for (const cls of [".unit-name", ".unit-value"]) {
@@ -539,7 +492,7 @@ export function install(ctx) {
         .attr("class", "hex-selection-callout")
         .attr("x", 28)
         .attr("y", top - 10)
-        .attr("fill", "#244b63")
+        .attr("fill", "var(--ink)")
         .attr("font-size", 13)
         .text("固定檢視 · " + ctx.areaName(selected.r, true) + " · " + ctx.tileMetric(selected.r));
     all.classed(

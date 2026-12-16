@@ -1,5 +1,6 @@
 import { motionDuration } from "../core/motion.js";
 import "../styles/bubbles.css";
+import {partyIcon} from "../ui/party-emblems.js";
 import { drawPublicationBubbles } from "./publication-bubbles.js";
 import { packVoteGroups } from "./bubble-layout.js";
 import { rankVoteRegions } from "../data/vote-scale.js";
@@ -380,6 +381,40 @@ export function installBubbles(ctx) {
     const {records,rect,coastFrame} = measure();
     if (records.length && coastFrame) layout(records,rect,"geo",coastFrame);
   };
+  // Link the geographic disks to their true rank and cumulative vote share.
+  // Interpolate neither the input counts nor the plotted percentile values.
+  function drawCoverage(svg, ranking, box) {
+    svg.selectAll(".bubble-coverage").remove();
+    const {rows}=ranking;
+    if (!box || rows.length<5 || box.h<54) return null;
+    const {h,w}=box;
+    const g=svg.append("g").attr("class","bubble-coverage")
+      .attr("transform","translate("+box.x+","+box.y+")")
+      .attr("pointer-events","none").attr("aria-label","依有效票由多至少累計，分母為範圍有效票");
+    const x=i=>i*w/rows.length, y=v=>h*(1-v/100);
+    const ink="var(--v6-quiet)";
+    const text=(px,py,anchor="start")=>g.append("text").attr("x",px).attr("y",py).attr("text-anchor",anchor);
+    for(const v of [0,50,100]){
+      g.append("path").attr("d","M0,"+y(v)+"h"+w).attr("stroke",ink)
+        .attr("stroke-opacity",.35).attr("stroke-dasharray",v===50?"3 3":"none");
+      text(w+8,y(v)+4).text(v+"%");
+    }
+    const path="M0,"+h+rows.map(d=>"L"+x(d.rank)+","+y(d.cumulative)).join("");
+    g.append("path").attr("d",path+"V"+h+"Z").attr("fill",ink).attr("fill-opacity",.09);
+    g.append("path").attr("d",path).attr("stroke","var(--v6-ink)").attr("stroke-width",1.6).attr("fill","none");
+    text(0,h+21).text("0");
+    text(w,h+21,"end").text(rows.length+" 地區");
+    const note=text(0,-16).attr("class","coverage-caption");
+    const line=g.append("path").attr("stroke","var(--v6-accent)").attr("stroke-dasharray","3 2");
+    const dot=g.append("circle").attr("r",4).attr("fill","var(--v6-accent)");
+    return (rank)=>{
+      const d=rows[rank-1]||rows[ranking.halfCount-1];
+      const cx=x(d.rank),cy=y(d.cumulative);
+      note.text("前 "+d.rank+" 地區 · 累計 "+d.cumulative.toFixed(2)+"%");
+      line.attr("d","M"+cx+","+h+"V"+cy);
+      dot.attr("cx",cx).attr("cy",cy);
+    };
+  }
   function draw() {
     const {cw,ch,records,bars,compact,baseTop,top,rankWidth,plotWidth,coastFrame,bottom,rect}=measure();
     const svg = ctx.d3
@@ -407,6 +442,10 @@ export function installBubbles(ctx) {
     const room = plotWidth-rightEdge-48;
     reading.hidden=!coastFrame || room<222 || ch<310;
     pane.classList.toggle("side-reading", !reading.hidden);
+    const coverage=drawCoverage(svg,ranking,!reading.hidden && ctx.atlasDesktop?.matches ? {
+      x:plotWidth*.045, y:top+ch*.13+161,
+      w:Math.min(275,plotWidth*.19), h:Math.min(116,ch-top-ch*.13-161-157),
+    } : null);
     if (!reading.hidden) {
       reading.style.width=Math.min(room, Math.max(244, plotWidth*.21))+"px";
       const rows=new Map(ranking.rows.map((d,i)=>[ctx.keyOf(d.r),i+1]));
@@ -419,10 +458,11 @@ export function installBubbles(ctx) {
         const status=row===ctx.records[ctx.state.key]?"固定查看":hovered?"游標讀數":"有效票最多";
         if (row===last && status===lastStatus) return;
         last=row; lastStatus=status;
+        coverage?.(rank);
         reading.innerHTML='<header>'+status+'<span>'+(rank ? '第 '+rank+' / '+rows.size+' 名' : '範圍外')+'</span></header>'+
           '<h3>'+ctx.esc(ctx.areaName(row,true))+'</h3><div class="bubble-total">'+ctx.fmt(row.total)+' <small>有效票</small></div>'+
-          row.candidates.slice(0,3).map(c=>'<div class="bubble-share" style="--tone:'+ctx.color(c.party)+';--ratio:'+c.votes*100/row.total+'%"><span>'+ctx.esc(c.name)+'</span><b>'+ctx.pct(c.votes*100/row.total)+'</b></div>').join("")+
-          '<footer>前兩名差距　'+row.margin.toFixed(2)+' 個百分點</footer>';
+          row.candidates.slice(0,3).map(c=>'<div class="bubble-share" style="--tone:'+ctx.color(c.party)+';--ratio:'+c.votes*100/row.total+'%"><span>'+partyIcon(c.party,ctx.state.e)+ctx.esc(c.name)+'</span><b>'+ctx.pct(c.votes*100/row.total)+'</b></div>').join("")+
+          '<footer>'+(row.candidates.length>1?'前兩名差距　'+ctx.marginOf(row).toFixed(2)+' 個百分點':'同額競選')+'</footer>';
       };
       ctx.readBubble();
     } else ctx.readBubble=null;
@@ -498,6 +538,33 @@ export function installBubbles(ctx) {
       .attr("r", (d) => d.radius)
       .attr("fill", (d) => ctx.fill(d.r, d.key))
       .attr("fill-opacity", 0.78);
+    // Give only outlying disks callouts. Lines must remain outside every other disk.
+    const tags=[];
+    if (ctx.state.labels && coastFrame && !reading.hidden && ctx.atlasDesktop?.matches) {
+      const gap=ch>510?23:20;
+      const sorted=nodes.filter(d=>!d.inset).sort((a,b)=>b.r.total-a.r.total);
+      const named=new Set();
+      for(const d of sorted){
+        if(tags.length>=6)break;
+        if(named.has(d.r.county)||d.y<top+25||d.y>ch-27)continue;
+        for(const side of (d.x>cw*.528?[1,-1]:[-1,1])){
+          const end=d.x+side*(d.radius+29);
+          if(end+side*68<(side===1 ? .34 : .295)*cw || end+side*78>cw*.731)continue;
+          if(nodes.some(o=>o!==d && Math.abs(o.y-d.y)<o.radius+3 && side*(o.x-d.x)>0))continue;
+          if(tags.some(t=>Math.abs(d.y-t.d.y)<gap && t.side===side))continue;
+          if(nodes.some(o=>o.inset && Math.abs(o.y-d.y)<48 && Math.abs(o.x-end)<115))continue;
+          tags.push({d,side,end});named.add(d.r.county);break;
+        }
+      }
+    }
+    const labels=svg.selectAll(".coast-annotation").data(tags,t=>t.d.key).join("g")
+        .attr("class","coast-annotation").attr("pointer-events","none");
+    labels.selectAll("*").remove();
+    labels.append("path").attr("d",t=>"M"+(t.d.x+t.side*(t.d.radius+2))+","+t.d.y+"H"+t.end)
+      .attr("stroke","var(--muted)").attr("opacity",.62);
+    labels.append("text").attr("x",t=>t.end+t.side*5).attr("y",t=>t.d.y+4)
+      .attr("text-anchor",t=>t.side===1?"start":"end").attr("fill","var(--ink)").attr("font-size",13)
+      .text(t=>ctx.areaName(t.d.r));
     const leaders = [];
     if(ctx.state.labels && !compact && bars) {
       for (const [,list] of ctx.d3.group(nodes,d=>d.r.candidates[0].party)) {
@@ -528,7 +595,7 @@ export function installBubbles(ctx) {
           : ctx.areaName(d.r),
       )
       .style("display", (d) =>
-        ctx.state.labels && !leaders.includes(d) && d.radius >= 25 ? null : "none",
+        ctx.state.labels && !tags.some(t=>t.d===d) && !leaders.includes(d) && d.radius >= 25 ? null : "none",
       );
     units
       .select(".unit-value")
@@ -579,12 +646,12 @@ export function installBubbles(ctx) {
         {
           x: 0,
           label: `範圍內前 ${Math.min(5, records.length)} 地區`,
-          value: ranking.topFive.toFixed(1) + "% 有效票",
+          value: ranking.topFive.toFixed(1) + "%", unit: "有效票",
         },
         {
           x: coastFrame ? 0 : Math.min(240, plotWidth * 0.5),
           label: "涵蓋半數有效票",
-          value: ranking.halfCount + " 個地區",
+          value: ranking.halfCount, unit: "個地區",
         },
       ])
       .join("text")
@@ -599,7 +666,8 @@ export function installBubbles(ctx) {
           .attr("x", d.x)
           .attr("dy", 27)
           .attr("class", "bubble-stat-value")
-          .text(d.value);
+          .text(d.value)
+          .append("tspan").attr("class","bubble-stat-unit").text(" "+d.unit);
       });
     svg.selectAll(".bubble-pin-label").remove();
     const pin = nodes.find((d) => d.key === ctx.state.key);
