@@ -271,7 +271,7 @@ export function installDesktopExperience(ctx) {
     const election = ctx.CFG[ctx.state.e];
     document.body.dataset.bubbleLayout = chart === "bubble" ? ctx.chartOptions.bubbleLayout : "";
     const partyBallot = ctx.state.e.startsWith("partylist_");
-    document.title = ($(".atlas-study-page[open] h2") || $(".atlas-history-page[open] h2") || $("#view-title")).textContent + "｜臺灣選舉觀測";
+    if(!ctx.presentAtlasShell)document.title = ($(".atlas-study-page[open] h2") || $(".atlas-history-page[open] h2") || $("#view-title")).textContent + "｜臺灣選舉觀測";
     const seats = ctx.isLeg() && chart === "small";
     const unit = scope.unit;
     const {candidate,distribution} = ctx.state;

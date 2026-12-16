@@ -1,0 +1,96 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ channel: "chrome", reducedMotion: "reduce" });
+
+test("map results open the same comparison row, party stacks account for every county", async ({ page }) => {
+  await page.goto("/explore/?l=county&r=63000%2F000");
+  await expect(page.locator(".plate-tally")).toHaveCount(3);
+  await expect(page.locator(".plate-tally").first()).toContainText("587,899");
+  await page.locator(".plate-rank").click();
+  await expect(page.locator('[data-ac-row="63000/000"]')).toHaveAttribute("aria-pressed","true");
+  const total = await page.locator("#ac-hist i b").evaluateAll(nodes =>
+    nodes.reduce((sum,n) => sum + Number(n.style.flexGrow),0));
+  expect(total).toBe(22);
+});
+
+test("focus changes the camera, not the universe, and restores from the URL", async ({page})=>{
+  await page.goto("/explore/?chart=scatter&distribution=scatter");
+  await page.locator("#scatter-focus").click();
+  const focus = page.locator(".scatter-count");
+  await expect(focus).toContainText("337／368");
+  await expect(page).toHaveURL(/plot-focus=1/);
+  await page.reload();
+  await expect(focus).toContainText("337／368");
+  await expect(page.locator("#scope-summary")).toContainText("368／368");
+  await page.locator("#scatter-focus").click();
+  await expect(focus).toBeHidden();
+  await expect(page.locator(".scatter-dot")).toHaveCount(368);
+});
+
+test("party groups keep exactly one equally sized cell per region", async ({page})=>{
+  await page.goto("/explore/?chart=hex&hex-layout=party");
+  const panels=page.locator("#scatter .hex-county-title");
+  await expect(panels).toHaveCount(3);
+  expect(await panels.locator("text:last-child").allTextContents()).toEqual(["236","128","4"]);
+  const cells=page.locator("#scatter .alternative-stage .unit");
+  await expect(cells).toHaveCount(368);
+  expect(await cells.evaluateAll(ns=>new Set(ns.map(n=>n.dataset.regionKey)).size)).toBe(368);
+  expect(await cells.evaluateAll(ns=>new Set(ns.map(n=>n.querySelector("path").getAttribute("d"))).size)).toBe(1);
+  await cells.first().hover();
+  await expect(page.locator(".unit.other-winner")).toHaveCount(132);
+  await page.mouse.move(1,1);
+  await expect(page.locator(".unit.other-winner")).toHaveCount(0);
+});
+
+test("cumulative curve points to the ranked bubble and can pin it", async ({page})=>{
+  await page.goto("/explore/?chart=bubble&bubble-layout=geo");
+  const chart=page.locator(".coverage-hit");
+  await expect(chart).toBeVisible();
+  const {width,height} = await chart.boundingBox();
+  const position={x:width/2, y:height/2};
+  await chart.hover({position});
+  await expect(page.locator(".coverage-caption")).toContainText("184");
+  const name = await page.locator(".bubble-reading h3").innerText();
+  await chart.click({position});
+  await page.mouse.move(2,2);
+  await expect(page.locator(".bubble-reading h3")).toHaveText(name);
+  await expect(page).toHaveURL(/[?&]r=/);
+});
+
+test("dumbbell order preserves the selected cohort across a reload",async({page})=>{
+  await page.goto("/explore/?chart=scatter&distribution=dumbbell");
+  const keys=()=>page.locator(".dumbbell-row").evaluateAll(ns=>ns.map(n=>n.dataset.regionKey));
+  await expect(page.locator(".pair-delta").first()).toBeVisible();
+  const before=await keys();
+  await page.locator("#stats-order").selectOption("gap");
+  await expect(page).toHaveURL(/pair-order=gap/);
+  await page.reload();
+  await expect(page.locator("#stats-order")).toHaveValue("gap");
+  const order=await keys();
+  expect(order).not.toEqual(before);
+  expect([...order].sort()).toEqual([...before].sort());
+  const gaps=(await page.locator(".pair-delta").allTextContents()).map(v=>Math.abs(Number(v.replace("−","-"))));
+  expect(gaps.every((n,i)=>i===0 || n<=gaps[i-1])).toBeTruthy();
+});
+
+test("county time rail uses the selected series and hides for categorical data",async({page})=>{
+  await page.goto("/explore/?mode=history&history-region=maps&history-county=10018&history-a=2020&history-b=2024&history-metric=dpp");
+  await expect(page.locator(".edition-series circle")).toHaveCount(8);
+  await expect(page.locator('[data-edition-year="2020"]')).toHaveAttribute("data-rate","55.26%");
+  await expect(page.locator('[data-edition-year="2024"]')).toHaveAttribute("data-rate","34.79%");
+  await page.locator("#county-history-metric").selectOption("winner");
+  await expect(page.locator(".edition-series")).toHaveCount(0);
+});
+
+for (const width of [1280,1440]) test("map header leaves northern counties clickable "+width, async({page})=>{
+  await page.setViewportSize({width,height:width===1280?720:900});
+  await page.goto("/");
+  await page.locator(".cover-enter").click();
+  await expect(page.locator("#atlas-plate")).toBeVisible();
+  for(const code of ["63000","10017","65000"]) {
+    const county=page.locator('#map .county-geometries .geo[data-key="'+code+'/000"]');
+    await county.click();
+    await expect.poll(()=>new URL(page.url()).searchParams.get("r")).toBe(code+"/000");
+    await expect(page.locator("#scope-summary")).toContainText("22／22");
+  }
+});

@@ -69,10 +69,13 @@
     :is(
       .ternary-scale-tick,
       .ternary-edge-value,
-      .ternary-axis-key text,
-      .ternary-corner
+      .ternary-axis-key text
     ) {
     filter: brightness(1.55) saturate(0.65);
+  }
+  html:root[data-theme="night"] body #scatter .ternary-corner {
+    fill:var(--v6-ink);
+    filter:none;
   }
 }
 @media (min-width: 1024px) {
@@ -183,11 +186,13 @@
       stroke: var(--plot-ink);
       stroke-width: 1px;
     }
-    .histogram-bin:is(:hover, :focus) ~ .histogram-bin {
-      transition: none;
+    &:has(.histogram-bin:is(:hover,:focus-visible)) .histogram-bin:not(:hover,:focus-visible) {
+      opacity:.66;
     }
-    .bin-peak {
-      fill: var(--plot-copper);
+    .histogram-bin {transition:opacity 110ms}
+    .bin-totals text {font-family:var(--v6-type);font-size:14px;font-weight:500}
+    .bin-totals .bin-peak {
+      fill: var(--plot-copper);font-size:21px;font-weight:650;
     }
     .dumbbell-row .pair-value {
       font: 500 13px var(--font-stack);
@@ -291,4 +296,48 @@
     pointer-events: bounding-box;
     cursor: help;
   }
+}
+
+@media (min-width:1024px) {
+  html:root[data-page=explore] body[data-atlas-view] #exploration {
+    #axes-control #scatter-focus {
+      color: var(--v6-ink);
+      background: transparent;
+      border: 1px solid var(--v6-rule);
+      border-radius: 4px;
+      padding: 4px 11px;
+      font-size: var(--atlas-control-size);
+      min-height: 28px;
+    }
+    #axes-control #scatter-focus:is(:hover,[aria-pressed=true]){
+      color:var(--v6-paper);
+      background:var(--v6-ink);
+    }
+    .scatter-count {color:var(--v6-quiet);font-size:var(--atlas-note-size);font-variant-numeric:tabular-nums;}
+    .scatter-density path {fill: #6d979b;stroke:#63878d;stroke-width:0.85}
+    .marginal-rug rect {fill:color-mix(in srgb,var(--v6-quiet),#649ca4 35%)}
+    .scatter-label,.scatter-axis text {font: 450 13px var(--v6-type);fill:var(--v6-quiet)}
+    .scatter-axis .domain {stroke: var(--plot-faint)}
+    .scatter-axis {pointer-events:none}
+    .scatter-label {pointer-events:none}
+    .scatter-plot .quadrant-reference {stroke-width:1.1px}
+    .scatter-plot .scatter-dot {fill-opacity:.61}
+    .scatter-plot .scatter-dot:is(.mark-selected,.linked-region) {fill-opacity:1}
+  }
+}
+
+@media (min-width:1024px){
+  html:root[data-page=explore] body #scatter {
+    .ternary-national path { fill:var(--v6-ink); stroke:var(--v6-paper);stroke-width:2; }
+    .ternary-face {pointer-events:none}
+    .ternary-corner {font-family:var(--font-stack);font-weight:650}
+    .density-layer path {stroke-width:.95;fill-opacity:.067;stroke-opacity:.39}
+    .ternary-comparison .ternary-share {font-size:26px;}
+    .ternary-projections {pointer-events:none}
+  }
+}
+
+@media (min-width:1024px) {
+  #scatter .bin-totals text { paint-order:stroke;stroke:var(--v6-paper);stroke-width:5px;stroke-linejoin:round }
+  #scatter .bin-readout {font-size:14px; font-weight:600; font-variant-numeric:tabular-nums}
 }

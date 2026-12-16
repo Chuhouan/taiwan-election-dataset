@@ -26,6 +26,9 @@ export function installAtlasPlate(ctx) {
       ctx.setAtlasView("compare", ctx.state.key ? "rank" : false),
     );
   const numbers = $("#plate-numbers");
+  numbers.addEventListener("click", (ev) => {
+    if (ev.target.closest(".plate-rank")) rank.click();
+  });
   let fixed,
     primary,
     displayed,
@@ -53,12 +56,12 @@ export function installAtlasPlate(ctx) {
     return (
       '<div class="plate-lead"><p>' +
       esc(label) +
-      (order ? "<small>" + esc(order) + "</small>" : "") +
+      (order ? '<button type="button" class="plate-rank">' + esc(order) + "</button>" : "") +
       "</p><b" + width + ">" + esc(String(value)) + "<em>" +
       esc(unit) + "</em></b>" + note + "</div>"
     );
   }
-  function row(name, party, rate, number, person) {
+  function row(name, party, rate, number, person, votes) {
     return (
       '<li style="--pigment:' +
       ctx.color(party) +
@@ -69,7 +72,9 @@ export function installAtlasPlate(ctx) {
       "<span>" +
       partyIcon(party, ctx.state.e) +
       esc(name) +
-      "</span><b>" +
+      "</span>" +
+      (votes == null ? "" : '<small class="plate-tally">' + fmt(votes) + ' 票</small>') +
+      "<b>" +
       number +
       "</b></li>"
     );
@@ -129,7 +134,7 @@ export function installAtlasPlate(ctx) {
               fmt(a.votes - b.votes), "票", "前兩名差距",
               "<span>" + (((a.votes - b.votes) * 100) / datum.total).toFixed(2) +
                 "<em>個百分點</em></span>",
-              index ? "百分點由小至大　" + index + " / " + ranks.size : "",
+              index && r === fixed ? "勝差排名　" + index + " / " + ranks.size : "",
             )
           : lead(fmt(datum.total), "票", "同額競選", "<span>有效票</span>");
       }
@@ -145,7 +150,7 @@ export function installAtlasPlate(ctx) {
               c.party,
               share,
               share.toFixed(2) + "<small>%</small>",
-              !list,
+              !list, c.votes,
             );
           })
           .join("") +
@@ -153,6 +158,7 @@ export function installAtlasPlate(ctx) {
       if (datum.candidates.length > 3) html += "<small>列得票率前三名</small>";
     }
     numbers.innerHTML = html;
+    numbers.toggleAttribute("data-fixed", !!fixed && fixed === r);
   }
   ctx.refreshAtlasPlate = () => {
     const visible =

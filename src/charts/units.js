@@ -67,6 +67,53 @@ export function install(ctx) {
     return {nodes,headings};
   }
 
+  // Allocate whole columns rather than scaling the less numerous parties up.
+  function partyGrid(rows, width, top, bottom) {
+    const groups = [...ctx.d3.group(rows, r => r.candidates[0].party)]
+      .sort((a, b) => b[1].length - a[1].length);
+    if (groups.length < 2 || groups.length > 5 || width < 760) return;
+    const height = bottom - top - 46, gap = 30;
+    const usable = width - 72 - gap * (groups.length - 1);
+    let best;
+    for (let down = 1; down <= groups[0][1].length; down++) {
+      const panels = groups.map(([name, items]) => {
+        const cols = Math.ceil(items.length/down);
+        const scale = Math.sqrt(3) * (cols + (items.length > cols ? .5 : 0));
+        const min = Math.max(118, name.length*15+58);
+        return {name, items, cols, scale, min};
+      });
+      let r = Math.min(90, height/(.5+1.5*down));
+      const fixed = new Set();
+      for (;;) {
+        const fluid = panels.filter(p=>!fixed.has(p));
+        if (!fluid.length) break;
+        const room = usable - [...fixed].reduce((sum,p)=>sum+p.min,0);
+        r = Math.min(r, room/fluid.reduce((sum,p)=>sum+p.scale,0));
+        const small = fluid.filter(p=>p.scale*r < p.min);
+        if (!small.length) break;
+        for (const p of small) fixed.add(p);
+      }
+      const total = panels.reduce((sum,p)=>sum+Math.max(p.scale*r,p.min),0);
+      if (total <= usable+.01 && r > (best?.r || 5)) best = {r, panels,total};
+      if (best && height/(2+1.5*down) <= best.r) break;
+    }
+    if (!best) return;
+    const {r,panels,total}=best, nodes=[], headings=[];
+    let left=36+(usable-total)/2;
+    for (const {items,name,cols,scale,min} of panels) {
+      const w = Math.max(min,scale*r);
+      headings.push({name, x:left, y:top, width:w, count:items.length, tone:ctx.color(name)});
+      const start=left+(w-r*scale)/2;
+      items.forEach((row,i)=>{
+        const line=Math.floor(i/cols);
+        nodes.push({r:row,key:ctx.keyOf(row),radius:r-Math.min(2,r*.08),
+          x:start+Math.sqrt(3)*r*(.5+i%cols+.5*(line%2)), y:top+40+r*(1+line*1.5)});
+      });
+      left+=w+gap;
+    }
+    return {nodes,headings,party:true};
+  }
+
   function layoutHexUnits(input, cw, ch, top, bottom) {
     let rs = input.slice();
     const countyLayout =
@@ -92,6 +139,10 @@ export function install(ctx) {
             ? ctx.marginOf(a) - ctx.marginOf(b)
             : b.total - a.total,
       );
+    if (ctx.chartOptions.hexLayout === "party" && ctx.atlasDesktop?.matches) {
+      const grouped = partyGrid(rs,cw,top,bottom);
+      if (grouped) return grouped;
+    }
     const columns = Math.max(
         3,
         Math.ceil(
@@ -140,10 +191,12 @@ export function install(ctx) {
       .attr("class","hex-county-title").attr("pointer-events","none")
       .attr("transform",d=>"translate("+d.x+","+d.y+")");
     caption.selectAll("*").remove();
-    caption.append("line").attr("x2",d=>d.width).attr("stroke","var(--line)");
+    caption.append("line").attr("x2",d=>d.width).attr("stroke",d=>d.tone||"var(--line)")
+      .attr("stroke-width",layout.party?3:1);
     caption.append("text").attr("y",18).attr("font-size",13).attr("font-weight",650).attr("fill","var(--ink)").text(d=>d.name);
     caption.append("text").attr("y",18).attr("x",d=>d.width).attr("text-anchor","end")
       .attr("font-size",12).attr("fill","var(--muted)").text(d=>d.count);
+    if(layout.party)caption.selectAll("text").attr("y",25).attr("font-size",16).attr("font-weight",650);
   }
   function drawHexRanking(svg, rs, cw, top, bottom, publication = false) {
     if (!rs.length || bottom-top<115) {svg.selectAll(".hex-ranking").remove();return}
@@ -256,7 +309,7 @@ export function install(ctx) {
         .style("opacity", (d) => (d.radius > 40 ? 1 : 0))
         .text((d) => ctx.markReadout(d.r).candidate);
     if(layout.headings){
-      units.selectAll("text").remove();
+      if(!layout.party) units.selectAll("text").remove();
       drawCountyNames(svg,layout);
     }
     if (layout.summary)
@@ -458,6 +511,15 @@ export function install(ctx) {
       for(const label of hidden)label.style.opacity="0";
     }
     if(ctx.state.chart==="hex"){
+      let active;
+      const shade = party=>{
+        if(active===party)return;
+        active=party;
+        all.classed("other-winner",d=>!!party && d.r.candidates[0].party!==party);
+      };
+      all.classed("other-winner",false)
+        .on("pointerenter.party",layout.party?(_,d)=>shade(d.r.candidates[0].party):null)
+        .on("pointerleave.party",layout.party?ev=>shade(ev.relatedTarget?.closest?.(".unit")?.__data__?.r?.candidates[0].party):null);
       all.style("--unit-county",d=>Math.max(11,Math.min(21,d.radius*.355))+"px")
         .style("--unit-metric",d=>Math.max(10,Math.min(19,d.radius*.31))+"px")
         .style("--unit-person",d=>Math.max(10,Math.min(14,d.radius*.24))+"px");

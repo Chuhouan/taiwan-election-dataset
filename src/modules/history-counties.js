@@ -149,6 +149,48 @@ export function install(ctx) {
       button.title = tag ? year + " · 拖動 " + tag : year + " · 移至較近年份";
     }
   }
+  // Link the timeline directly to the viewed county. The buttons stay mounted
+  // so a drag is never lost when the data or the year changes.
+  function traceCounty(code) {
+    const {view,metric,a,b}=ctx.countyHistory;
+    const visible=ctx.atlasDesktop?.matches && ["maps","swipe"].includes(view) &&
+      metric!=="winner" && ruler.clientWidth>=(ruler.children.length-1)*72;
+    ruler.classList.toggle("with-series",visible);
+    const time=ctx.$("#county-history-time");
+    let trace=time.querySelector(".edition-series");
+    if (!visible) {
+      trace?.remove();
+      for (const button of ruler.children) {
+        if(button.dataset.rate!=null) {
+          delete button.dataset.rate;
+          button.title=button.dataset.editionYear+" · "+(button.dataset.handle?"拖動 "+button.dataset.handle:"移至較近年份");
+        }
+      }
+      return;
+    }
+    if (!trace) {
+      trace=ctx.d3.select(time).append("svg").attr("class","edition-series")
+        .attr("aria-hidden","true").node();
+    }
+    const width = ruler.clientWidth;
+    trace.style.left = ruler.offsetLeft+"px";
+    trace.style.width=width+"px";
+    const years=ctx.countyHistoryType().years;
+    const data=years.map((year,i)=>{
+      const u=ctx.countyHistoryElection(year)?.units[code], v=ctx.countyHistoryValue(u,metric);
+      const el=ruler.children[i], valid=Number.isFinite(v);
+      const rate=valid?v.toFixed(2)+(metric==="margin"?"":"%"):"—";
+      el.dataset.rate=rate;
+      el.title=(ctx.countyHistoryAsset.counties[code]||code)+" · "+year+" · "+ctx.countyHistoryLabel()+" "+
+        (valid ? rate+(metric==="margin"?" 個百分點":"") : ctx.countyHistoryStatus(u,metric));
+      return {x:i*width/Math.max(1,years.length-1),y:49-v*.27,valid,u,active:year===a || year===b};
+    });
+    const path=data.map((d,i)=>!d.valid?"":(data[i-1]?.valid && comparableCounties(data[i-1].u,d.u)?"L":"M")+d.x+","+d.y).join("");
+    const g=ctx.d3.select(trace);
+    g.selectAll("path").data([path]).join("path").attr("d",path);
+    g.selectAll("circle").data(data.filter(d=>d.valid)).join("circle")
+      .attr("cx",d=>d.x).attr("cy",d=>d.y).attr("r",d=>d.active?5:3.5).classed("chosen",d=>d.active);
+  }
   function chooseYear(key, year) {
     const input = ctx.$("#county-history-" + key);
     if (year == null || +input.value === year) return;
@@ -366,6 +408,7 @@ export function install(ctx) {
     }
   }
   function countyHistoryReadout(code, year = ctx.countyHistory.b) {
+    traceCounty(code);
     const u = ctx.countyHistoryElection(year)?.units[code];
     const readout = ctx.$("#county-history-readout");
     if (!u) {
@@ -906,8 +949,9 @@ export function install(ctx) {
           .selectAll(".history-county-shape")
           .classed("hovered", (f) => f.properties.COUNTYCODE === c);
       })
-      .on("pointerleave", () => {
+      .on("pointerleave", (event) => {
         if (preview === null) return;
+        if (event.relatedTarget?.closest?.(".history-county-shape")) {preview=null;return;}
         preview = null;
         svg.selectAll(".history-county-shape").classed("hovered", false);
         ctx.countyHistoryReadout(ctx.countyHistory.county);

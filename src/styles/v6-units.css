@@ -49,3 +49,8 @@
     }
   }
 }
+
+@media (min-width:1024px) {
+  #scatter .unit.other-winner .unit-shape {fill-opacity:.42}
+  #scatter .hex-county-title text {font-variant-numeric:tabular-nums}
+}

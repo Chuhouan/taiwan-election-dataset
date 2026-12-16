@@ -291,6 +291,13 @@ export function installAtlasComparison(ctx) {
     hist.innerHTML = bins
       .map((b, i) => {
         const name = rangeLabel(b) + " · " + b.items.length + " " + unit;
+        const counts = new Map();
+        for(const d of b.items){
+          const party=d.r.candidates[0].party;
+          counts.set(party,(counts.get(party)||0)+1);
+        }
+        b.parties=[...counts].sort(([a],[b])=>ctx.d3.ascending(a,b));
+        const stacks=b.parties.map(([p,n])=>'<b aria-hidden="true" style="flex:'+n+';--tone:'+ctx.color(p)+'"></b>').join("");
         return (
           '<button type="button" data-bin="' +
           i +
@@ -302,7 +309,7 @@ export function installAtlasComparison(ctx) {
           b.items.length +
           '</span><i style="--height:' +
           b.items.length / peak +
-          '"></i></button>'
+          '">'+stacks+'</i></button>'
         );
       })
       .join("");
@@ -324,11 +331,11 @@ export function installAtlasComparison(ctx) {
       )
       .join("");
     idle =
-      "橫軸為" +
+      "橫軸 " +
       label(metric) +
       "（" +
       fields[metric][1] +
-      "），點柱限定本表。";
+      "） · 柱色為第一名政黨";
   }
   function showBin(i) {
     preview = i;
@@ -341,12 +348,7 @@ export function installAtlasComparison(ctx) {
       );
     }
     if (b) {
-      const parties = new Map();
-      for (const d of b.items) {
-        const p = d.r.candidates[0].party;
-        parties.set(p, (parties.get(p) || 0) + 1);
-      }
-      const counts = [...parties].map(([p, n]) => p + " " + n).join("、");
+      const counts = b.parties.map(([p, n]) => p + " " + n).join("、");
       note.textContent =
         rangeLabel(b) + " · " + b.items.length + " " + unit + "　" + counts;
       note.title = note.textContent;

@@ -1,10 +1,10 @@
 export const MOTION = Object.freeze({
   press: 120,
-  hover: 160,
-  panel: 300,
-  data: 400,
+  hover: 110,
+  panel: 245,
+  data: 255,
   layout: 580,
-  transform: 780,
+  transform: 610,
   intro: 900,
 });
 export const motionDuration = (kind = "layout") =>

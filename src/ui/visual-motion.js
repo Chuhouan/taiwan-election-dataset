@@ -249,7 +249,7 @@ export function installVisualMotion(ctx) {
       }
     }
     if (
-      previous &&
+      previous && motionDuration() &&
       previous.chart === ctx.state.chart &&
       ((previous.chart === "scatter" &&
         previous.distribution !== ctx.state.distribution) ||
@@ -527,7 +527,7 @@ export function installVisualMotion(ctx) {
           "view-enter",
           [{ opacity: 0 }, { opacity: 1 }],
           "data",
-          { delay: 90, fill: "backwards" },
+          { fill: "backwards" },
         );
       }
       if (

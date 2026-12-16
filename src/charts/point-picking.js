@@ -5,13 +5,25 @@ export function bindPointPicker(ctx, selection, visible = null) {
   if (!circles.length) return;
   const layer = circles[0].parentNode;
   const points = visible ? circles.filter(el => visible.has(el.__data__.key)) : circles;
+  // For a settled layer only the screen transform changes. Keep a compact
+  // coordinate array; fall back to live SVG values during a keyed axis tween.
+  const coords = new Float64Array(points.length * 2);
+  let cached = false;
   const resolve = (x, y) => {
     const m = layer.getScreenCTM();
     if (!m) return [];
     let best = Infinity, hits = [];
-    for (const el of points) {
-      const cx = el.cx.baseVal.value, cy = el.cy.baseVal.value;
-      const dx = m.a*cx + m.c*cy + m.e - x, dy = m.b*cx + m.d*cy + m.f - y;
+    if (!cached) {
+      for (let i=0; i<points.length; i++) {
+        coords[2*i] = points[i].cx.baseVal.value;
+        coords[2*i+1] = points[i].cy.baseVal.value;
+      }
+      cached = !layer.hasAttribute("data-moving");
+    }
+    const {a,b,c,d,e,f} = m;
+    for (let i=0; i<points.length; i++) {
+      const el = points[i], cx = coords[i*2], cy = coords[i*2+1];
+      const dx = a*cx + c*cy + e - x, dy = b*cx + d*cy + f - y;
       const distance = dx*dx + dy*dy;
       if (distance < best - 1e-7) { best = distance; hits = [el]; }
       else if (Math.abs(distance - best) < 1e-7) hits.push(el);

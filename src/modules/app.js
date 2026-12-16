@@ -1197,6 +1197,7 @@ export function install(ctx) {
         ctx.refreshLinkedMarks?.();
         ctx.presentStage?.();
         ctx.presentDesktopExperience?.();
+        ctx.syncAtlasTitle?.();
         requestAnimationFrame(ctx.updateChartTabStops);
       }
     } else {

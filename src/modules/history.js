@@ -139,7 +139,8 @@ export function install(ctx) {
         '<div class="history-detail-year">' + e.year + '<small>' + (preview ? "預覽 · 點選固定" : "已選年份") +
         '</small></div><h3>' + partyIcon(w.party) + ctx.esc(w.name) + electedMark + '</h3><p>' + ctx.esc(w.party) +
         '</p><div class="history-big">' +
-        (margin ? val(e).toFixed(2) + '<small> 個百分點</small>' : ctx.pct(val(e))) +
+        (margin ? val(e).toFixed(2) + '<small class="history-pp"> 個百分點</small>' :
+          ctx.pct(val(e)).replace("%","<small>%</small>")) +
         '</div><p>' + summary + '</p><div class="history-change">' +
         (change === null ? (stacked ? "各候選人得票率" : "首屆總統直選") :
           metric + "較 " + previous.year + " 年 " + (change > 0 ? "+" : "") + change.toFixed(2) + " 個百分點") +

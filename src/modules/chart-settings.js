@@ -17,7 +17,7 @@ export function install(ctx) {
     densityMode: "contour",
     bubbleLayout: "bar",
     hexLayout: "geo",
-    hexLabels: "simple",
+    hexLabels: innerWidth>=1024 ? "standard" : "simple",
     ternaryFocus: true,
     densityWeight: "regions",
     ternaryReferences: false,
@@ -355,8 +355,10 @@ export function install(ctx) {
             " 圈點保留選取、A/B與條件高亮；密度的計算集合不變。";
       }
     }
+    svg.select(".ternary-content .ternary-national").raise();
+    svg.select(".ternary-content .ternary-projections").raise();
     if (svg.node().dataset.densityPresentation !== ctx.chartOptions.densityMode) {
-      for (const node of svg.selectAll(".density-layer,.hexbin-layer,.ternary-dot").nodes())
+      for (const node of svg.selectAll(".density-layer,.hexbin-layer").nodes())
         animateMotion(node, "density", [{opacity:0},{opacity:1}], "data");
       svg.node().dataset.densityPresentation = ctx.chartOptions.densityMode;
     }
@@ -406,9 +408,9 @@ export function install(ctx) {
       hexLayout: ["party", "margin", "votes"].includes(p.get("hex-layout"))
         ? p.get("hex-layout")
         : "geo",
-      hexLabels: ["standard", "detail"].includes(p.get("hex-labels"))
+      hexLabels: ["simple", "standard", "detail"].includes(p.get("hex-labels"))
         ? p.get("hex-labels")
-        : "simple",
+        : innerWidth>=1024 ? "standard" : "simple",
       ternaryFocus: p.get("ternary-focus") !== "0",
       densityWeight: p.get("density-weight") === "votes" ? "votes" : "regions",
       ternaryReferences: p.get("ternary-references") === "true",

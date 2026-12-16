@@ -195,6 +195,7 @@
       display: none;
     }
     #ac-hist button {
+      cursor:pointer;
       height: 100%;
       min-width: 0;
       flex: 1;
@@ -209,14 +210,18 @@
     #ac-hist i {
       width: 84%;
       height: calc((100% - 27px) * var(--height));
-      background: var(--ac-bar);
-      transition: background-color 0.14s;
+      display:flex;
+      flex-direction:column-reverse;
+      opacity:.78;
+      transition:opacity .12s;
+      & b {pointer-events:none; background:color-mix(in srgb,var(--tone),white 14%)}
     }
     #ac-hist .ac-hot i {
-      background: var(--ac-ink);
+      opacity:1;
     }
     #ac-hist [aria-pressed="true"] i {
-      background: var(--ac-glow);
+      opacity:1;
+      box-shadow:0 3px var(--ac-glow);
     }
     #ac-hist [aria-pressed="true"] {
       color: var(--ac-glow);

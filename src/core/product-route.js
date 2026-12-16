@@ -47,7 +47,7 @@ const defaults = {
   export: "range", camera: "1,0,0", "small-camera": "1,0,0", "ternary-camera": "1,0,0",
   "axis-x": "turnout", "axis-y": "margin", "axis-size": "votes", "axis-color": "party",
   "point-color": "party", "point-size": "fixed", "density-mode": "contour", "density-weight": "regions",
-  "bubble-layout": "bar", "hex-layout": "geo", "hex-labels": "simple",
+  "bubble-layout": "bar", "hex-layout": "geo",
   "ternary-focus": "1",
   "ternary-references": "false", "ternary-extremes": "true", "reference-share": "40",
   "reference-candidate": "賴清德",
@@ -72,6 +72,7 @@ export function productQuery(input, page, mode = "map") {
     ? chartDefault(params.get("e") || "president")
     : params.get("e") === "legislator" ? "hex" : "map";
   if (params.get("chart") === expectedChart) params.delete("chart");
+  if(params.get("hex-labels")==="standard" && params.get("chart")!=="hex") params.delete("hex-labels");
   if (params.get("l") === "town") params.delete("l");
   if (!params.has("r") && params.get("detail")==="0") params.delete("detail");
   for (const [key, value] of Object.entries(defaults)) if (params.get(key) === value) params.delete(key);

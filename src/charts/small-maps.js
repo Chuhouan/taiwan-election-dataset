@@ -254,6 +254,14 @@ export function install(ctx) {
           .attr("y2", bottom)
           .attr("stroke", "var(--line)");
       const from=previous.get(p.name);
+      if(desktop && ctx.motionCross && !ctx.dualMode && !previous.size){
+        // Spread the three equal projections out from the previous shared centre.
+        const shift=((panels.length-1)/2-i)*pw*.29;
+        animateMotion(g.node(),"panel-arrival",[
+          {opacity:0,transform:"translateX("+shift+"px)"},
+          {opacity:1,transform:"translateX(0)"}
+        ],"layout",{duration:420});
+      }
       if (Number.isFinite(from) && Math.abs(from-x)>1 && previous.size===panels.length) {
         animateMotion(g.node(),"small-order",[
           {transform:"translateX("+(from-x)+"px)",opacity:.68},

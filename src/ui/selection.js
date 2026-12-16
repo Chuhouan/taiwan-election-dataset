@@ -75,7 +75,7 @@ export function installSelection(ctx) {
   });
   document.addEventListener("pointerout", (event) => {
     const node = event.target.closest?.(targetSelector);
-    if (node && !node.contains(event.relatedTarget)) ctx.setRegionHover("");
+    if (node && !node.contains(event.relatedTarget) && !event.relatedTarget?.closest?.(targetSelector)) ctx.setRegionHover("");
   });
   document.addEventListener("focusin", (event) => {
     const node = event.target.closest?.(targetSelector);

@@ -40,7 +40,7 @@ function coordinateReadout(svg, dots, pin, {left,bottom,right,top}, screen, form
   }
   inspect(fixed);
   dots.on("pointermove.readout",function(ev){inspect(pointTarget(ev,this).__data__)})
-    .on("pointerleave.readout",()=>inspect(fixed));
+    .on("pointerleave.readout",ev=>{if(!ev.relatedTarget?.matches?.(".scatter-dot,.ecdf-dot"))inspect(fixed);});
 }
 
 // Group observations into equal intervals in *display* space. On logarithmic
@@ -71,6 +71,8 @@ export function install(ctx) {
       cw = host.width,
       ch = host.height,
       svg = ctx.d3.select("#scatter").attr("viewBox", `0 0 ${cw} ${ch}`);
+    const previous = new Map(svg.selectAll(".dumbbell-row").nodes()
+      .map(el=>[el.dataset.regionKey,Number(el.dataset.rowY)]));
     svg.selectAll("*").remove();
     const mode = ctx.state.distribution,
       candidate = ctx.state.candidate,
@@ -178,7 +180,7 @@ export function install(ctx) {
       const last = ctx.d3.max(bins.filter(b=>b.length),b=>b.x1)||100;
       const end=Math.min(100,Math.ceil((last+5)/10)*10);
       x.domain([0,end]);
-      const y=ctx.d3.scaleLinear().domain([0,peak]).nice().range([bottom,top+20]);
+      const y=ctx.d3.scaleLinear().domain([0,peak*1.07]).nice().range([bottom,top+20]);
       svg.append("g").attr("class","scatter-axis").attr("data-axis","share")
         .attr("transform","translate(0,"+bottom+")")
         .call(ctx.d3.axisBottom(x).ticks(narrow?5:10).tickPadding(9).tickFormat(v=>v+"%"));
@@ -206,7 +208,13 @@ export function install(ctx) {
         .attr("role","button").attr("tabindex",b=>b.length?0:-1).attr("aria-label",valueText)
         .on("click",(_,b)=>selectBin(b))
         .on("keydown",(ev,b)=>{if(["Enter"," "].includes(ev.key)){ev.preventDefault();selectBin(b);}});
-      bars.append("title").text(valueText);
+      const readout=svg.append("text").attr("class","scatter-label bin-readout")
+        .attr("text-anchor","end").attr("x",right).attr("y",top-16);
+      const inspect = (_,b) => readout.text(valueText(b)+" · 占 "+ctx.pct(b.length*100/rs.length));
+      bars.on("pointerenter focus",inspect).on("pointerleave blur",()=>readout.text(""));
+      svg.append("path").attr("class","bin-profile").attr("pointer-events","none")
+        .attr("fill","none").attr("stroke",plotColor).attr("stroke-width",1.6)
+        .attr("d","M"+left+","+bottom+active.map(b=>"V"+y(b.length)+"H"+x(b.x1)).join("")+"V"+bottom);
       const values=svg.append("g").attr("class","bin-totals").attr("pointer-events","none");
       for(const bin of active.filter(b=>b.length)){
         values.append("text").attr("text-anchor","middle").attr("class",bin.length===peak?"bin-peak":null)
@@ -295,9 +303,13 @@ export function install(ctx) {
             d.name + " " + d.n + "地區；中位數" + d.median.toFixed(2) + "%",
         )
         .on("pointermove", (ev, d) => {
+          const tip = ctx.$("#map-tooltip");
+          const same = !tip.hidden && tip.dataset.boxCounty === d.county && tip.firstElementChild?.classList.contains("box-tip");
           ctx.chartTip(ev, ctx.records[d.county + "/000"]);
-          ctx.$("#map-tooltip").innerHTML =
-            '<div class="tip-place">' +
+          if(same || tip.hidden) return;
+          tip.dataset.boxCounty=d.county;
+          tip.innerHTML =
+            '<div class="tip-place box-tip">' +
             ctx.esc(d.name) +
             "</div><p>" +
             d.n +
@@ -394,6 +406,9 @@ export function install(ctx) {
           Math.max(0, Math.floor(extent[0] / 10) * 10 - 10),
           Math.min(100, Math.ceil(extent[1] / 10) * 10 + 10),
         ]);
+      const delta=r=>ctx.shareOf(r,candidate)-ctx.shareOf(r,other);
+      if (ctx.pairOrder==="lead") visible.sort((a,b)=>delta(b)-delta(a));
+      if (ctx.pairOrder==="gap") visible.sort((a,b)=>Math.abs(delta(b))-Math.abs(delta(a)));
       const y = ctx.d3
           .scaleBand()
           .domain(visible.map(ctx.keyOf))
@@ -424,7 +439,7 @@ export function install(ctx) {
         keyX+=title.node().getComputedTextLength()+36;
       }
       const cy=r=>y(ctx.keyOf(r))+y.bandwidth()/2;
-      const delta=r=>ctx.shareOf(r,candidate)-ctx.shareOf(r,other);
+
       const widest=ctx.d3.greatest(visible,r=>Math.abs(delta(r)));
       if (widest) ctx.statFinding={region:widest,text:"圖中 "+visible.length+" 地區相差最大　"+ctx.areaName(widest,true)+"　"+candidate+" − "+other+" 為 "+ctx.sign(delta(widest))+" 個百分點。"};
       const marks = svg
@@ -456,6 +471,12 @@ export function install(ctx) {
             ctx.selectRegion(ctx.keyOf(r), false);
           }
         });
+      marks.attr("data-row-y",cy).each(function (r) {
+        const distance=previous.get(ctx.keyOf(r))-cy(r);
+        if(distance)animateMotion(this,"pair-sort",[
+          {transform:"translateY("+distance+"px)"},{transform:"translateY(0)"}
+        ],"data",{duration:360});
+      });
       marks.append("rect").attr("class","row-hit").attr("fill","transparent")
         .attr("x",12).attr("width",cw-24).attr("y",r=>cy(r)-y.step()/2).attr("height",y.step());
       marks.append("path").attr("d",r=>"M"+left+","+cy(r)+"H"+right)
@@ -535,7 +556,7 @@ export function install(ctx) {
           Math.max(10, ctx.d3.max(rs, (r) => ctx.marginOf(r)) * 1.06),
         ])
         .nice()
-        .range([78, cw - 45]),
+        .range([ctx.atlasDesktop?.matches && cw>900 ? 114 : 78, cw - 45]),
       sorted = rs.map((r) => ctx.marginOf(r)).sort(ctx.d3.ascending),
       svg = ctx.d3.select("#scatter");
     const top = ctx.chartToolsBottom() + 62,
@@ -603,7 +624,7 @@ export function install(ctx) {
       );
     const savedDots = !publication && ctx.altMode === "scatter-continuous" && svg.attr("data-scatter-election") === ctx.state.e
       ? svg.selectAll(".scatter-dot").nodes() : [];
-    for (const dot of savedDots) dot.remove();
+    ctx.d3.selectAll(savedDots).interrupt("coordinates").remove();
     svg.selectAll("*").interrupt();
     svg.selectAll("*").remove();
     if (!publication) { ctx.altMode = "scatter-continuous"; svg.attr("data-scatter-election",ctx.state.e); }
@@ -621,6 +642,11 @@ export function install(ctx) {
             ctx.axisValue(r, ctx.axes[k]) > 0),
       ),
     );
+    // Zoom in linear or log screen coordinates without changing the cohort.
+    // Explicit axis limits, exports and the complete view always take priority.
+    const canFocus = ctx.atlasDesktop?.matches && !publication && eligible.length >= 12 &&
+      ["xMin","xMax","yMin","yMax"].every(k=>settings[k]==="");
+    const focus = canFocus && ctx.scatterFocus;
     function scale(k) {
       const values = eligible.map((r) => ctx.axisValue(r, ctx.axes[k])),
         extent = ctx.d3.extent(values);
@@ -642,6 +668,12 @@ export function install(ctx) {
       ).domain([lo, hi]);
       if (settings[k + "Min"] === "" && settings[k + "Max"] === "")
         result.nice();
+      if (focus) {
+        const sorted=values.sort((a,b)=>a-b);
+        const bounds=[.05,.95].map(q=>result(ctx.d3.quantileSorted(sorted,q)));
+        const pad=(bounds[1]-bounds[0])*.06;
+        if(pad>0) result.domain([Math.max(0,bounds[0]-pad), Math.min(1,bounds[1]+pad)].map(result.invert));
+      }
       return result;
     }
     const x = scale("x").range([left, right]),
@@ -662,6 +694,22 @@ export function install(ctx) {
         );
       },
       visible = eligible.filter(inside);
+    if (!publication) {
+      const button = ctx.$("#scatter-focus");
+      button.hidden=!canFocus;
+      button.textContent = focus ? "顯示全部" : "聚焦點群";
+      button.title = "各軸按第 5 至 95 百分位留邊放大，分析範圍不變";
+      button.setAttribute("aria-pressed",String(!!focus));
+      let status = button.nextElementSibling;
+      if (!status?.matches(".scatter-count")) {
+        status=document.createElement("span");
+        status.className="scatter-count";
+        button.after(status);
+      }
+      status.hidden = !focus && rs.length===visible.length;
+      status.textContent="顯示 "+visible.length+"／"+rs.length+
+        (ctx.state.key && rs.some(r=>ctx.keyOf(r)===ctx.state.key) && !visible.some(r=>ctx.keyOf(r)===ctx.state.key) ? " · 固定地區未顯示" : "");
+    }
     const clipId = publication
       ? "publication-scatter-clip"
       : "scatter-plot-clip";
@@ -678,6 +726,18 @@ export function install(ctx) {
       .append("g")
       .attr("class", "scatter-plot")
       .attr("clip-path", "url(#" + clipId + ")");
+    const density = !publication && ctx.atlasDesktop?.matches && visible.length >= 50 && cw >= 670;
+    if (density) {
+      const contours=ctx.d3.contourDensity()
+        .size([cw,ch]).bandwidth(Math.min(22,Math.max(12,(bottom-top)/16)))
+        .x(r=>x(ctx.axisValue(r,ctx.axes.x))).y(r=>y(ctx.axisValue(r,ctx.axes.y)))
+        .thresholds(7)(visible);
+      svg.append("defs").append("clipPath").attr("id","scatter-field").append("rect")
+        .attr("x",left).attr("y",top).attr("width",right-left).attr("height",bottom-top);
+      plot.append("g").attr("clip-path","url(#scatter-field)").attr("class","scatter-density").attr("pointer-events","none")
+        .selectAll("path").data(contours).join("path").attr("d",ctx.d3.geoPath())
+        .attr("fill-opacity",(_,i)=>.045+.012*i).attr("stroke-opacity",(_,i)=>.16+.04*i);
+    }
     for (const dot of savedDots) plot.node().append(dot);
     svg
       .append("g")
@@ -722,11 +782,14 @@ export function install(ctx) {
           (ctx.axes.x === "share" ? " · " + ctx.state.candidate : "") +
           (settings.xScale === "log" ? " · 對數" : ""),
       );
+    const notes=[];
+    if(density) notes.push("等高線：地區密度");
     if (settings.quadrants && eligible.length) {
       for (const k of ["x", "y"]) {
         const median = ctx.d3.median(eligible, (r) =>
           ctx.axisValue(r, ctx.axes[k]),
         );
+        if (median < (k==="x"?x:y).domain()[0] || median > (k==="x"?x:y).domain()[1]) continue;
         plot
           .append("line")
           .attr("class", "quadrant-reference")
@@ -738,13 +801,10 @@ export function install(ctx) {
           .attr("stroke-dasharray", "4 4")
           .attr("data-median", median);
       }
-      svg
-        .append("text")
-        .attr("class", "scatter-label")
-        .attr("x", left)
-        .attr("y", top - 22)
-        .text("虛線：目前範圍地區中位數（等權）");
+      notes.push("虛線：範圍中位數（地區等權）");
     }
+    if (notes.length) svg.append("text").attr("class","scatter-label")
+      .attr("x",left).attr("y",top-23).text(notes.join("　·　"));
     if (settings.trend && eligible.length >= 3) {
       const xs = eligible.map((r) => ctx.axisValue(r, ctx.axes.x)),
         ys = eligible.map((r) => ctx.axisValue(r, ctx.axes.y)),
@@ -821,9 +881,16 @@ export function install(ctx) {
         )
         .attr("fill-opacity", 0.64)
         .attr("stroke", (d) => (d.key === ctx.state.key ? "#172331" : "none"));
-    if (!publication && savedDots.length && motionDuration()) {
-      dots.interrupt("coordinates").transition("coordinates").duration(motionDuration("layout"))
-        .ease(ctx.d3.easeCubicInOut).attr("cx", d => d.x).attr("cy", d => d.y);
+    const moved = dots.filter(function(d) {
+      // SVGAnimatedLength exposes float32 coordinates. Sub-pixel rounding
+      // on a click must not restart every point and re-fade both axes.
+      return Math.abs(this.cx.baseVal.value-d.x)>.01 || Math.abs(this.cy.baseVal.value-d.y)>.01;
+    });
+    if (!publication && savedDots.length && !moved.empty() && motionDuration()) {
+      plot.attr("data-moving","");
+      moved.interrupt("coordinates").transition("coordinates").duration(375)
+        .ease(ctx.d3.easeCubicOut).attr("cx", d => d.x).attr("cy", d => d.y)
+        .end().catch(()=>{}).finally(()=>plot.attr("data-moving",null));
       for (const axis of svg.selectAll(".scatter-axis,.scatter-label").nodes())
         animateMotion(axis, "axis", [{opacity:.25},{opacity:1}], "data");
     } else dots.attr("cx", d => d.x).attr("cy", d => d.y);

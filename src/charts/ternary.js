@@ -41,6 +41,21 @@ export function install(ctx) {
       ),
       th = (side * Math.sqrt(3)) / 2,
       cx = cw / 2;
+    const desktop = !publication && ctx.atlasDesktop?.matches;
+    const portraits = desktop && !ctx.dualMode && cw >= 920;
+    function portrait(parent, i, x, y, size) {
+      const src = document.createElement("template");
+      src.innerHTML = candidatePortrait(cs[i].name,ctx.state.e);
+      const href=src.content.firstElementChild?.getAttribute("src");
+      if (!href) return;
+      const id="ternary-face-"+i;
+      svg.append("defs").append("clipPath").attr("id",id).append("circle")
+        .attr("cx",x).attr("cy",y).attr("r",size/2);
+      parent.append("image").attr("class","ternary-face").attr("href",href)
+        .attr("x",x-size/2).attr("y",y-size/2).attr("width",size).attr("height",size)
+        .attr("preserveAspectRatio","xMidYMid slice").attr("clip-path","url(#"+id+")")
+        .on("error",function(){ctx.d3.select(this).on("error",null).attr("href","./candidate-art/default.svg")});
+    }
     const vs = [
         [cx, top],
         [cx - side / 2, top + th],
@@ -155,7 +170,9 @@ export function install(ctx) {
         .attr("cy", v[1])
         .attr("r", 4)
         .attr("fill", ctx.color(cs[i].party));
-      const nameY = v[1] + (i === 0 ? -20 : 28);
+      const nameY = v[1] + (i === 0 ? -23 : 28);
+      if (portraits && !ctx.chartOptions.ternaryFocus && camera[0]===1)
+        portrait(g,i,v[0]+(i===2?65:-73),nameY+1,36);
       const name = g.append("text")
         .attr("x", v[0])
         .attr("y", nameY)
@@ -461,9 +478,21 @@ export function install(ctx) {
       }));
     }
     svg.attr("data-ternary-scale", baseK * camera[0]);
+    // The benchmark is a separate national ballot, never an observation or a bin.
+    const national=ctx.records["00000/000"];
+    const [nx,ny] = point(...cs.map(c=>c.votes/national.total));
+    if (desktop && nodes.length) {
+      const k=baseK*camera[0];
+      const anchor=g.append("g").attr("class","ternary-national")
+        .attr("transform","translate("+nx+","+ny+")")
+        .attr("pointer-events","none").attr("aria-label","全臺得票率基準");
+      anchor.append("path").attr("transform","scale("+(1/k)+")")
+        .attr("d","M0,-8L8,0L0,8L-8,0Z");
+      anchor.append("title").text(cs.map(c=>c.name+" "+ctx.pct(c.votes/national.total*100)).join(" · "));
+    }
     // Grow the results column only in the clear margin to the left of the simplex.
     // On pan/zoom the data always take priority.
-    const panelWidth = Math.max(230, Math.min(286, cw * .192));
+    const panelWidth = Math.max(242, Math.min(305, cw * .204));
     const panelX = Math.round(cw*.035), panelY = top + 14;
     const rowH = Math.max(55, Math.min(92, (bottom-panelY-54)/3));
     const panelBottom = panelY + 54 + rowH * 3;
@@ -477,12 +506,19 @@ export function install(ctx) {
         .attr("pointer-events","none").attr("transform","translate("+panelX+","+panelY+")");
       const place = panel.append("text").attr("y",18).attr("class","ternary-place");
       const caption = panel.append("text").attr("y",42).attr("class","ternary-caption");
-      const national = ctx.records["00000/000"];
-      const photo = Math.round(Math.min(rowH*.60,48)), textX = photo+12;
+
+      const photo = portraits && !ctx.chartOptions.ternaryFocus ? 0 : Math.round(Math.min(rowH*.60,48)), textX = photo ? photo+12 : 0;
       const binned = ctx.chartOptions.densityMode==="hexbin";
+      if (desktop) {
+        const key=panel.append("g").attr("class","ternary-national")
+          .attr("transform","translate("+(panelWidth-76)+",11)");
+        key.append("path").attr("d","M0,-6L6,0L0,6L-6,0Z");
+        key.append("text").attr("x",12).attr("y",5).attr("class","ternary-caption").text("全臺基準");
+      }
       const rows = cs.map((c,i)=>{
         const row=panel.append("g").attr("transform","translate(0,"+(54+i*rowH)+")");
         const color=ctx.color(c.party), clip=clipId+"-portrait-"+i, y=rowH*.34;
+        if (photo) {
         const source=document.createElement("template");
         source.innerHTML=candidatePortrait(c.name,ctx.state.e);
         defs.append("clipPath").attr("id",clip).append("circle")
@@ -491,6 +527,7 @@ export function install(ctx) {
           .attr("clip-path","url(#"+clip+")").attr("preserveAspectRatio","xMidYMid slice")
           .attr("width",photo).attr("height",photo).attr("y",y-photo/2)
           .on("error",function(){ctx.d3.select(this).on("error",null).attr("href","./candidate-art/default.svg")});
+        }
         const emblem = partyEmblemURL(c.party,ctx.state.e);
         if (emblem) row.append("image").attr("href",emblem).attr("x",textX)
           .attr("y",y-17).attr("width",16).attr("height",16);
@@ -514,6 +551,9 @@ export function install(ctx) {
       displayShares = d=>{
         const r = d?.r || national;
         place.text(d?.aggregate || (d ? ctx.areaName(r,true) : "全國得票率"));
+        const size = Math.min(21,(panelWidth-94)/Math.max(1,place.text().replace(/ /g,"").length));
+        place.style("font-size",Math.max(13,size)+"px");
+        panel.select("g.ternary-national").attr("visibility",place.text().length>8?"hidden":null);
         caption.text(d?.aggregate ? "合計 "+ctx.fmt(r.total)+" 有效票 · 細線為全國" :
           d ? (d === focus ? "固定查看" : "游標讀數") + "　·　細線為全國得票率" :
           binned ? "指向任一格，查看合計得票率" : "指向任一點，與全國對照");
@@ -551,7 +591,9 @@ export function install(ctx) {
       dots.on("pointermove.projection",function(e){
         const picked=pointTarget(e,this).__data__;
         if(current!==picked) project(current=picked);
-      }).on("pointerleave.projection",()=>project(current=focus));
+      }).on("pointerleave.projection",ev=>{
+        if(!ev.relatedTarget?.matches?.(".ternary-dot"))project(current=focus);
+      });
     }
     const visibleCount = brushNodes.filter(
       (d) => d.x >= 25 && d.x <= cw - 25 && d.y >= top - 15 && d.y <= bottom,
@@ -581,6 +623,8 @@ export function install(ctx) {
     ctx.drawCallouts(svg, compact ? annotated.slice(0, 1) : annotated, { left: 26, right: cw - 26, top: top + 12, bottom: bottom - 10,
       obstacles: [
         ...focusedTicks,
+        { x: nx*baseK*camera[0]+baseX*camera[0]+camera[1]*cw-9,
+          y: ny*baseK*camera[0]+baseY*camera[0]+camera[2]*ch-9,w:18,h:18 },
         ...(!ctx.chartOptions.ternaryFocus ? [1,2,3,4].flatMap(i=>{
           const t=i/5;
           return [point(0,t,1-t),point(1-t,0,t),point(t,1-t,0)].map(([x,y],axis)=>({
@@ -608,7 +652,9 @@ export function install(ctx) {
         animateMotion(oldMini, "minimap", [{opacity:1},{opacity:0}], "layout")?.finished.then(() => oldMini.remove()).catch(() => {});
       }
       const viewport=svg.select(".ternary-overview rect");
+      const reference = g.select(".ternary-national path");
       const updateMini=()=>{
+        reference.attr("transform","scale("+(1/(g.node().transform.baseVal.consolidate()?.matrix.a || 1))+")");
         if(viewport.empty())return;
         const m=g.node().transform.baseVal.consolidate()?.matrix;
         if(!m)return;
@@ -641,7 +687,9 @@ export function install(ctx) {
         .on("end.clip",()=>{if(!ctx.chartOptions.ternaryFocus && camera.every((v,i)=>v===(i?0:1)))clipParent.removeAttribute("clip-path");});
     }
     ctx.$("#legend").innerHTML =
-      '<div class="legend-title">三方得票率</div><div class="legend-foot">' +
+      '<div class="legend-title">三方得票率' +
+      (desktop && !canRead ? "　◆ 全臺基準" : "") +
+      '</div><div class="legend-foot">' +
       (ctx.chartOptions.ternaryReferences
         ? "虛線表示兩兩等票及指定得票率。"
         : "") +
@@ -697,6 +745,7 @@ export function install(ctx) {
             "transform",
             `translate(${baseX * t.k + t.x},${baseY * t.k + t.y}) scale(${baseK * t.k})`,
           );
+          g.select(".ternary-national path").attr("transform","scale("+(1/(baseK*t.k))+")");
           for (const item of sizes) {
             if (item.font !== null)
               item.node.style.fontSize = item.font / t.k + "px";

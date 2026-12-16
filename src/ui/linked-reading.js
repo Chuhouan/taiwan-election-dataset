@@ -129,7 +129,7 @@ export function installLinkedReading(ctx) {
   });
   document.addEventListener("pointerout", (event) => {
     const node = event.target.closest?.(selector);
-    if (node && !node.contains(event.relatedTarget))
+    if (node && !node.contains(event.relatedTarget) && !event.relatedTarget?.closest?.(selector))
       ctx.showLinkedReading(ctx.records?.[ctx.state.key]);
   });
   ctx.showLinkedReading();

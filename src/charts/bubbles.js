@@ -407,6 +407,32 @@ export function installBubbles(ctx) {
     const note=text(0,-16).attr("class","coverage-caption");
     const line=g.append("path").attr("stroke","var(--v6-accent)").attr("stroke-dasharray","3 2");
     const dot=g.append("circle").attr("r",4).attr("fill","var(--v6-accent)");
+    let last;
+    const at = ev=>{
+      const point=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(g.node().getScreenCTM().inverse());
+      return rows[Math.max(0, Math.min(rows.length-1, Math.round(point.x*rows.length/w)-1))];
+    };
+    g.append("rect").attr("class","coverage-hit").attr("width",w).attr("height",h)
+      .attr("fill","transparent").attr("pointer-events","all").style("cursor","crosshair")
+      .on("pointermove",ev=>{
+        const d=at(ev);
+        if(last===d)return;
+        last=d;
+        ctx.setRegionHover(ctx.keyOf(d.r));
+        ctx.readBubble(d.r);
+      })
+      .on("pointerleave",()=>{
+        last=null;
+        ctx.setRegionHover("");
+        ctx.readBubble?.();
+      })
+      // Chrome rounds click coordinates to CSS pixels. On a short curve
+      // adjacent ranks can be less than one pixel apart.
+      .on("pointerdown",ev=>{last=at(ev);})
+      .on("click",ev=>{
+        ctx.setRegionHover("");
+        ctx.selectRegion(ctx.keyOf((last || at(ev)).r),false);
+      });
     return (rank)=>{
       const d=rows[rank-1]||rows[ranking.halfCount-1];
       const cx=x(d.rank),cy=y(d.cumulative);

@@ -125,13 +125,16 @@ export function installAtlasShell(ctx) {
     $(".plate-year").innerHTML = "<b>" + cfg.year + "</b>" + ctx.esc(cfg.title);
     ctx.refreshAtlasPlate();
     if (compare) ctx.renderAtlasComparison();
+    ctx.syncAtlasTitle();
+  };
+  ctx.syncAtlasTitle = () => {
     if (
       !document.querySelector(
         ".atlas-history-page[open],.atlas-study-page[open]",
       )
     )
       document.title =
-        (compare
+        (body.dataset.atlasView==="compare"
           ? $("#ac-heading").textContent
           : $("#chart-question").textContent) + "｜臺灣選舉觀測";
   };

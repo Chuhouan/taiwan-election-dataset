@@ -7,6 +7,10 @@ ROOT=Path(__file__).resolve().parents[1]/'dist'
 class PreviewServer(ThreadingHTTPServer):
  request_queue_size=128
 class Handler(SimpleHTTPRequestHandler):
+ # Reuse loopback connections for the many hashed chart assets. Otherwise
+ # repeated Chrome sessions exhaust Windows' pool of ephemeral TCP ports.
+ protocol_version = "HTTP/1.1"
+ timeout = 12
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(ROOT),**kw)
  def do_GET(self):
   url=urlsplit(self.path)

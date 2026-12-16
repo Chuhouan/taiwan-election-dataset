@@ -43,7 +43,7 @@ export function install(ctx) {
     ctx.altMode = "swarm";
     const rs = ctx.scoped(),
       parties = [...new Set(rs.map((r) => r.candidates[0].party))],
-      left = 78,
+      left = ctx.atlasDesktop?.matches && cw>900 ? 114 : 78,
       right = cw - 45,
       top = ctx.chartToolsBottom() + 62,
       bottom = ch - 65,
@@ -77,7 +77,7 @@ export function install(ctx) {
         ctx.d3
           .axisBottom(x)
           .ticks(6)
-          .tickFormat((d) => d + " pp"),
+          .tickFormat((d) => ctx.atlasDesktop?.matches ? String(d) : d+" pp"),
       );
     parties.forEach((p) => {
       svg
@@ -132,7 +132,7 @@ export function install(ctx) {
             ctx.areaName(d.r, true) +
             " " +
             ctx.marginOf(d.r).toFixed(2) +
-            " pp",
+            (cw>900?" 個百分點":" pp"),
         })),
       { left, top: top + 5, right, bottom: bottom - 8 },
       "swarm-annotations",

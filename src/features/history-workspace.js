@@ -81,7 +81,8 @@ export function install(ctx) {
         dialog.querySelector("header").after(nav);
         dialog.addEventListener("close",()=>{
           if (!document.querySelector(".atlas-history-page[open]")) {
-            document.title = ctx.$("#view-title").textContent+"｜臺灣選舉觀測";
+            if(ctx.syncAtlasTitle)ctx.syncAtlasTitle();
+            else document.title = ctx.$("#view-title").textContent+"｜臺灣選舉觀測";
             ctx.scheduleCanvasReflow?.();
           }
         });

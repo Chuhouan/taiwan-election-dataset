@@ -29,6 +29,7 @@ export function install(ctx) {
   }
   for (const id of Object.keys(ctx.axes))
     ctx.$("#axis-" + id).onchange = (ev) => {
+      if (id==="x"||id==="y") ctx.scatterFocus=false;
       ctx.axes[id] = ev.target.value;
       ctx.updateUI();
     };
@@ -42,6 +43,16 @@ export function install(ctx) {
     ctx.state.candidate = ev.target.value;
     ctx.updateUI();
   };
+  ctx.scatterFocus = false;
+  const zoom = document.createElement("button");
+  zoom.id = "scatter-focus";
+  zoom.hidden = true;
+  zoom.type = "button";
+  zoom.onclick = () => {
+    ctx.scatterFocus = !ctx.scatterFocus;
+    ctx.updateUI();
+  };
+  ctx.$("#axes-control").append(zoom);
   ctx.scatterSettings = {
     xScale: "linear",
     yScale: "linear",
@@ -141,6 +152,7 @@ export function install(ctx) {
         return;
       }
     }
+    ctx.scatterFocus=false;
     ctx.scatterSettings = next;
     ctx.$("#scatter-settings-dialog").close();
     ctx.updateUI();
@@ -171,10 +183,14 @@ export function install(ctx) {
     .$(".map-workspace")
     .insertAdjacentHTML(
       "beforeend",
-      '<div id="stat-template-controls" class="stat-template-controls" hidden><label>候選人 A<select id="stats-candidate"><option>賴清德</option><option>侯友宜</option><option>柯文哲</option></select></label><label id="stats-other-label">候選人 B<select id="stats-other"><option>侯友宜</option><option>賴清德</option><option>柯文哲</option></select></label></div>',
+      '<div id="stat-template-controls" class="stat-template-controls" hidden><label>候選人 A<select id="stats-candidate"><option>賴清德</option><option>侯友宜</option><option>柯文哲</option></select></label><label id="stats-other-label">候選人 B<select id="stats-other"><option>侯友宜</option><option>賴清德</option><option>柯文哲</option></select></label><label id="stats-order-label" hidden>排序<select id="stats-order"><option value="votes">有效票</option><option value="lead">A − B</option><option value="gap">絕對差距</option></select></label></div>',
     );
   ctx.$("#stats-candidate").onchange = (ev) => {
     ctx.state.candidate = ev.target.value;
+    ctx.updateUI();
+  };
+  ctx.$("#stats-order").onchange = ev => {
+    ctx.pairOrder = ev.target.value;
     ctx.updateUI();
   };
   ctx.$("#stats-other").onchange = (ev) => {
@@ -198,6 +214,8 @@ export function install(ctx) {
       const object=ctx.state.e.startsWith("partylist_")?"政黨":"候選人";
       ctx.$("#stats-candidate").parentNode.firstChild.textContent=object+(mode==="dumbbell"?" A":"");
       ctx.$("#stats-other-label").firstChild.textContent=object+" B";
+      ctx.$("#stats-order-label").hidden = mode !== "dumbbell" || !ctx.atlasDesktop?.matches;
+      ctx.$("#stats-order").value = ctx.pairOrder || "votes";
       ctx.$("#stats-other-label").hidden = mode !== "dumbbell";
       ctx.$("#relative-control").hidden = true;
     }
@@ -242,12 +260,18 @@ export function install(ctx) {
         ))
     )
       p.set("candidate", ctx.state.candidate);
-    if (ctx.state.distribution === "dumbbell") p.set("other", ctx.statsOther);
+    if (ctx.state.distribution === "dumbbell") {
+      p.set("other", ctx.statsOther);
+      if(ctx.pairOrder && ctx.pairOrder!=="votes")p.set("pair-order",ctx.pairOrder);
+    }
+    if (ctx.state.chart === "scatter" && ctx.scatterFocus) p.set("plot-focus","1");
     if (ctx.state.chart === "scatter")
       for (const [k, v] of Object.entries(ctx.scatterSettings))
         if (v !== "") p.set("plot-" + k, String(v));
   }
   function parseStatisticsRoute(p) {
+    ctx.pairOrder=["lead","gap"].includes(p.get("pair-order"))?p.get("pair-order"):"votes";
+    ctx.scatterFocus=p.get("plot-focus")==="1";
     ctx.statsOther = ctx.ballotNames().includes(p.get("other"))
       ? p.get("other")
       : ctx.ballotNames()[1] || "";

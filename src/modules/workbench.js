@@ -655,7 +655,7 @@ export function install(ctx) {
         box = svg.attr("viewBox").split(" ").map(Number);
       if (nodes.length > 30 && ctx.chartOptions.densityMode === "contour") {
         const cacheKey =
-          ctx.chartOptions.densityWeight +
+          ctx.state.e + "|" + ctx.chartOptions.densityWeight +
           "|" +
           box.join(",") +
           "|" +
@@ -672,8 +672,8 @@ export function install(ctx) {
             .weight((d) =>
               ctx.chartOptions.densityWeight === "votes" ? d.r.total : 1,
             )
-            .bandwidth(15)
-            .thresholds(5)(nodes);
+            .bandwidth(12)
+            .thresholds(8)(nodes);
           if (contourCache.size >= 8)
             contourCache.delete(contourCache.keys().next().value);
           contourCache.set(cacheKey, density);

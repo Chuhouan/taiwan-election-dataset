@@ -4,6 +4,7 @@ import { capabilitiesFor, ballotNames, metricAllowed } from "./capabilities.js";
 export const routeEnums = {
   e: ["president", "legislator"], chart: ["map", "hex", "bubble", "ternary", "small", "scatter"],
   l: ["county", "town"], sort: ["margin", "name", "votes", "turnout", "metric"],
+  "pair-order": ["votes", "gap", "lead"],
   distribution: ["swarm", "scatter", "histogram", "ecdf", "box", "dumbbell"],
   export: ["range", "selected", "all"], drawer: ["table", "compare"],
   split: Array.from({length:21}, (_,i) => String(40+i)), focus: ["map", "chart", "both"],
@@ -22,7 +23,7 @@ export const routeEnums = {
   "parliament-view": ["chamber", "flow"],
   "f2-logic": ["and", "or"], "f-inter": ["and", "or"],
 };
-const binary = ["dual", "detail", "list", "labels", "groups", "relative", "difference", "small-reverse", "inspect", "ternary-focus", "density", "focus-mode"];
+const binary = ["plot-focus", "dual", "detail", "list", "labels", "groups", "relative", "difference", "small-reverse", "inspect", "ternary-focus", "density", "focus-mode"];
 const booleans = ["ternary-references", "ternary-extremes", ...["quadrants", "trend", "labels", "brush", "neutral"].map((k) => "plot-" + k)];
 
 export function validateRoute(input, { records, counties, extraMetrics = [] } = {}) {
