@@ -59,7 +59,7 @@ export async function openRegister(ctx) {
       <input name="q" aria-label="搜尋目錄" type="search" placeholder="搜尋地名、職位、案名或年份">
       <select name="year" aria-label="年份"><option value="">全部年份</option></select>
       <select name="kind" aria-label="類型"><option value="">全部類型</option>${options(kinds)}</select>
-      <select name="level" aria-label="資料狀態"><option value="">全部資料狀態</option>${options(["原始資料", "得票明細", "結果摘要", "待補票數"])}</select>
+      <select name="level" aria-label="資料狀態"><option value="">全部資料狀態</option>${options(["原始資料", "得票明細", "席次明細", "部分票數", "待補票數"])}</select>
       <button type="reset">重設</button><output aria-live="polite">讀取中…</output>
     </form>
     <div class="er-main"><section aria-label="目錄條目"></section><article aria-live="polite"></article></div>
@@ -87,6 +87,7 @@ export async function openRegister(ctx) {
         ["同意票", yes],
         ["不同意票", no],
         ["有效票", valid],
+        ["投票數", invalid == null ? null : valid + invalid],
         ["無效票", invalid],
         ["投票權人數", eligible],
       ]
@@ -94,6 +95,17 @@ export async function openRegister(ctx) {
         .join("")}</dl>
       <p>依公告結果判定。各案門檻依當時規定，缺值以「—」表示。</p>
       ${r.ballot ? `<a class="er-action" href="./about/?ballot=${encodeURIComponent(r.ballot)}">公投詳情與分區結果 ↗</a>` : ""}`;
+  }
+  function allocation(r) {
+    const totals = [1, 2, 3].map((i) =>
+      r.allocation.reduce((sum, row) => sum + row[i], 0),
+    );
+    const cells = ([party, votes, list, overseas]) =>
+      `<tr><td>${esc(party)}</td><td>${count(votes)}</td><td>${list}</td><td>${overseas}</td></tr>`;
+    return `<div class="er-outcome"><b>${esc(r.summary)}</b></div>
+      <table class="er-allocation"><thead><tr><th>政黨</th><th>候選人合計票數</th><th>不分區席次</th><th>僑選席次</th></tr></thead>
+      <tbody>${r.allocation.map(cells).join("")}</tbody>
+      <tfoot>${cells(["合計", ...totals])}</tfoot></table>`;
   }
   function districtTable(r, data, initial) {
     const host = $(".er-data"),
@@ -110,17 +122,21 @@ export async function openRegister(ctx) {
         return;
       }
       const candidates = data[a],
-        valid = candidates.reduce((v, c) => v + c[3], 0);
-      dst.innerHTML = `<div class="er-outcome"><b>${esc(a)}</b><span>有效票 ${count(valid)}</span></div>
-        <table><thead><tr><th>${r.ordinal ? "序" : "號次"}</th><th>候選人</th><th>推薦政黨</th><th>得票數</th><th>得票率</th></tr></thead>
+        only = r.winnersOnly?.includes(a),
+        known = candidates.filter((c) => c[3] != null),
+        incomplete = known.length < candidates.length,
+        hideRate = only || incomplete || r.noRates?.includes(a),
+        valid = hideRate ? null : known.reduce((v, c) => v + c[3], 0);
+      dst.innerHTML = `<div class="er-outcome"><b>${esc(a)}</b><span>${only ? "僅列當選人" : incomplete ? `已有票數 ${known.length} / ${candidates.length} 人` : hideRate ? "有效票待核" : "有效票 " + count(valid)}</span></div>
+        <table><thead><tr><th>${r.ordinal || only ? "序" : "號次"}</th><th>候選人</th><th>推薦政黨</th><th>得票數</th>${hideRate ? "" : "<th>得票率</th>"}</tr></thead>
         <tbody>${[...candidates]
-          .sort((a, b) => b[3] - a[3])
+          .sort((a, b) => (b[3] ?? -1) - (a[3] ?? -1))
           .map(
             ([no, n, p, v, s]) =>
-              `<tr><td>${no}</td><td>${esc(n)} ${s === "是" ? electedMark : s === "同票" ? "同票" : ""}</td><td>${esc(p || "—")}</td><td>${count(v)}</td><td>${percent(v, valid)}</td></tr>`,
+              `<tr><td>${no}</td><td>${esc(n)} ${s === "是" ? electedMark : s === "同票" ? "同票" : ""}</td><td>${esc(p || "—")}</td><td>${count(v)}</td>${hideRate ? "" : `<td>${percent(v, valid)}</td>`}</tr>`,
           )
           .join("")}</tbody></table>
-        <p>${electedMark} 當選　得票率以本選區有效票計算。${r.ordinal ? "序號依會議紀錄列名順序，非選票號次。" : ""}${candidates.some((c) => c[4] === "同票") ? "清冊列同票，抽籤結果待核。" : ""}</p>`;
+        <p>${electedMark} 當選　${only || incomplete ? "票數未齊，不計得票率。破折號表示未取得資料。" : hideRate ? "有效票分母待核。" : "得票率以本選區有效票計算。"}${r.ordinal || only ? "序號依原表列名順序，非選票號次。" : ""}${candidates.some((c) => c[4] === "同票") ? "清冊列同票，抽籤結果待核。" : ""}</p>`;
     };
     if (areas.length === 1) {
       show(areas[0]);
@@ -164,14 +180,15 @@ export async function openRegister(ctx) {
           : r.local
             ? `<div class="er-outcome"><b>${count(r.districts)} 選區</b><span>${count(r.count)} 筆參選資料</span></div>
         ${r.local.map((id) => `<a class="er-action" href="./explore/?mode=history&amp;archive=${id}&amp;archive-year=${r.date.slice(0, 4)}">${esc(r.local.length > 1 ? r.labels[r.local.indexOf(id)] : "查看各選區原始票數")} ↗</a>`).join(" ")}`
-            : r.summary
-              ? `<strong>${esc(r.summary)}</strong><p>目前僅有摘要，未列完整清冊。</p>`
+            : r.allocation
+              ? allocation(r)
               : r.count
                 ? "讀取中…"
                 : `<p>${r.missing ? "公告索引未附得票檔案，待補票數。" : r.published ? "投票明細尚待核對，請查閱公告原件。" : "已核對投票事件，尚缺得票明細。"}</p>`
       }</div>
       ${r.note ? `<p>${esc(r.note)}</p>` : ""}
-      <nav>${ext(r.source, r.mirror ? "政大典藏選舉資料" : r.local ? "中選會選舉目錄" : "中選會原件")} ${r.extra ? ext(r.extra, esc(r.extraLabel || "補充來源")) : ""} ${r.file ? `<a href="./register/${r.file}" download>選區 JSON ↓</a>` : ""}</nav>`;
+      ${r.poll ? `<p>選舉人數 ${count(r.poll[0])} · 投票數 ${count(r.poll[1])} · 無效票 ${count(r.poll[2])} · 投票率 ${percent(r.poll[1], r.poll[0])}</p>` : ""}
+      <nav>${ext(r.source, r.mirror ? "政大典藏選舉資料" : r.local ? "中選會選舉目錄" : "中選會原件")} ${r.extra ? ext(r.extra, esc(r.extraLabel || "補充來源")) : ""} ${(r.references || []).map(([url, label]) => ext(url, esc(label))).join(" ")} ${r.file ? `<a href="./register/${r.file}" download>選區 JSON ↓</a>` : ""}</nav>`;
     if (r.votes || r.file) {
       try {
         const data = r.votes || (await load(r.file));
@@ -239,6 +256,7 @@ export async function openRegister(ctx) {
           r.name,
           r.summary || "",
           r.section || "",
+          ...(r.allocation || []).map(([party]) => party),
           ...Object.values(r.votes || {})
             .flat()
             .map((c) => c[1]),

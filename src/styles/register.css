@@ -226,6 +226,13 @@
       text-align: right;
       white-space: nowrap;
     }
+    .er-allocation :is(td, th):nth-child(2) {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .er-allocation tfoot {
+      font-weight: 600;
+    }
     tbody tr:hover {
       background: var(--er-tint);
     }

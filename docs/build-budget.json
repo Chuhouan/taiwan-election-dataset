@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-16T19:22:21.701Z",
-  "initialJSgzip": 193815,
+  "generatedAt": "2026-12-16T20:16:49.547Z",
+  "initialJSgzip": 193817,
   "budgetBytes": 194560,
   "withinBudget": true,
   "files": [
     {
-      "file": "assets/index-CYE_fwge.js",
+      "file": "assets/index-CxQFqpOM.js",
       "entry": true,
       "initial": true,
       "qa": false,
       "raw": 362896,
-      "gzip": 119748
+      "gzip": 119750
     },
     {
       "file": "assets/vendor-d3-Bv8xDUd9.js",
@@ -117,12 +117,12 @@
       "gzip": 611
     },
     {
-      "file": "assets/atlas-library-D79a-MNS.js",
+      "file": "assets/atlas-library-D5Sk6T1E.js",
       "entry": false,
       "initial": false,
       "qa": false,
       "raw": 5182,
-      "gzip": 2582
+      "gzip": 2584
     },
     {
       "file": "assets/home-observation-BdHTtCyV.js",
@@ -365,12 +365,12 @@
       "gzip": 5090
     },
     {
-      "file": "assets/register-vSdzJjMz.js",
+      "file": "assets/register-CioDRnj4.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 8136,
-      "gzip": 4187
+      "raw": 9172,
+      "gzip": 4583
     },
     {
       "file": "assets/referendum-map-CbA8za0M.js",

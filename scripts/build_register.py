@@ -50,7 +50,9 @@ def add(id,d,kind,name,source,**kwargs):
 
 def candidates(entry, districts, separate=False):
     for area,people in districts.items():
-        assert area and people and all(p[1] and p[3]>=0 and p[4] in ('是','否','同票') for p in people),area
+        assert area and people and all(p[1] and (
+            isinstance(p[3], int) and p[3]>=0 or p[3] is None and entry.get('partial')
+        ) and p[4] in ('是','否','同票') for p in people),area
         assert len(set(p[0] for p in people))==len(people),(entry['name'],area,people[:2])
     entry.update(count=sum(map(len,districts.values())),districts=len(districts))
     if separate:
@@ -380,16 +382,50 @@ def regional():
         title,k=('第三屆國大代表','19166') if d.startswith('1996') else ('立法委員','18846')
         add('allocation-'+d,d,'改選',title+'席次分配（無獨立政黨票）',article+k,summary=f'全國不分區 {a} 席 · 僑選 {b} 席')
 
+def early_returns():
+    by_id = {e['id']: e for e in rows}
+    for key, data in read(ROOT/'scripts/register-supplement.json').items():
+        entry = by_id[key]
+        assert not any(k in entry for k in ('count','local','total','file')), key
+        if 'extra' in data and 'extra' in entry:
+            data.setdefault('references', []).append([entry.pop('extra'), entry.pop('extraLabel', '補充來源')])
+        if 'recall' in data:
+            assert entry['summary'].startswith('否決')
+            recall(entry, data.pop('recall'), 'N')
+        if 'districtData' in data:
+            areas = data.pop('districtData')
+            for a in data.get('winnersOnly', []):
+                assert data['partial'] and all(x[4]=='是' for x in areas[a]), a
+            assert set(data.get('noRates', [])) <= areas.keys()
+            if 'poll' in data:
+                eligible, cast, invalid = data['poll']
+                assert len(areas)==1 and 0 <= invalid <= cast <= eligible
+                assert sum(row[3] for row in next(iter(areas.values()))) == cast - invalid
+            if data.get('partial'):
+                entry['partial'] = True
+            candidates(entry, areas, separate=len(areas)>1)
+        if 'allocation' in data:
+            table = data['allocation']
+            assert all(p and min(v,s,o)>=0 for p,v,s,o in table)
+            assert [sum(row[i] for row in table) for i in (2,3)] == list(map(int,re.findall(r'\d+',entry['summary']))), key
+        entry.update(data)
+
 def finish():
     assert not any(re.search('村長|里長|鄉長|鎮長|鄉鎮市長|村里長|鄉鎮市民代表|鄉民代表|鎮民代表',e['name']) for e in rows)
     assert all(e.get('date') and len(e['date'])==10 for e in rows)
     assert len({e['id'] for e in rows})==len(rows)
     for e in rows:
+        if e.get('partial'):
+            e['status']='部分票數'
+            continue
+        if 'allocation' in e:
+            e['status']='席次明細'
+            continue
         e['status']='原始資料' if 'local' in e else '得票明細' if e.get('count') or e.get('total') else '結果摘要' if 'summary' in e else '公告原件' if 'published' in e and not e.get('missing') else '待補票數'
     rows.sort(key=lambda e:e['date'] or e['published'],reverse=True)
     assert not [e for e in rows if e['status']=='公告原件']
     save('index',rows)
-    save('gaps',[e for e in rows if e['status'] not in ('原始資料','得票明細')])
+    save('gaps',[e for e in rows if e['status'] not in ('原始資料','得票明細','席次明細')])
     print(len(rows),Counter(e['status'] for e in rows),Counter(e['kind'] for e in rows))
     print('notices with vote date',sum(bool(e['date']) for e in rows if e.get('published')))
 
@@ -400,4 +436,5 @@ referenda()
 old()
 notices()
 regional()
+early_returns()
 finish()
