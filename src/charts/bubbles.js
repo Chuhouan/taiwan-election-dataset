@@ -192,13 +192,17 @@ export function installBubbles(ctx) {
     syncPinnedRow();
     ctx.refreshLinkedMarks?.();
   }
-  function layout(records, rect, mode) {
+  function layout(records, rect, mode, coastFrame) {
     const signature = [
       mode,
       rect.x,
       rect.y,
       rect.width,
       rect.height,
+      coastFrame?.y,
+      coastFrame?.height,
+      ctx.state.county,
+      ctx.isLeg(),
       records.map((r) => ctx.keyOf(r) + ":" + r.total).join("|"),
     ].join(";");
     if (signature === layoutSignature) return cached.map((d) => ({ ...d }));
@@ -212,8 +216,8 @@ export function installBubbles(ctx) {
       const placed = coastLayout(nodes, rect);
       if (placed) {
         layoutSignature = signature;
-        cached = placed;
-        return placed.map(d=>({...d}));
+        cached = coastFrame ? fitCoastalGroup(placed, coastFrame) : placed;
+        return cached.map(d=>({...d}));
       }
     }
     if (mode === "rank") {
@@ -302,12 +306,36 @@ export function installBubbles(ctx) {
       if(!items.length)return [];
       ctx.d3.packSiblings(items);
       const centerX=(Math.min(...items.map(d=>d.x-d.r))+Math.max(...items.map(d=>d.x+d.r)))/2;
-      const centerY=(Math.min(...items.map(d=>d.y-d.r))+Math.max(...items.map(d=>d.y+d.r)))/2;
+      const groupTop = Math.min(...items.map(d => d.y - d.r));
+      const centerY = (groupTop + Math.max(...items.map(d => d.y + d.r))) / 2;
       const x=plot.x-Math.min(46,rect.width*.07), y=plot.y+plot.height*(.29+i*.18);
-      return items.map(d=>({...d.node,radius:d.r-1.5,x:x+d.x-centerX,y:y+d.y-centerY,inset:{county,x,y}}));
+      const inset = {county, x, top: y + groupTop - centerY};
+      return items.map(d=>({...d.node,radius:d.r-1.5,x:x+d.x-centerX,y:y+d.y-centerY,inset}));
     });
     return [...packed.nodes,...groups.flat()];
   }
+
+  // Fit the finished arrangement as a group. Moving circles independently
+  // here would change the coastline and separate the inset labels from their disks.
+  function fitCoastalGroup(nodes, frame) {
+    const left = ctx.d3.min(nodes, d => d.x - d.radius);
+    const right = ctx.d3.max(nodes, d => d.x + d.radius);
+    const top = ctx.d3.min(nodes, d => d.y - d.radius);
+    const bottom = ctx.d3.max(nodes, d => d.y + d.radius);
+    const width = right - left;
+    const height = bottom - top;
+    const scale = Math.min(1.5, frame.width / width, frame.height / height);
+    const x = value => frame.x + (frame.width - width * scale) / 2 + (value - left) * scale;
+    const y = value => frame.y + (frame.height - height * scale) / 2 + (value - top) * scale;
+    return nodes.map(node => ({
+      ...node,
+      x: x(node.x),
+      y: y(node.y),
+      radius: node.radius * scale,
+      inset: node.inset && {...node.inset, x: x(node.inset.x), top: y(node.inset.top)},
+    }));
+  }
+
   function draw() {
     const { width: cw, height: ch } = ctx.chartDimensions(),
       records = ctx.overviewRecords(),
@@ -319,6 +347,11 @@ export function installBubbles(ctx) {
       rankWidth =
         bars && !compact ? Math.max(310, Math.min(440, cw * 0.34)) : 0,
       plotWidth = cw - rankWidth,
+      // On wide panes the summary and legend sit to the left of the island.
+      // The central lane can use their vertical space without covering them.
+      coastFrame = coast && !ctx.dualMode && plotWidth >= 900 && ch - top >= 250
+        ? {x: plotWidth * .34, y: top + 4, width: plotWidth * .37, height: ch - top - 22}
+        : null,
       bottom = ch - 105,
       rect = {
         x: 26,
@@ -345,13 +378,13 @@ export function installBubbles(ctx) {
     ranking = rankVoteRegions(records);
     const previousLayout = layoutSignature;
     svg.selectAll(".unit.moving").classed("moving", false);
-    const nodes = layout(records, rect, ctx.chartOptions.bubbleLayout);
+    const nodes = layout(records, rect, ctx.chartOptions.bubbleLayout, coastFrame);
     const insets = [...new Map(nodes.filter(d=>d.inset).map(d=>[d.inset.county,d.inset])).values()];
     svg.selectAll("text.bubble-island-name").data(insets,d=>d.county).join("text")
       .attr("class","bubble-island-name")
       .attr("data-place-name","")
       .attr("x",d=>d.x)
-      .attr("y",d=>d.y-15)
+      .attr("y",d=>d.top-6)
       .attr("text-anchor","middle")
       .attr("font-size",12)
       .attr("fill","var(--muted)")

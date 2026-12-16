@@ -24,6 +24,27 @@ for (const [width,height] of [[1280,720],[1440,900],[1920,1080]]) {
           return target?.closest(".bubble-unit")!==unit;
         }).map(u=>u.dataset.regionKey);
       }),{message:layout}).toEqual([]);
+      if (layout === "geo") {
+        const metrics = await page.locator("#scatter").evaluate(svg => {
+          const circles = [...svg.querySelectorAll(".bubble-unit")].map(unit => ({
+            y: unit.transform.baseVal.getItem(0).matrix.f,
+            radius: Number(unit.dataset.radius),
+            votes: Number(unit.dataset.votes),
+          }));
+          const top = Math.min(...circles.map(circle => circle.y - circle.radius));
+          const bottom = Math.max(...circles.map(circle => circle.y + circle.radius));
+          const areaPerVote = circles[0].radius ** 2 / circles[0].votes;
+          return {
+            occupiedHeight: (bottom - top) / svg.viewBox.baseVal.height,
+            insetCount: svg.querySelectorAll(".bubble-island-name").length,
+            proportional: circles.every(circle =>
+              Math.abs(circle.radius ** 2 / circle.votes - areaPerVote) < 1e-10),
+          };
+        });
+        expect(metrics.occupiedHeight).toBeGreaterThan(.83);
+        expect(metrics.insetCount).toBe(3);
+        expect(metrics.proportional).toBe(true);
+      }
     }
   });
 }
