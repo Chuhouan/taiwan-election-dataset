@@ -1,5 +1,6 @@
 """Regression checks for active analysis data and shared-arc LOD assets."""
 import json,collections,re
+from export_explorer_history import verify_taitung_sources
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 def read(p):return json.loads((root/p).read_text(encoding='utf-8'))
@@ -9,6 +10,24 @@ for e in history:
  assert sum(c['votes'] for c in e['candidates'])==e['validVotes'] and sum(c['elected'] for c in e['candidates'])==1
  assert abs(e['turnout']-100*e['cast']/e['eligible'])<1e-9
 assert {e['year']:e['candidates'][0]['votes'] for e in history if e['year'] in [2008,2012,2024]}=={2008:7659014,2012:6891139,2024:5586019}
+historical = read('dist/elections-history.json')['elections']
+for election, dataset in historical.items():
+ records=dataset['records']
+ for key,row in records.items():
+  assert sum(c['votes'] for c in row['candidates'])==row['valid'],(election,key)
+  if row['eligible'] is None:
+   assert election=='partylist_2008' and all(row[k] is None for k in dataset['missingFields'])
+  else:
+   assert row['valid']+row['invalid']==row['cast']<=row['eligible'],(election,key)
+  if row['town']!='000':continue
+  children=[r for r in records.values() if r['town']!='000' and (row['county']=='00000' or row['county']==r['county'])]
+  for field in ['valid','invalid','cast','eligible']:
+   if row[field] is not None:assert sum(r[field] for r in children)==row[field],(election,key,field)
+  if row['county']!='00000' or not election.startswith('mayor'):
+   for c in row['candidates']:
+    assert sum(x['votes'] for r in children for x in r['candidates'] if x['number']==c['number'])==c['votes'],(election,key,c['number'])
+assert len(historical['president_2004']['sourceConflicts'])==15
+verify_taitung_sources(historical['president_2004']['sourceConflicts'])
 village_counts=[0,0];village_totals=collections.defaultdict(lambda:collections.Counter())
 for file in (root/'dist/villages').glob('*.json'):
  shard=json.loads(file.read_text(encoding='utf-8'));village_counts[0]+=len(shard['features']);village_counts[1]+=len(shard['special'])

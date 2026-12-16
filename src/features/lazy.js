@@ -1,6 +1,19 @@
 import { readRoute } from "../core/product-route.js";
 
+const chartModules = {
+  ternary: () => import("../charts/ternary.js"),
+  small: () => import("../charts/small-maps.js"),
+  scatter: () => import("../charts/statistical-plots.js"),
+};
 const factories = {
+  ...Object.fromEntries(Object.entries(chartModules).map(([chart,load]) =>
+    [chart, async ctx => {
+      const [module,annotations] = await Promise.all([
+        load(), chart === "small" ? null : import("../charts/annotations.js"),
+      ]);
+      if (annotations && !ctx.drawCallouts) annotations.installAnnotations(ctx);
+      module.install(ctx);
+    }])),
   bubbles: async (ctx) => {
     (await import("../charts/bubbles.js")).installBubbles(ctx);
   },
@@ -51,6 +64,8 @@ export function installLazyFeatures(ctx) {
       );
     return loaded.get(name);
   };
+  ctx.chartFeature = chart => chart === "bubble" ? "bubbles" :
+    Object.hasOwn(chartModules,chart) ? chart : null;
   ctx.drawBubbleWorkspace = () => {
     const svg = ctx.d3.select("#scatter");
     svg.selectAll("*").remove();
@@ -158,7 +173,9 @@ export function installLazyFeatures(ctx) {
   ctx.ensureRouteFeatures = async () => {
     const p = readRoute(),
       wanted = [];
-    if (p.get("chart") === "bubble") wanted.push("bubbles");
+    const chart = ctx.chartFeature(p.get("chart"));
+    if (chart) wanted.push(chart);
+    else if (p.get("dual") === "1") wanted.push("ternary");
     if (
       p.has("national-history") ||
       p.has("history-region") ||

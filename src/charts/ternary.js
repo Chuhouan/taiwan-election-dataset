@@ -1,3 +1,4 @@
+import { bindPointPicker, pointTarget } from "../charts/point-picking.js";
 import { partyEmblemURL } from "../ui/party-emblems.js";
 import { motionDuration, animateMotion } from "../core/motion.js";
 import { partySymbolPath } from "./party-symbols.js";
@@ -369,7 +370,7 @@ export function install(ctx) {
         .attr("class", "ternary-overview")
         .attr("role", "button")
         .attr("tabindex", 0)
-        .attr("aria-label", "查看完整三角形，不改變分析範圍")
+        .attr("aria-label", (compact ? "完整座標" : "完整三方座標") + "，查看完整三角形，不改變分析範圍")
         .on("click", () => {
           ctx.chartOptions.ternaryFocus = false;
           ctx.ternaryCamera = [1, 0, 0];
@@ -469,7 +470,13 @@ export function install(ctx) {
     }
     project(focus);
     if (!publication) {
-      dots.on("pointerenter.projection",(_,d)=>project(d)).on("pointerleave.projection",()=>project(focus));
+      const shown = brushNodes.filter(d => d.x>=25 && d.x<=cw-25 && d.y>=top-15 && d.y<=bottom);
+      bindPointPicker(ctx, dots, new Set(shown.map(d=>d.key)));
+      let current = focus;
+      dots.on("pointermove.projection",function(e){
+        const picked=pointTarget(e,this).__data__;
+        if(current!==picked) project(current=picked);
+      }).on("pointerleave.projection",()=>project(current=focus));
     }
     const visibleCount = brushNodes.filter(
       (d) => d.x >= 25 && d.x <= cw - 25 && d.y >= top - 15 && d.y <= bottom,
@@ -498,6 +505,7 @@ export function install(ctx) {
     }
     ctx.drawCallouts(svg, compact ? annotated.slice(0, 1) : annotated, { left: 26, right: cw - 26, top: top + 12, bottom: bottom - 10,
       obstacles: [
+        ...brushNodes.filter(inView).map(d=>({x:d.x-4,y:d.y-4,w:8,h:8})),
         ...(ctx.chartOptions.ternaryFocus ? [{ x: cw - (compact ? 78 : 112), y: top, w: compact ? 68 : 100, h: compact ? 67 : 90 }] : []),
         ...(canRead ? [{x:0,y:top,w:panelWidth+cw*.03,h:240}] : [])
       ],
@@ -550,7 +558,7 @@ export function install(ctx) {
         .on("end.clip",()=>{if(!ctx.chartOptions.ternaryFocus && camera.every((v,i)=>v===(i?0:1)))clipParent.removeAttribute("clip-path");});
     }
     ctx.$("#legend").innerHTML =
-      '<div class="legend-title">三方得票率</div><div class="legend-foot">三人得票率合計 100%。' +
+      '<div class="legend-title">三方得票率</div><div class="legend-foot">' +
       (ctx.chartOptions.ternaryReferences
         ? "虛線表示兩兩等票及指定得票率。"
         : "") +

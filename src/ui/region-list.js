@@ -82,7 +82,7 @@ export function install(ctx) {
         ? rs.length + " 個已選鄉鎮"
         : ctx.state.county
           ? ctx.data.counties[ctx.state.county] + " · " + rs.length + " 鄉鎮"
-          : "22 縣市 · 368 鄉鎮";
+          : ctx.state.e === "mayor_2022" ? "21 縣市 · 366 鄉鎮" : ctx.CFG[ctx.state.e].history ? "已收錄地區" : "22 縣市 · 368 鄉鎮";
     const before = ctx.captureRankRows?.(ctx.$$(".region-row")) || new Map();
     const rows = ctx.d3
       .select("#region-list")
@@ -133,7 +133,7 @@ export function install(ctx) {
         '</span></span><span class="row-value">' +
         value +
         "<small>" +
-        unit +
+        (unit==="pp" || unit==="百分點" ? "個百分點" : unit) +
         "</small></span>"
       );
     });

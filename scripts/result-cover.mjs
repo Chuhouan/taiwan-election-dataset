@@ -17,14 +17,19 @@ const portraits = { 李登輝:"lee", 陳水扁:"chen", 馬英九:"ma", 蔡英文
 const escape = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;");
 const affiliation = party => affiliations[party] || [party, "#9983b4", "slate"];
 
+const individual = c => ["連署","無黨籍及未經政黨推薦","無黨籍"].includes(c.party);
+function series(c, election) {
+  if (!individual(c)) return affiliation(c.party);
+  return [c.name, ["#81613d","#95668a","#65737b","#75679c"][election.candidates.filter(individual).findIndex(x=>x.name===c.name)%4] || "#81613d"];
+}
 function results(election) {
   const fmt = new Intl.NumberFormat("zh-TW");
   const rows = election.candidates.map(c => {
-    const [short, color] = affiliation(c.party);
+    const [short] = affiliation(c.party), [,color] = series(c, election);
     const pct = 100*c.votes/election.validVotes;
     return `<li style="--vote-color:${color};--vote-share:${pct}%">
       ${candidatePortrait(c.name, "president_"+election.year)}
-      <div class="cover-candidate"><strong>${partyIcon(short==="連署"?"無黨籍":short)}${escape(c.name)}</strong><small>${escape(c.party==="無黨籍及未經政黨推薦"?short:c.party)}</small></div>
+      <div class="cover-candidate"><strong>${partyIcon(short==="連署"?"無黨籍":short)}${escape(c.name)}</strong><small>${escape(c.party==="連署"?"連署參選":c.party==="無黨籍及未經政黨推薦"?short:c.party)}</small></div>
       <div class="cover-votes"><b>${pct.toFixed(2)}<em>%</em></b><small>${fmt.format(c.votes)}</small></div>
     </li>`;
   });
@@ -41,12 +46,12 @@ export function coverRound(election, countyElection) {
   for (const [id, row] of Object.entries(countyElection.units)) {
     if (!row.validVotes || row.available === false || !row.candidates?.length) continue;
     const c = row.candidates.reduce((best,item)=>item.votes>best.votes ? item : best);
-    counts.set(c.party, (counts.get(c.party) || 0) + 1);
-    leaders[id] = [affiliation(c.party)[1], row.name + " · " + c.name + " " + (100*c.votes/row.validVotes).toFixed(2) + "%"];
+    counts.set(c.name, (counts.get(c.name) || 0) + 1);
+    leaders[id] = [series(c,election)[1], row.name + " · " + c.name + " " + (100*c.votes/row.validVotes).toFixed(2) + "%"];
   }
-  for (const party of new Set(election.candidates.map(c => c.party))) {
-    const [short, color] = affiliation(party);
-    legend.push(`<span><i style="background:${color}"></i>${partyIcon(short)}${escape(short)} <b>${counts.get(party) || 0}</b></span>`);
+  for (const candidate of election.candidates) {
+    const [short, color] = series(candidate,election);
+    legend.push(`<span><i style="background:${color}"></i>${partyIcon(individual(candidate)?"無黨籍":short)}${escape(short)} <b>${counts.get(candidate.name) || 0}</b></span>`);
   }
   if (Object.keys(leaders).length < 22) legend.push('<span>斜線　缺資料</span>');
   return {
@@ -85,7 +90,7 @@ function countyPlate(topology, round) {
     },x,x+60)+remote.map((n,j)=>draw(group.find(t=>t.properties.TOWNNAME===n),x+67,x+85,28+j*25,47+j*25)).join("");
     return link(f,`<path class="cover-rule" d="M${x} ${y}h86"/><text x="${x}" y="${y+17}">${f.properties.COUNTYNAME}</text>${shapes}`);
   }).join("");
-  return `<svg class="cover-map" viewBox="0 0 500 620" aria-label="各縣市第一名政黨" role="group">
+  return `<svg class="cover-map" viewBox="0 0 500 620" aria-label="各縣市領先組別" role="group">
     <defs><pattern id="cover-na" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="currentColor"/></pattern></defs>
     ${mainland.map(f=>link(f,`<path d="${path(f)}"/>`)).join("")}${insets}
     <text x="388" y="572" class="cover-scale">離島獨立比例</text>
@@ -106,7 +111,7 @@ export function resultCover(history, counties, topology, mainland = false) {
     </div>
     <div class="cover-geography">
       ${countyPlate(topology,d)}
-      <div class="cover-legend"><strong>各縣市第一名政黨</strong><div>${d.legend}</div></div>
+      <div class="cover-legend"><strong>各縣市領先組別</strong><div>${d.legend}</div></div>
     </div>
     <section class="cover-results" aria-live="polite">${d.results}</section>
     <script type="application/json" id="cover-rounds">${JSON.stringify(rounds).replaceAll("<","\\u003c")}</script>

@@ -51,16 +51,19 @@
           document.documentElement.dataset.bootLayout = "wide";
       } catch {}
     </script>
-    <script type="module" crossorigin src="./assets/index-BVnV9xtP.js"></script>
+    <script type="module" crossorigin src="./assets/index-DxpEMv1K.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/scope-VrlNamRx.js">
-    <link rel="modulepreload" crossorigin href="./assets/party-emblems-CgJGBrnY.js">
-    <link rel="modulepreload" crossorigin href="./assets/motion-DNSTkQLs.js">
+    <link rel="modulepreload" crossorigin href="./assets/party-emblems-tpRCoL6h.js">
+    <link rel="modulepreload" crossorigin href="./assets/distributions-zx1AZjuL.js">
+    <link rel="modulepreload" crossorigin href="./assets/point-picking-wqlpncZm.js">
+    <link rel="modulepreload" crossorigin href="./assets/party-symbols-DJS3L85_.js">
     <link rel="modulepreload" crossorigin href="./assets/vendor-d3-CPn8FgN9.js">
     <link rel="modulepreload" crossorigin href="./assets/seat-layout-DSpU8jiI.js">
+    <link rel="modulepreload" crossorigin href="./assets/elected-mark-COySJXUU.js">
     <link rel="modulepreload" crossorigin href="./assets/candidate-portraits-g4a4dW0r.js">
+    <link rel="modulepreload" crossorigin href="./assets/motion-DNSTkQLs.js">
     <link rel="modulepreload" crossorigin href="./assets/geography-evidence-B0B0xv6V.js">
-    <link rel="modulepreload" crossorigin href="./assets/vote-scale-CSaZIf2F.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-CSLLS7w2.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-DOazsvwJ.css">
   </head>
   <body>
     <header class="app-header">
@@ -89,7 +92,7 @@
     <section class="toolbar" aria-label="選舉與地區篩選">
       <div class="election-select">
         <label for="election">選舉</label
-        ><select id="election">
+        ><select id="election" aria-label="選舉">
           <optgroup label="2024 鄉鎮市區">
           <option value="president">2024 · 總統副總統</option>
           <option value="legislator">2024 · 立法委員選舉</option>
@@ -282,7 +285,7 @@
         <div class="detail-heading">
           <div>
             <span class="overline" id="detail-scope">全國結果</span>
-            <h1 id="detail-title">全臺</h1>
+            <h2 id="detail-title">全臺</h2>
           </div>
           <button id="pin" class="pin-button" title="加入地區比較">
             ＋ 比較

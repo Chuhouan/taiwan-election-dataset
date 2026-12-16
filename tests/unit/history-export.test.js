@@ -65,3 +65,25 @@ test("no zero-filled towns: missing units omitted, not padded", () => {
     }
   }
 });
+
+test("Taitung reconciliation records the conflicting level without silently shifting votes", () => {
+  const {records, sourceConflicts} = history.elections.president_2004;
+  expect(sourceConflicts).toHaveLength(15);
+  for (const {source,station,town,village} of sourceConflicts) {
+    expect(station).not.toEqual(town);
+    expect(town).toEqual(village);
+    const r = records["10014/" + (Number(source[3])*10).toString().padStart(3,"0")];
+    expect(Object.fromEntries(r.candidates.map(c=>[c.number,c.votes]))).toEqual(town);
+    expect(r.valid+r.invalid).toBe(r.cast);
+  }
+  expect(records["10014/020"].valid).toBe(7579);
+});
+
+test("party-list votes with unknown denominators retain counts and null rates", () => {
+  const {records} = history.elections.partylist_2008;
+  expect(Object.values(records).filter(r=>r.town!=="000")).toHaveLength(367);
+  for (const r of Object.values(records)) {
+    expect([r.eligible,r.cast,r.invalid,r.turnout]).toEqual([null,null,null,null]);
+    expect(r.valid).toBeGreaterThan(0);
+  }
+});

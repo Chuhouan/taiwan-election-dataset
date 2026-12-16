@@ -127,6 +127,7 @@ for (const width of [1280, 1440, 1920])
       document.querySelector("#scatter").style.height = "84%";
     });
     for (const chart of ["hex", "bubble"]) {
+      await page.locator(".chart-picker > summary").click();
       await page.locator(`button[data-chart="${chart}"]`).click();
       await expect(page.locator(".region-transfer")).toHaveCount(1);
       const errors = await page.evaluate(async () => {
@@ -154,6 +155,7 @@ for (const width of [1280, 1440, 1920])
         });
       });
       expect(Math.max(...errors)).toBeLessThan(1);
+      await page.locator(".chart-picker > summary").click();
       await page.locator('button[data-chart="map"]').click();
       await page.waitForTimeout(850);
     }
@@ -164,6 +166,7 @@ test("scroll settles the transfer and the fixed county survives chart changes", 
 }) => {
   await page.goto("/explore/?l=county&r=10004/000&detail=0");
   await ready(page);
+  await page.locator(".chart-picker > summary").click();
   await page.locator('button[data-chart="hex"]').click();
   await expect(page.locator(".region-transfer")).toHaveCount(1);
   expect(
@@ -178,6 +181,7 @@ test("scroll settles the transfer and the fixed county survives chart changes", 
   await expect(page.locator("#linked-reading .linked-place")).toHaveText(
     "新竹縣",
   );
+  await page.locator(".chart-picker > summary").click();
   await page.locator('button[data-chart="bubble"]').click();
   await page.waitForTimeout(900);
   await expect(page.locator("#linked-reading")).toContainText("固定查看");
@@ -200,6 +204,7 @@ test("interrupted bubble layout always restores labels and a fixed readout", asy
   await expect(page.locator("#linked-reading .linked-place")).toHaveText(
     "新北市",
   );
+  await page.locator(".chart-picker > summary").click();
   await page.locator('button[data-chart="hex"]').click();
   await page.waitForTimeout(900);
   await expect(page.locator(".unit.moving")).toHaveCount(0);
@@ -235,24 +240,21 @@ test("dual ternary readings are complete, ordered and outside the plotting panes
   await expect(page.locator("#ternary-view-count")).toContainText("368");
 });
 
-test("home miniatures reveal true gaps, vote values and the correct historical county", async ({
-  page,
-}) => {
+test("single-screen cover hands off to the same district and a comparable history pair", async ({page}) => {
   await page.goto("/");
-  await expect(page.locator(".home-mini-chart")).toHaveCount(4);
-  const close = page.locator('[data-home-discover="closest"]');
-  await close.hover();
-  await expect(close.locator(".mini-gap")).toHaveCSS("opacity", "1");
-  await expect(close.locator(".mini-gap")).toContainText("0.04 個百分點");
-  const circle = page.locator('[data-mini-region="65000/000"]');
-  await circle.hover();
-  await expect(page.locator(".mini-vote-reading")).toHaveText(
-    "新北市 · 2,458,480 有效票",
-  );
-  await page.locator('[data-home-discover="history"]').click();
+  await expect(page.locator(".home-discover-grid")).not.toBeVisible();
+  const place=page.locator('.cover-map [data-place="10018"]');
+  await place.hover();
+  const before=await place.boundingBox();
+  await page.mouse.move(10,10);
+  await expect.poll(()=>place.boundingBox()).toEqual(before);
+  await place.click();
+  await expect(page.locator("#scope-summary")).toContainText("新竹市");
+  await expect(page.locator("#scope-summary")).toContainText("22／22");
+  await page.locator("#inspection-history").click();
   await expect(page.locator("#county-history-dialog")).toBeVisible();
   await expect(page.locator("#county-history-county")).toHaveValue("10018");
-  await expect(page.locator("#county-history-metric")).toHaveValue("dpp");
+  await page.locator("#county-history-metric").selectOption("dpp");
   await expect(page.locator(".county-history-pair")).toContainText(
     /55\.26%.*34\.79%.*-20\.46/,
   );
@@ -269,6 +271,7 @@ test("125 percent equivalent browser metrics keep the transfer aligned", async (
     const page = await context.newPage();
     await page.goto("/explore/?l=county");
     await ready(page);
+    await page.locator(".chart-picker > summary").click();
     await page.locator('[data-chart="hex"]').click();
     await expect(page.locator(".region-transfer")).toHaveCount(1);
     const difference = await page.evaluate(async () => {

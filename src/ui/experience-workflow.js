@@ -75,6 +75,7 @@ export function installExperienceWorkflow(ctx) {
   $("#conditions-open").textContent = "篩選";
   $("#groups-open").textContent = "A/B 分組";
   $(".workspace-heading").append($(".map-toolbar"));
+  ctx.modesMigrated = true;
   $(".map-toolbar").prepend($(".metric-selector"),$("#candidate-filter"));
   $("#region-results").before($("#context-next"));
   const resetArea=document.createElement("button");
@@ -147,7 +148,7 @@ export function installExperienceWorkflow(ctx) {
       const candidates = [];
       if (ctx.valid(r)) {
         candidates.push(["查看" + ctx.areaName(r) + "結果 ↓", () => {
-          $("#region-results").scrollIntoView({ behavior: "smooth", block: "start" });
+          $('[data-section="region-results"]').click();
         }]);
         candidates.push(["與其他地區比較 ↗", () => $("#inspection-compare").click()]);
       } else if (ctx.state.chart === "map") {

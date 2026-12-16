@@ -1,3 +1,4 @@
+import { pointTarget } from "../charts/point-picking.js";
 import { partyIcon } from "../ui/party-emblems.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
@@ -50,7 +51,7 @@ export function install(ctx) {
           field === "share"
             ? ctx.shareOf(r, candidate) >= +spec.share
             : field === "turnout"
-              ? ctx.turnoutOf(r) >= +spec.turnout
+              ? ctx.turnoutOf(r) != null && ctx.turnoutOf(r) >= +spec.turnout
               : ctx.marginOf(r) <= +spec.margin,
         );
     return tests;
@@ -101,7 +102,7 @@ export function install(ctx) {
         const share = ctx.shareOf(r, ctx.state.candidate),
           turnout = ctx.turnoutOf(r);
         return (
-          (turnout < 65 ? 0 : turnout < 75 ? 1 : 2) === tb &&
+          turnout != null && share != null && (turnout < 65 ? 0 : turnout < 75 ? 1 : 2) === tb &&
           (share < 25 ? 0 : share < 35 ? 1 : 2) === sb
         );
       })
@@ -144,8 +145,10 @@ export function install(ctx) {
     const el = ctx.$("#dual-map-legend");
     el.hidden = !ctx.dualMode || ctx.dualFocus === "chart";
     if (el.hidden) return;
+    const excluded = ctx.filterActive || ctx.state.brushed.length
+      ? '<span class="key-excluded">已排除</span>' : "";
     if (ctx.EXTRA_METRICS[ctx.state.metric]) {
-      el.innerHTML = ctx.extraMetricLegend();
+      el.innerHTML = ctx.extraMetricLegend() + excluded;
       ctx.updateLabels();
       return;
     }
@@ -184,7 +187,7 @@ export function install(ctx) {
               "#a42f47",
             ])(i / 6),
           ),
-        ["0", "差距 pp", "35+"],
+        ["0", "差距（百分點）", "35+"],
       );
     else if (ctx.state.metric === "turnout")
       swatches = ctx.legendRamp(
@@ -213,7 +216,7 @@ export function install(ctx) {
       '<div class="legend-title">地圖 · ' +
       ctx.esc(label) +
       "</div>" +
-      swatches;
+      swatches + excluded;
     ctx.updateLabels();
   }
   function chartToolsBottom() {
@@ -342,7 +345,7 @@ export function install(ctx) {
     .$(".map-workspace")
     .insertAdjacentHTML(
       "beforeend",
-      '<section id="conditions" class="conditions-panel" hidden><div class="filter-title"><b>組合條件</b><button id="conditions-close" aria-label="關閉條件篩選">×</button></div><label>候選人<select id="filter-candidate"><option>柯文哲</option><option>賴清德</option><option>侯友宜</option></select></label><label>候選人得票率 ≥<input id="filter-share" type="number" min="0" max="100" placeholder="不限"><span>%</span></label><label>投票率 ≥<input id="filter-turnout" type="number" min="0" max="100" placeholder="不限"><span>%</span></label><label>前兩名差距 ≤<input id="filter-margin" type="number" min="0" max="100" placeholder="不限"><span>pp</span></label><label>條件關係<select id="filter-logic"><option value="and">全部符合（AND）</option><option value="or">任一符合（OR）</option></select></label><div class="filter-actions"><button id="filter-reset">清除條件</button><button id="filter-apply">套用條件</button></div><p id="filter-summary">以原始票數計算合計，不平均地區百分比。</p></section>',
+      '<section id="conditions" class="conditions-panel" hidden><div class="filter-title"><b>組合條件</b><button id="conditions-close" aria-label="關閉條件篩選">×</button></div><label>候選人<select id="filter-candidate"><option>柯文哲</option><option>賴清德</option><option>侯友宜</option></select></label><label>候選人得票率 ≥<input id="filter-share" type="number" min="0" max="100" placeholder="不限"><span>%</span></label><label>投票率 ≥<input id="filter-turnout" type="number" min="0" max="100" placeholder="不限"><span>%</span></label><label>前兩名差距 ≤<input id="filter-margin" type="number" min="0" max="100" placeholder="不限"><span>個百分點</span></label><label>條件關係<select id="filter-logic"><option value="and">全部符合（AND）</option><option value="or">任一符合（OR）</option></select></label><div class="filter-actions"><button id="filter-reset">清除條件</button><button id="filter-apply">套用條件</button></div><p id="filter-summary">以原始票數計算合計，不平均地區百分比。</p></section>',
     );
   ctx.$(".analysis-layout").append(ctx.$("#conditions"));
   ctx
@@ -350,7 +353,7 @@ export function install(ctx) {
     .closest("label")
     .insertAdjacentHTML(
       "afterend",
-      '<label>與目前選取集合<select id="filter-mode"><option value="replace">取代目前選取</option><option value="intersection">交集：兩者皆符合</option><option value="union">聯集：任一集合</option><option value="highlight">只高亮，不改變範圍</option></select></label><p>交集與聯集以按下套用前的已選地區為基底；基底會隨連結保存。</p><div class="filter-group2"><b>第二組條件（選填）</b><label>得票率 ≥<input id="filter2-share" type="number" min="0" max="100" placeholder="不限"><span>%</span></label><label>投票率 ≥<input id="filter2-turnout" type="number" min="0" max="100" placeholder="不限"><span>%</span></label><label>差距 ≤<input id="filter2-margin" type="number" min="0" max="100" placeholder="不限"><span>pp</span></label><label>組內關係<select id="filter2-logic"><option value="and">全部符合（AND）</option><option value="or">任一符合（OR）</option></select></label><label>兩組之間<select id="filter-inter"><option value="or">任一組符合（OR）</option><option value="and">兩組皆符合（AND）</option></select></label></div>',
+      '<label>與目前選取集合<select id="filter-mode"><option value="replace">取代目前選取</option><option value="intersection">交集：兩者皆符合</option><option value="union">聯集：任一集合</option><option value="highlight">只高亮，不改變範圍</option></select></label><p>交集與聯集以按下套用前的已選地區為基底；基底會隨連結保存。</p><div class="filter-group2"><b>第二組條件（選填）</b><label>得票率 ≥<input id="filter2-share" type="number" min="0" max="100" placeholder="不限"><span>%</span></label><label>投票率 ≥<input id="filter2-turnout" type="number" min="0" max="100" placeholder="不限"><span>%</span></label><label>差距 ≤<input id="filter2-margin" type="number" min="0" max="100" placeholder="不限"><span>個百分點</span></label><label>組內關係<select id="filter2-logic"><option value="and">全部符合（AND）</option><option value="or">任一符合（OR）</option></select></label><label>兩組之間<select id="filter-inter"><option value="or">任一組符合（OR）</option><option value="and">兩組皆符合（AND）</option></select></label></div>',
     );
   ctx
     .$("#filter-summary")
@@ -762,7 +765,7 @@ export function install(ctx) {
   }
   function selectGroupTarget(ev) {
     if (ctx.$("#groups-panel").hidden || ctx.isLeg()) return;
-    const el = ev.target.closest?.("#map .geo,#scatter [data-region-key]");
+    const el = pointTarget(ev, ev.target.closest?.("#map .geo,#scatter [data-region-key]"));
     if (!el) return;
     const key = el.dataset.regionKey || el.dataset.key,
       r = ctx.records[key];
@@ -1144,7 +1147,7 @@ export function install(ctx) {
           ? "投票率 ≥" + ctx.filterSpec.turnout + "%"
           : "",
         ctx.filterSpec.margin !== ""
-          ? "差距 ≤" + ctx.filterSpec.margin + "pp"
+          ? "差距 ≤" + ctx.filterSpec.margin + " 個百分點"
           : "",
       ].filter(Boolean);
       ctx.$("#clear-brush").textContent =

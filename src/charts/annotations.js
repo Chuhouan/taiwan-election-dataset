@@ -13,6 +13,10 @@ export function placeCallouts(items, bounds) {
       [-w - 12, -58],
       [12, 38],
       [-w - 12, 38],
+      // A compact cluster may have no blank space next to the anchor.
+      // Search progressively wider horizontal lanes before dropping the label.
+      ...[48, 90, 135, 180].flatMap(offset =>
+        [-11, -42, 20].flatMap(y => [[offset,y],[-w-offset,y]])),
     ]) {
       const x = Math.max(bounds.left, Math.min(bounds.right - w, item.x + dx)),
         y = Math.max(bounds.top, Math.min(bounds.bottom - h, item.y + dy));
@@ -57,14 +61,14 @@ export function installAnnotations(ctx) {
       const g = layer.append("g").attr("data-callout-key", d.key || "");
       g.append("title").text(d.fullLabel);
       if (d.key) g.style("cursor", "pointer").on("click", () => ctx.selectRegion(d.key));
-      g.append("path")
+      g.append("path").attr("pointer-events","none")
         .attr(
           "d",
           `M${d.anchorX},${d.anchorY}L${d.x + Math.min(d.w - 6, Math.max(6, d.anchorX - d.x))},${d.y + 11}`,
         )
         .attr("stroke", "#617785")
         .attr("fill", "none");
-      g.append("circle")
+      g.append("circle").attr("pointer-events","none")
         .attr("cx", d.anchorX)
         .attr("cy", d.anchorY)
         .attr("r", 7)

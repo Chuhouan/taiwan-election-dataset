@@ -476,7 +476,11 @@ export function install(ctx) {
     }
     // Selected labels take precedence; recompute screen-space collision on each zoom.
     const labels=ctx.world.selectAll(".geo-label");
-    const pending=labels.filter(function(){return !this.dataset.labelWidth;}).attr("display",null);
+    const pending=labels.filter(function(d){
+      return !this.dataset.labelWidth && (this.classList.contains("county-label")
+        || (detailed && ctx.transform.k >= threshold)
+        || [ctx.state.key, ctx.hoveredLabelKey].includes(ctx.geoKey(d)));
+    }).attr("display",null);
     const sizes=pending.nodes().map(el=>el.getComputedTextLength()+14);
     pending.each(function(_,i){this.dataset.labelWidth=sizes[i];});
     labels.attr("display","none");

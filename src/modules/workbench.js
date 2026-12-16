@@ -170,6 +170,10 @@ export function install(ctx) {
       host.append(el);
     };
     add(`${scope.area} · ${scope.unit}`, "scope-place");
+    if (ctx.state.e === "mayor_2022") add("收錄 21 縣市 · 不含嘉義市", "coverage-note");
+    if (ctx.state.e === "partylist_2008") add("未提供投票人數與投票率", "coverage-note");
+    if (ctx.CFG[ctx.state.e].history && ctx.state.chart === "map")
+      add(ctx.CFG[ctx.state.e].year + " 結果 · 現行範圍定位", "coverage-note");
     if (scope.pending) {
       add("席次資料載入中", "scope-chip");
       ctx.$("#selection-bar").textContent = "";
@@ -273,7 +277,7 @@ export function install(ctx) {
             name,
             n: rs.length,
             total,
-            turnout: eligible ? (cast / eligible) * 100 : 0,
+            turnout: eligible ? (cast / eligible) * 100 : null,
             share: total ? (votes / total) * 100 : 0,
             lead,
           };
@@ -307,7 +311,7 @@ export function install(ctx) {
               cand +
               " 加權 " +
               ctx.sign(sa.share - sb.share) +
-              " pp · 票數 " +
+              " 個百分點 · 票數 " +
               ctx.sign(sa.total - sb.total) +
               " · 領先差 " +
               ctx.sign(sa.lead - sb.lead) +
@@ -374,7 +378,7 @@ export function install(ctx) {
       "縣市",
       "地區",
       "號次",
-      "候選人",
+      ctx.state.e.startsWith("partylist_") ? "政黨名稱" : "候選人",
       "副總統",
       "政黨",
       "票數",
@@ -439,7 +443,7 @@ export function install(ctx) {
             (["share", "turnout"].includes(ctx.state.metric)
               ? "%"
               : ctx.state.metric === "margin"
-                ? "pp"
+                ? "個百分點"
                 : ""),
           ctx.state.candidate,
           ctx.state.otherCandidate || "",
@@ -511,6 +515,11 @@ export function install(ctx) {
     ctx.$("#list-toggle").setAttribute("aria-expanded", "false");
   };
   ctx.$("#detail-toggle").onclick = () => {
+    if (!ctx.$("#conditions").hidden || !ctx.$("#groups-panel").hidden) {
+      if (!ctx.$("#conditions").hidden) ctx.setConditionsOpen(false);
+      if (!ctx.$("#groups-panel").hidden) ctx.setGroupsOpen(false);
+      document.body.classList.add("detail-closed");
+    }
     document.body.classList.toggle("detail-closed");
     ctx
       .$("#detail-toggle")
@@ -548,11 +557,9 @@ export function install(ctx) {
         : null;
     if (r) {
       ctx.$("#detail-note").textContent =
-        "投票 " +
-        ctx.fmt(r.cast) +
-        "／選舉人 " +
-        ctx.fmt(r.eligible) +
-        " · 中選會";
+        (r.cast == null || r.eligible == null ? "投票人數、選舉人數未提供" :
+          "投票 " + ctx.fmt(r.cast) + "／選舉人 " + ctx.fmt(r.eligible)) +
+        (ctx.CFG[ctx.state.e].history ? " · 現行範圍定位" : "") + " · 中選會";
     }
   }
 

@@ -16,6 +16,7 @@ Each record: {county,district,town,name,candidates,valid,invalid,cast,eligible,
 total,turnout,margin}. Invalid/cast/eligible are summed from elprof leaf rows;
 valid is the authoritative sum of candidate votes. Misses are omitted.
 """
+import hashlib
 import json
 import re
 import sys
@@ -27,6 +28,16 @@ DIST = ROOT / 'dist'
 RAW = ROOT.parent / 'votedata' / 'votedata' / 'voteData'
 sys.path.insert(0, str(ROOT / 'scripts'))
 from election_extract_lib import read_rows, scope, to_int, find  # noqa: E402
+
+def verify_taitung_sources(conflicts):
+    """Pin the reviewed per-town discrepancies, even if their totals cancel."""
+    payload = json.dumps(sorted(conflicts, key=lambda row: row['source']),
+                         sort_keys=True, separators=(',', ':'))
+    if hashlib.sha256(payload.encode()).hexdigest() != (
+        '47f4f61a133c2e1a8e192a550c86d49586ab68384e631cfcfce7dbf77c01ebff'
+    ):
+        raise ValueError('2004 Taitung exception records changed, review the sources')
+
 
 # election_id -> (year, kind, pres, office_label, [source directories])
 # Mayor races are split across 直轄市長 (metros) + 縣市長 (counties) files, merged here.
@@ -135,7 +146,7 @@ def cand_for(cands, is_national, p, ci):
     return cands.get((p, ci)) or cands.get('__global__') or {}
 
 
-def extract(directory, office, is_partylist, is_national):
+def extract(directory, office, is_partylist, is_national, conflicts):
     folder = RAW / directory
     cand_f = find(folder, 'elcand')
     prof_f = find(folder, 'elprof')
@@ -207,6 +218,25 @@ def extract(directory, office, is_partylist, is_national):
     for lvl in set(st_p) | set(vi_p) | set(to_p):
         prof[lvl] = dict(st_p[lvl] if lvl in st_p else (vi_p[lvl] if lvl in vi_p else to_p[lvl]))
 
+    # Compare independent town and village subtotals before accepting a station roll-up.
+    # Preserve the disagreement. Never redistribute a residual between towns.
+    if directory == '2004   11任總統':
+        for lvl, station in list(votes.items()):
+            if lvl[:2] != ('03', '014') or lvl[3] == '000':
+                continue
+            town = {b: town_rows[lvl, b] for b in station}
+            village = {b: village_rows[lvl, b] for b in station}
+            profile = prof[lvl]
+            if (town != village or sum(town.values()) + profile['invalid'] != profile['cast']):
+                raise ValueError(f'Unverified town totals {directory} {lvl}')
+            if station != town:
+                conflicts.append(dict(source=list(lvl), station=dict(station), town=town,
+                                      village=village, resolution='town_verified_by_village_and_profile'))
+                votes[lvl] = town
+        if len(conflicts) != 15 or any(sum(x['station'][b]-x['town'][b] for x in conflicts) != 0
+                                      for b in ('1','2')):
+            raise ValueError('2004 Taitung station crosswalk changed, review original records')
+        verify_taitung_sources(conflicts)
     return cands, votes, prof
 
 
@@ -241,12 +271,13 @@ def main():
     for eid, year, kind, pres, label, dirs in TARGETS:
         merged_votes = defaultdict(lambda: defaultdict(int))
         merged_prof = {}
+        conflicts = []
         cands = None
         names = {}
         town_by_pcdp = {}
         is_national = kind in ('president', 'partylist')
         for directory in dirs:
-            c, votes, prof = extract(directory, label, kind == 'partylist', is_national)
+            c, votes, prof = extract(directory, label, kind == 'partylist', is_national, conflicts)
             if cands is None:
                 cands = {}
             for key, reg in c.items():
@@ -270,10 +301,10 @@ def main():
                     elif dp not in ('000', '0000') and li in ('0000', '000'):
                         names.setdefault((p, ci, ar, dp), r[5])
                         town_by_pcdp.setdefault((p, ci, dp), r[5])
-        result[eid] = (year, kind, pres, cands, merged_votes, merged_prof, names, town_by_pcdp)
+        result[eid] = (year, kind, pres, cands, merged_votes, merged_prof, names, town_by_pcdp, conflicts)
 
     out = {'elections': {}, 'unresolved': []}
-    for eid, (year, kind, pres, cands, votes, prof, names, town_by_pcdp) in result.items():
+    for eid, (year, kind, pres, cands, votes, prof, names, town_by_pcdp, conflicts) in result.items():
         table = {}
         county_acc = defaultdict(lambda: {'votes': defaultdict(int), 'invalid': 0,
                                           'cast': 0, 'eligible': 0})
@@ -327,7 +358,7 @@ def main():
                 tkey, tcode, _ = hit
                 rec = table.get(tkey)
                 if rec is None:
-                    rec = {'county': cc, 'district': '00', 'town': tcode, 'name': tname,
+                    rec = {'county': cc, 'district': '00', 'town': tcode, 'name': TOWN_LINEAGE.get((modern_county, tname), tname),
                            'votes': defaultdict(int), 'valid': 0, 'invalid': 0, 'cast': 0, 'eligible': 0}
                     table[tkey] = rec
                 for b, v in cand_votes.items():
@@ -361,6 +392,8 @@ def main():
             return cands.get('__global__', {})
 
         def finish_rec(cc, tcode, name, votes_d, valid, invalid, cast, eligible, reg):
+            if eid == 'partylist_2008' and not eligible and not cast:
+                invalid = cast = eligible = None
             cand_list = []
             for b, c in reg.items():
                 cv = votes_d.get(b, 0) if isinstance(votes_d, dict) else 0
@@ -422,6 +455,13 @@ def main():
             'year': int(year), 'title': title, 'pres': pres, 'level': 'town',
             'records': dict(sorted(final_table.items())),
         }
+        if conflicts:
+            out['elections'][eid]['sourceConflicts'] = conflicts
+        if eid == 'partylist_2008':
+            out['elections'][eid]['missingFields'] = ['eligible', 'cast', 'invalid', 'turnout']
+        for key, row in final_table.items():
+            if row['eligible'] is not None and not (row['valid'] + row['invalid'] == row['cast'] <= row['eligible']):
+                raise ValueError(f'Vote balance failed {eid} {key}')
         out.setdefault('reconcile', []).append({
             'election': eid, 'nationalValid': nat_final['valid'],
             'countyValidSum': county_valid, 'townValidSum': town_valid,

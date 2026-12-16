@@ -17,7 +17,7 @@ export function installReadingPage(ctx) {
     const name=ctx.areaName(row,true), gap=ctx.marginOf(row), [a,b]=row.candidates;
     const strip=[a,b].filter(Boolean).map(c=>
       '<i style="width:'+c.votes/row.total*100+'%;background:'+ctx.color(c.party)+'"></i>').join("");
-    return '<button data-reading-region="'+ctx.keyOf(row)+'" aria-label="查看'+esc(name)+'結果">'+
+    return '<button data-reading-region="'+ctx.keyOf(row)+'" title="查看'+esc(name)+'結果">'+
       '<span>'+esc(name)+'</span><b>'+gap.toFixed(2)+'<small> 個百分點</small></b>'+
       '<span class="race-pair" aria-hidden="true">'+strip+'</span>'+
       '<small>相差 '+ctx.fmt(a.votes-(b?.votes||0))+' 票</small></button>';
@@ -83,9 +83,11 @@ export function installReadingPage(ctx) {
   window.addEventListener("scroll",()=>{
     if (!frame) frame = requestAnimationFrame(indicateSection);
   },{passive:true});
-  indicateSection();
+  if (window.scrollY) frame = requestAnimationFrame(indicateSection);
+  else buttons[0]?.classList.add("current");
   let metric = "margin";
   for (const button of ctx.$$("[data-section]")) button.onclick = () => {
+    render();
     ctx.$(".chapter-menu").open = false;
     if (button.dataset.section === "exploration") back.click();
     else ctx.$("#" + button.dataset.section).scrollIntoView({ behavior: scrollMode(), block: "start" });
@@ -96,7 +98,15 @@ export function installReadingPage(ctx) {
   });
   ctx.$('#reading-methods').onclick = () => ctx.$('#methods-open').click();
   for (const b of ctx.$$('[data-reading-metric]')) b.onclick = () => { metric=b.dataset.readingMetric; render(); };
-  ctx.presentReadingPage = render;
+  // Allow the primary chart to paint before building the offscreen directory.
+  // Navigation and subsequent changes use the latest state, even during first paint.
+  let initialReading;
+  ctx.presentReadingPage = () => {
+    clearTimeout(initialReading);
+    if (!window.scrollY && document.documentElement.dataset.page === "explore")
+      initialReading = setTimeout(render, 60);
+    else render();
+  };
   let lastReading;
   function render() {
     if (!ctx.data) return;
@@ -118,8 +128,8 @@ export function installReadingPage(ctx) {
     ctx.$('#reading-result-note').textContent = ctx.isLeg() && !selected
       ? "區域選區按當選席次統計；各選區候選人分開計票。"
       : hasBenchmark
-        ? "實線：目前結果 · 細線：全國。差值以同一候選人的得票率相減。"
-        : "得票率以候選人票數除以有效票。";
+        ? "實線：目前結果 · 細線：全國。差值以同一"+(party?"政黨":"候選人")+"的得票率相減。"
+        : "得票率以"+(party?"政黨":"候選人")+"票數除以有效票。";
     if (local && !selected && !ctx.state.county) {
       const list=Object.values(ctx.records).filter(row=>ctx.valid(row)&&row.town==="000");
       ctx.$("#reading-result-note").textContent="分縣市列出當選人與當地得票率，已收錄 "+list.length+" 個縣市。"+(ctx.state.e==="mayor_2022"?"嘉義市另行選舉未收錄。":"");
@@ -186,7 +196,7 @@ export function installReadingPage(ctx) {
       totals.append("text").attr("x",x((b.x0+b.x1)/2)).attr("y",y(b.length)-10)
         .attr("text-anchor","middle").classed("peak",b.length===peak).text(b.length);
     }
-    svg.append('g').attr('transform','translate(0,270)').call(ctx.d3.axisBottom(x).ticks(8).tickFormat(d=>metric==='votes'?ctx.d3.format('~s')(d):d+(metric==='share'?'%':' pp')));
+    svg.append('g').attr('transform','translate(0,270)').call(ctx.d3.axisBottom(x).ticks(8).tickFormat(d=>metric==='votes'?ctx.d3.format('~s')(d):d));
     svg.append('text').attr('x',56).attr('y',14).text('地區數');
     svg.append('text').attr('x',1100).attr('y',311).attr('text-anchor','end').text(
       metric === "votes" ? "前兩名差距（票）" : metric === "share" ? "第一名得票率（%）" : "前兩名差距（百分點）",
@@ -237,7 +247,7 @@ export function installReadingPage(ctx) {
       back.click();
     };
     ctx.$('#reading-counties').innerHTML=ctx.COUNTY_ORDER.map(code=>[code,ctx.data.counties[code]]).filter(([code])=>ctx.isLeg()||ctx.valid(ctx.records[code+"/000"])).map(([code,name])=>`<button data-reading-county="${code}">${countyShape(code)}<span>${esc(name)}</span><span>↗</span></button>`).join('');
-    for(const b of ctx.$$('[data-reading-region]')) b.onclick=()=>{ctx.selectRegion(b.dataset.readingRegion,false);ctx.$('#region-results').scrollIntoView({behavior:'smooth'});};
+    for(const b of ctx.$$('[data-reading-region]')) b.onclick=()=>{ctx.selectRegion(b.dataset.readingRegion,false);ctx.$('#region-results').scrollIntoView({behavior:scrollMode()});};
     for(const b of ctx.$$('[data-reading-county]')) b.onclick=()=>{
       const code=b.dataset.readingCounty;
       if(ctx.isLeg()){ctx.state.county=code;ctx.state.key='';ctx.updateUI();}

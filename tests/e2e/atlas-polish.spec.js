@@ -54,6 +54,12 @@ test("county change recalculates the filtered population and restores it through
   const scope = page.locator("#scope-summary");
   await expect(scope).toContainText("24／368");
   await page.locator('[data-reading-county="63000"]').click();
+  await expect(scope).toContainText("正在查看：臺北市");
+  await expect(scope).toContainText("24／368");
+  await page.reload();
+  await expect(scope).toContainText("24／368");
+  if(!await page.locator("#inspection-use-scope").isVisible()) await page.locator("#detail-toggle").click();
+  await page.locator("#inspection-use-scope").click();
   await expect(scope).toContainText("0／12");
   await expect(page.locator("#chart-question")).toHaveText("沒有符合條件的地區");
   await page.reload();
@@ -265,6 +271,7 @@ test("reading a competition interval keeps its count across hover and navigation
 test("docked filters leave room for dual axes, legends and the three candidate labels", async ({page}) => {
   await page.setViewportSize({width:1280,height:800});
   await open(page,"dual=1&chart=scatter&split=60");
+  if (!await page.locator("#conditions-open").isVisible()) await page.locator("#research-summary").click();
   await page.locator("#conditions-open").click();
   for(const mode of ["swarm","scatter","histogram","ecdf","box","dumbbell"]){
     await page.selectOption("#distribution-style",mode);

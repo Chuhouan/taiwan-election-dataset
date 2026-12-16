@@ -58,8 +58,9 @@ export function installWorkspace(ctx) {
   );
   $("#pane-chart-type").onchange = async (event) => {
     const request=++ctx.chartRequestId, chart=event.target.value;
-    if(chart==="bubble") {
-      try { await ctx.ensureFeature("bubbles"); } catch { return; }
+    const feature=ctx.chartFeature(chart);
+    if(feature) {
+      try { await ctx.ensureFeature(feature); } catch { return; }
       if(request!==ctx.chartRequestId)return;
     }
     ctx.state.chart=chart;

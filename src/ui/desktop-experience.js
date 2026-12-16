@@ -37,7 +37,7 @@ export function installDesktopExperience(ctx) {
   const $ = ctx.$;
   $(".analysis-state").insertAdjacentHTML("afterend", `
     <section id="chart-reading-guide" aria-labelledby="chart-question">
-      <div><h2 id="chart-question"></h2><span id="chart-guide-context"></span></div>
+      <div><h1 id="chart-question"></h1><span id="chart-guide-context"></span></div>
       <p id="chart-guide-encoding"></p>
       <p id="chart-guide-hint"></p>
       <div id="chart-guide-extra" hidden></div>
@@ -118,7 +118,7 @@ export function installDesktopExperience(ctx) {
   const workflow = installExperienceWorkflow(ctx);
   installGroupOnboarding(ctx);
   installSeatReading(ctx);
-  ctx.renderGroups();
+  if(ctx.data) ctx.renderGroups();
   const preview = () => {
     if (ctx.isLeg()) return;
     const spec = Object.fromEntries(Object.keys(ctx.filterSpec).map(k => [k, $("#filter-" + k).value]));
@@ -157,7 +157,7 @@ export function installDesktopExperience(ctx) {
   $("#map-host").append(notes);
   function presentNotes() {
     const {chart,metric}=ctx.state;
-    notes.hidden = chart!=="map" || ctx.dualMode || ctx.isLeg() || !["winner","margin","turnout","share","validVotes","runner"].includes(metric);
+    notes.hidden = innerWidth>=1024 || chart!=="map" || ctx.dualMode || ctx.isLeg() || !["winner","margin","turnout","share","validVotes","runner"].includes(metric);
     if(notes.hidden)return;
     const close = metric==="winner" || metric==="margin";
     const value = close ? ctx.marginOf : ctx.listMetric;
@@ -200,7 +200,7 @@ export function installDesktopExperience(ctx) {
     const national = ctx.hasSharedBallot() ? ctx.records["00000/000"] : null;
     const delta = national && ctx.turnoutOf(r) !== null && ctx.turnoutOf(national) !== null
       ? ctx.turnoutOf(r) - ctx.turnoutOf(national) : null;
-    $("#inspection-baseline").textContent = delta === null ? "候選人票數以本選區有效票為分母" :
+    $("#inspection-baseline").textContent = delta === null ? ctx.state.e.startsWith("partylist_") ? "政黨票數以當地有效票為分母" : "候選人票數以本選區有效票為分母" :
       "本地投票率 " + ctx.pct(ctx.turnoutOf(r)) + " · 較全國 " + ctx.sign(delta) + " 個百分點";
     $("#inspection-compare").textContent = ctx.state.pins.includes(ctx.state.key) ? "查看地區對照" : "＋ 加入對照";
     const county = !ctx.isLeg() && r.town === "000";
@@ -268,6 +268,9 @@ export function installDesktopExperience(ctx) {
   ctx.presentDesktopExperience = () => {
     if (!ctx.data) return;
     const scope = describeScope(ctx), { chart, metric } = ctx.state;
+    const election = ctx.CFG[ctx.state.e];
+    document.body.dataset.bubbleLayout = chart === "bubble" ? ctx.chartOptions.bubbleLayout : "";
+    const partyBallot = ctx.state.e.startsWith("partylist_");
     document.title = ($(".atlas-study-page[open] h2") || $(".atlas-history-page[open] h2") || $("#view-title")).textContent + "｜臺灣選舉觀測";
     const seats = ctx.isLeg() && chart === "small";
     const unit = scope.unit;
@@ -331,6 +334,17 @@ export function installDesktopExperience(ctx) {
       $("#chart-guide-encoding").textContent = scope.pending ? "席次資料載入中" : "目前範圍沒有符合地區";
       $("#chart-guide-hint").textContent = scope.pending ? "" : "調整或清除條件後可重新顯示結果";
     }
+    const heading=$("#chart-question");
+    if (partyBallot) {
+      heading.textContent=heading.textContent.replaceAll("候選人","政黨");
+      encoding=encoding.replaceAll("候選人","政黨");
+      if(!ctx.dualMode && scope.count) $("#chart-guide-encoding").textContent=encoding;
+    }
+    heading.setAttribute("aria-label",election.year+" "+election.title+" · "+heading.textContent);
+    const controls = $("#primary-chart-controls");
+    if (innerWidth>=1024 && !ctx.dualMode && chart==="bubble" && !ctx.isLeg()) {
+      if(controls.parentElement!==$(".workspace-heading")) $(".map-toolbar").before(controls);
+    } else if(controls.parentElement===$(".workspace-heading")) $(".workspace-heading").after(controls);
     workflow.present(scope, encoding, metric === "winner" ? "顏色＝第一名政黨；不表示領先多少" :
       metric === "difference" ? ctx.state.candidate+" − "+ctx.state.otherCandidate+" · 個百分點" :
       (["share","advantage","bivariate"].includes(metric) ? ctx.state.candidate + " · " : "") + (mapReading[metric] || ctx.metricDefinition().title));
@@ -371,12 +385,12 @@ export function installDesktopExperience(ctx) {
     extraReading();
     const count = $("#ternary-view-count"), svg = $("#scatter");
     if (chart === "ternary" && +svg.dataset.totalCount) {
+      count.textContent = count.textContent.split(" · ")[0];
       const hidden = +svg.dataset.totalCount - +svg.dataset.visibleCount;
       if (hidden > 0) count.textContent += " · " + hidden + " 地區位於畫面外";
     }
     const small = $("#small-view-tab");
     if (small) small.title = "以共同色階並列比較候選人，並可開啟差值面板";
   };
-  ctx.presentDesktopExperience();
-  ctx.scheduleCanvasReflow();
+  if (ctx.data) { ctx.presentDesktopExperience(); ctx.scheduleCanvasReflow(); }
 }

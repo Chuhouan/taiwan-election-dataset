@@ -226,7 +226,7 @@ export function installVisualMotion(ctx) {
         transferable(previous,ctx.state.chart) && motionDuration()
           ? points(previous)
           : new Map(),
-      rects: rects(),
+      rects: previous ? rects() : new Map(),
     };
     if (previous?.chart === "map" && before.points.size)
       before.shapes = ctx

@@ -1,3 +1,4 @@
+import { pointTarget } from "../charts/point-picking.js";
 import { partyIcon } from "./party-emblems.js";
 export function installSelection(ctx) {
   const targetSelector =
@@ -70,7 +71,7 @@ export function installSelection(ctx) {
   };
   document.addEventListener("pointerover", (event) => {
     const node = event.target.closest?.(targetSelector);
-    if (node) ctx.setRegionHover(keysFor(node));
+    if (node) ctx.setRegionHover(keysFor(pointTarget(event,node)));
   });
   document.addEventListener("pointerout", (event) => {
     const node = event.target.closest?.(targetSelector);
@@ -138,7 +139,7 @@ export function installSelection(ctx) {
     const votes = document.createElement("span");
     votes.className = "selection-votes";
     votes.textContent = ctx.fmt(r.total) + " 有效票" + (r.candidates.length > 1
-      ? " · 領先 " + ctx.marginOf(r).toFixed(2) + " pp"
+      ? " · 領先 " + ctx.marginOf(r).toFixed(2) + " 個百分點"
       : "");
     host.append(votes);
     const actions = document.createElement("div");

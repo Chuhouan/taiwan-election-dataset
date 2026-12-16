@@ -5,6 +5,7 @@ export function packIsland(nodes, outline, rect) {
   const cols = Math.ceil(rect.width / step);
   const rows = Math.ceil(rect.height / step);
   const cells = [];
+  const grid = new Int32Array(rows*cols).fill(-1);
   const boundary = outline.map(([x,y],i)=>{
     const [ex,ey] = outline[(i+1)%outline.length];
     const dx=ex-x,dy=ey-y;
@@ -25,7 +26,8 @@ export function packIsland(nodes, outline, rect) {
           const t=Math.min(1,Math.max(0,(dx*edge.dx+dy*edge.dy)*edge.inverseLength));
           clearance=Math.min(clearance,(dx-t*edge.dx)**2+(dy-t*edge.dy)**2);
         }
-        cells.push({x,y,clearance:Math.sqrt(clearance)});
+        grid[row*cols+col]=cells.length;
+        cells.push({row,col,x,y,clearance:Math.sqrt(clearance)});
       }
     }
   }
@@ -46,11 +48,16 @@ export function packIsland(nodes, outline, rect) {
       const c=cells[best];
       positions.push({...node,x:c.x,y:c.y,radius});
       const reach=radius+gap+radius;
-      for(let i=0;i<cells.length;i++){
-        if(room[i]<0)continue;
-        const dx=cells[i].x-c.x,dy=cells[i].y-c.y;
-        if(Math.abs(dx)>reach || Math.abs(dy)>reach)continue;
-        room[i]=Math.min(room[i],Math.hypot(dx,dy)-radius-gap);
+      // Only cells within two radii can constrain any remaining, smaller disk.
+      const steps=Math.ceil(reach/step);
+      const start=Math.max(0,c.col-steps), end=Math.min(cols-1,c.col+steps);
+      for(let row=Math.max(0,c.row-steps);row<=Math.min(rows-1,c.row+steps);row++){
+        for(let j=row*cols+start;j<=row*cols+end;j++){
+          const i=grid[j];
+          if(i<0 || room[i]<0)continue;
+          const dx=cells[i].x-c.x,dy=cells[i].y-c.y;
+          room[i]=Math.min(room[i],Math.sqrt(dx*dx+dy*dy)-radius-gap);
+        }
       }
     }
     return positions;

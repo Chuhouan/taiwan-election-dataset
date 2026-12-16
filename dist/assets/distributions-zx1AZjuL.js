@@ -1,0 +1,1 @@
+function s([n,r],o){return[...new Set(o)].filter(t=>Number.isFinite(t)&&t>n&&t<r).sort((t,e)=>t-e)}function u(n,r,o){const t=n.map(e=>({r:e,key:o(e),x:r(e)})).filter(e=>Number.isFinite(e.x)).sort((e,i)=>e.x-i.x);for(let e=0;e<t.length;){let i=e+1;for(;i<t.length&&t[i].x===t[e].x;)i++;for(let l=e;l<i;l++)t[l].y=i/t.length*100;e=i}return t}export{u as c,s as i};

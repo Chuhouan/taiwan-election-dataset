@@ -27,7 +27,6 @@ export function install(ctx) {
     renderDrawer,
     renderDrawerBase,
     openDrawer,
-    search,
     reflowWorkbenchCanvas,
     scheduleCanvasReflow,
     init,
@@ -160,9 +159,11 @@ export function install(ctx) {
     );
     ctx.$("#search").value = "";
     ctx.$("#search-results").hidden = true;
+    const opening = ctx.goToProductMode && !ctx.dualMode && document.body.classList.contains("detail-closed");
     if (ctx.goToProductMode && !ctx.dualMode)
       document.body.classList.remove("detail-closed");
-    ctx.updateUI();
+    // Paint the inspection and pin before refitting the map to a narrower pane.
+    ctx.updateUI(opening && !doZoom && !ctx.isLeg() && ctx.state.chart==="map");
     if (doZoom && ctx.state.chart === "map") ctx.zoomToRegion(key);
   }
   function resetSelection() {
@@ -220,10 +221,10 @@ export function install(ctx) {
 
   ctx.EXTRA_METRICS = {
     leadVotes: { title: "前兩名領先票數", unit: "票", formula: "領先票數＝第一名票數 − 第二名票數" },
-    advantage: { title: "候選人相對全國優勢", unit: "pp", formula: "相對全國優勢＝地區得票率 − 全國得票率" },
-    difference: { title: "候選人 A−B 得票率差", unit: "pp", formula: "A−B 差＝A 得票率 − B 得票率" },
+    advantage: { title: "候選人相對全國優勢", unit: "個百分點", formula: "相對全國優勢＝地區得票率 − 全國得票率" },
+    difference: { title: "候選人 A−B 得票率差", unit: "個百分點", formula: "A−B 差＝A 得票率 − B 得票率" },
     validVotes: { title: "有效票規模", unit: "票", formula: "有效票規模＝該地區有效票合計" },
-    competitive: { title: "競爭差距分級", unit: "pp", formula: "競爭分級依前兩名差距（pp）分帶著色" },
+    competitive: { title: "競爭差距分級", unit: "個百分點", formula: "競爭分級依前兩名差距（百分點）分帶著色" },
     bivariate: { title: "進階：得票率 × 投票率", unit: "%", formula: "雙變量：候選人得票率 × 投票率 3×3 分格" },
     enp: { title: "有效候選人數 ENP", unit: "位", formula: "ENP＝1 ÷ Σ（各候選人得票率²）" },
     concentration: { title: "得票集中度 HHI", unit: "", formula: "HHI＝Σ（各候選人得票率²），介於0–1" },
@@ -239,7 +240,7 @@ export function install(ctx) {
     const extra = ctx.EXTRA_METRICS[ctx.state.metric];
     if (extra)
       return extra.formula + (extra.unit ? "；單位 " + extra.unit : "") + "。";
-    const unit = ctx.state.metric === "margin" ? "pp" : "%";
+    const unit = ctx.state.metric === "margin" ? "個百分點" : "%";
     return (
       (ctx.BASE_METRIC_FORMULAS[ctx.state.metric] || ctx.state.metric) +
       "；單位 " +
@@ -263,7 +264,7 @@ export function install(ctx) {
     return {
       title: extra ? extra.title : { winner: "第一名得票率", runner: "第二名得票率", margin: "競爭差距", share: "候選人得票率", turnout: "投票率" }[m] || m,
       formula: extra ? extra.formula : ctx.BASE_METRIC_FORMULAS[m] || m,
-      unit: extra ? extra.unit || "—" : m === "margin" ? "pp" : "%",
+      unit: extra ? extra.unit || "—" : m === "margin" ? "個百分點" : "%",
       level,
       denominator: denominators[m] || "該地區有效票",
       weighted: "地圖與列表為地區值；彙總讀數另以原始票數加權計算",
@@ -287,7 +288,7 @@ export function install(ctx) {
   ctx.renderingUI = false;
   ctx.pendingUI = false;
   ctx.renderEpoch = 0;
-  function updateUI() {
+  function updateUI(inspecting = false) {
     if (!ctx.data) return;
     ctx.visualScheduler.cancel();
     if (ctx.renderingUI) {
@@ -345,9 +346,14 @@ export function install(ctx) {
       // Labels, view controls and contextual actions can change a pane's size.
       // Commit that layout before capturing motion endpoints or serving a reading.
       const needsMap = ctx.goToProductMode && hasResults && (ctx.state.chart==="map" || ctx.dualMode) &&
-        layoutBeforeControls && layoutBeforeControls!==canvasLayoutSignature();
-      if (needsMap) ctx.buildMap();
-      if (plotAfterLayout) {
+        layoutBeforeControls && (!ctx.world || layoutBeforeControls!==canvasLayoutSignature());
+      const refit = needsMap && inspecting === true && ctx.world;
+      if (needsMap && !refit) ctx.buildMap();
+      if (plotAfterLayout && !layoutBeforeControls && ctx.state.chart==="bubble" && !ctx.dualMode) {
+        // The initial layout pass handles controls. Draw the packed chart after yielding.
+        ctx.prepareBubbleLayout?.();
+        ctx.initialBubbles = true;
+      } else if (plotAfterLayout) {
         ctx.drawScatter();
         if (ctx.state.chart === "bubble") ctx.presentBubbleWorkspace?.();
         ctx.updateGroupMarks();
@@ -359,6 +365,14 @@ export function install(ctx) {
         ctx.refreshLinkedMarks?.();
       }
       ctx.canvasLayoutSignature = canvasLayoutSignature();
+      if (refit) {
+        const world = ctx.world;
+        // A resize, navigation or another rebuild supersedes this request.
+        requestAnimationFrame(() => setTimeout(() => {
+          if (ctx.world===world && ctx.state.chart==="map" && !ctx.dualMode &&
+              (ctx.w!==ctx.$("#map-host").clientWidth || ctx.h!==ctx.$("#map-host").clientHeight)) ctx.buildMap();
+        },0));
+      }
       ctx.finishVisualUpdate?.();
       ctx.store.commit();
       requestAnimationFrame(ctx.updateChartTabStops);
@@ -580,7 +594,7 @@ export function install(ctx) {
         )
         .join("") +
       '</div><div class="result-caption"><span>' +
-      (seat ? "當選席次" : "候選人") +
+      (seat ? "當選席次" : ctx.state.e.startsWith("partylist_") ? "政黨" : "候選人") +
       "</span><span>" +
       (seat ? "席次 / 占比" : "得票率 / 票數") +
       "</span></div>" +
@@ -749,7 +763,7 @@ export function install(ctx) {
       (townLevel ? "鄉鎮" : "縣市") +
       '</em></strong></div><div class="detail-stat"><small>地區差距中位數</small><strong>' +
       ctx.d3.median(rs, ctx.marginOf).toFixed(2) +
-      " <em>pp</em></strong></div>";
+      " <em>個百分點</em></strong></div>";
     function card(r, kicker, value, unit, note) {
       return (
         '<button class="overview-finding" data-overview-region="' +
@@ -784,7 +798,7 @@ export function install(ctx) {
           ((largest.total / national.total) * 100).toFixed(2) +
           "%",
       ) +
-      '<section class="overview-maxima"><h3>各候選人最高得票率</h3>' +
+      '<section class="overview-maxima"><h3>各' + (ctx.state.e.startsWith("partylist_") ? "政黨" : "候選人") + '最高得票率</h3>' +
       maxima
         .map(
           ({ candidate: c, r }) =>
@@ -803,9 +817,9 @@ export function install(ctx) {
       '<details class="overview-national"><summary>全國票數與投票資料</summary><p>有效票 ' +
       ctx.fmt(national.total) +
       " · 投票數 " +
-      ctx.fmt(national.cast) +
+      (national.cast == null ? "—" : ctx.fmt(national.cast)) +
       " · 選舉人 " +
-      ctx.fmt(national.eligible) +
+      (national.eligible == null ? "—" : ctx.fmt(national.eligible)) +
       "</p>" +
       national.candidates
         .map(
@@ -962,7 +976,23 @@ export function install(ctx) {
   // A single chart dispatcher: preparation, geometry, annotations and export patterns.
   function drawScatter() {
     ctx.d3.select("#scatter").on(".zoom", null);
-    if (ctx.state.chart === "map") return;
+    const chart = ctx.state.chart;
+    if (chart === "map") return;
+    // Dual mode, saved views and programmatic route changes can bypass the picker.
+    if ((chart==="ternary" && !ctx.drawTernary) ||
+        (chart==="small" && !ctx.isLeg() && !ctx.drawSmallMultiples) ||
+        (chart==="scatter" && !ctx.drawStatScatter)) {
+      if (ctx.loadingPlot !== chart) {
+        ctx.loadingPlot = chart;
+        ctx.d3.select("#scatter").selectAll("*").remove();
+        ctx.ensureFeature(chart).then(() => {
+          if (ctx.state.chart === chart) ctx.updateUI();
+        }, () => { /* ensureFeature reports the load error and permits retry. */ }).finally(() => {
+          if (ctx.loadingPlot===chart) ctx.loadingPlot=null;
+        });
+      }
+      return;
+    }
     ctx.prepareChartOptions();
     ctx.prepareStatisticsControls();
 
@@ -1017,7 +1047,7 @@ export function install(ctx) {
           "</td>" +
           cell("share", ctx.pct(c.share)) +
           cell("valid_votes", ctx.fmt(r.total)) +
-          cell("margin_pp", r.margin.toFixed(2) + " pp") +
+          cell("margin_pp", r.margin.toFixed(2) + " 個百分點") +
           cell("turnout", ctx.pct(r.turnout)) +
           '<td><button class="compare-add" data-add-pin="' +
           k +
@@ -1092,7 +1122,7 @@ export function install(ctx) {
               ctx.pct(r.turnout) +
               "</b></span><span>差距<b>" +
               r.margin.toFixed(2) +
-              " pp</b></span></div>" +
+              " 個百分點</b></span></div>" +
               r.candidates
                 .slice(0, 4)
                 .map(
@@ -1125,46 +1155,6 @@ export function install(ctx) {
       ctx.presentWorkspaceDock();
       ctx.updateHash();
     }
-  }
-  function search() {
-    const q = ctx.$("#search").value.trim();
-    const box = ctx.$("#search-results");
-    if (!q) {
-      box.hidden = true;
-      return;
-    }
-    let rs = Object.values(ctx.records)
-      .filter(
-        (r) =>
-          ctx.valid(r) &&
-          (ctx.isLeg() ? r.town === "000" : true) &&
-          ctx
-            .areaName(r, true)
-            .replaceAll("臺", "台")
-            .includes(q.replaceAll("臺", "台")),
-      )
-      .sort((a, b) => (a.town === "000" ? -1 : 1) - (b.town === "000" ? -1 : 1))
-      .slice(0, 14);
-    box.hidden = false;
-    box.innerHTML = rs.length
-      ? rs
-          .map(
-            (r) =>
-              '<button data-search-key="' +
-              ctx.keyOf(r) +
-              '"><span>' +
-              ctx.esc(ctx.areaName(r, true)) +
-              "</span><small>" +
-              ctx.pct(r.turnout) +
-              "</small></button>",
-          )
-          .join("")
-      : '<div class="no-data" style="padding:12px">找不到符合的地區</div>';
-    ctx
-      .$$("[data-search-key]")
-      .forEach(
-        (b) => (b.onclick = () => ctx.selectRegion(b.dataset.searchKey)),
-      );
   }
   ctx.canvasScheduler = ctx.createScheduler(() => ctx.reflowWorkbenchCanvas());
   ctx.canvasLayoutSignature = "";
@@ -1299,8 +1289,25 @@ export function install(ctx) {
             ([c, n]) => '<option value="' + c + '">' + ctx.esc(n) + "</option>",
           )
           .join("");
+      // A chart-only landing does not need a second, invisible SVG map.
+      if (ctx.goToProductMode) await new Promise(resolve => setTimeout(resolve,0));
       ctx.updateUI();
-      ctx.buildMap();
+      if (ctx.initialBubbles) {
+        ctx.initialBubbles = false;
+        const epoch=ctx.renderEpoch;
+        await new Promise(resolve => setTimeout(resolve,0));
+        if (ctx.renderEpoch===epoch) {
+          ctx.reflowWorkbenchCanvas(true);
+          ctx.presentBubbleWorkspace?.();
+          ctx.presentResearchWorkspace?.();
+          ctx.syncChartReadout?.();
+        }
+      }
+      // Yield after controls and before constructing the main map.
+      if (ctx.goToProductMode && (ctx.dualMode || ctx.state.chart==="map")) {
+        await new Promise(resolve => setTimeout(resolve,0));
+      }
+      if (!ctx.world && (!ctx.goToProductMode || ctx.state.chart==="map" || ctx.dualMode || ctx.isLeg())) ctx.buildMap();
       ctx.canvasLayoutSignature = canvasLayoutSignature();
       const canvasObserver = new ResizeObserver(ctx.scheduleCanvasReflow);
       for (const id of ["map-host", "left-pane-head", "right-pane-head"])
@@ -1349,11 +1356,6 @@ export function install(ctx) {
     ctx.state.sort = ev.target.value;
     ctx.renderList();
   };
-  ctx.$("#search").oninput = ctx.search;
-  ctx.$("#search").onkeydown = (ev) => {
-    if (ev.key === "Enter") ctx.$("[data-search-key]")?.click();
-    if (ev.key === "Escape") ctx.$("#search-results").hidden = true;
-  };
   document.addEventListener("click", (ev) => {
     if (!ev.target.closest(".search-wrap"))
       ctx.$("#search-results").hidden = true;
@@ -1369,9 +1371,10 @@ export function install(ctx) {
   ctx.$$("button[data-chart]").forEach(
     (b) => (b.onclick = async () => {
       const request=++ctx.chartRequestId, chart=b.dataset.chart;
-      if(chart==="bubble") {
+      const feature=ctx.chartFeature(chart);
+      if(feature) {
         b.setAttribute("aria-busy","true");
-        try { await ctx.ensureFeature("bubbles"); }
+        try { await ctx.ensureFeature(feature); }
         catch { return; }
         finally { b.removeAttribute("aria-busy"); }
         if(request!==ctx.chartRequestId)return;

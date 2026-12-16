@@ -1,3 +1,4 @@
+import { pointTarget } from "../charts/point-picking.js";
 import { partyIcon } from "../ui/party-emblems.js";
 import { prepareTip, placeTip } from "../ui/plot-tip.js";
 import { seatLayout } from "../charts/seat-layout.js";
@@ -276,7 +277,7 @@ export function install(ctx) {
   }
   function chartTip(ev, r) {
     const tip = ctx.$("#map-tooltip");
-    if (ctx.showLinkedReading && (ctx.dualMode || ctx.state.chart === "ternary")) {
+    if (ctx.showLinkedReading && (ctx.dualMode || ctx.state.chart === "ternary" || (ctx.state.chart==="bubble" && ctx.chartOptions.bubbleLayout==="geo" && innerWidth>=1024))) {
       ctx.showLinkedReading(r); tip.hidden = true; return;
     }
     if (!tip.hidden && tip.dataset.place === String(r.id ?? r.county+"/"+r.town))
@@ -305,7 +306,7 @@ export function install(ctx) {
       ctx.fmt(r.total) +
       " 張有效票</span><span>差距 " +
       r.margin.toFixed(2) +
-      " pp</span></div>";
+      " 個百分點</span></div>";
     prepareTip(tip, ev, r, ctx);
   }
   function wireChart(selection) {
@@ -352,10 +353,16 @@ export function install(ctx) {
       .on("blur", () => {
         ctx.$("#map-tooltip").hidden = true;
       })
-      .on("pointerenter.local focus.local", function() {this.classList.add("hovering");})
+      .on("pointerenter.local focus.local", function(e) {if(!this.resolvePoint || e.type==="focus") this.classList.add("hovering");})
       .on("pointerleave.local blur.local", function() {this.classList.remove("hovering");})
       .on("pointermove", (ev, d) => {
-        ctx.chartTip(ev, d.r);
+        const hit=pointTarget(ev,ev.currentTarget);
+        const datum=hit.__data__;
+        if(hit.resolvePoint){
+          ctx.setRegionHover(datum.key);
+          ctx.showLinkedReading?.(datum.r);
+        }
+        ctx.chartTip(ev, datum.r);
       })
       .on("pointerleave", () => {
         ctx.$("#map-tooltip").hidden = true;
@@ -363,7 +370,8 @@ export function install(ctx) {
       })
       .on("click", (ev, d) => {
         ev.stopPropagation();
-        ctx.selectRegion(d.key, false);
+        const hit=pointTarget(ev,ev.currentTarget);
+        if(hit) ctx.selectRegion(hit.__data__.key,false);
       })
       .on("keydown", (ev, d) => {
         if (ev.key === "Enter" || ev.key === " ") {

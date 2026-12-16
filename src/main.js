@@ -2,7 +2,6 @@ import { installStudyPages } from "./ui/study-page.js";
 import { installReadingPage } from "./ui/reading-page.js";
 import { installStage } from "./ui/stage.js";
 import appManifest from "../package.json";
-import { installAnnotations } from "./charts/annotations.js";
 import { selectionTransition } from "./core/selection.js";
 import { installSelection } from "./ui/selection.js";
 import { installResearch } from "./ui/research.js";
@@ -16,9 +15,6 @@ import { installLanguage } from "./ui/language.js";
 import { install as service0 } from "./geography/map.js";
 import { install as service1 } from "./data/selectors.js";
 import { install as service2 } from "./data/derived.js";
-import { install as service3 } from "./charts/ternary.js";
-import { install as service4 } from "./charts/small-maps.js";
-import { install as service6 } from "./charts/beeswarm.js";
 import * as d3 from "./vendor-d3.js";
 import * as topojson from "topojson-client";
 import { createScheduler } from "./core/dispatcher.js";
@@ -40,6 +36,7 @@ import "./styles/product.css";
 import "./styles/atlas.css";
 import "./styles/result-cover.css";
 import "./styles/desktop-type.css";
+import "./styles/desktop-polish.css";
 import { installWorkspace } from "./ui/workspace.js";
 import { install as install0 } from "./modules/views.js";
 import { install as install1 } from "./modules/app.js";
@@ -93,12 +90,8 @@ install15(ctx);
 service0(ctx);
 service1(ctx);
 service2(ctx);
-service3(ctx);
-service4(ctx);
 
-service6(ctx);
 ctx.mountLazyLaunchers();
-installAnnotations(ctx);
 installWorkspace(ctx);
 installStage(ctx);
 installReadingPage(ctx);
@@ -126,12 +119,12 @@ if (document.documentElement.dataset.page !== "about") {
     const { installChartCaptions } = await import("./ui/chart-captions.js");
     installChartCaptions(ctx);
   }
-  await ctx.init();
   if (desktop) {
     const [{ installWorkspaceDock }, { installDesktopExperience }] = await desktop;
     installWorkspaceDock(ctx);
     installDesktopExperience(ctx);
   }
+  await ctx.init();
   if (document.documentElement.dataset.mode === "filter" && ctx.data && ctx.canFilter() &&
       !ctx.state.drawer && ctx.$("#groups-panel").hidden)
     ctx.setConditionsOpen(true);

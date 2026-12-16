@@ -496,7 +496,15 @@ export function install(ctx) {
     ctx.world.selectAll(".inset-scope").classed("is-inspected", function () {
       return this.dataset.county === ctx.records[ctx.state.key]?.county;
     });
+    const focusRows = ctx.filterActive || ctx.state.brushed.length ? ctx.scoped() : null;
     ctx.world.selectAll(".inset-summary").text(function () {
+      if (focusRows) {
+        const count = focusRows.filter(r => r.county === this.dataset.county).length;
+        const total = Object.values(ctx.records).filter(r => r.county===this.dataset.county &&
+          ctx.valid(r) && (ctx.state.level==="county" ? r.town==="000" : r.town!=="000")).length;
+        if (!total) return "無資料";
+        return count ? "符合 " + count + "／" + total : "0 符合 · 已排除";
+      }
       const r = ctx.records[insetKey(this.dataset.county)],
         c = r?.candidates[0];
       if(ctx.valid(r)){
@@ -517,6 +525,11 @@ export function install(ctx) {
           : c.name +
             " " +
             ctx.pct((c.votes / r.total) * 100);
+    });
+    ctx.world.selectAll(".inset-scope").attr("aria-label",function(){
+      const name = this.querySelector(".inset-title").textContent;
+      const summary = this.querySelector(".inset-summary").textContent;
+      return name + summary + "，獨立分幅，點選檢視地區結果";
     });
     ctx.world
       .select(".town-geometries")

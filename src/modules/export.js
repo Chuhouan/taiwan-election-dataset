@@ -1,7 +1,5 @@
 /** Explicit module installer; dependencies are supplied by the application context. */
 import { describeScope } from "../data/scope.js";
-import { zipFiles } from "../core/zip.js";
-import { drawPublicationBubbles } from "../charts/publication-bubbles.js";
 import { applyPartySymbols } from "../charts/party-symbols.js";
 import { geographyEvidence } from "../data/geography-evidence.js";
 import { withDayPalette } from "../ui/theme.js";
@@ -122,7 +120,7 @@ export function install(ctx) {
     wrapper.append(legend);
     if (!panel.map && ctx.state.chart !== "ternary") {
       if (ctx.state.chart === "hex") ctx.drawPublicationHex(svg, width, height);
-      else if (ctx.state.chart === "bubble") drawPublicationBubbles(ctx, svg, legend, width, height);
+      else if (ctx.state.chart === "bubble") ctx.drawPublicationBubbles(ctx, svg, legend, width, height);
       else if (ctx.state.chart === "small")
         ctx.drawSmallMultiples(svg, { width, height }, true);
       else ctx.drawStatScatter(svg, { width, height }, true);
@@ -1153,7 +1151,8 @@ export function install(ctx) {
   ctx.$("#publication-close").onclick = () =>
     ctx.$("#publication-dialog").close();
   ctx.$(".publication-toolbar").insertAdjacentHTML("beforeend", '<button id="publication-batch" title="目前分析集合的三張候選人得票率地圖，共用0–65%色階">三候選人地圖 ZIP</button>');
-  ctx.$("#publication-batch").onclick = () => {
+  ctx.$("#publication-batch").onclick = async () => {
+    const { zipFiles } = await import("../core/zip.js");
     if (ctx.isLeg()) { ctx.toast("批次候選人地圖目前適用總統選舉。"); return; }
     const saved = { chart: ctx.state.chart, metric: ctx.state.metric, candidate: ctx.state.candidate, brushed: ctx.state.brushed,
       county: ctx.state.county, key: ctx.state.key, inspection: ctx.state.inspection, level: ctx.state.level,

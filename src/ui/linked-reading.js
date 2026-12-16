@@ -1,3 +1,4 @@
+import { pointTarget } from "../charts/point-picking.js";
 import { partyIcon } from "./party-emblems.js";
 import { animateMotion } from "../core/motion.js";
 
@@ -49,6 +50,7 @@ export function installLinkedReading(ctx) {
     if (lastRow===r && lastEpoch===ctx.renderEpoch && !ctx.renderingUI && lastEpoch!=null) return;
     lastRow=r;
     lastEpoch=ctx.renderEpoch;
+    if (ctx.state.chart==="bubble") ctx.readBubble?.(r);
     const host = $("#linked-reading"),
       active = !!r;
     document.body.classList.toggle("has-linked-reading", active);
@@ -118,7 +120,7 @@ export function installLinkedReading(ctx) {
     "#map .geo,#scatter [data-region-key],.bubble-rank-row,#map-notes [data-region-key],.region-row,.district-geo";
   document.addEventListener("pointerover", (event) => {
     if (stationary(event)) return;
-    const node = event.target.closest?.(selector),
+    const node = pointTarget(event,event.target.closest?.(selector)),
       key =
         node?.dataset.regionKey || node?.dataset.key || node?.dataset.region;
     if (key) ctx.showLinkedReading(ctx.records?.[key]);

@@ -8,8 +8,10 @@ test("covers, history and analysis use edition wording with unchanged routes",as
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang","zh-Hans");
   await expect(page.locator("#cover-election")).toHaveText("2024年台湾地区领导人选举");
-  await expect(page.locator(".cover-legend strong")).toHaveText("各县市得票领先政党");
+  await expect(page.locator(".cover-legend strong")).toHaveText("各县市领先组别");
   await expect(page.locator(".cover-map text").first()).toHaveText("連江縣");
+  for (const name of ["連江縣","金門縣","澎湖縣"])
+    await expect(page.locator(".cover-map a:has(text)").filter({hasText:name})).toHaveAccessibleName(new RegExp("^"+name));
   await expect(page.locator(".cover-results h2")).toContainText("13,947,506");
   const coverMark=page.locator(".cover-name .elected-mark");
   await expect(coverMark).toBeVisible();

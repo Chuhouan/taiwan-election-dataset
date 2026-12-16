@@ -129,5 +129,5 @@ export function installWorkspaceDock(ctx) {
     }
   }, true);
   ctx.presentWorkspaceDock = present;
-  present();
+  if (ctx.data) present();
 }

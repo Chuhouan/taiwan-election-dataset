@@ -1,0 +1,1 @@
+const e='<svg class="elected-mark" viewBox="0 0 32 32" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="當選"><circle cx="16" cy="16" r="13.5"/><path d="M16 2.5v27m0-13.5-9.55 9.55"/></svg>';export{e};

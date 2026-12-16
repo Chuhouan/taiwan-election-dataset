@@ -18,6 +18,7 @@ export function installSearch(ctx) {
     ["歷屆選舉", "history-open", "比較歷屆全國結果"]];
   const show = () => {
     if (!ctx.data) return;
+    delete box.dataset.explicitChoice;
     const query = searchText(input.value.trim());
     box.replaceChildren(); box.hidden = !query;
     if (!query) return;
@@ -35,7 +36,16 @@ export function installSearch(ctx) {
     const raw = exact(input.value);
     const rank = r => exact(ctx.areaName(r,true))===raw ? 3 : exact(ctx.areaName(r))===raw ? 2 : r.town==="000"?1:0;
     const records = Object.values(ctx.coverRecords?.() || ctx.records).filter((r) => ctx.valid(r) && (!ctx.isLeg() || r.town === "000"));
-    section("地區", records.filter((r) => searchText(ctx.areaName(r, true)).includes(query))
+    const missingCity = ctx.state.e === "mayor_2022" && /^嘉[义義]市$/.test(raw);
+    if (missingCity) {
+      box.dataset.explicitChoice = "true";
+      const message = document.createElement("p");
+      message.className = "coverage-warning";
+      message.setAttribute("role", "status");
+      message.textContent = "嘉義市另行選舉，本批次未收錄。";
+      box.append(message);
+    }
+    section(missingCity ? "其他地區" : "地區", records.filter((r) => searchText(ctx.areaName(r, true)).includes(query))
       .sort((a, b) => rank(b)-rank(a))
       .map((r) => ({ label: ctx.areaName(r, true), detail: "檢視結果", action: () => ctx.openSearchRegion ? ctx.openSearchRegion(r) : ctx.selectRegion(ctx.keyOf(r)) })));
     const seen = new Set(), candidateItems = [];
@@ -96,7 +106,7 @@ export function installSearch(ctx) {
   };
   input.oninput = show;
   input.onkeydown = (event) => {
-    if (event.key === "Enter") box.querySelector("button")?.click();
+    if (event.key === "Enter" && !box.hidden && !box.dataset.explicitChoice && !event.isComposing) box.querySelector("button")?.click();
     if (event.key === "Escape") box.hidden = true;
   };
 }

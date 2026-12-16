@@ -321,7 +321,7 @@ export function install(ctx) {
           return '<span data-seat-party="' + ctx.esc(p) + '" title="' + ctx.esc(reading) + '"><i style="background:' +
             ctx.color(p) +
             '"></i>' +
-            partyIcon(p) + ctx.esc(p) + "<b>" + seats + " 席</b>" +
+            '<span class="seat-party-name">' + partyIcon(p) + ctx.esc(p) + "</span><b>" + seats + " 席</b>" +
             (wide ? "<small>差 " + (57-seats) + " 席過半</small>" : "") + "</span>";
         })
         .join("") +

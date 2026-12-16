@@ -113,7 +113,6 @@
         "renderDrawer",
         "renderDrawerBase",
         "openDrawer",
-        "search",
         "reflowWorkbenchCanvas",
         "scheduleCanvasReflow",
         "init"

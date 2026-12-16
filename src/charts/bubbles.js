@@ -1,5 +1,6 @@
 import { motionDuration } from "../core/motion.js";
 import "../styles/bubbles.css";
+import { drawPublicationBubbles } from "./publication-bubbles.js";
 import { packVoteGroups } from "./bubble-layout.js";
 import { rankVoteRegions } from "../data/vote-scale.js";
 import { packIsland } from "./island-bubbles.js";
@@ -7,6 +8,7 @@ import { packIsland } from "./island-bubbles.js";
 const islandCounties = ["09007", "09020", "10016"];
 
 export function installBubbles(ctx) {
+  ctx.drawPublicationBubbles = drawPublicationBubbles;
   let query = "",
     lastInspected = "",
     scopeSignature = "",
@@ -27,6 +29,10 @@ export function installBubbles(ctx) {
     "beforeend",
     '<div id="bubble-compact-tabs" class="bubble-compact-tabs" role="group" aria-label="緊湊工作區" hidden><button type="button" data-bubble-panel="chart">規模圖</button><button type="button" data-bubble-panel="rank">完整排行</button></div>',
   );
+  const reading=document.createElement("aside");
+  reading.className="bubble-reading";
+  reading.hidden=true;
+  pane.append(reading);
   const tabs = ctx.$("#bubble-compact-tabs");
   for (const button of tabs.querySelectorAll("button"))
     button.onclick = () => {
@@ -199,6 +205,7 @@ export function installBubbles(ctx) {
       rect.y,
       rect.width,
       rect.height,
+      ctx.state.e,
       coastFrame?.y,
       coastFrame?.height,
       ctx.state.county,
@@ -234,9 +241,13 @@ export function installBubbles(ctx) {
         d.radius *= cell / 150;
       });
     } else if (mode === "geo") {
+      const keyFor = d => ctx.isLeg() ? d.r.county + "/000" : d.key;
+      const features = nodes.map(d => ctx.lodFeatures[0].get(keyFor(d))).filter(Boolean);
+      const path = features.length && ctx.d3.geoPath(ctx.d3.geoMercator().fitSize(
+        [rect.width,rect.height], { type:"FeatureCollection", features }));
       nodes.forEach((d) => {
-        const geo = ctx.geoByKey[ctx.isLeg() ? d.r.county + "/000" : d.key],
-          p = geo ? geo.path.centroid(geo.f) : [0, 0];
+        const feature = ctx.lodFeatures[0].get(keyFor(d)),
+          p = feature ? path.centroid(feature) : [0,0];
         d.x = d.ax = p[0];
         d.y = d.ay = p[1];
       });
@@ -294,9 +305,10 @@ export function installBubbles(ctx) {
       const last=outline.at(-1);
       if(!last || Math.hypot(point[0]-last[0],point[1]-last[1])>=1.35)outline.push(point);
     }
+    const path=ctx.d3.geoPath(projection);
     mainland.forEach(d=>{
-      const geo=ctx.geoByKey[d.key];
-      [d.ax,d.ay]=geo ? ctx.d3.geoPath(projection).centroid(geo.f) : [center,plot.y+plot.height/2];
+      const feature=ctx.geoByKey[d.key]?.f || ctx.lodFeatures[0].get(d.key);
+      [d.ax,d.ay]=feature ? path.centroid(feature) : [center,plot.y+plot.height/2];
     });
     const packed=packIsland(mainland,outline,plot);
     if(packed.nodes.length!==mainland.length || packed.scale<=0)return null;
@@ -336,7 +348,7 @@ export function installBubbles(ctx) {
     }));
   }
 
-  function draw() {
+  function measure() {
     const { width: cw, height: ch } = ctx.chartDimensions(),
       records = ctx.overviewRecords(),
       bars = ctx.chartOptions.bubbleLayout === "bar",
@@ -358,8 +370,19 @@ export function installBubbles(ctx) {
         y: top + (coast ? 19 : 56),
         width: Math.max(80, plotWidth - 52),
         height: Math.max(90, bottom - top - (coast ? 18 : 65)),
-      },
-      svg = ctx.d3
+      };
+    return {cw,ch,records,bars,compact,baseTop,top,rankWidth,plotWidth,coastFrame,bottom,rect};
+  }
+  // On a cold landing, compute the coast packing in the controls task and
+  // reuse it in the next task. Layout verifies its full signature on every draw.
+  ctx.prepareBubbleLayout = () => {
+    if (ctx.chartOptions.bubbleLayout !== "geo") return;
+    const {records,rect,coastFrame} = measure();
+    if (records.length && coastFrame) layout(records,rect,"geo",coastFrame);
+  };
+  function draw() {
+    const {cw,ch,records,bars,compact,baseTop,top,rankWidth,plotWidth,coastFrame,bottom,rect}=measure();
+    const svg = ctx.d3
         .select("#scatter")
         .attr("viewBox", `0 0 ${cw} ${ch}`)
         .attr("data-bubble-workspace", "true");
@@ -379,6 +402,30 @@ export function installBubbles(ctx) {
     const previousLayout = layoutSignature;
     svg.selectAll(".unit.moving").classed("moving", false);
     const nodes = layout(records, rect, ctx.chartOptions.bubbleLayout, coastFrame);
+    // Anchor readings outside the complete (mainland + islands) bounding box.
+    const rightEdge = Math.max(...nodes.map(d=>d.x+d.radius));
+    const room = plotWidth-rightEdge-48;
+    reading.hidden=!coastFrame || room<222 || ch<310;
+    pane.classList.toggle("side-reading", !reading.hidden);
+    if (!reading.hidden) {
+      reading.style.width=Math.min(room, Math.max(244, plotWidth*.21))+"px";
+      const rows=new Map(ranking.rows.map((d,i)=>[ctx.keyOf(d.r),i+1]));
+      const largest=ranking.rows[0]?.r;
+      let last,lastStatus;
+      ctx.readBubble = hovered=>{
+        const row=hovered || ctx.records[ctx.state.key] || largest;
+        if(!row)return;
+        const rank=rows.get(ctx.keyOf(row));
+        const status=row===ctx.records[ctx.state.key]?"固定查看":hovered?"游標讀數":"有效票最多";
+        if (row===last && status===lastStatus) return;
+        last=row; lastStatus=status;
+        reading.innerHTML='<header>'+status+'<span>'+(rank ? '第 '+rank+' / '+rows.size+' 名' : '範圍外')+'</span></header>'+
+          '<h3>'+ctx.esc(ctx.areaName(row,true))+'</h3><div class="bubble-total">'+ctx.fmt(row.total)+' <small>有效票</small></div>'+
+          row.candidates.slice(0,3).map(c=>'<div class="bubble-share" style="--tone:'+ctx.color(c.party)+';--ratio:'+c.votes*100/row.total+'%"><span>'+ctx.esc(c.name)+'</span><b>'+ctx.pct(c.votes*100/row.total)+'</b></div>').join("")+
+          '<footer>前兩名差距　'+row.margin.toFixed(2)+' 個百分點</footer>';
+      };
+      ctx.readBubble();
+    } else ctx.readBubble=null;
     const insets = [...new Map(nodes.filter(d=>d.inset).map(d=>[d.inset.county,d.inset])).values()];
     svg.selectAll("text.bubble-island-name").data(insets,d=>d.county).join("text")
       .attr("class","bubble-island-name")
@@ -525,7 +572,7 @@ export function installBubbles(ctx) {
       .data([ranking])
       .join("g")
       .attr("class", "bubble-summary")
-      .attr("transform", `translate(28,${top})`);
+      .attr("transform", `translate(${coastFrame ? plotWidth*.045 : 28},${top+(coastFrame ? ch*.13 : 0)})`);
     summary
       .selectAll("text")
       .data([
@@ -535,14 +582,14 @@ export function installBubbles(ctx) {
           value: ranking.topFive.toFixed(1) + "% 有效票",
         },
         {
-          x: Math.min(240, plotWidth * 0.5),
+          x: coastFrame ? 0 : Math.min(240, plotWidth * 0.5),
           label: "涵蓋半數有效票",
           value: ranking.halfCount + " 個地區",
         },
       ])
       .join("text")
       .attr("x", (d) => d.x)
-      .attr("y", 0)
+      .attr("y", (_,i) => coastFrame ? i*76 : 0)
       .text((d) => d.label)
       .attr("class", "bubble-stat-label")
       .each(function (d) {
@@ -556,7 +603,7 @@ export function installBubbles(ctx) {
       });
     svg.selectAll(".bubble-pin-label").remove();
     const pin = nodes.find((d) => d.key === ctx.state.key);
-    if (pin) {
+    if (pin && reading.hidden) {
       const name = ctx.areaName(pin.r, true),
         w = Math.min(plotWidth - 48, name.length * 13 + 22),
         x = Math.max(24, Math.min(plotWidth - w - 24, pin.x + pin.radius + 12)),
@@ -593,7 +640,8 @@ export function installBubbles(ctx) {
     tabs.style.top = baseTop - 8 + "px";
     panel.style.bottom = "16px";
     panel.classList.toggle("compact", compact);
-    renderRows();
+    if (bars) renderRows();
+    else ctx.$("#bubble-rank-list").replaceChildren();
     drawLegend(nodes, plotWidth, false);
     legend.style.setProperty("--bubble-key-top", bottom + "px");
     ctx.$("#view-description").textContent = bars

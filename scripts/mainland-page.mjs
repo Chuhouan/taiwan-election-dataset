@@ -23,6 +23,8 @@ export function mainlandPage(html) {
     }
     const description = node.tagName==="meta" && attrs.some(a=>a.name==="name" && a.value==="description");
     for (const attr of attrs) {
+      // Inset names are reproduced verbatim on the map and in the accessible link.
+      if (preserveGeography && node.tagName==="a" && attr.name==="aria-label") continue;
       if (presentationAttributes.includes(attr.name) || (description && attr.name==="content"))
         attr.value=simplify(mainlandCopy(attr.value));
     }

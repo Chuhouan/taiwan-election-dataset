@@ -140,6 +140,13 @@ export function installProductPage(ctx) {
         <h1>資料與方法</h1>
         <section><h2>資料來源</h2><p>選舉結果來自中央選舉委員會。行政區圖形用於結果定位，離島分幅比例不同。歷史縣市比較使用可核對的統計範圍。</p>
           <p><a href="${url("party-art/SOURCES.md")}">政黨標章與圈選章來源 ↗</a><a class="desktop-font-source" hidden href="${url("type/LICENSE.txt")}">桌面字型來源與授權 ↗</a></p>
+          <details class="coverage-table"><summary>收錄範圍、欄位與統計例外</summary>
+            <table><thead><tr><th>選舉</th><th>資料層級與限制</th></tr></thead><tbody>
+            <tr><td>2004 總統</td><td>臺東縣 15 鄉鎮採鄉鎮原表，逐組與村里加總及投票概況核對。投開票所歸屬有差異，不用於這些地區的彙總。</td></tr>
+            <tr><td>2008 政黨票</td><td>367 鄉鎮有得票資料。投票數、無效票及選舉人數未提供，投票率不計算，下載留空。</td></tr>
+            <tr><td>2022 縣市長</td><td>21 縣市、366 鄉鎮市區，嘉義市另行選舉未收錄。</td></tr>
+            <tr><td>歷屆地圖</td><td>依名稱及改制沿革對應現行範圍，包括臺南市中區、西區合併。僅供定位，未核驗鄉鎮界不作跨屆差值。</td></tr>
+            </tbody></table><a href="${url("elections-history.json")}">歷屆原值與核對記錄 JSON ↗</a></details>
           <div id="about-evidence" aria-live="polite">讀取資料版本…</div>
           <p><a href="https://db.cec.gov.tw/" target="_blank" rel="noopener">中央選舉委員會選舉資料庫 ↗</a><a href="https://github.com/Chuhouan/taiwan-election-dataset" target="_blank" rel="noopener">原始資料與程式 ↗</a></p>
         </section>
@@ -265,6 +272,10 @@ export function installProductPage(ctx) {
   const homeStatus = $("#home-map-status");
   function showMapReadoutKey() {
     const legend = $("#legend");
+    const filtered = ctx.filterActive || ctx.state.brushed.length > 0;
+    if (filtered && !legend.querySelector(".key-excluded"))
+      legend.insertAdjacentHTML("beforeend", '<span class="key-excluded">已排除</span>');
+    if (!filtered) legend.querySelector(".key-excluded")?.remove();
     if (legend.querySelector(".atlas-legend-no-data,.legend-na")) return;
     legend.insertAdjacentHTML("beforeend", '<div class="atlas-legend-no-data"><i aria-hidden="true"></i><button type="button" data-term="no_data">無資料</button></div>');
   }
