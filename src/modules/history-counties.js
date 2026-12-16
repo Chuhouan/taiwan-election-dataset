@@ -400,7 +400,9 @@ export function install(ctx) {
             node.textContent = index < 2 && comparisonMetric === "margin" && isNumber ? value.split(" ")[0] : value;
           }
           node.setAttribute("font-size", isNumber && comparisonMetric !== "winner" ? 30 : 16);
-          node.previousElementSibling.textContent = place + (isNumber && (index === 2 || comparisonMetric === "margin") ? " · 個百分點" : "");
+          const units = Object.values([aUnit, bUnit][index]?.originalUnits || {});
+          const label = units.length > 1 ? units.join("＋") : place;
+          node.previousElementSibling.textContent = label + (isNumber && (index === 2 || comparisonMetric === "margin") ? " · 個百分點" : "");
         });
       }
       ctx.$("#county-history-readout").prepend(pair);
@@ -978,6 +980,21 @@ export function install(ctx) {
               : ctx.countyHistoryFormat(value(c)))
         );
       });
+    // Keep the choropleth value unchanged, even for counties with holes
+    // or offshore fragments whose geometric centroid is outside the polygon.
+    const path = layer.select(".history-county-shape.selected").node();
+    if (path && !(spec.difference && ctx.countyHistory.arrows)) {
+      const b = path.getBBox(), center = [b.x+b.width/2,b.y+b.height/2];
+      let at;
+      for(let i=0;i<240;i++){
+        const a=i*2.39996, r=Math.sqrt(i/240)*.65;
+        const point=new DOMPoint(center[0]+Math.cos(a)*r*b.width,center[1]+Math.sin(a)*r*b.height);
+        if(path.isPointInFill(point)){at=point;break;}
+      }
+      if(at) layer.append("circle").attr("class","history-locator").attr("aria-hidden",true)
+        .attr("cx",at.x).attr("cy",at.y).attr("r",3.4).attr("fill","#aa4e24")
+        .attr("stroke","#fff").attr("stroke-width",1.7).attr("pointer-events","none");
+    }
   }
   function drawHistorySwingArrows(layer, paths, spec) {
     if (!spec.difference || !ctx.countyHistory.arrows || ctx.countyHistory.metric === "winner") return;

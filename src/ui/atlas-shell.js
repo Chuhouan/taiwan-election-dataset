@@ -2,6 +2,7 @@ import { installAtlasComparison } from "./atlas-comparison.js";
 import { installAtlasPlate } from "./atlas-plate.js";
 import { installAtlasPreviews } from "./atlas-previews.js";
 import "../styles/v6-atlas.css";
+import {installCartography} from "../geography/atlas-land.js";
 
 export function installAtlasShell(ctx) {
   const { $ } = ctx,
@@ -21,6 +22,7 @@ export function installAtlasShell(ctx) {
   revise.onclick = () => ctx.setConditionsOpen(true);
   clear.onclick = () => $("#filter-reset").click();
   $("#map-host").append(empty);
+  installCartography(ctx);
   installAtlasPreviews(ctx);
   installAtlasPlate(ctx);
   installAtlasComparison(ctx);

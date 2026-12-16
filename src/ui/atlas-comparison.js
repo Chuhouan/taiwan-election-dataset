@@ -1,4 +1,5 @@
 import { partyIcon } from "./party-emblems.js";
+import { candidateMark } from "./elected-mark.js";
 import { motionDuration } from "../core/motion.js";
 import "../styles/v6-comparison.css";
 
@@ -140,7 +141,7 @@ export function installAtlasComparison(ctx) {
               <span id="ac-total" aria-live="polite"></span>
             </div>
             <div class="ac-line ac-note">
-              <span id="ac-key"></span>
+              <div class="ac-lens"><select id="ac-subject" aria-label="得票率對照對象" hidden></select><span id="ac-key"></span></div>
               <button type="button" id="ac-locate">定位所選地區</button>
             </div>
             <div id="ac-cols" class="ac-cols"></div>
@@ -157,7 +158,31 @@ export function installAtlasComparison(ctx) {
     summary = $("#ac-current"),
     locate = $("#ac-locate"),
     note = $("#ac-bin-note"),
-    reset = $("#ac-reset");
+    reset = $("#ac-reset"), subject = $("#ac-subject");
+  let reference = null, basis = "", limit = 1, subjectName = "";
+  function chooseSeries() {
+    const national = ctx.records["00000/000"];
+    const candidate = subject.value ? national?.candidates.find(c=>c.name===subject.value) : null;
+    reference = candidate ? ctx.shareOf(national,candidate.name) : null;
+    subjectName = candidate ? (ctx.state.e.startsWith("partylist_") ? candidate.party : candidate.name) : "";
+    for(const d of rows){
+      d.el=null;
+      const share = candidate ? ctx.shareOf(d.r,candidate.name) : null;
+      d.deviation = num(reference)&&num(share) ? share-reference : null;
+    }
+    limit = Math.max(1, ...rows.map(d=>Math.abs(d.deviation||0)));
+    $("#ac-key").textContent = candidate ? "本地 − 全臺 " + pct(reference) + "（個百分點）" : basis;
+    $("#ac-legend").hidden = !!candidate;
+    $("#ac-legend").style.display = candidate ? "none" : "";
+    $(".ac-tools").classList.toggle("relative-mode",!!candidate);
+    root.classList.toggle("ac-relative",!!candidate);
+  }
+  subject.onchange = () => {
+    chooseSeries();
+    column=subject.value?"deviation":"margin";
+    order=subject.value?-1:1;
+    drawRows();
+  };
   let source = "",
     scope = "",
     rows = [],
@@ -210,6 +235,7 @@ export function installAtlasComparison(ctx) {
     pending = route;
   };
   ctx.serializeLedger = (p) => {
+    if (subject.value) p.set("ac-subject",subject.value);
     if (metric !== "margin") p.set("ac-m", metric);
     if (column !== "margin") p.set("ac-sort", column);
     if (order === -1) p.set("ac-dir", "desc");
@@ -360,7 +386,7 @@ export function installAtlasComparison(ctx) {
   function drawHead() {
     const cols = [
       ["place", "地區"],
-      ["share", "最高得票率"],
+      subject.value ? ["deviation", "相對全臺（百分點）"] : ["share", "最高得票率"],
       ["margin", "勝差（百分點）"],
       ["votes", "票數差"],
       ["valid", "有效票"],
@@ -444,6 +470,16 @@ export function installAtlasComparison(ctx) {
             "</span>",
         )
         .join("");
+    if (subjectName) {
+      const delta=d.deviation;
+      const display=num(delta) ? ctx.sign(delta) : "—";
+      const scale=num(delta) ? Math.abs(delta)/limit*50 : 0;
+      const offset=num(delta)&&delta<0?50-scale:50;
+      const line=el.querySelector(".ac-composition");
+      line.innerHTML='<span class="ac-range"><i style="left:'+offset+'%;width:'+scale+'%"></i></span><span>'+display+'</span>';
+      line.classList.toggle("below-base",delta<0);
+      line.title=subjectName + (num(delta) ? " "+pct(ctx.shareOf(d.r,subject.value))+" · 相對全臺 "+display+" 個百分點" : " · 缺資料");
+    }
     el.setAttribute(
       "aria-label",
       d.name +
@@ -455,6 +491,7 @@ export function installAtlasComparison(ctx) {
         part("margin", d.margin) +
         " 個百分點 · 有效票 " +
         fmt(d.valid) +
+        (subjectName?" · "+el.querySelector(".ac-composition").title:"") +
         " · 點選固定",
     );
     return el;
@@ -475,7 +512,7 @@ export function installAtlasComparison(ctx) {
       bucket === -1 &&
       column === "margin" &&
       order === 1 &&
-      metric === "margin" &&
+      metric === "margin" && !subject.value &&
       !peer;
     // Do not retain detached translations when rows reappear after a language switch.
     const present = new Set(shown);
@@ -602,7 +639,7 @@ export function installAtlasComparison(ctx) {
         return (
           '<div class="ac-person"><span>' +
           partyIcon(c.party, ctx.state.e) +
-          esc(c.name) +
+          esc(c.name) + candidateMark(ctx, d.r, c) +
           "</span><span>" +
           fmt(c.votes) +
           "</span><b>" +
@@ -666,6 +703,7 @@ export function installAtlasComparison(ctx) {
   }
 
   function clearLocal() {
+    if(subject.value){subject.value="";chooseSeries()}
     query.value = "";
     bucket = -1;
     order = 1;
@@ -706,7 +744,8 @@ export function installAtlasComparison(ctx) {
   query.oninput = () => drawRows();
   field.onchange = () => {
     column = metric = field.value;
-    order = fields[column][2];
+    if(subject.value && column==="share")column="deviation";
+    order = fields[metric][2];
     bucket = -1;
     prepareHistogram();
     drawRows(true);
@@ -715,7 +754,7 @@ export function installAtlasComparison(ctx) {
     const el = ev.target.closest("[data-col]");
     if (!el) return;
     const col = el.dataset.col;
-    order = col === column ? -order : fields[col]?.[2] || 1;
+    order = col === column ? -order : col==="deviation" ? -1 : fields[col]?.[2] || 1;
     column = col;
     drawRows(true);
   };
@@ -790,6 +829,7 @@ export function installAtlasComparison(ctx) {
     const common = ctx.hasSharedBallot(),
       cfg = ctx.CFG[e];
     if (source !== e) {
+      subject.value="";
       source = e;
       order = 1;
       metric = field.value = column = "margin";
@@ -834,20 +874,29 @@ export function installAtlasComparison(ctx) {
             "</span>",
         )
         .join("");
-    $("#ac-key").textContent = common
-      ? (party ? "政黨" : "候選人") + "得票結構 · 每列合計 100%"
+    basis = common
+      ? "每列合計 100%"
       : "得票結構由左至右依次為當地前兩名與其餘合計";
+    const previous = pending?.get("ac-subject") ?? subject.value;
+    subject.hidden = !common;
+    subject.replaceChildren(new Option(party?"政黨得票結構":"候選人得票結構",""));
+    if(common) for(const c of ctx.records["00000/000"].candidates)
+      subject.add(new Option((party ? c.party : c.name) + " · 相對全臺", c.name));
+    if(previous && Array.from(subject.options).some(o=>o.value===previous))subject.value=previous;
+    chooseSeries();
     if (pending) {
       const valid = (key) => Object.hasOwn(fields, key);
       const m = pending.get("ac-m"),
         sort = pending.get("ac-sort"),
         key = pending.get("ac-ref");
       metric = field.value = valid(m) ? m : "margin";
-      column = sort === "place" || valid(sort) ? sort : "margin";
+      column = sort === "place" || valid(sort) || (subject.value && sort==="deviation") ? sort : "margin";
       order = pending.get("ac-dir") === "desc" ? -1 : 1;
       query.value = (pending.get("ac-q") || "").slice(0, 100);
       peer = rowMap.has(key) ? key : "";
     }
+    if(subject.value && column==="share")column="deviation";
+    if(!subject.value && column==="deviation")column="margin";
     const available = rows.some((d) => num(d.turnout));
     field.querySelector('[value="turnout"]').disabled = !available;
     if (!available && (metric === "turnout" || column === "turnout")) {
@@ -858,7 +907,7 @@ export function installAtlasComparison(ctx) {
       "資料來源　中央選舉委員會　·　前兩名票差除以當地有效票，再乘 100 為百分點差。點選區間與搜尋僅限制本表。" +
       (party ? "政黨票領先地區數與分配席次不同。" : "") +
       (e === "partylist_2008" ? "缺少選舉人數與投票數，投票率不計。" : "") +
-      (e === "mayor_2022" ? "嘉義市另行選舉，本批未收錄。" : "") +
+      (e === "mayor_2022" ? "嘉義市另行選舉，請查歷史資料室。" : "") +
       (cfg.history ? "歷屆資料按現行地區對應，僅供同屆比較。" : "");
     prepareHistogram();
     if (pending?.has("ac-bin")) {

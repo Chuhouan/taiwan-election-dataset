@@ -1,5 +1,6 @@
 import { pointTarget } from "../charts/point-picking.js";
 import { partyIcon } from "./party-emblems.js";
+import { candidateMark } from "./elected-mark.js";
 export function installSelection(ctx) {
   const targetSelector =
     "#map .geo,#scatter [data-region-key],#scatter [data-region-keys],.bubble-rank-row,#map-notes [data-region-key],.region-row,.district-geo";
@@ -128,6 +129,7 @@ export function installSelection(ctx) {
         share = document.createElement("b");
       dot.style.background = ctx.color(c.party);
       name.textContent = c.name;
+      name.insertAdjacentHTML("beforeend", candidateMark(ctx, r, c));
       share.textContent = ctx.pct((c.votes / r.total) * 100);
       const emblem = partyIcon(c.party);
       if (emblem) item.insertAdjacentHTML("beforeend", emblem);

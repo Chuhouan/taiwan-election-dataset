@@ -65,6 +65,10 @@ export function installCover(ctx, desktop) {
   const root = document.getElementById("result-cover");
   if (!root || !document.documentElement.dataset.cover) return;
   const gaze = installDepth(root, desktop);
+  const loadIndex = () => {
+    if (desktop.matches && !$("#cover-index nav"))
+      import("./atlas-library.js").then(m=>m.installAtlasLibrary(ctx));
+  };
   const credit = document.querySelector(".cover-credit");
   document.addEventListener("pointerdown",event=>{
     if (credit.open && !credit.contains(event.target)) credit.open=false;
@@ -73,6 +77,8 @@ export function installCover(ctx, desktop) {
     if (event.key==="Escape") credit.open=false;
   });
   const $ = selector => root.querySelector(selector);
+  loadIndex();
+  desktop.addEventListener("change",loadIndex);
   const rounds = JSON.parse($("#cover-rounds").textContent);
   const explore = document.querySelector('.atlas-nav a[href$="explore/"]');
   const election = document.getElementById("election");

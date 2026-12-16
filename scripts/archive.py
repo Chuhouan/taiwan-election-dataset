@@ -167,3 +167,6 @@ def main():
 
 if __name__=='__main__':
     sys.stdout.reconfigure(encoding='utf-8'); main()
+    # Recent CEC reruns and by-elections use a different folder and file schema.
+    from archive_supplements import main as supplement
+    supplement()

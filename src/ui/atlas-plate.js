@@ -1,4 +1,5 @@
 import { partyIcon } from "./party-emblems.js";
+import { candidateMark } from "./elected-mark.js";
 import { candidatePortrait } from "./candidate-portraits.js";
 
 export function installAtlasPlate(ctx) {
@@ -61,7 +62,7 @@ export function installAtlasPlate(ctx) {
       esc(unit) + "</em></b>" + note + "</div>"
     );
   }
-  function row(name, party, rate, number, person, votes) {
+  function row(name, party, rate, number, person, votes, mark = "") {
     return (
       '<li style="--pigment:' +
       ctx.color(party) +
@@ -71,7 +72,7 @@ export function installAtlasPlate(ctx) {
       (person ? candidatePortrait(name, ctx.state.e) : "") +
       "<span>" +
       partyIcon(party, ctx.state.e) +
-      esc(name) +
+      esc(name) + mark +
       "</span>" +
       (votes == null ? "" : '<small class="plate-tally">' + fmt(votes) + ' 票</small>') +
       "<b>" +
@@ -150,7 +151,7 @@ export function installAtlasPlate(ctx) {
               c.party,
               share,
               share.toFixed(2) + "<small>%</small>",
-              !list, c.votes,
+              !list, c.votes, candidateMark(ctx, datum, c),
             );
           })
           .join("") +

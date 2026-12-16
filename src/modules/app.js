@@ -1,4 +1,4 @@
-import { electedMark } from "../ui/elected-mark.js";
+import { candidateMark } from "../ui/elected-mark.js";
 import { partyIcon, partySwatch } from "../ui/party-emblems.js";
 import { candidatePortrait } from "../ui/candidate-portraits.js";
 import { motionDuration } from "../core/motion.js";
@@ -337,9 +337,8 @@ export function install(ctx) {
       if (badge)
         badge.textContent = ctx.isLeg()
           ? "衍生區域選區範圍"
-          : ctx.state.level === "town"
-            ? "2023 村里邊界 · 簡化"
-            : "現行縣市界 · Taiwan Atlas";
+          : (ctx.state.level === "town" ? "鄉鎮市區界" : "縣市界") +
+            (ctx.CFG[ctx.state.e].year < 2024 ? " · 按現行範圍彙整" : " · Taiwan Atlas");
       ctx.presentWorkspace?.();
       if(!plotAfterLayout) ctx.presentResearchWorkspace?.();
       if (document.documentElement.dataset.page !== "home") ctx.presentReadingPage?.();
@@ -559,7 +558,7 @@ export function install(ctx) {
           (shared ? "查看" + ctx.esc(c.name) + "各地得票率" : "當選"+unit) +
           '"><span class="score-top"><span class="score-name">' +
           (shared ? candidatePortrait(c.name, ctx.state.e) : "") +
-          (partyIcon(c.party, ctx.state.e) || "<i></i>") + ctx.esc(c.name) +
+          (partyIcon(c.party, ctx.state.e) || "<i></i>") + ctx.esc(c.name) + candidateMark(ctx, r, c) +
           "</span><small>" +
           ctx.esc(shared ? (c.party===c.name?"":c.party) : "當選") +
           '</small></span><span class="score-main"><strong>' +
@@ -610,7 +609,7 @@ export function install(ctx) {
               ? '<small class="ballot-number">' + c.number + "</small>"
               : "") +
             (seat ? "" : candidatePortrait(c.name, ctx.state.e)) +
-            partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) + (c.elected ? electedMark : "") +
+            partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) + candidateMark(ctx, r, c) +
             '</span><span class="result-share">' +
             (seat ? c.votes : c.share.toFixed(2)) +
             "<small>" +
@@ -1132,7 +1131,7 @@ export function install(ctx) {
                 .map(
                   (c) =>
                     '<div class="compare-candidate"><span>' +
-                    partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) +
+                    partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) + candidateMark(ctx, r, c) +
                     '</span><span class="track"><i style="background:' +
                     ctx.color(c.party) +
                     ";width:" +

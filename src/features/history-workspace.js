@@ -49,6 +49,12 @@ export function install(ctx) {
           button.onclick = open;
           nav.append(button);
         }
+        const ballot = document.createElement("button");
+        ballot.type="button";
+        ballot.className="history-referendum";
+        ballot.textContent="公投與複決";
+        ballot.onclick=async()=>{try{(await import("../ui/referendum.js")).openReferendum()}catch{ctx.toast("公投資料載入失敗，請重試")}};
+        nav.append(ballot);
         const back = document.createElement("button");
         back.className = "return-exploration";
         back.textContent = "← 返回地圖與圖表";

@@ -241,3 +241,9 @@
     }
   }
 }
+
+@media(min-width:1024px) {
+  .atlas-about .al-mast .al-more {margin-top:1.4em;flex-wrap:wrap}
+  .atlas-about .al-mast .al-more button {border-bottom:1px solid var(--line);color:inherit;padding:0;font:inherit}
+  .al-mast .al-more + nav {margin-top:.85em!important}
+}

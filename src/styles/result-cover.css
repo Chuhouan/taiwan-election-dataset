@@ -86,6 +86,8 @@
   .cover-map a path{fill:inherit;stroke:var(--paper-edge);stroke-width:1.05px;stroke-linejoin:round}
   .cover-map a .cover-isles{stroke:currentColor;stroke-width:0}
   .cover-map a:hover path{filter:brightness(1.25)}
+  #result-cover .cover-map a path:not(.cover-rule) {stroke:#fafaf1c9;stroke-width:.85;outline:none}
+  .cover-map .cover-terrain {mix-blend-mode:soft-light;opacity:.45;pointer-events:none}
   .cover-map text{font:500 16px var(--font-stack);letter-spacing:.04em;fill:var(--deep)}
   .cover-map a .cover-rule{stroke:var(--deep);opacity:.38}
   .cover-map .cover-scale{font-size:14px;letter-spacing:.02em}
@@ -95,11 +97,41 @@
   .cover-legend div{column-gap:1.15em}
   .cover-legend i{width:.78em;height:.78em;border-radius:50%}
   .cover-legend b{font-weight:700;font-variant-numeric:tabular-nums}
+  .cover-right{
+    position:absolute;right:3.25cqw;width:26.4cqw;top:49%;transform:translateY(-50%);
+    max-height:94cqh;display:flex;flex-direction:column;gap:clamp(12px,3.6cqh,44px);
+  }
   .cover-results{
-    position:absolute;right:3.25cqw;width:25.8cqw;top:49%;transform:translateY(-50%);
-    max-height:87cqh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+    overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
     font:500 clamp(14px,1.14cqw,22px)/1.3 var(--font-stack);
     font-variant-numeric:tabular-nums; color:#202926;--secondary:#5c655f;
+  }
+  #cover-index {
+    font:450 clamp(12px,.94cqw,16px)/1.4 var(--v6-type,var(--font-stack));
+    color:var(--deep);
+  }
+  #cover-index header, #cover-index > div, #cover-index nav {display:flex;align-items:center}
+  #cover-index header {gap:1.2em;padding-bottom:.62em;border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent);margin-bottom:.27em}
+  #cover-index strong {font-size:var(--atlas-label-size);letter-spacing:.06em;margin-right:auto}
+  #cover-index header :is(a,button) {color:inherit;font:inherit;text-decoration:none;padding:4px 0;white-space:nowrap}
+  #cover-index header :is(a,button):hover {text-decoration:underline;text-underline-offset:.32em}
+  #cover-index > div {display:grid;grid-template-columns:6.6em 1fr;align-items:baseline;padding:.13em 0}
+  #cover-index > div span {white-space:nowrap}
+  #cover-index nav {display:grid;grid-template-columns:repeat(5,1fr);gap:.12em}
+  #cover-index nav a {text-align:center; padding:.26em 0;border-radius:3px;color:inherit;text-decoration:none; font:500 1.04em/1.38 var(--v6-type,var(--font-stack))}
+  #cover-index nav .cover-archive {grid-column:span 2;font-size:.96em;white-space:nowrap;color:var(--secondary);text-align:right}
+  #cover-index nav a:hover {background:color-mix(in srgb,currentColor 11%,transparent)}
+  #cover-index nav a[aria-current=true]{background:var(--deep);color:var(--paper-edge)}
+  #result-cover .cover-candidate .elected-mark {width:.92em;height:.92em;margin:0}
+  #result-cover .cover-candidate strong {gap:.28em;white-space:nowrap}
+  #result-cover .cover-results li {padding-block:clamp(6px,2.18cqh,29px)}
+  #result-cover .cover-results:has(li:nth-child(4)) li {padding-block:clamp(4px,1.1cqh,16px)}
+  @container (height < 670px) {
+    #result-cover .cover-results li {padding-block:1.3cqh}
+    #result-cover .cover-results:has(li:nth-child(5)) li {padding-block:.8cqh}
+    #result-cover .cover-results:has(li:nth-child(5)) img.candidate-portrait {height:34px;width:34px}
+    #cover-index nav a {padding:.14em 0}
+    .cover-right {gap:2.2cqh}
   }
   .cover-results h2{font:650 1em/1.5 var(--font-stack);letter-spacing:.08em;margin:0 0 .6em;display:flex;align-items:baseline;gap:.65em}
   .cover-results small{font-weight:400;font-size:max(12px,.83em);color:var(--secondary);letter-spacing:.01em}

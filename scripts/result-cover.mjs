@@ -29,11 +29,11 @@ function results(election) {
     const pct = 100*c.votes/election.validVotes;
     return `<li style="--vote-color:${color};--vote-share:${pct}%">
       ${candidatePortrait(c.name, "president_"+election.year)}
-      <div class="cover-candidate"><strong>${partyIcon(short==="連署"?"無黨籍":short)}${escape(c.name)}</strong><small>${escape(c.party==="連署"?"連署參選":c.party==="無黨籍及未經政黨推薦"?short:c.party)}</small></div>
+      <div class="cover-candidate"><strong>${partyIcon(short==="連署"?"無黨籍":short)}${escape(c.name)}${c.elected ? electedMark : ""}</strong><small>${escape(c.party==="連署"?"連署參選":c.party==="無黨籍及未經政黨推薦"?short:c.party)}</small></div>
       <div class="cover-votes"><b>${pct.toFixed(2)}<em>%</em></b><small>${fmt.format(c.votes)}</small></div>
     </li>`;
   });
-  return `<h2>全國結果 <small>有效票 ${fmt.format(election.validVotes)}</small></h2>
+  return `<h2>全臺結果 <small>有效票 ${fmt.format(election.validVotes)}</small></h2>
     <div class="cover-result-units" aria-hidden="true"><span>得票率</span><span>票數（票）</span></div>
     <ol aria-label="${election.year} 全國候選人結果">${rows.join("")}</ol>`;
 }
@@ -90,9 +90,13 @@ function countyPlate(topology, round) {
     },x,x+60)+remote.map((n,j)=>draw(group.find(t=>t.properties.TOWNNAME===n),x+67,x+85,28+j*25,47+j*25)).join("");
     return link(f,`<path class="cover-rule" d="M${x} ${y}h86"/><text x="${x}" y="${y+17}">${f.properties.COUNTYNAME}</text>${shapes}`);
   }).join("");
+  const [tx,ty]=path.projection()([119.53125,25.799891182088317]);
+  const [tr,tb]=path.projection()([122.34375,21.289374355860417]);
   return `<svg class="cover-map" viewBox="0 0 500 620" aria-label="各縣市領先組別" role="group">
     <defs><pattern id="cover-na" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="currentColor"/></pattern></defs>
-    ${mainland.map(f=>link(f,`<path d="${path(f)}"/>`)).join("")}${insets}
+    ${mainland.map(f=>link(f,`<path id="cover-county-${id(f)}" d="${path(f)}"/>`)).join("")}${insets}
+    <clipPath id="cover-coast">${mainland.map(f=>`<use href="#cover-county-${id(f)}"/>`).join("")}</clipPath>
+    <image class="cover-terrain" aria-hidden="true" href="./terrain.webp" x="${tx}" y="${ty}" width="${tr-tx}" height="${tb-ty}" preserveAspectRatio="none" clip-path="url(#cover-coast)"/>
     <text x="388" y="572" class="cover-scale">離島獨立比例</text>
   </svg>`;
 }
@@ -113,12 +117,15 @@ export function resultCover(history, counties, topology, mainland = false) {
       ${countyPlate(topology,d)}
       <div class="cover-legend"><strong>各縣市領先組別</strong><div>${d.legend}</div></div>
     </div>
-    <section class="cover-results" aria-live="polite">${d.results}</section>
+    <div class="cover-right">
+      <section id="cover-index" aria-label="選舉索引"><a href="./about/">選舉索引 ↗</a></section>
+      <section class="cover-results" aria-live="polite">${d.results}</section>
+    </div>
     <script type="application/json" id="cover-rounds">${JSON.stringify(rounds).replaceAll("<","\\u003c")}</script>
   </section>
   <details class="cover-credit" hidden><summary>資料及影像來源</summary>
     <div>
-    <p>中央選舉委員會 · 全國及各縣市得票率分別以全國及當地有效票為分母。依現行 22 縣市統計範圍彙整各屆第一名，離島獨立比例。<a href="./about/">資料與方法</a> · <a href="./fonts-LICENSE.txt">Noto Serif TC 字體授權</a></p>
+    <p>中央選舉委員會 · 全國及各縣市得票率分別以全國及當地有效票為分母。依現行 22 縣市統計範圍彙整各屆第一名，離島獨立比例。山影為地形，非得票差距。<a href="./terrain.txt">Mapzen · USGS</a> · <a href="./about/">資料與方法</a> · <a href="./fonts-LICENSE.txt">Noto Serif TC 字體授權</a></p>
     <p><a href="https://commons.wikimedia.org/wiki/File:Lee_Teng-hui_official_portrait.png">李登輝官方肖像</a> · 李登輝基金會 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。封面肖像經縮放、遮罩及調色。眼神跟隨滑鼠為網頁互動效果，原照為靜態照片。</p>
     <p>總統府 · 政府網站資料開放宣告（各原圖附授權）<br>
     <a href="https://commons.wikimedia.org/wiki/File:陳水扁總統.jpg">陳水扁</a>、<a href="https://commons.wikimedia.org/wiki/File:蔡英文官方元首肖像照.png">蔡英文</a>、<a href="https://commons.wikimedia.org/wiki/File:賴清德總統.jpg">賴清德（駐日代表處）</a>、<a href="https://commons.wikimedia.org/wiki/File:Ma_Ying-jeou_MOFA_Presidential_Portrait_2008.png">馬英九（外交部）</a>。</p>

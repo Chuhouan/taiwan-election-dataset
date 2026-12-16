@@ -82,6 +82,8 @@ export function install(ctx) {
       if (element.getAttribute("role") === "button")
         element.removeAttribute("role");
     }
+    // External relief images would break standalone SVG / canvas exports.
+    copy.querySelectorAll(".atlas-relief, #terrain-mask").forEach(el=>el.remove());
     return copy;
   }
   function publicationGraphic(panel, width, height) {

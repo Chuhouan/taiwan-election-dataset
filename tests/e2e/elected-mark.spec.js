@@ -1,0 +1,50 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ channel: "chrome", reducedMotion: "reduce" });
+
+test("the stamp identifies the election winner, independent of the local leader", async ({page}) => {
+  for (const [query, name] of [
+    ["r=10009/080", /[賴赖]清德/],
+    ["r=63000/010", /[賴赖]清德/],
+    ["e=mayor_2018&r=63000/010", /柯文哲/],
+    ["e=president_2020&r=63000/010", /蔡英文/],
+    ["e=legislator&chart=map&detail=0&l=county&r=63000:01/000", /[吳吴]思[瑤瑶]/],
+  ]) {
+    await page.goto("/explore/?" + query + (query.includes("l=county") ? "" : "&l=town"));
+    const marked = page.locator("#atlas-plate li span:has(.elected-mark)");
+    await expect(marked).toHaveCount(1);
+    await expect(marked).toContainText(name);
+  }
+  await page.goto("/explore/?e=partylist_2024&l=county&r=63000/000");
+  await expect(page.locator("#atlas-plate li").first()).toBeVisible();
+  await expect(page.locator("#atlas-plate .elected-mark")).toHaveCount(0);
+});
+
+test("scope detail emblems never collide with names and the national totals stay aligned", async ({page}) => {
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/explore/?l=county");
+  await expect(page.locator("#atlas-plate .elected-mark")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const names = page.locator("#atlas-plate li > span");
+  expect(await names.evaluateAll(rows => rows.every(row =>
+    row.offsetHeight <= parseFloat(getComputedStyle(row).lineHeight) + 1
+  ))).toBe(true);
+  await page.locator("#national-baseline > summary").click();
+  const baseline = page.locator("#national-scores .national-card");
+  await expect(baseline.first()).toBeVisible();
+  expect(await baseline.evaluateAll(cards => cards.every(card =>
+    card.scrollWidth <= card.clientWidth + 1 &&
+    card.querySelector(".score-main").getBoundingClientRect().left >=
+      card.querySelector(".score-name").getBoundingClientRect().right + 4
+  ))).toBe(true);
+  await page.goto("/explore/?l=town&r=63000/010&detail=1");
+  await page.locator("#analysis-state-more summary").click();
+  const people = page.locator(".selection-candidates > span");
+  await expect(people).toHaveCount(3);
+  await expect(people.first()).toBeVisible();
+  const gaps = await people.evaluateAll(rows => rows.map(row =>
+    row.querySelector("span").getBoundingClientRect().left - row.querySelector(".party-emblem").getBoundingClientRect().right
+  ));
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4);
+  await expect(page.locator(".selection-candidates .elected-mark")).toBeVisible();
+});

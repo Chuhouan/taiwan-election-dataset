@@ -3206,10 +3206,8 @@ body[data-chart="small"][data-election="president"] .legend-card {
   cursor: pointer;
   outline: none;
 }
-.history-county-shape.hovered,
-.history-county-shape:focus-visible {
-  stroke: #172f40;
-  stroke-width: 2.8;
+.history-county-shape:is(.hovered,:focus-visible) {
+  filter: saturate(1.25) brightness(1.08);
 }
 #county-history-zoom {
   display: flex;
@@ -3247,11 +3245,7 @@ body[data-chart="small"][data-election="president"] .legend-card {
   color: var(--paper);
 }
 
-.history-county-shape.selected {
-  stroke: #172f40;
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
+
 
 #county-history-chart[data-view="matrix"] {
   min-width: 1000px;
@@ -4714,10 +4708,7 @@ body[data-chart="scatter"]:has(.scatter-dot) #legend > .legend-parties {
   stroke: #b76e35;
   stroke-width: 4;
 }
-.history-county-shape.selected {
-  stroke: #172f40;
-  stroke-width: 2.3;
-}
+
 .county-history-readout a {
   color: var(--kmt);
   text-decoration: underline;

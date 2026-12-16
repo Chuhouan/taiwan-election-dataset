@@ -421,6 +421,7 @@ export function install(ctx) {
       .join("path")
       .attr("class", "county-outline")
       .attr("d", (f) => paths[f.properties.COUNTYCODE](f));
+    ctx.mountRelief?.(pr);
     ctx.world.append("path").attr("class", "selected-outline");
     const lbl = ctx.world.append("g").attr("class", "map-labels");
     function positionLabels(selection) {
@@ -494,6 +495,7 @@ export function install(ctx) {
 
   function updateMap(refreshLabels = true) {
     if (!ctx.world) return;
+    ctx.syncRelief?.();
     ctx.world.selectAll(".inset-scope").classed("is-inspected", function () {
       return this.dataset.county === ctx.records[ctx.state.key]?.county;
     });

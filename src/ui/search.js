@@ -44,6 +44,7 @@ export function installSearch(ctx) {
       message.setAttribute("role", "status");
       message.textContent = "嘉義市另行選舉，本批次未收錄。";
       box.append(message);
+      section("歷史資料室", [{label:"嘉義市長重行選舉", detail:"2022.12.18 ↗", action:()=>location.assign(new URL("explore/?mode=history&archive=a2677522590ddf3&archive-year=2022",document.baseURI))}]);
     }
     section(missingCity ? "其他地區" : "地區", records.filter((r) => searchText(ctx.areaName(r, true)).includes(query))
       .sort((a, b) => rank(b)-rank(a))

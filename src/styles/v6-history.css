@@ -7,6 +7,7 @@
     body
     dialog:is(
       #history-dialog,
+      #archive-dialog,
       #county-history-dialog
     ).atlas-history-page[open] {
     --hist-ink: #222a29;
@@ -24,7 +25,7 @@
     flex-direction: column;
     overflow: auto;
     font-variant-numeric: tabular-nums;
-    & .history-header {
+    & :is(.history-header, .archive-header) {
       flex: none;
       box-sizing: border-box;
       height: var(--hist-h);
@@ -646,6 +647,7 @@
     body
     dialog:is(
       #history-dialog,
+      #archive-dialog,
       #county-history-dialog
     ).atlas-history-page[open] {
     --hist-ink: #e5e5dc;
@@ -764,5 +766,129 @@
     .history-chart-panel {padding-top:2px}
     .history-detail {padding:10px 18px}
     .history-detail .history-candidates > div:not(.history-track) {margin-top:4px}
+  }
+}
+
+@media (max-width:1023px) {.history-referendum {display:none!important}}
+
+
+/* Raw records share the history masthead. Keep filters and selected records
+   visible when the catalogue and the constituency results scroll separately. */
+@media (min-width: 1024px) {
+  :root[data-page="explore"] body #archive-dialog.atlas-history-page[open] {
+    & .archive-header > div:last-child,
+    & .archive-header > div:first-child > span {
+      display: none;
+    }
+    & .history-workspace-nav button.return-exploration {
+      margin-left: auto;
+    }
+    & .archive-controls {
+      padding: 0 var(--hist-edge);
+      height: 54px;
+      gap: clamp(14px, 2vw, 34px);
+      align-items: center;
+      background: var(--hist-paper);
+      border-color: var(--hist-hair);
+    }
+    & .archive-controls label {
+      flex-direction: row;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+    }
+    & :is(select, input, .archive-downloads button) {
+      background: var(--hist-paper);
+      color: var(--hist-ink);
+      border-color: var(--hist-hair);
+      padding-block: 6px;
+    }
+    & #archive-catalog-count {
+      padding: 0;
+    }
+    & :is(.archive-catalog-panel, .archive-footer) {
+      background: var(--hist-stock);
+      border-color: var(--hist-hair);
+    }
+    & .archive-results-panel {
+      background: var(--hist-paper);
+    }
+    & :is(#archive-entries, #archive-contests) {
+      padding: 0;
+      overscroll-behavior: contain;
+    }
+    & .archive-pane-label {
+      padding: 10px 16px;
+    }
+    & :is(.archive-entry, .archive-contest) {
+      border-radius: 0;
+      border: 0;
+      border-bottom: 1px solid var(--hist-hair);
+      color: var(--hist-ink);
+      background: transparent;
+      padding: 11px 16px;
+      margin: 0;
+      gap: 3px;
+      box-shadow: none;
+      &:hover {
+        background: color-mix(in srgb, var(--hist-ink) 5%, transparent);
+      }
+      &.active {
+        background: color-mix(in srgb, var(--hist-copper) 10%, var(--hist-paper));
+        box-shadow: inset 3px 0 var(--hist-copper);
+      }
+      &.active b {
+        color: var(--hist-copper);
+      }
+    }
+    & :is(#archive-catalog-count, .archive-entry :is(span, small, em), .archive-pane-label,
+           .archive-controls label, .archive-contest span, #archive-scope-count, .archive-chart-key,
+           .archive-stat-grid span, .archive-detail-title :is(span, p), .archive-result-heading span,
+           .archive-footer) {
+      color: var(--hist-faint);
+    }
+    & .archive-result-heading {
+      padding: 12px 20px 8px;
+    }
+    & .archive-scope-controls {
+      padding: 0 20px 12px;
+    }
+    & #archive-detail {
+      padding: 14px 22px;
+    }
+    & .archive-detail-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 12px;
+      & h3 {
+        margin: 0;
+      }
+    }
+    & .archive-stat-grid {
+      margin: 14px 0;
+      & > div {
+        gap: 2px;
+      }
+    }
+    & .archive-warning {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: color-mix(in srgb, var(--hist-copper) 8%, var(--hist-paper));
+      border-color: var(--hist-copper);
+      color: var(--hist-ink);
+      & summary { cursor: pointer; }
+      & a { color: var(--hist-copper); }
+    }
+    & .archive-raw { color: var(--hist-faint); }
+    & #archive-method {
+      background: var(--hist-paper);
+      color: var(--hist-ink);
+      border-color: var(--hist-hair);
+      & a { color: var(--hist-copper); }
+    }
+    & #archive-chart rect[fill="#f0f3f4"] {
+      fill: var(--hist-stock);
+    }
   }
 }

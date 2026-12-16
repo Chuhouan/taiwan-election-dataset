@@ -1,4 +1,4 @@
-import {mainlandCopy, presentationAttributes as translatedAttributes} from "./edition-copy.js";
+import {presentationAttributes as translatedAttributes} from "./presentation-attributes.js";
 const hasHan = /\p{Script=Han}/u;
 const preserved = "script, style, [contenteditable], [translate=no]";
 const geography = ".geo-label, .district-label, .village-label, .inset-title, .cover-map text:not(.cover-scale), [data-place-name]";
@@ -9,7 +9,7 @@ export function installLanguage(ctx) {
   const root = document.documentElement;
   const originalText = new Map();
   const originalAttributes = new Map();
-  let convert, traditionalize, converterRequest;
+  let convert, traditionalize, converterRequest, mainlandCopy = text => text;
   let simplifiedMode = false;
   const localeKey = __ATLAS_MAINLAND__ ? "atlas-mainland-language" : "atlas-language";
   const localize = text => {
@@ -27,7 +27,10 @@ export function installLanguage(ctx) {
     if (existing?.translated === text) return;
     if (parent.tagName === "OPTION" && !parent.hasAttribute("value"))
       parent.value = parent.textContent;
-    const translated = localize(text);
+    // Keep source paths usable even when the enclosing label is translated.
+    const prefix = "來源資料夾：";
+    const translated = __ATLAS_MAINLAND__ && text.startsWith(prefix)
+      ? localize(prefix) + text.slice(prefix.length) : localize(text);
     if (translated !== text) {
       originalText.set(node, { text, translated });
       node.nodeValue = translated;
@@ -85,8 +88,14 @@ export function installLanguage(ctx) {
   }
   async function setLanguage(simplified) {
     if (simplified || __ATLAS_MAINLAND__) {
-      if (!converterRequest) converterRequest = import("opencc-js/t2cn")
-        .then(({ Converter }) => Converter({ from: "tw", to: "cn" }))
+      if (!converterRequest) converterRequest = Promise.all([
+        import("opencc-js/t2cn"),
+        __ATLAS_MAINLAND__ ? import("./edition-copy.js") : null,
+      ])
+        .then(([{ Converter }, edition]) => {
+          if (edition) mainlandCopy = edition.mainlandCopy;
+          return Converter({ from: "tw", to: "cn" });
+        })
         .catch((error) => { converterRequest = null; throw error; });
       convert = await converterRequest;
     }

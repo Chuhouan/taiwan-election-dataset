@@ -394,7 +394,7 @@ export function install(ctx) {
         const r = el.getBoundingClientRect();
         if (el.matches(".stage-identity,#legend") && ctx.atlasDesktop?.matches &&
             getComputedStyle(ctx.$(".workspace-heading")).position==="absolute")
-          return [0,0, Math.min(ctx.w*.36,445),r.bottom-host.top+6];
+          return [0,0, Math.min(Math.max(ctx.w*.36,400),445),r.bottom-host.top+6];
         return [
           r.left - host.left - 5,
           r.top - host.top - 5,
@@ -529,7 +529,11 @@ export function install(ctx) {
       reserved = ctx.mapReservedLabelBoxes(),
       boxes = [...reserved],
       leaders = [];
+    // Fixed coastal labels are placed before transient township callouts.
+    const outside = ctx.coastalLabels?.(defaultLabels, boxes);
+    if (!outside) ctx.world.select(".atlas-leaders").remove();
     for (const n of nodes) {
+      if (outside?.has(n)) continue;
       if (
         !ctx.state.labels &&
         ![ctx.state.key, ctx.hoveredLabelKey].includes(ctx.geoKey(n.__data__))
@@ -610,6 +614,8 @@ export function install(ctx) {
           "transform",
           `translate(${+n.dataset.x + dx / ctx.transform.k},${+n.dataset.y + dy / ctx.transform.k}) scale(${1 / ctx.transform.k})`,
         );
+        n.classList.remove("at-coast");
+        n.setAttribute("text-anchor","middle");
         n.classList.toggle("selected-label", selected || hovered);
         n.classList.toggle("on-land", !dx && !dy && !detailed && !selected && !hovered && !ctx.state.brushed.length &&
           ["winner","runner"].includes(ctx.state.metric) && ctx.mapEncoding==="area" && !ctx.filterActive && !ctx.isLeg() && !ctx.state.county);

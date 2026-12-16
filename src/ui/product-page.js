@@ -68,7 +68,7 @@ export function installProductPage(ctx) {
   $("#theme-toggle").title = "切換日間與夜間配色";
   if (page !== "about") {
     $("#theme-toggle").before($(".search-wrap"));
-    $("#search").placeholder = "搜尋地區、候選人";
+    $("#search").placeholder = matchMedia("(min-width:1024px) and (max-width:1100px)").matches ? "搜尋地區" : "搜尋地區、候選人";
   }
   if (page === "explore") $(".search-wrap").before($(".election-select"));
   else if (page === "home") {
@@ -142,13 +142,14 @@ export function installProductPage(ctx) {
       <main class="atlas-about">
         <div class="reference-origin"><p class="home-kicker">臺灣選舉觀測　／　讀圖指南</p>
         <h1>資料與方法</h1>
-        <section><h2>資料來源</h2><p>選舉結果來自中央選舉委員會。行政區圖形用於結果定位，離島分幅比例不同。歷史縣市比較使用可核對的統計範圍。</p>
+        <section><h2>資料來源</h2><p>選舉結果來自中央選舉委員會。行政區圖形用於結果定位，離島分幅比例不同。歷史縣市比較統一為現行 22 縣市統計範圍。舊屆不還原當年邊界，原行政區與原票數可在歷史資料室查看。</p>
+          <p>鄉鎮與縣市用 Taiwan Atlas 0.0.2。村里界為 2023 年版，區域選區按 2024 年村里歸屬合併。本島山影僅表示地形。<a href="${url("terrain.txt")}">Mapzen · USGS 地形來源 ↗</a></p>
           <p><a href="${url("party-art/SOURCES.md")}">政黨標章與圈選章來源 ↗</a><a class="desktop-font-source" hidden href="${url("type/LICENSE.txt")}">桌面字型來源與授權 ↗</a></p>
           <details class="coverage-table"><summary>收錄範圍、欄位與統計例外</summary>
             <table><thead><tr><th>選舉</th><th>資料層級與限制</th></tr></thead><tbody>
             <tr><td>2004 總統</td><td>臺東縣 15 鄉鎮採鄉鎮原表，逐組與村里加總及投票概況核對。投開票所歸屬有差異，不用於這些地區的彙總。</td></tr>
             <tr><td>2008 政黨票</td><td>367 鄉鎮有得票資料。投票數、無效票及選舉人數未提供，投票率不計算，下載留空。</td></tr>
-            <tr><td>2022 縣市長</td><td>21 縣市、366 鄉鎮市區，嘉義市另行選舉未收錄。</td></tr>
+            <tr><td>2022 縣市長</td><td>21 縣市、366 鄉鎮市區，<a href="${url("explore/?mode=history&archive=a2677522590ddf3&archive-year=2022")}">嘉義市重行選舉 ↗</a>另列。</td></tr>
             <tr><td>歷屆地圖</td><td>依名稱及改制沿革對應現行範圍，包括臺南市中區、西區合併。僅供定位，未核驗鄉鎮界不作跨屆差值。</td></tr>
             </tbody></table><a href="${url("elections-history.json")}">歷屆原值與核對記錄 JSON ↗</a></details>
           <div id="about-evidence" aria-live="polite">讀取資料版本…</div>

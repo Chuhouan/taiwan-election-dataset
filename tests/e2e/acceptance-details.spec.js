@@ -182,7 +182,7 @@ test("metric definition popover, boundary badge and A/B strip are reachable", as
   await page.locator("#metric-info").click();
   await expect(page.locator("#metric-info-popover")).toContainText("分母");
   await expect(page.locator("#metric-info-popover")).toContainText("跨屆比較");
-  await expect(page.locator("#boundary-badge")).toContainText("村里邊界");
+  await expect(page.locator("#boundary-badge")).toContainText("鄉鎮市區界");
   await page.goto("/#e=president&chart=map&detail=0&l=town&group-a=63000/010,63000/020&group-b=64000/010");
   await page.locator("#analysis-state-more summary").click();
   await expect(page.locator("#ab-strip")).toBeVisible();

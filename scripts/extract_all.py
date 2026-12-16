@@ -239,7 +239,8 @@ def extract(entry):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     catalog = json.loads((ROOT / 'dist/archive-catalog.json').read_text(encoding='utf-8'))
-    entries = [e for e in catalog['entries'] if e['office'] not in SKIP_OFFICE]
+    # cand/prof supplements are already aggregated in the separate archive.
+    entries = [e for e in catalog['entries'] if e['office'] not in SKIP_OFFICE and e.get('sourceFormat') != 'cand-prof-v1']
     from multiprocessing import Pool
     with Pool(8) as pool:
         results = pool.map(extract, entries)

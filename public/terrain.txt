@@ -1,0 +1,7 @@
+Taiwan relief / 本島地形陰影
+Terrain Tiles was accessed on 2026-12-17 from https://registry.opendata.aws/terrain-tiles.
+Mapzen / Tilezen. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.
+Source and attribution: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Derived hillshade: scripts/terrain.py, Terrarium XYZ 9/426–429/218–224, Web Mercator.
+For orientation only. Shading does not encode votes or margins. Offshore inset scales are independent.

@@ -53,10 +53,12 @@ Windows可雙擊`Start-Local.cmd`，自動啟動本地服務並開啟瀏覽器�
 
 另有1996–2024八屆總統全國及統一縣市分析，含歷史矩陣、雙年差值與縣市走勢。2024總統與73區域立委均可進入村里細查；特殊或合併統計組只列結果，不估計範圍。多尺度統計分開呈現地區等權分布與加總票數後比率。票席結構保留四類立委選票各自分母，名單當選人的政黨票與個人票分開。
 
-「歷史選舉 → 縣市歷史」亦有2008–2024五屆立委政黨票、2014／2018／2022縣市長，可切換矩陣、同尺度雙年地圖、擦除比較、走勢與共同縣市空間關聯。縣市長不合併不同地方選舉的候選人；2022嘉義市重行選舉缺資料，政黨未提名保留NA。空間關聯固定共同可用集合及Rook拓撲，不補造離島鄰接。150組中央／地方原始結果另在資料室按需查詢，保留來源狀態、舊行政碼和公告校正。
+「歷史選舉 → 縣市歷史」亦有2008–2024五屆立委政黨票、2014／2018／2022縣市長，可切換矩陣、同尺度雙年地圖、擦除比較、走勢與共同縣市空間關聯。縣市長不合併不同地方選舉的候選人；2022 嘉義市重行選舉另列於資料室，未併入 11 月版圖，政黨未提名保留NA。空間關聯固定共同可用集合及Rook拓撲，不補造離島鄰接。174 組中央及地方原始結果另在資料室按需查詢，保留來源狀態、舊行政碼和公告校正。
 
 資料更新時，依需要執行prepare_villages.py、prepare_legislator_villages.py、prepare_district_membership.py、history_counties.py和parliament.py，最後執行metadata.py、build_static.py以及 `python scripts/export_dataset.py`（重建 `dataset/` 乾淨 CSV）。這些整理腳本需要原始CSV保留在來源目錄；直接本地預覽不需重新整理資料。parliament.py同時重建四類票席資料；parliament_history.py另建2008–2024五屆席次組成，逐屆核對113席與各類別席次。
 
-歷史資料流程：archive.py整理原始選區，archive_evidence.py保留官方日期及公告校正；history_elections.py建立縣市長／政黨票系列；history_adjacency.py由已核驗鄉鎮共邊產生固定縣市拓撲。地圖探索的歷屆縣市／鄉鎮記錄由 `scripts/export_explorer_history.py` 從原始CEC CSV直接彙整至鄉鎮層並輸出 `dist/elections-history.json`（含逐屆 reconcile 對帳）。verify_history_series.py獨立重讀原始CSV核票數、分母和SHA256，verify_history_browser.py及verify_history_spatial.py核對原生瀏覽器紀錄，verify_history_publication.py檢查實際下載。歷史鄉鎮村里及區域立委的地理對應仍需逐項官方證據，不能僅按同名同碼直接比較。
+「選舉索引」提供 17 組版圖，歷史資料室另可查原始選區，兩者範圍重疊。公投與複決按案查詢，保留投票當年行政區和各案通過標準。第 1 至 6 案按原 25 縣市列示。第 7 至 22 案及修憲複決可切換 22 縣市圖。原始 CSV 提供的 15 案可再下探鄉鎮市區，新竹市地方公投可查 3 個行政區。另 5 案地方公投僅列公告彙總。
+
+執行 `python scripts/build_referendum.py` 可從原始目錄重建 `public/referendum.json`，其中各案附來源，原始 CSV 附檔案雜湊。歷史資料由 archive.py 整理原始選區，再自動執行 archive_supplements.py 納入 23 組補選與嘉義市長重行選舉。archive_evidence.py保留官方日期及公告校正；history_elections.py建立縣市長／政黨票系列；history_adjacency.py由已核驗鄉鎮共邊產生固定縣市拓撲。地圖探索的歷屆縣市／鄉鎮記錄由 `scripts/export_explorer_history.py` 從原始CEC CSV直接彙整至鄉鎮層並輸出 `dist/elections-history.json`（含逐屆 reconcile 對帳）。verify_history_series.py獨立重讀原始CSV核票數、分母和SHA256，verify_history_browser.py及verify_history_spatial.py核對原生瀏覽器紀錄，verify_history_publication.py檢查實際下載。歷史鄉鎮村里及區域立委的地理對應仍需逐項官方證據，不能僅按同名同碼直接比較。
 
 新增統計核驗：verify_multiscale.py、verify_vote_seats.py；瀏覽器實際下載的測試CSV路徑記錄於對應docs驗收JSON。尚未完成項目與最新證據以docs/新版深度审计项目表.md為準。

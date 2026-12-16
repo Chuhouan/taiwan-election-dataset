@@ -1,6 +1,7 @@
 import { motionDuration } from "../core/motion.js";
 import "../styles/bubbles.css";
 import {partyIcon} from "../ui/party-emblems.js";
+import { candidateMark } from "../ui/elected-mark.js";
 import { drawPublicationBubbles } from "./publication-bubbles.js";
 import { packVoteGroups } from "./bubble-layout.js";
 import { rankVoteRegions } from "../data/vote-scale.js";
@@ -487,7 +488,7 @@ export function installBubbles(ctx) {
         coverage?.(rank);
         reading.innerHTML='<header>'+status+'<span>'+(rank ? '第 '+rank+' / '+rows.size+' 名' : '範圍外')+'</span></header>'+
           '<h3>'+ctx.esc(ctx.areaName(row,true))+'</h3><div class="bubble-total">'+ctx.fmt(row.total)+' <small>有效票</small></div>'+
-          row.candidates.slice(0,3).map(c=>'<div class="bubble-share" style="--tone:'+ctx.color(c.party)+';--ratio:'+c.votes*100/row.total+'%"><span>'+partyIcon(c.party,ctx.state.e)+ctx.esc(c.name)+'</span><b>'+ctx.pct(c.votes*100/row.total)+'</b></div>').join("")+
+          row.candidates.slice(0,3).map(c=>'<div class="bubble-share" style="--tone:'+ctx.color(c.party)+';--ratio:'+c.votes*100/row.total+'%"><span>'+partyIcon(c.party,ctx.state.e)+ctx.esc(c.name)+candidateMark(ctx,row,c)+'</span><b>'+ctx.pct(c.votes*100/row.total)+'</b></div>').join("")+
           '<footer>'+(row.candidates.length>1?'前兩名差距　'+ctx.marginOf(row).toFixed(2)+' 個百分點':'同額競選')+'</footer>';
       };
       ctx.readBubble();

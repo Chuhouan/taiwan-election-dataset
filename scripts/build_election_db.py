@@ -54,7 +54,8 @@ def detect_level(scope, national, n_detail):
 def main():
     OUT.mkdir(exist_ok=True)
     catalog = json.loads((ROOT / 'dist/archive-catalog.json').read_text(encoding='utf-8'))
-    entries = [e for e in catalog['entries'] if e['office'] not in SKIP]
+    # cand/prof supplements are already aggregated in the separate archive.
+    entries = [e for e in catalog['entries'] if e['office'] not in SKIP and e.get('sourceFormat') != 'cand-prof-v1']
     # archive contest totals for reconciliation, keyed by (batch, prv, city, area, dept)
     archive_totals = {}
     for e in entries:

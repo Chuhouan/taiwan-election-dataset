@@ -134,7 +134,7 @@ export function installReadingPage(ctx) {
         : "得票率以"+(party?"政黨":"候選人")+"票數除以有效票。";
     if (local && !selected && !ctx.state.county) {
       const list=Object.values(ctx.records).filter(row=>ctx.valid(row)&&row.town==="000");
-      ctx.$("#reading-result-note").textContent="分縣市列出當選人與當地得票率，已收錄 "+list.length+" 個縣市。"+(ctx.state.e==="mayor_2022"?"嘉義市另行選舉未收錄。":"");
+      ctx.$("#reading-result-note").textContent="分縣市列出當選人與當地得票率，已收錄 "+list.length+" 個縣市。"+(ctx.state.e==="mayor_2022"?"嘉義市重行選舉另列於歷史資料室。":"");
       ctx.$("#reading-results").innerHTML='<div class="mayor-list">'+list.map(c=>{
         const a=c.candidates[0];
         return '<button data-reading-region="'+ctx.keyOf(c)+'"><b>'+esc(ctx.areaName(c))+'</b><span>'+partyIcon(a.party, ctx.state.e)+esc(a.name)+' · '+esc(a.party)+'</span><strong>'+ctx.pct(a.votes/c.total*100)+'</strong></button>';
