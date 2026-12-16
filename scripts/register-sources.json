@@ -1,0 +1,1026 @@
+{
+ "files": {
+  "B0.html": [
+   "https://vote.nccu.edu.tw/cec/vote3.asp?pass1=J9AA:I8888888888iii((",
+   "e2c42976b0cd3ecfa5d113f9f5496e8a9e36a64216e4ec1f1b650d89e541c777"
+  ],
+  "B1.html": [
+   "https://vote.nccu.edu.tw/cec/vote3.asp?pass1=J9AA:J8888888888iii((",
+   "62941f00941a27fd8572539485230b3f4bd8c3ad21b0551c94f88502f0442794"
+  ],
+  "B2.html": [
+   "https://vote.nccu.edu.tw/cec/vote3.asp?pass1=J9AA:K8888888888iii((",
+   "e6183953d08c139064f6df54921da206cb869420618cf9016ccbf6beb859a91c"
+  ],
+  "Bd.html": [
+   "https://vote.nccu.edu.tw/cec/vote413.asp?pass1=J9AA:88888888888iii((",
+   "e57446d6c27abfa6290fbb7b2a78e32e5d1cf6f37aa3ee57264299820adba689"
+  ],
+  "F.html": [
+   "https://vote.nccu.edu.tw/cec/ceclist.asp?t=F",
+   "c95bb00f764efd885ad8670fd69372c6383baeee5021a7883dcbf109c6a1b69c"
+  ],
+  "Fd.html": [
+   "https://vote.nccu.edu.tw/cec/vote3.asp?pass1=N9AA;I8888888888iii((",
+   "d2c01a235ef0083439311e9bbe05d39028348159a0872b2c73668f8c6b1cb366"
+  ],
+  "elections/data/attachments/BEL/C2/73e034f3eb391c63bcca1a27f049fc2f/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/BEL/C2/73e034f3eb391c63bcca1a27f049fc2f/list.json",
+   "8102ad2a164413068d57f94fb5a82680ea4730195593997daee9880d9cf26fa7"
+  ],
+  "elections/data/attachments/BEL/C2/aa026de55d0b781b3f987c801f316e36/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/BEL/C2/aa026de55d0b781b3f987c801f316e36/list.json",
+   "9a91beb47bb7070faa0dceaa5d3e913b08581ae4fa01ca18951a8f9f07831a1f"
+  ],
+  "elections/data/attachments/BEL/C2/bacceb2eb13cd23f6ed3f282e2f6fdda/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/BEL/C2/bacceb2eb13cd23f6ed3f282e2f6fdda/list.json",
+   "530af65a8653443e59581e1e6ad67da0fa61b1c26440344f6f1e3eb1110e5236"
+  ],
+  "elections/data/attachments/BEL/C2/d27ce304528a50653890fae171bab85d/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/BEL/C2/d27ce304528a50653890fae171bab85d/list.json",
+   "2e2beccff62307c88abafb1fa74060fb4f3d5a75e134bffed7b3b75944a6cff6"
+  ],
+  "elections/data/attachments/ELC/C1/30c6d409ffd4adbb8c006ce93b1527a1/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/ELC/C1/30c6d409ffd4adbb8c006ce93b1527a1/list.json",
+   "11c9f36738df086691bd69a4bb00156e77a5aa83ccdda246960fbf9c62ba6c9a"
+  ],
+  "elections/data/attachments/ELC/C2/a6c6cd25c412b6f615fd67cf86a33ca1/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/ELC/C2/a6c6cd25c412b6f615fd67cf86a33ca1/list.json",
+   "8cc97f8ff1ebbf7a49e9f006e430df396a7b90b47f41d837fbaea472475d64ac"
+  ],
+  "elections/data/attachments/ELC/D1/42a30ef9836076765d94370770b437e7/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/ELC/D1/42a30ef9836076765d94370770b437e7/list.json",
+   "781b4a52cd67f63fbae6ecbe2859c7bf12cc4bc4cb53e79928e5a491951cbcf0"
+  ],
+  "elections/data/attachments/ELC/R1/1a716472ffd99e1154c5c99d9147d0aa/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/ELC/R1/1a716472ffd99e1154c5c99d9147d0aa/list.json",
+   "d7b4ff509ce79fe556de0aa925e569f90b9f0c628fbded6ad019608780cd9a32"
+  ],
+  "elections/data/attachments/ELC/T1/de776701b468af9b62f6e9215b3a3238/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/ELC/T1/de776701b468af9b62f6e9215b3a3238/list.json",
+   "cf75e4b6f3b65a0b41e9df9a738a114dd63ab309c96222a83c7e426839d4b2fc"
+  ],
+  "elections/data/attachments/ELC/T2/ff03a287dc74129a053706ba101f6159/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/ELC/T2/ff03a287dc74129a053706ba101f6159/list.json",
+   "3fc0f5b8311ffdfd9d8612fc1981ca5f2240acb1ddc4607bec2fd5b0270b8616"
+  ],
+  "elections/data/attachments/RCL/C2/0c9a61dffc8ad81942c1bf934846172e/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/C2/0c9a61dffc8ad81942c1bf934846172e/list.json",
+   "e564bc1e301e262ac417ada08bbb58bc817299714a5279aaf424ce9db89590f6"
+  ],
+  "elections/data/attachments/RCL/C2/7ce3e11b5eb5cfb6f26b4cd8acc333af/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/C2/7ce3e11b5eb5cfb6f26b4cd8acc333af/list.json",
+   "2e6b756fed07d102ba985667365677fcc66f4e19f07137e51cd7d5fcb6cfd860"
+  ],
+  "elections/data/attachments/RCL/L0/14fb7134a6ed9d1262780a2e94920122/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/14fb7134a6ed9d1262780a2e94920122/list.json",
+   "39a91574c7d64a0c7867e9d6c7d3ebf1de6a1db6bd69485d68e231e23e060ea0"
+  ],
+  "elections/data/attachments/RCL/L0/1a97600888e9e8dc471b4ace63d9e279/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/1a97600888e9e8dc471b4ace63d9e279/list.json",
+   "265b1ef8d12f3afa1a7ceb4613facdaf0f6b737c98214897aafc6a3c4712bd2f"
+  ],
+  "elections/data/attachments/RCL/L0/28a2040c569328cec6848edb46bdbcf8/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/28a2040c569328cec6848edb46bdbcf8/list.json",
+   "73d02dc2a6309ebc64a99ee81a20a0f67851585795f5f4db446695aa984d2b33"
+  ],
+  "elections/data/attachments/RCL/L0/2a3098f50b7f9aa4c26de4c7ba97a7ab/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/2a3098f50b7f9aa4c26de4c7ba97a7ab/list.json",
+   "8c0c81dda49bb6fb7c90ebac77e68ef3ae6b96a9529d46bd10ee434cc4f08211"
+  ],
+  "elections/data/attachments/RCL/L0/2d1e4633a2824f7c67fd0de0f1630c0f/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/2d1e4633a2824f7c67fd0de0f1630c0f/list.json",
+   "346e4e9ce95f8343dc974b5a1c02613591dbe1a273dcb6de2b390ff7c183145e"
+  ],
+  "elections/data/attachments/RCL/L0/2f62c10824cf4dfb2b32fef20e266058/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/2f62c10824cf4dfb2b32fef20e266058/list.json",
+   "7a3d88c155f661aad9d03c4ef7711373aec00492f3b925e4ef14bde2290c056a"
+  ],
+  "elections/data/attachments/RCL/L0/311d8c20907b317ae5465e173178fd04/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/311d8c20907b317ae5465e173178fd04/list.json",
+   "a1f6edb4d4ef47860b3d991e926731227e22dccb7cb4be5454e6f98894c9f26d"
+  ],
+  "elections/data/attachments/RCL/L0/36557b8f4d88e849c9b39e020a732027/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/36557b8f4d88e849c9b39e020a732027/list.json",
+   "100fd4b46d8f161eecc77cd42d6540131493afc666cb7f78a813cf8d395caccc"
+  ],
+  "elections/data/attachments/RCL/L0/38e075f5cf03f572482d627eea7d11c7/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/38e075f5cf03f572482d627eea7d11c7/list.json",
+   "ddf6ac89ccf80dc27b08bb99be5fb293f018e79c673dc7709591d91810298033"
+  ],
+  "elections/data/attachments/RCL/L0/3d825cc0b469ec3637380a439152a577/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/3d825cc0b469ec3637380a439152a577/list.json",
+   "0fcfe1d7254bc78ec4dfdeaef786ebb26d7166f7c384d160b5d7a7682b800abe"
+  ],
+  "elections/data/attachments/RCL/L0/41d812e3c23d026f5c5f280b43800d28/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/41d812e3c23d026f5c5f280b43800d28/list.json",
+   "bb5b83588173151d22e3857ede649f54d2c9fbfe7d9178eab1619e4000b03df1"
+  ],
+  "elections/data/attachments/RCL/L0/439db30abe4ba7280db15cd9a0f070d7/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/439db30abe4ba7280db15cd9a0f070d7/list.json",
+   "17e2668415579dfa3d10d757381506297f3857d90d3f9d019d8237fc5b1cb9ad"
+  ],
+  "elections/data/attachments/RCL/L0/4836c49e3022e782fd25baf832ec30cd/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/4836c49e3022e782fd25baf832ec30cd/list.json",
+   "520788c158c0277bcd60747a8aa45897676db8bee6479d7d576f70f56a0c0a47"
+  ],
+  "elections/data/attachments/RCL/L0/49e7b7dcb8e4a0b950c0539f745fa669/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/49e7b7dcb8e4a0b950c0539f745fa669/list.json",
+   "533b00e7c0f318600f7603c36cd8f6707c5935af872b7fad62b189d1875196a3"
+  ],
+  "elections/data/attachments/RCL/L0/54420ebc4db476903d7ab1306bf79eb1/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/54420ebc4db476903d7ab1306bf79eb1/list.json",
+   "57e752265a91b03c3403715abe6d00c077cda82f7857f42532d704b79e2198d5"
+  ],
+  "elections/data/attachments/RCL/L0/5627f7a8865a9931ab7e2febdf598682/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/5627f7a8865a9931ab7e2febdf598682/list.json",
+   "11424a0ac504b82ce10f7b4376934d9c2cbf5a52ca9956af48727e5d5176a9f3"
+  ],
+  "elections/data/attachments/RCL/L0/57fcaa715152a0d55c4bd07f18124828/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/57fcaa715152a0d55c4bd07f18124828/list.json",
+   "5265f983afbe6bd35b7be05838715f2c307dfa3a7ac74b8c6a8c073cc087f734"
+  ],
+  "elections/data/attachments/RCL/L0/604689a5fa63d3abf1c21d8b5ef19359/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/604689a5fa63d3abf1c21d8b5ef19359/list.json",
+   "80d8f8ea767400f5ac60e30b39aa5ff49fd4c31149304df2bfc0da4a59b64a40"
+  ],
+  "elections/data/attachments/RCL/L0/86b5fb9860187c3ebdc97c2efcec6fba/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/86b5fb9860187c3ebdc97c2efcec6fba/list.json",
+   "bd42831c359b410eb3b24af8c04c823237ee201b190ce666934d606a6c29a682"
+  ],
+  "elections/data/attachments/RCL/L0/8aa7b35e7a91896ace1367bf460635bf/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/8aa7b35e7a91896ace1367bf460635bf/list.json",
+   "c712e3f7d9b4fc8936d028110f21567fc9aac1536d74e6c20da328753f28f7ce"
+  ],
+  "elections/data/attachments/RCL/L0/a3c0367ad73079f85efe6df0094b684e/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/a3c0367ad73079f85efe6df0094b684e/list.json",
+   "b62c21b5a1504711d2d29c29502f6ae2293d4ec72d620ff76d55703b483addc4"
+  ],
+  "elections/data/attachments/RCL/L0/ac98f1b5936348a032f9a57ea7245c6d/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/ac98f1b5936348a032f9a57ea7245c6d/list.json",
+   "2b7f7dacf9e6e08496ea099112182c6da5991846b6d0ae246d7a740c5d0816df"
+  ],
+  "elections/data/attachments/RCL/L0/b661f26085462a2197670dcfde3dad0b/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/b661f26085462a2197670dcfde3dad0b/list.json",
+   "709fdfd96f4dce3fca16030c15dd35c51d545915379a3cba6af17f9c347e2061"
+  ],
+  "elections/data/attachments/RCL/L0/c19b82724046b3f40c3a923476e8b5ee/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/c19b82724046b3f40c3a923476e8b5ee/list.json",
+   "e26a2a148468751eb89ffbc0ce5a9cfd9b373d5b81b9a9e2b6c35031905ebaeb"
+  ],
+  "elections/data/attachments/RCL/L0/c842ba35e0b9729c43f7d3d41de600b7/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/c842ba35e0b9729c43f7d3d41de600b7/list.json",
+   "1659170e4f7afd428b14e45356946455d18cdb3db6aa77873878ae775a32257f"
+  ],
+  "elections/data/attachments/RCL/L0/cc8a65075674fc7bb8cc6e60238c8034/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/cc8a65075674fc7bb8cc6e60238c8034/list.json",
+   "a0d2f2b58a7301c2e936852dc9b42d42b45cbfbd472bd22a21cc9d2cd84612df"
+  ],
+  "elections/data/attachments/RCL/L0/ce59f056272a7a6c3e14b8c65a379334/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/ce59f056272a7a6c3e14b8c65a379334/list.json",
+   "16af82126c85166953a8dc8e205c582422219e96295f485735d5a40ac9a6aa57"
+  ],
+  "elections/data/attachments/RCL/L0/e0b61c9dbafe496818693969eac1a242/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/e0b61c9dbafe496818693969eac1a242/list.json",
+   "cdf8566c531805d8a590cb64f284ad984dfc0ee5dc988c7454a1add56b8fd3b1"
+  ],
+  "elections/data/attachments/RCL/L0/e41ecc851a473ae6f9ecb5e0e220f9a8/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/e41ecc851a473ae6f9ecb5e0e220f9a8/list.json",
+   "453279916cc411c8acb8ff920fa849c853a1c29f9acfc953b99b853551541d6e"
+  ],
+  "elections/data/attachments/RCL/L0/ea3e3712d21fb5614ae2a4441d3526d4/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/ea3e3712d21fb5614ae2a4441d3526d4/list.json",
+   "1ebac6b9909756db5697dfb7d478c29ad09fe98b5892bf7da051e9402456ff30"
+  ],
+  "elections/data/attachments/RCL/L0/eb3046f80d572acde1fe5ea4ce2b7c58/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/eb3046f80d572acde1fe5ea4ce2b7c58/list.json",
+   "d0575cc00811de2bb225009fa9b2069bad335168917c960d26e666a332d04824"
+  ],
+  "elections/data/attachments/RCL/L0/ec7731f7cf33e55ba4689d4da9791096/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/ec7731f7cf33e55ba4689d4da9791096/list.json",
+   "be51d1fbbd3a4ba8e59940474db889973d5067313f0890605de617cd0a826582"
+  ],
+  "elections/data/attachments/RCL/L0/ee25cbc569c22ffb5fd85e33f1be3b52/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/ee25cbc569c22ffb5fd85e33f1be3b52/list.json",
+   "c56fa4a9d85ee19dcb42a9c55c1a931930b66171071de3c0fb17ed2e884fc439"
+  ],
+  "elections/data/attachments/RCL/L0/f7de0b1c94c3d6cf21f9b4c1b0a26b8a/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/f7de0b1c94c3d6cf21f9b4c1b0a26b8a/list.json",
+   "12f38a185271f38436868f40c53660d97d801bbe99f3a32b8dc81ccf54e8eca9"
+  ],
+  "elections/data/attachments/RCL/L0/fae8ae338518a47ff458ca2116c8c29a/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/fae8ae338518a47ff458ca2116c8c29a/list.json",
+   "bf286e00c19f913cf18b0acbc17b6942f9d916c060cfb8f4c224bbb1aa0c9be0"
+  ],
+  "elections/data/attachments/RCL/T1/0fc2978705236fcdabb1ac22e32dbbd6/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/T1/0fc2978705236fcdabb1ac22e32dbbd6/list.json",
+   "4bc8e2508e3e0e1912c0370fd7deec5b7230ba0b530c472d815ffd63d3fe537a"
+  ],
+  "elections/data/attachments/RCL/T1/eb787b6caba16677bfc0d959485362ba/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/T1/eb787b6caba16677bfc0d959485362ba/list.json",
+   "015086d0b4f3a064be748d6fc33fb6f2c0ad3cfefa3afce9d7809e303bff4efc"
+  ],
+  "elections/data/attachments/RCL/T2/7a5843c072907c9fbd38506f2bc7bfcf/list.json": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/T2/7a5843c072907c9fbd38506f2bc7bfcf/list.json",
+   "2694cb0a11ae79134147d034467dd2937a0057a30d64417dbab9d537c4ac30e3"
+  ],
+  "elections/data/profiles/ELC/C1/00/30c6d409ffd4adbb8c006ce93b1527a1/C/00_000_00_000_0000.json": [
+   "https://db.cec.gov.tw/static/elections/data/profiles/ELC/C1/00/30c6d409ffd4adbb8c006ce93b1527a1/C/00_000_00_000_0000.json",
+   "e5b8ef7eb5e2cc4ca10d428c7c603234f75e128c2a57bab89c65cdb4dd9e183a"
+  ],
+  "elections/data/profiles/ELC/C2/00/a6c6cd25c412b6f615fd67cf86a33ca1/C/00_000_00_000_0000.json": [
+   "https://db.cec.gov.tw/static/elections/data/profiles/ELC/C2/00/a6c6cd25c412b6f615fd67cf86a33ca1/C/00_000_00_000_0000.json",
+   "ba00f5c1b5a6ab61fd0fed68038929b8a2a670170308158ee86811732399204f"
+  ],
+  "elections/data/profiles/ELC/D1/00/42a30ef9836076765d94370770b437e7/C/00_000_00_000_0000.json": [
+   "https://db.cec.gov.tw/static/elections/data/profiles/ELC/D1/00/42a30ef9836076765d94370770b437e7/C/00_000_00_000_0000.json",
+   "b98604c30a2ed6e0bf39a8f637eba239a9eaeb9cefddfe5c8a290205168e8f08"
+  ],
+  "elections/data/profiles/ELC/R1/R3/eddda7e948f78780e1c0f7067ca904b7/C/00_000_00_000_0000.json": [
+   "https://db.cec.gov.tw/static/elections/data/profiles/ELC/R1/R3/eddda7e948f78780e1c0f7067ca904b7/C/00_000_00_000_0000.json",
+   "3da576436937cb8d7cc4fe495e02a420ea04511e8614c73345568592ec18b626"
+  ],
+  "elections/data/profiles/ELC/T1/T1/7b2f866651534cb46df965eb46833293/C/00_000_00_000_0000.json": [
+   "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T1/7b2f866651534cb46df965eb46833293/C/00_000_00_000_0000.json",
+   "3e4c1de9f9a407f4872ed5798515af514aadbc370e8286edfaee1f0f8c1fb205"
+  ],
+  "elections/data/profiles/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/C/00_000_00_000_0000.json": [
+   "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/C/00_000_00_000_0000.json",
+   "6e04334ad3b6c5e97068853f6551c8b066f17bf9cb9a4aa9bbc12749b083461c"
+  ],
+  "elections/data/profiles/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/C/00_000_00_000_0000.json": [
+   "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/C/00_000_00_000_0000.json",
+   "b19b5f7a4cd5268adf3c1069ef0e50c3cc8eb21b2fa94e697f3f18b5a30f6586"
+  ],
+  "elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/C/00_000_00_000_0000.json": [
+   "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/C/00_000_00_000_0000.json",
+   "2049a2caadd438f42a26e9c1dd9af9be4b28fadaea24d95011949edc36127552"
+  ],
+  "elections/data/profiles/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/C/00_000_00_000_0000.json": [
+   "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/C/00_000_00_000_0000.json",
+   "1a5da9034e381fbb7096e14bb0340f828a9390d2c18ceda018d18bf15e2fcdfd"
+  ],
+  "elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/C/00_000_00_000_0000.json": [
+   "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/C/00_000_00_000_0000.json",
+   "00d481ab4a8549b70cd9f6f178a12a650977dadde96467d9e80bf814d2f76b55"
+  ],
+  "elections/data/profiles/RCL/C1/00/4352353c46fd35c96f5a332e231e67d4/C/00_000_00_000_0000.json": [
+   "https://db.cec.gov.tw/static/elections/data/profiles/RCL/C1/00/4352353c46fd35c96f5a332e231e67d4/C/00_000_00_000_0000.json",
+   "06dceb06d1cdf891beb8f5f6f5b9091fdaa21d0289b4fa0d0f3494c47e8d1638"
+  ],
+  "elections/data/tickets/BEL/C1/00/4f9c64c708b10bbee8ff568fcc3529b8/C/00_000_00_000_0000.json": [
+   "https://db.cec.gov.tw/static/elections/data/tickets/BEL/C1/00/4f9c64c708b10bbee8ff568fcc3529b8/C/00_000_00_000_0000.json",
+   "c0c9061db820aebd3752107f833efc97f9d0c1efbbfb344127fc8b0f76cb03fe"
+  ],
+  "elections/list/BEL_C1.json": [
+   "https://db.cec.gov.tw/static/elections/list/BEL_C1.json",
+   "42af6d5e16f762d728d8c08d630172ff241a3638f1e6c858d0be693ccf27d43f"
+  ],
+  "elections/list/BEL_C2.json": [
+   "https://db.cec.gov.tw/static/elections/list/BEL_C2.json",
+   "5266292ca04ee851ebc370f783e39620870c915eee426d61a73abcdd9a8a1b27"
+  ],
+  "elections/list/BEL_L0.json": [
+   "https://db.cec.gov.tw/static/elections/list/BEL_L0.json",
+   "82c996501eb7de3a54a3591060ad4c641f06be45405107d76345ab5456bed66f"
+  ],
+  "elections/list/BEL_T1.json": [
+   "https://db.cec.gov.tw/static/elections/list/BEL_T1.json",
+   "0826dafbebd8e35aa2bfe133760ade12c60f63120afcc1ae7df578351a6958df"
+  ],
+  "elections/list/BEL_T2.json": [
+   "https://db.cec.gov.tw/static/elections/list/BEL_T2.json",
+   "85178775cc638a373edf7eaafecaa655033c21e4da4f720563af144494ed92fa"
+  ],
+  "elections/list/ELC_C1.json": [
+   "https://db.cec.gov.tw/static/elections/list/ELC_C1.json",
+   "2841312f4e1516a7e3bcd755dcfe69c68d003fe560c52bd0c73cc11ee5ed6d82"
+  ],
+  "elections/list/ELC_C2.json": [
+   "https://db.cec.gov.tw/static/elections/list/ELC_C2.json",
+   "35412d37a13c9b6155fbfa20012849d7fcf3f91b13f1dfe6bc3b1a972da6d131"
+  ],
+  "elections/list/ELC_D1.json": [
+   "https://db.cec.gov.tw/static/elections/list/ELC_D1.json",
+   "d561c04a91a17d7726a3e27645bebe8ce72bf57bd6f403a64d5b6462268d9778"
+  ],
+  "elections/list/ELC_L0.json": [
+   "https://db.cec.gov.tw/static/elections/list/ELC_L0.json",
+   "4b3f6fae6c03e18ccd69850fbfcb59f7f13d780e6854154b926cc2c46e25430e"
+  ],
+  "elections/list/ELC_N0.json": [
+   "https://db.cec.gov.tw/static/elections/list/ELC_N0.json",
+   "06c9c7019058ab635fb5c360ce2f5da766bf2eddbbf9cf824dab6120b1f1f238"
+  ],
+  "elections/list/ELC_P0.json": [
+   "https://db.cec.gov.tw/static/elections/list/ELC_P0.json",
+   "8da4bb99fd2f20259269feb2a54e65801c95f507d67379c61ab24f1d8659fe50"
+  ],
+  "elections/list/ELC_P9.json": [
+   "https://db.cec.gov.tw/static/elections/list/ELC_P9.json",
+   "6d03f34683a2236d688dc5b288dd0e8908e88c130473e64d2661a121443f2a40"
+  ],
+  "elections/list/ELC_R1.json": [
+   "https://db.cec.gov.tw/static/elections/list/ELC_R1.json",
+   "e3475459b4cf3c889d77a06ee091c2acc16c8d83153a7c155cd910d8a3c2567e"
+  ],
+  "elections/list/ELC_T1.json": [
+   "https://db.cec.gov.tw/static/elections/list/ELC_T1.json",
+   "f09d404de8ba727b85496770af9fde7938495a58bd0596db4ebc10419d15e764"
+  ],
+  "elections/list/ELC_T2.json": [
+   "https://db.cec.gov.tw/static/elections/list/ELC_T2.json",
+   "228f42e248555b0e7584a20c8aeb61bb76de01dfc1b792b46006eb0e30cfabfc"
+  ],
+  "elections/list/ELC_T9.json": [
+   "https://db.cec.gov.tw/static/elections/list/ELC_T9.json",
+   "570ac1793b7f6c1f5475832daf5f484b4ec03b50f9cda3d126601dec4db61990"
+  ],
+  "elections/list/RCL_C1.json": [
+   "https://db.cec.gov.tw/static/elections/list/RCL_C1.json",
+   "e097d6e5b8eb981e198a1bd5f8e24cf3442545f15aea39056ca74de2d5f55f02"
+  ],
+  "elections/list/RCL_C2.json": [
+   "https://db.cec.gov.tw/static/elections/list/RCL_C2.json",
+   "526bd8373ad594a7a56b661eb1559ee01966c221c6faf00a3b34bfe295f497d9"
+  ],
+  "elections/list/RCL_L0.json": [
+   "https://db.cec.gov.tw/static/elections/list/RCL_L0.json",
+   "2ca00bf3ff3b767d3c30528acc97cf0d1d1a16627c4b2be3f1a3443eb724bdeb"
+  ],
+  "elections/list/RCL_T1.json": [
+   "https://db.cec.gov.tw/static/elections/list/RCL_T1.json",
+   "7cb098dd774be348f25fae148482217385ff11e99c5ffd154c4563083e7da726"
+  ],
+  "elections/list/RCL_T2.json": [
+   "https://db.cec.gov.tw/static/elections/list/RCL_T2.json",
+   "31b4502678e178b5d94992f40f8023663e5b3febdce328c0a9fa894e4149da8e"
+  ],
+  "register/r1/縣表11-4-00(中央)-115年鄉(鎮、市)民、原住民區民代表選舉結果清冊.xls": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/ELC/R1/1a716472ffd99e1154c5c99d9147d0aa/縣表11-4-00(中央)-115年鄉(鎮、市)民、原住民區民代表選舉結果清冊.xls",
+   "74aee46e85693892d455220abf4cca4019ce5d5f26c4acff0ae2491bcc941677"
+  ],
+  "register/縣表11-1-00(中央)-115年直轄市、縣(市)長選舉結果清冊.xls": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/ELC/C1/30c6d409ffd4adbb8c006ce93b1527a1/縣表11-1-00(中央)-115年直轄市、縣(市)長選舉結果清冊.xls",
+   "33bba24a38b528567cd55bedd6007c593c5fc6231fd8262f0224a882a97b63e7"
+  ],
+  "register/縣表11-2-00(中央)-115年直轄市、縣(市)議會議員選舉結果清冊.xls": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/ELC/T2/ff03a287dc74129a053706ba101f6159/縣表11-2-00(中央)-115年直轄市、縣(市)議會議員選舉結果清冊.xls",
+   "3526b970a3aca15edde6cdb7fcc8337c005fb6249e9672203a7ae6c5943dc886"
+  ],
+  "register/縣表11-3-00(中央)-115年鄉(鎮、市)、原住民區長選舉結果清冊.xls": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/ELC/D1/42a30ef9836076765d94370770b437e7/縣表11-3-00(中央)-115年鄉(鎮、市)、原住民區長選舉結果清冊.xls",
+   "7dbf3cbf940d78cdbf0a803c15285bdc4db55bba7500919acd6c8b1c7140a7af"
+  ],
+  "sheets/0c9a61dffc8ad81942c1bf934846172e.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/C2/0c9a61dffc8ad81942c1bf934846172e/基隆市第19屆市長謝國樑罷免案罷免投票結果.xlsx",
+   "0f7b09d4527a7cabd2a654c7c4f2b8ff5e9949700ba8d4e7d3857f942dad6c82"
+  ],
+  "sheets/0fc2978705236fcdabb1ac22e32dbbd6.ods": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/T1/0fc2978705236fcdabb1ac22e32dbbd6/1100206表1-高雄市議員罷免投票結果.ods",
+   "f62def564a520304231403a3ef1787a3f0cc2df8a75cf112df0195f7b8bce887"
+  ],
+  "sheets/14fb7134a6ed9d1262780a2e94920122.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/14fb7134a6ed9d1262780a2e94920122/表1-第11屆立法委員(臺中市第3選舉區)楊瓊瓔罷免案投票結果.xlsx",
+   "6d8651348b1db708f08a77250683205136dc54fd60e4fe23d1c38620f19248a7"
+  ],
+  "sheets/1a97600888e9e8dc471b4ace63d9e279.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/1a97600888e9e8dc471b4ace63d9e279/表1-第11屆立法委員(桃園市第2選舉區)涂權吉罷免案投票結果.xlsx",
+   "d038b194b83b8bd1022439d50eaba91e398ed555ac2b022c99f1722d9d3e90a7"
+  ],
+  "sheets/28a2040c569328cec6848edb46bdbcf8.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/28a2040c569328cec6848edb46bdbcf8/表1-第11屆立法委員(新竹縣第2選舉區)林思銘罷免案投票結果.xlsx",
+   "bc84abda4cdff5f82739b864ccaf7c8fe1244be1c0d1491eab2bb155ac5bffea"
+  ],
+  "sheets/2a3098f50b7f9aa4c26de4c7ba97a7ab.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/2a3098f50b7f9aa4c26de4c7ba97a7ab/表1-第11屆立法委員(臺中市第5選舉區)黃健豪罷免案投票結果.xlsx",
+   "0b6898f7bcf5fc1b4701c36b20c808c9ae71f98b3c801e662790d4701d3a6520"
+  ],
+  "sheets/2d1e4633a2824f7c67fd0de0f1630c0f.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/2d1e4633a2824f7c67fd0de0f1630c0f/第10屆立法委員(臺北市第5選舉區)林昶佐罷免案罷免投票結果.xlsx",
+   "ac6b09f86142100de20a956a4d8611acbb6b0acbe81f970beed05a077e5a2633"
+  ],
+  "sheets/2f62c10824cf4dfb2b32fef20e266058.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/2f62c10824cf4dfb2b32fef20e266058/表1-第11屆立法委員(臺東縣選舉區)黃建賓罷免案投票結果.xlsx",
+   "650a597595f00200e5c2d6ed36293a504fca49ef7b5db593d6fbb06d4c5b6b0a"
+  ],
+  "sheets/311d8c20907b317ae5465e173178fd04.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/311d8c20907b317ae5465e173178fd04/表1-第11屆立法委員(臺北市第3選舉區)王鴻薇罷免案投票結果.xlsx",
+   "4fc7708bfd41ce19861d38a2b5b9dd962d76fe532dbc2bf0094a6c18edba6b69"
+  ],
+  "sheets/36557b8f4d88e849c9b39e020a732027.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/36557b8f4d88e849c9b39e020a732027/表1-第11屆立法委員(臺北市第4選舉區)李彥秀罷免案投票結果.xlsx",
+   "d68f151c19741e980aabbb6fbc4381d920802bd2a16282f6e0a8881a1a57560f"
+  ],
+  "sheets/38e075f5cf03f572482d627eea7d11c7.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/38e075f5cf03f572482d627eea7d11c7/表1-第11屆立法委員(新北市第8選舉區)張智倫罷免案投票結果.xlsx",
+   "ba72b297556d7f8521a9bc4a7f25f556efdae6a542473935389f6c31f15bad4d"
+  ],
+  "sheets/3d825cc0b469ec3637380a439152a577.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/3d825cc0b469ec3637380a439152a577/表1-第11屆立法委員(南投縣第1選舉區)馬文君罷免案投票結果.xlsx",
+   "80b9416f5c50913bce63d300b3985f0c9a95bffce5d43e5e07cd08af19652fc3"
+  ],
+  "sheets/41d812e3c23d026f5c5f280b43800d28.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/41d812e3c23d026f5c5f280b43800d28/表1-第11屆立法委員(臺北市第8選舉區)賴士葆罷免案投票結果.xlsx",
+   "ed6c538edc605515ae9816e6897174491e87b9f0dc0fe38e2b89f70c18ee1ab5"
+  ],
+  "sheets/439db30abe4ba7280db15cd9a0f070d7.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/439db30abe4ba7280db15cd9a0f070d7/表1-第11屆立法委員(臺中市第4選舉區)廖偉翔罷免案投票結果.xlsx",
+   "98fe552dd63aab1aec20f6e58341678b69261e4fa2221bb39965e704ff6ad177"
+  ],
+  "sheets/4836c49e3022e782fd25baf832ec30cd.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/4836c49e3022e782fd25baf832ec30cd/表1-第11屆立法委員(新北市第7選舉區)葉元之罷免案投票結果.xlsx",
+   "acf07f5fa3d1263917d6d607883fa13d0f5c613e91f751009ec1cec9506a7a63"
+  ],
+  "sheets/49e7b7dcb8e4a0b950c0539f745fa669.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/49e7b7dcb8e4a0b950c0539f745fa669/第8屆立法委員(臺北市第4選舉區)蔡正元罷免案各投開票所明細.xlsx",
+   "f2ecb7180027df3d37cabf382e0e5a100428b5750b71f6c854f2b39723a09c74"
+  ],
+  "sheets/54420ebc4db476903d7ab1306bf79eb1.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/54420ebc4db476903d7ab1306bf79eb1/表1-第11屆立法委員(新北市第9選舉區)林德福罷免案投票結果.xlsx",
+   "add06cc2dbe6e1877a790f4cbd473bcdf77e235cf6cbe96b2cf91fd4747e1c5d"
+  ],
+  "sheets/5627f7a8865a9931ab7e2febdf598682.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/5627f7a8865a9931ab7e2febdf598682/表1-第11屆立法委員(臺中市第2選舉區)顏寬恒罷免案投票結果.xlsx",
+   "effff4b5c6c6c126160c4bd7f52f47b42eceb102ecbcdd7ce88f2cbf634adf4e"
+  ],
+  "sheets/57fcaa715152a0d55c4bd07f18124828.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/57fcaa715152a0d55c4bd07f18124828/表1-第11屆立法委員(新竹市選舉區)鄭正鈐罷免案投票結果.xlsx",
+   "6b859e22d51da42f7e445512129221d6dc493fba134f89e3bc194e4b952e56f5"
+  ],
+  "sheets/604689a5fa63d3abf1c21d8b5ef19359.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/604689a5fa63d3abf1c21d8b5ef19359/1101023第10屆立法委員(臺中市第2選舉區)陳柏惟罷免案罷免投票結果清冊.xlsx",
+   "8c389c645ec233a39e0a0248a7c616590dec80fbd14dea51392e3968041e1a9b"
+  ],
+  "sheets/73e034f3eb391c63bcca1a27f049fc2f.pdf": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/BEL/C2/73e034f3eb391c63bcca1a27f049fc2f/95年臺東縣縣長補選-候選人得票數.pdf",
+   "0480fb330c2296f8f94c4c24f3a1a40b385779e28199519be6e2585df0ad514f"
+  ],
+  "sheets/7a5843c072907c9fbd38506f2bc7bfcf.xls": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/T2/7a5843c072907c9fbd38506f2bc7bfcf/南投縣議會第20屆第4選舉區議員陳玉鈴罷免案得票數一覽表 .xls",
+   "45b60a136e4f19e870cd3805ba46666f38cc0d34ab2a5b5d77b2ed1a8885bd53"
+  ],
+  "sheets/7ce3e11b5eb5cfb6f26b4cd8acc333af.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/C2/7ce3e11b5eb5cfb6f26b4cd8acc333af/表1-新竹市第11屆市長高虹安罷免案投票結果.xlsx",
+   "4b1077dfb68d75e2f67c14fd39d13f590ecacaf463cc13be0321431d42a8381a"
+  ],
+  "sheets/86b5fb9860187c3ebdc97c2efcec6fba.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/86b5fb9860187c3ebdc97c2efcec6fba/表1-第11屆立法委員(新北市第1選舉區)洪孟楷罷免案投票結果.xlsx",
+   "76f739102e112d0abecfee63a16c4dfd3c97ac7c593ff6410165fcacc93309bf"
+  ],
+  "sheets/8aa7b35e7a91896ace1367bf460635bf.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/8aa7b35e7a91896ace1367bf460635bf/表1-第11屆立法委員(臺中市第8選舉區)江啟臣罷免案投票結果.xlsx",
+   "ba9d8b975b78d3b8b3d9f7a73c8dbcddc5322597e0ed0aac1772b2950a476652"
+  ],
+  "sheets/a3c0367ad73079f85efe6df0094b684e.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/a3c0367ad73079f85efe6df0094b684e/表1-第11屆立法委員(臺北市第6選舉區)羅智強罷免案投票結果.xlsx",
+   "d7febbdaaaeb3e69c1bce0e95dbec3849fc0bed3040cfca787472af1b1246f9e"
+  ],
+  "sheets/aa026de55d0b781b3f987c801f316e36.pdf": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/BEL/C2/aa026de55d0b781b3f987c801f316e36/96年基隆市市長補選-候選人得票數.pdf",
+   "13dc8c836c52f4af340350ca8e6580b323bd2e465889e5bfb9ee1b3a2cbbd039"
+  ],
+  "sheets/ac98f1b5936348a032f9a57ea7245c6d.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/ac98f1b5936348a032f9a57ea7245c6d/表1-第11屆立法委員(桃園市第3選舉區)魯明哲罷免案投票結果.xlsx",
+   "c0c363a4b6040f64cc9dc8ba9f93033559275068af192a1664a09066c0326f86"
+  ],
+  "sheets/b661f26085462a2197670dcfde3dad0b.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/b661f26085462a2197670dcfde3dad0b/表1-第11屆立法委員(雲林縣第1選舉區)丁學忠罷免案投票結果.xlsx",
+   "c5aa98ee2d979b9a1ff82e8fd387c8ba7493a1205e6d35f8cf19b54b15a0c0ba"
+  ],
+  "sheets/bacceb2eb13cd23f6ed3f282e2f6fdda.pdf": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/BEL/C2/bacceb2eb13cd23f6ed3f282e2f6fdda/86年桃園縣縣長補選-候選人得票數.pdf",
+   "cfbf674195db5cff090c173e76ab677121f20915fa8a45163e48cc8e3d5a93fc"
+  ],
+  "sheets/c19b82724046b3f40c3a923476e8b5ee.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/c19b82724046b3f40c3a923476e8b5ee/表1-第11屆立法委員(桃園市第5選舉區)呂玉玲罷免案投票結果.xlsx",
+   "9157dae8653c6f6f29c192498517e9012cd06f66b054f5d065802fdb29dd8427"
+  ],
+  "sheets/c842ba35e0b9729c43f7d3d41de600b7.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/c842ba35e0b9729c43f7d3d41de600b7/表1-第11屆立法委員(桃園市第6選舉區)邱若華罷免案投票結果.xlsx",
+   "99d0018f402b83cb6571dae5e9c88e2e11687939e4a34294848c6cdd47122ed0"
+  ],
+  "sheets/cc8a65075674fc7bb8cc6e60238c8034.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/cc8a65075674fc7bb8cc6e60238c8034/黃國昌罷免案各投票所明細表.xlsx",
+   "01003b7ec37e5b9f5b4cc41ecf4627775fb0c8b7b2f2d9972ae3a6b03d21dd5d"
+  ],
+  "sheets/ce59f056272a7a6c3e14b8c65a379334.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/ce59f056272a7a6c3e14b8c65a379334/表1-第11屆立法委員(桃園市第1選舉區)牛煦庭罷免案投票結果.xlsx",
+   "c768ad845c15378a030778aebb5905ee8e9d107ff01a7bbc5aa5bfeacc3d1396"
+  ],
+  "sheets/d27ce304528a50653890fae171bab85d.pdf": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/BEL/C2/d27ce304528a50653890fae171bab85d/92年花蓮縣縣長補選-候選人得票數.pdf",
+   "e6a17e98ad2f8c96cad9c28e22e641be143288b13552553d1369ff39759a4f82"
+  ],
+  "sheets/e0b61c9dbafe496818693969eac1a242.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/e0b61c9dbafe496818693969eac1a242/表1-第11屆立法委員(基隆市選舉區)林沛祥罷免案投票結果.xlsx",
+   "cfc956901058ac570fbefd18c4a7daabfb674079f53bd375b9afebb79fd475ee"
+  ],
+  "sheets/e41ecc851a473ae6f9ecb5e0e220f9a8.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/e41ecc851a473ae6f9ecb5e0e220f9a8/表1-第11屆立法委員(桃園市第4選舉區)萬美玲罷免案投票結果.xlsx",
+   "8422ae1e9eb262f0904d441f5ab2b0937857d13a77478a5d44438312a76b00c5"
+  ],
+  "sheets/ea3e3712d21fb5614ae2a4441d3526d4.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/ea3e3712d21fb5614ae2a4441d3526d4/表1-第11屆立法委員(新北市第12選舉區)廖先翔罷免案投票結果.xlsx",
+   "8278c8d510e48ca2521a5588d7ad161fddad1fbf5a379261c8292db70aae235f"
+  ],
+  "sheets/eb3046f80d572acde1fe5ea4ce2b7c58.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/eb3046f80d572acde1fe5ea4ce2b7c58/表1-第11屆立法委員(新北市第11選舉區)羅明才罷免案投票結果.xlsx",
+   "bc88dc46f1a2ee1c20716dcdf8f7b476388e13dd6a1b8eb037086d88d1648217"
+  ],
+  "sheets/eb787b6caba16677bfc0d959485362ba.ods": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/T1/eb787b6caba16677bfc0d959485362ba/桃園市議會第2屆第7選舉區議員王浩宇罷免案投票結果.ods",
+   "5e9f3390f2d13cb7b75d6add2fc0f9a9164262db22a5eb766e78a87a85c6d857"
+  ],
+  "sheets/ec7731f7cf33e55ba4689d4da9791096.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/ec7731f7cf33e55ba4689d4da9791096/表1-第11屆立法委員(臺北市第7選舉區)徐巧芯罷免案投票結果.xlsx",
+   "3c3ad8f5b8589136f3b06ba7fa11c6b0940404cbff7c1b03e9dd83d20926acd8"
+  ],
+  "sheets/ee25cbc569c22ffb5fd85e33f1be3b52.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/ee25cbc569c22ffb5fd85e33f1be3b52/表1-第11屆立法委員(花蓮縣選舉區)傅崐萁罷免案投票結果.xlsx",
+   "27438379c115546a560268cbc4520ea575c9540c5266cbbe364e9c75b4fcf7d6"
+  ],
+  "sheets/f7de0b1c94c3d6cf21f9b4c1b0a26b8a.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/f7de0b1c94c3d6cf21f9b4c1b0a26b8a/表1-第11屆立法委員(南投縣第2選舉區)游顥罷免案投票結果.xlsx",
+   "8bb99711a9847c1e2e6c7f67b4028dd5bf12e288f0f4f45c6beb79fc08a7683b"
+  ],
+  "sheets/fae8ae338518a47ff458ca2116c8c29a.xlsx": [
+   "https://db.cec.gov.tw/static/elections/data/attachments/RCL/L0/fae8ae338518a47ff458ca2116c8c29a/表1-第11屆立法委員(臺中市第6選舉區)羅廷瑋罷免案投票結果.xlsx",
+   "3462e001581a71b25075a7a5ddfc48dcb988c7f1393582785e970259bc2bf514"
+  ]
+ },
+ "notices": {
+  "11045": [
+   "626",
+   "20090328",
+   "第7屆立法委員台北市第6選舉區缺額補選結果",
+   [
+    "3f719f3c-aaaf-4bb9-848c-158ff98caf8e.pdf"
+   ]
+  ],
+  "12958": [
+   "626",
+   "20091205",
+   "第7屆立法委員南投縣第1選舉區缺額補選候選人在各投開票所得票數一覽表",
+   [
+    "a1722429-0ff2-46d3-ac5e-352df199f886.pdf"
+   ]
+  ],
+  "12960": [
+   "626",
+   "20091205",
+   "第7屆立法委員南投縣第1選舉區缺額補選選舉概況",
+   [
+    "1c698833-3fa4-4e14-91ed-e027d80e2c7c.pdf"
+   ]
+  ],
+  "14228": [
+   "626",
+   "20150214",
+   "第8屆立法委員(臺北市第4選舉區)蔡正元罷免案",
+   [
+    "631e9ad0-1eb5-49b3-87ac-32eab6249537.pdf"
+   ]
+  ],
+  "14459": [
+   "626",
+   "20150207",
+   "第8屆立法委員臺中市第6選舉區、彰化縣第4選舉區、苗栗縣第2選舉區、南投縣第2選舉區、屏東縣第3選舉區缺額補選",
+   [
+    "24fb58d7-b527-47ad-ba89-77aa051729d0.pdf",
+    "3d94dbea-2f42-42f6-8b7b-2692c07d3d55.pdf",
+    "0f640e7c-8668-4ab0-b43a-dd78d460bf93.pdf",
+    "7002c994-c9d7-439c-b9bd-d62577510d5e.pdf",
+    "cd85decd-4598-42de-ac2c-9807501aee27.pdf"
+   ]
+  ],
+  "15274": [
+   "628",
+   "20150911",
+   "宜蘭縣議會第18屆議員第2選舉區缺額補選結果",
+   [
+    "dfe97542-3749-4ff3-a85d-112adb9a2af5.pdf"
+   ]
+  ],
+  "16114": [
+   "628",
+   "20130710",
+   "屏東縣議會第17屆議員選舉第15選舉區缺額補選結果",
+   [
+    "791c74a2-9b79-42df-8a7e-cdfa95dc24d2.pdf"
+   ]
+  ],
+  "1728": [
+   "626",
+   "20130126",
+   "第8屆立法委員臺中市第2選舉區缺額補選結果",
+   [
+    "40ed990a-5769-4742-84bd-d63508919075.pdf",
+    "0386d35c-45ef-429f-8d79-2ef6f7c8a2a8.pdf",
+    "479a8dde-069a-4213-945d-98560f9bbe39.pdf"
+   ]
+  ],
+  "19658": [
+   "626",
+   "20090314",
+   "第7屆立法委員苗栗縣第1選舉區缺額補選結果",
+   [
+    "7d2f41fb-6822-40c3-92a9-fc15b7579d81.pdf"
+   ]
+  ],
+  "19743": [
+   "626",
+   "20090926",
+   "第7屆立法委員雲林縣第2選舉區缺額補選結果",
+   [
+    "6c85a817-76ea-4358-9db0-392f1a0a8e06.pdf"
+   ]
+  ],
+  "19849": [
+   "626",
+   "20090926",
+   "第7屆立法委員雲林縣第2選舉區缺額補選各投開票所明細",
+   [
+    "4c7e8830-90b2-4559-82dc-99bf2f8ec3ff.pdf"
+   ]
+  ],
+  "20020": [
+   "626",
+   "20100227",
+   "第7屆立法委員桃園縣第3選舉區、新竹縣選舉區、嘉義縣第2選舉區、花蓮縣選舉區缺額補選結果",
+   [
+    "9b35c519-1460-4802-a41f-401611bc0fd9.pdf",
+    "7a5cc7b7-41cd-48c6-af3e-5fcbebf820b8.pdf",
+    "202b5758-a91f-4fcc-abd2-6456c09c4a19.pdf",
+    "1006c651-b331-4e8a-962b-4b4e8f4d7b65.pdf",
+    "1e56f4ae-6dee-40dd-a840-ad212f7642d6.pdf",
+    "61fe7662-3e9e-47c1-92a5-d2d3735d5c49.pdf",
+    "ed3a55ae-935a-4488-afa7-4fab7447a17c.pdf",
+    "f226f535-3dff-42c7-a035-41303e38c7aa.pdf",
+    "9ef5dac9-9a60-446d-8764-0f500e6702ba.zip",
+    "791b0ab6-cd07-40bb-ada9-1943e4f19d64.pdf",
+    "af59b9c4-3f1a-48f8-a362-edafa8dd963d.pdf",
+    "fd90c8cc-6ccd-43e9-b5f3-49c1635883a9.pdf",
+    "23dce3e8-bf89-446c-b96d-637d40d3d44f.pdf",
+    "7b9fe3a9-2e98-44b2-849d-ad52691b091e.pdf",
+    "e6042bfe-6a81-459c-b130-e42fed25faa2.pdf",
+    "99b43e88-f32d-49b4-88cc-7af5dc021240.pdf",
+    "e18f85ef-6b25-44c9-9939-b5a36d54dd51.pdf",
+    "511b30a1-13ad-4f0e-b252-0c9425610071.html",
+    "c6e6f4a9-dee2-4194-b40c-644cdbf065e2.html"
+   ]
+  ],
+  "20728": [
+   "626",
+   "20100109",
+   "第7屆立法委員桃園縣第2選舉區、臺中縣第3選舉區、臺東縣選舉區缺額補選結果",
+   [
+    "5ff5c6f1-355e-490b-b529-707248b71261.pdf",
+    "32a5f8bb-3ce1-4adb-bd6c-cffc41690fc0.pdf",
+    "5866b4c5-60e7-4bc5-89c7-ac71c1196454.pdf",
+    "e04ff770-1ee4-4c03-9c63-25943864d7e5.pdf",
+    "aa4d6048-beee-46e2-a038-7d8563076d77.pdf",
+    "4ac2b577-dd4c-415e-b76a-d7d246c2c475.pdf",
+    "f3260c30-a94c-4884-9028-71923015dc57.pdf",
+    "88cfa0a3-5e66-4f94-be57-c053a3a33b77.pdf",
+    "29585503-5f31-4ecb-b759-9f3b9d48e643.zip",
+    "68ae06d1-0e2c-4769-89f4-f6654e99b803.pdf",
+    "6cd9c2f7-72f3-4b87-be16-f838f819055b.pdf",
+    "7ae781da-b341-44f4-b5b3-8d2551cc1a27.pdf",
+    "2e15237a-6b88-4b94-b72a-5a3ff436947a.pdf",
+    "2c09cb8b-81b2-4133-b0de-de954a08ee50.html"
+   ]
+  ],
+  "21128": [
+   "626",
+   "20090328",
+   "第7屆立法委員臺北市第6選舉區缺額補選--候選人得票數明細(投開票所)",
+   [
+    "962244a3-a5e8-4c6d-88a8-a5ff29bd8857.pdf"
+   ]
+  ],
+  "21815": [
+   "628",
+   "20160629",
+   "屏東縣議會第18屆議員選舉第9選舉區缺額補選結果",
+   [
+    "891103cd-581b-49ce-9aef-e005bad6ee3d.pdf"
+   ]
+  ],
+  "23747": [
+   "626",
+   "20171218",
+   "第9屆立法委員(新北市第12選舉區)黃國昌罷免案投開票概況",
+   [
+    "afbff04c-20a2-43a6-b5c2-3971f285c43f.pdf",
+    "1bae36e5-62fa-4176-af19-34be13335bb1.pdf",
+    "c13d2d17-7e97-4c17-8a31-482256c9610e.pdf"
+   ]
+  ],
+  "27354": [
+   "626",
+   "20190127",
+   "第9屆立法委員臺北市第2選舉區及臺中市第5選舉區缺額補選",
+   [
+    "d8f5238c-0c04-4251-8107-2df65b6f3ac3.zip",
+    "ae008627-14c0-4db4-901b-51c9c281cedd.pdf",
+    "7ce202b6-910b-4cea-8811-29932f8f2342.pdf"
+   ]
+  ],
+  "27603": [
+   "626",
+   "20190316",
+   "第9屆立法委員新北市第3選舉區、臺南市第2選舉區、彰化縣第1選舉區及金門縣選舉區缺額補選",
+   [
+    "0071d9cf-1431-4ce7-9606-fbfb74d62577.pdf",
+    "86c9b149-f310-4980-9af1-9bd901984c3f.pdf",
+    "328de937-ef41-4deb-9b25-a06c37ceba6d.pdf",
+    "efccc6d5-b5c6-4a54-a86c-601a73ed9fcd.zip",
+    "ac3c243d-73f8-4ccb-a36f-c26822521c6b.pdf"
+   ]
+  ],
+  "27904": [
+   "626",
+   "20060312",
+   "第6屆立法委員嘉義市補選各投開票所得票數",
+   [
+    "02bffdfa-fbb4-4392-b6dc-085049e6b9f7.pdf",
+    "85077165-534d-4997-afcd-860017aee63b.zip"
+   ]
+  ],
+  "29223": [
+   "628",
+   "20191031",
+   "花蓮縣議會第19屆議員選舉第8選舉區缺額補選結果",
+   [
+    "03a08e80-bb30-4451-bfe3-374ea9c7af79.pdf"
+   ]
+  ],
+  "32075": [
+   "627",
+   "20200717",
+   "高雄市第3屆市長韓國瑜罷免案投票結果",
+   [
+    "6d22a018-6a6e-472a-b221-8dbe7c8055b5.pdf",
+    "efc9f6da-532a-4c15-9c3d-93e9452d6c21.pdf",
+    "e8086a13-29a9-4020-8195-31bf90e5644e.pdf"
+   ]
+  ],
+  "32485": [
+   "628",
+   "20200911",
+   "新竹縣議會第19屆議員第4選舉區缺額補選結果",
+   [
+    "e1570c85-9018-4843-af65-1efc42fe650e.pdf"
+   ]
+  ],
+  "32512": [
+   "628",
+   "20200914",
+   "澎湖縣議會第19屆議員第3選舉區缺額補選結果",
+   [
+    "94eb9fe4-0fb2-40c9-b589-a11244f430a6.pdf"
+   ]
+  ],
+  "33421": [
+   "628",
+   "20210125",
+   "桃園市議會第2屆第7選舉區議員王浩宇罷免案投票結果",
+   [
+    "1c527099-46f1-4c1a-9b2c-f972043abbf5.pdf",
+    "1303a44a-7836-41f3-bcf3-afec7512bbe9.pdf"
+   ]
+  ],
+  "34872": [
+   "627",
+   "20200821",
+   "高雄市第3屆市長補選結果",
+   [
+    "af5daab7-ccf3-437f-9384-5431578c05be.pdf"
+   ]
+  ],
+  "34874": [
+   "626",
+   "20220114",
+   "第10屆立法委員（臺北市第2選舉區）林昶佐罷免案投票結果",
+   [
+    "c1176028-ca2d-437f-b9c0-029feb064429.pdf",
+    "bf96a9be-dd7d-4058-9c6b-efc69815c105.pdf"
+   ]
+  ],
+  "34875": [
+   "626",
+   "20220114",
+   "第10屆立法委員臺中市第2選舉區缺額補選結果",
+   [
+    "a62db449-682f-4cab-9b3c-d9d2cf5e286b.pdf"
+   ]
+  ],
+  "34878": [
+   "628",
+   "20210206",
+   "高雄市議會第3屆第9選舉區議員黃捷罷免案投票結果",
+   [
+    "c28e779a-5507-46bb-b6a0-8e6be526b38f.pdf",
+    "c436285a-15a3-4746-b8b5-b29d22f52aa7.pdf"
+   ]
+  ],
+  "34895": [
+   "626",
+   "20211023",
+   "第10屆立法委員（臺中市第2選舉區）陳柏惟罷免案投票結果",
+   [
+    "68ef5aab-19b5-49f2-a214-7eca29d9274e.pdf",
+    "cd3d1d9b-6ad0-417e-80eb-bcf07a8132b4.pdf"
+   ]
+  ],
+  "37741": [
+   "627",
+   "20221222",
+   "嘉義市第11屆市長重行選舉選舉結果",
+   [
+    "4927a56f-5ed6-4ecb-a6e2-82af33665ab6.pdf"
+   ]
+  ],
+  "37856": [
+   "626",
+   "20230113",
+   "第10屆立法委員臺北市第3選舉區缺額補選結果",
+   [
+    "97ddde14-d73c-40c0-82e2-6cd0624c3206.pdf"
+   ]
+  ],
+  "38211": [
+   "626",
+   "20230310",
+   "第10屆立法委員南投縣第2選舉區缺額補選結果",
+   [
+    "4c109bd0-e9c4-4318-b024-d9a07d92c584.pdf"
+   ]
+  ],
+  "39841": [
+   "1152",
+   "20231027",
+   "復興區第3屆區長缺額補選選舉結果",
+   [
+    "31434a55-71fb-4ac4-bcb4-2675a86f43bc.pdf"
+   ]
+  ],
+  "42307": [
+   "628",
+   "20240413",
+   "宜蘭縣議會第20屆議員第4選舉區缺額補選結果",
+   [
+    "ed3cda9f-25c0-493b-a4a9-474c4de79b3d.pdf"
+   ]
+  ],
+  "42308": [
+   "628",
+   "20240417",
+   "臺中市議會第4屆議員第15選舉區缺額補選結果",
+   [
+    "7d8dc6f7-1889-46b9-b473-d413b209cb91.pdf"
+   ]
+  ],
+  "42849": [
+   "628",
+   "20240605",
+   "新竹縣議會第20屆議員第7選舉區缺額補選結果",
+   [
+    "3c136e88-b127-4ca9-a4c9-6fce223b5f42.pdf"
+   ]
+  ],
+  "42850": [
+   "628",
+   "20240603",
+   "臺東縣議會第20屆議員第16選舉區缺額補選結果",
+   [
+    "911a3648-bbb8-44e3-987e-366cccc120fc.pdf"
+   ]
+  ],
+  "44047": [
+   "627",
+   "20241028",
+   "基隆市第19屆市長謝國樑罷免案投票結果",
+   [
+    "2518b861-509d-4439-8432-5953ebdbeec7.pdf",
+    "cc6448f0-b4f8-4476-abcc-de5dc27e1683.pdf"
+   ]
+  ],
+  "4410": [
+   "626",
+   "20110305",
+   "第7屆立法委員臺南市第4選舉區、高雄市第4選舉區缺額補選結果",
+   [
+    "fbdcd065-fbad-45d0-9a99-06dd0c985821.pdf",
+    "0902d6d6-a48b-4d2b-a663-33fbab713d80.pdf",
+    "5a19c63a-8dd5-4957-a3c8-9bd26687b434.pdf",
+    "27de356f-6a0d-4c07-bf72-431a942912fd.pdf",
+    "5f267777-f78a-4178-b7d4-519ab6f9b054.html",
+    "516705e4-2e5a-4a9f-bf3f-ccf124c7093a.pdf",
+    "f152d22a-7bf5-4f02-aa05-0de958bf6bd4.pdf",
+    "02d92015-d1f9-40dd-9866-43c6c270acc2.pdf",
+    "9b2639e6-928e-4586-b587-7a20a0e7dbc3.pdf",
+    "2caa1b10-6c55-40ef-8344-10fb997bdca1.zip"
+   ]
+  ],
+  "5500": [
+   "626",
+   "20090314",
+   "第7屆立法委員苗栗縣第1選舉區缺額補選各投開票所明細",
+   [
+    "834d4623-9dd7-4502-9409-49c63fb47037.pdf"
+   ]
+  ],
+  "5849": [
+   "628",
+   "20121130",
+   "臺東縣議會第17屆議員選舉第11選舉區缺額補選結果",
+   [
+    "f86e3a5b-9e46-4964-bdbc-4607428bb4b1.pdf"
+   ]
+  ],
+  "61312": [
+   "626",
+   "20250801",
+   "第11屆立法委員罷免案投票結果",
+   [
+    "baf788b4-bd12-4c2a-a12b-fa7fd52696e4.pdf",
+    "7d4bae4d-7dac-458a-b94a-645388758bfb.pdf",
+    "a9ce5dd2-6983-4127-b0f4-4b5c07e378e5.pdf"
+   ]
+  ],
+  "61317": [
+   "627",
+   "20250801",
+   "新竹市第11屆市長高虹安罷免案投票結果",
+   [
+    "ef347aab-4c1a-4a42-97bd-7beba1593122.pdf",
+    "e50ce2e1-e74b-4242-8170-6cc706de50e6.pdf"
+   ]
+  ],
+  "61451": [
+   "626",
+   "20250829",
+   "第11屆立法委員罷免案投票結果",
+   [
+    "9de10f9e-0c01-4205-aec2-7e7bff545b1f.pdf",
+    "ba44a250-f432-43b4-809e-85a9f0261a3e.pdf",
+    "85c5e9f5-bb57-47e1-bc68-283babf4d727.pdf"
+   ]
+  ],
+  "61478": [
+   "628",
+   "20250718",
+   "南投縣議會第20屆第4選舉區議員陳玉鈴罷免案投票結果",
+   [
+    "8f4ae45f-5ec3-47eb-95c3-a0f25ddbbd07.pdf",
+    "71e8e96f-3c04-4767-93e2-ccb10efe7700.pdf"
+   ]
+  ],
+  "9203": [
+   "628",
+   "20151118",
+   "桃園市議會第1屆議員第12選舉區缺額補選結果",
+   [
+    "351b1b2e-df1d-49e6-bea2-1f04474dd35d.pdf"
+   ]
+  ],
+  "9503": [
+   "628",
+   "20160123",
+   "臺東縣議會第18屆議員選舉第12選舉區缺額補選結果",
+   [
+    "bfd7a04b-e0bc-4005-9797-a3f41eb6dedd.pdf"
+   ]
+  ]
+ },
+ "pdf": {
+  "03a08e80-bb30-4451-bfe3-374ea9c7af79": "ff9cdefea732f33285e8028f2994dc6089d4bddb9abc44c25bb8820d02ab9c1d",
+  "1303a44a-7836-41f3-bcf3-afec7512bbe9": "dbf91ae3aebcce9de5c0e22046c62f407b8ec733bf30908dc9943b91b3f6b698",
+  "1c527099-46f1-4c1a-9b2c-f972043abbf5": "5863874c233425b9c226f8bd6231e3535176d214e0b48ffafbe0fcb8063a4df5",
+  "31434a55-71fb-4ac4-bcb4-2675a86f43bc": "5b568876b5db227cee9df5385400792b4a47ee8532e1dcdc111d2d9349e257e5",
+  "351b1b2e-df1d-49e6-bea2-1f04474dd35d": "8a9f52f6c1918982817a4dca9717db1381c3311fb228926c40004e044ed8e054",
+  "3c136e88-b127-4ca9-a4c9-6fce223b5f42": "4bcb992ee4fae549c65ffbef1b1ac9c5f50cd60bf7edf2381f64372810618812",
+  "71e8e96f-3c04-4767-93e2-ccb10efe7700": "bf9a951171c5fefd19556c11e9754a82b54fef0c78fba3b583e5a59aad54227e",
+  "791c74a2-9b79-42df-8a7e-cdfa95dc24d2": "9b2962f8cf37848779882ff85fd0a303614e9b009574b2edcd3d580b2de22d6e",
+  "7d8dc6f7-1889-46b9-b473-d413b209cb91": "f71019cf2aa45c04ee5039625dabe96cfa3c4bd7cbaea45172dfe739c4e6ff28",
+  "891103cd-581b-49ce-9aef-e005bad6ee3d": "f71e5250982651ac2742a9ef58f8b8b18f8af5f7f8e4deb5c6861a12538b1047",
+  "8f4ae45f-5ec3-47eb-95c3-a0f25ddbbd07": "8fdac09440f5ee706de3fb76425021538a7f727e385ac19ae447c3e06c023acc",
+  "911a3648-bbb8-44e3-987e-366cccc120fc": "6ef8df6551b3cc035c98e8d72ce3f3f3668e84b0d8585563f7ff556a973d5238",
+  "94eb9fe4-0fb2-40c9-b589-a11244f430a6": "da2e12450b9aae84ce4c989d382cd486efddc5004dc303749c70d117d939f164",
+  "bfd7a04b-e0bc-4005-9797-a3f41eb6dedd": "d6ff09f57faff8d954b1e32bf084059969c4b94098e0da3a17e6e147215bd7ba",
+  "c28e779a-5507-46bb-b6a0-8e6be526b38f": "4700e05044a2d3304bd26152eae543ba73d74dcc7b02e14221c1e324356a59b5",
+  "c436285a-15a3-4746-b8b5-b29d22f52aa7": "928357eaa7ebf312c56580fc116e6b3852f463393311bf992a798bc8a17325f3",
+  "dfe97542-3749-4ff3-a85d-112adb9a2af5": "40b97ad3b0626bb88d12c899e5fab568ced1036bd5d4f85ed1e30e1beb709552",
+  "e1570c85-9018-4843-af65-1efc42fe650e": "03ac7cd7a3b72d8971cd7381eaa8ccb1e84be161fbc44ec32379f8682bf86e5e",
+  "ed3cda9f-25c0-493b-a4a9-474c4de79b3d": "e70cf34858c3bc27a469f2c970c6b87be370e9ce51ab530fbbb9a7b29aeae95c",
+  "f86e3a5b-9e46-4964-bdbc-4607428bb4b1": "d848cfa9c8ce6142bc2617f2b3af405e6361c612381fcbdaa1dac852fe36692c"
+ },
+ "sections": {
+  "1152": "村里長/桃園市",
+  "626": "立法委員",
+  "627": "直轄市長、縣市長",
+  "628": "直轄市議員、縣市議員"
+ }
+}

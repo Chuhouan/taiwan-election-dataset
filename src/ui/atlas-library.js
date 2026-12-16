@@ -21,6 +21,7 @@ export function installAtlasLibrary(ctx) {
   const mark =
     '<svg width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="16" cy="16" r="13.7"/><path d="M16 2.3v27.4M16 16L6.4 25.6"/></svg>';
   const archive = '<a href="./explore/?mode=history&amp;archive=all&amp;archive-year=all">歷史資料室 ↗</a>';
+  const register = '<a class="er-open" href="./about/?register=all">歷屆總目錄 ↗</a>';
   const ballots = '<button type="button" data-referendum>公投與複決 ↗</button>';
   const bindBallots = el => {
     el.querySelector("[data-referendum]").onclick = async () => {
@@ -34,7 +35,7 @@ export function installAtlasLibrary(ctx) {
     const names=__ATLAS_MAINLAND__ ? ["地區領導人","政黨票","區域民意代表","縣市長"] : ["總統","政黨票","區域立委","縣市長"];
     const more = (office, label) => '<a class="cover-archive" href="./explore/?mode=history&amp;archive=all&amp;archive-year=all&amp;archive-office=' + encodeURIComponent(office) + '">' + label + ' ↗</a>';
     const extra = ["", "", more("立法委員（區域）","歷屆原表")+more("立法委員（區域）補選","補選"), more("縣市長","歷屆原表")];
-    host.innerHTML = `<header><strong>選舉索引</strong>${ballots}${archive}</header>
+    host.innerHTML = `<header><strong>選舉索引</strong>${ballots}${register}</header>
       ${groups.map((g,i)=>`<div><span>${names[i]}</span><nav aria-label="${names[i]}">${g.sort((a,b)=>b[1].year-a[1].year).map(([id,c])=>
         `<a data-id="${id}" href="${url(id)}" aria-label="${c.year} ${names[i]} · ${c.pres?"切換首頁":"開啟地圖"}">${c.year}</a>`).join("")}${extra[i]}</nav></div>`).join("")}`;
     const election=ctx.$("#election");
@@ -106,7 +107,7 @@ export function installAtlasLibrary(ctx) {
     <div class="al-mast">
       <div class="al-bound"><span>${years[0]}</span><i></i><span>${years.at(-1)}</span></div>
       <p><strong>${groups.length}</strong> 類選舉　<strong>${records.length}</strong> 組版圖</p>
-      <nav class="al-more">${ballots}${archive}</nav><nav aria-label="本頁索引"><a href="${ctx.esc(location.pathname + location.search)}#al-sources">資料來源 ↓</a><a href="${ctx.esc(location.pathname + location.search)}#al-terms">術語索引 ↓</a></nav>
+      <nav class="al-more">${register}${ballots}${archive}</nav><nav aria-label="本頁索引"><a href="${ctx.esc(location.pathname + location.search)}#al-sources">資料來源 ↓</a><a href="${ctx.esc(location.pathname + location.search)}#al-terms">術語索引 ↓</a></nav>
     </div>
     <div class="al-sheet">
       <div class="al-years"><b>版圖收錄範圍</b>${columns}</div>
@@ -118,6 +119,8 @@ export function installAtlasLibrary(ctx) {
   if (matchMedia("(min-width:1024px)").matches && new URL(location.href).searchParams.has("ballot"))
     catalog.querySelector("[data-referendum]").click();
   const media = matchMedia("(min-width:1024px)");
+  if (media.matches && new URLSearchParams(location.search).has("register"))
+    import("./register.js").then(m => m.openRegister(ctx)).catch(() => ctx.toast("目錄載入失敗，請重試"));
   const sources = home.querySelector("section"),
     terms = page.querySelector(".reference-index");
   const mount = () => {
