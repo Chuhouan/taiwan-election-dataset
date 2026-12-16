@@ -25,7 +25,7 @@
     & #scatter {
       & .chamber-count,
       & .seat-total {
-        font-family: Georgia, serif;
+        font-family: var(--v6-type);
         letter-spacing: -0.02em;
         fill: var(--v6-ink);
       }
@@ -35,6 +35,7 @@
       & .seat-majority-gate line {
         stroke: var(--v6-accent);
       }
+      & .seat-selection-title {font-family:var(--font-stack); font-weight: 600}
       & .seat-selection-title,
       & .seat-selection-subtitle {
         fill: var(--v6-ink);
@@ -110,7 +111,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font: 700 clamp(20px, 1.8vw, 32px)/1.25 var(--headline-font);
+        font: 650 var(--atlas-label-size)/1.35 var(--font-stack);
         margin-bottom: 10px;
       }
       & .legend-parties {
@@ -139,9 +140,7 @@
           margin: 0;
         }
         & b {
-          font:
-            400 clamp(25px, 2.15vw, 40px)/1 Georgia,
-            var(--font-stack);
+          font: 550 clamp(25px, 2.15vw, 40px)/1 var(--v6-type);
           justify-self: end;
           color: var(--v6-ink);
         }
@@ -249,7 +248,7 @@
     .parliament-history-toolbar > label { color: var(--v6-quiet); }
     .parliament-history-toolbar:has(#parliament-history-play[hidden]) > label:last-child { display:none; }
     #parliament-history-years button {
-      font: clamp(19px, 1.8vw, 34px) var(--v6-type);
+      font: 550 clamp(19px, 1.8vw, 34px) var(--v6-type);
       border-radius: 0;
     }
     .parliament-history-body {
@@ -268,7 +267,7 @@
       font-size: 16px;
     }
     .history-detail-year {
-      font: clamp(30px, 3.4vw, 52px) var(--v6-type);
+      font: 550 clamp(30px, 3.4vw, 52px) var(--v6-type);
     }
     .parliament-history-kinds,
     .parliament-history-election,
@@ -302,7 +301,7 @@
     }
     .parliament-flow-column text:first-child {
       fill: var(--v6-ink);
-      font: 26px var(--v6-type);
+      font: 550 26px var(--v6-type);
     }
     .parliament-flow-column.current-term text:first-child {
       fill: var(--v6-accent);
@@ -316,7 +315,7 @@
       font-size: 20px;
     }
     .parliament-majority {
-      font: 500 44px var(--v6-type), var(--font-stack);
+      font: 550 44px var(--v6-type);
       fill: var(--v6-ink);
     }
     .parliament-history-party-head em:is(.up,.down) { color:var(--v6-ink); font-size:14px; }

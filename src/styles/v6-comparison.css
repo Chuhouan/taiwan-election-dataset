@@ -17,13 +17,13 @@
     --ac-active: #2d5260;
     --ac-bar: #71a0b2;
     --ac-layout: clamp(32px, 2.7vw, 43px) minmax(110px, 1.4fr)
-      minmax(185px, 3fr) minmax(102px, 1.1fr) minmax(72px, 0.85fr)
+      minmax(153px, 3fr) minmax(108px, 1.2fr) minmax(76px, 0.91fr)
       minmax(95px, 1fr) minmax(72px, 0.8fr);
     color-scheme: dark;
     background: var(--ac-sheet);
     min-height: calc(100dvh - 120px);
     color: var(--ac-ink);
-    font: clamp(14px, 1.06vw, 17px)/1.5 var(--font-stack);
+    font: var(--atlas-reading-size)/1.5 var(--font-stack);
     font-variant-numeric: lining-nums tabular-nums;
   }
   :root[data-theme="night"] body[data-atlas-view="compare"] #atlas-comparison {
@@ -109,7 +109,7 @@
       gap: clamp(16px, 1.7vw, 33px);
     }
     h1 {
-      font: 700 clamp(32px, 2.95vw, 49px)/1.27 var(--headline-font);
+      font: var(--display-weight) clamp(31px, 2.52vw, 44px)/1.27 var(--headline-font);
       color: var(--ac-ink);
       letter-spacing: 0.045em;
       margin: 0;
@@ -144,7 +144,7 @@
     #ac-back span {
       margin-left: 0.55em;
       color: var(--ac-glow);
-      font-family: Arial;
+      font-family: var(--font-stack);
     }
     #ac-reset:disabled {
       opacity: 0.76;
@@ -161,7 +161,7 @@
       isolation: isolate;
     }
     .ac-lab > .ac-line:first-child label {
-      font: 700 clamp(24px, 1.96vw, 35px)/1.25 var(--headline-font);
+      font: 600 var(--atlas-label-size)/1.35 var(--font-stack);
       letter-spacing: 0.03em;
     }
     #ac-field {
@@ -203,7 +203,7 @@
       justify-content: end;
       align-items: center;
       gap: 6px;
-      font: 500 1em Arial;
+      font: 500 1em var(--font-stack);
       position: relative;
     }
     #ac-hist i {
@@ -225,7 +225,7 @@
       height: 22px;
       margin: 7px 13px 0;
       position: relative;
-      font-family: Arial, var(--font-stack);
+      font-family: var(--font-stack);
     }
     #ac-ends span {
       position: absolute;
@@ -248,7 +248,7 @@
       display: none;
     }
     #ac-current strong {
-      font: 700 clamp(21px, 1.74vw, 32px)/1.4 var(--headline-font);
+      font: 650 var(--atlas-label-size)/1.35 var(--font-stack);
     }
     #ac-current .ac-line > small {
       white-space: nowrap;
@@ -262,9 +262,7 @@
       flex-wrap: wrap;
     }
     .ac-lead b {
-      font:
-        clamp(28px, 2.52vw, 50px)/1.18 Georgia,
-        serif;
+      font: 550 clamp(28px, 2.52vw, 50px)/1.18 var(--v6-type);
       font-variant-numeric: lining-nums tabular-nums;
       letter-spacing: -0.025em;
     }
@@ -306,7 +304,7 @@
       overflow-wrap: anywhere;
     }
     .ac-person:not(.ac-head) > :not(:first-child) {
-      font-family: Arial, var(--font-stack);
+      font-family: var(--font-stack);
     }
     .ac-person b {
       font-size: 1.05em;
@@ -362,7 +360,7 @@
     }
     #ac-total {
       white-space: nowrap;
-      font-family: Arial, var(--font-stack);
+      font-family: var(--font-stack);
     }
     .ac-note {
       margin-block: 10px 6px;
@@ -385,7 +383,7 @@
       min-height: 36px;
       color: var(--ac-muted);
       border-bottom: 1px solid #c3d5d687;
-      font-size: clamp(12px, 0.94vw, 15px);
+      font-size: var(--atlas-note-size);
     }
     .ac-cols span:first-child,
     .ac-seq {
@@ -407,12 +405,12 @@
     }
     .ac-cols i {
       margin-left: 3px;
-      font: 13px Arial;
+      font: 13px var(--font-stack);
     }
     .ac-row {
       min-height: clamp(48px, 6.25vh, 68px);
       border-bottom: 1px solid var(--ac-line);
-      font-family: Arial, var(--font-stack);
+      font-family: var(--font-stack);
       transition:
         color 0.12s,
         background-color 0.12s;
@@ -430,8 +428,12 @@
     .ac-row[aria-pressed="true"]:is(:hover, :focus-visible, .ac-match) {
       background: var(--ac-active);
     }
+    .ac-row > span:not(.ac-name) {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
     .ac-row .ac-seq {
-      font-size: 0.86em;
+      font-size: var(--atlas-note-size);
       color: var(--ac-muted);
     }
     .ac-name {
@@ -445,6 +447,7 @@
       font-family: var(--font-stack);
     }
     .ac-name small {
+      overflow-wrap: anywhere;
       display: flex;
       gap: 5px;
       align-items: center;
@@ -463,7 +466,8 @@
       justify-content: end;
     }
     .ac-composition > span:last-child {
-      min-width: 4.1em;
+      min-width: 4.25em;
+      font-weight: 550;
     }
     .ac-strip {
       height: clamp(10px, 1.5vh, 16px);

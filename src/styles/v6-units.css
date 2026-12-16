@@ -12,7 +12,7 @@
     }
     .unit-value {
       font-size: var(--unit-metric) !important;
-      font-family: Arial, var(--font-stack);
+      font-family: var(--font-stack);
       font-weight: 500;
     }
     .unit-candidate {
@@ -20,11 +20,12 @@
       font-weight: 400;
     }
   }
+  :root[data-page="explore"] body #scatter .hex-ranking > text:first-child {font: 650 18px var(--font-stack)}
   #scatter .hex-ranking-row {
     .hex-rank-order,
     .hex-rank-value {
       font-variant-numeric: tabular-nums;
-      font-family: Arial, var(--font-stack);
+      font-family: var(--font-stack);
     }
     :not(.hex-rank-hit) {
       pointer-events: none;

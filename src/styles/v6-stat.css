@@ -14,7 +14,7 @@
       font-variant-numeric: tabular-nums lining-nums;
     }
     .ternary-place {
-      font: 700 24px var(--headline-font);
+      font: 650 21px var(--font-stack);
     }
     .ternary-caption,
     .ternary-benchmark,
@@ -26,13 +26,11 @@
       fill: var(--plot-copper);
     }
     .ternary-share {
-      font:
-        500 25px Georgia,
-        serif;
+      font: 550 24px var(--v6-type);
       font-variant-numeric: tabular-nums lining-nums;
     }
     .ternary-unit {
-      font: 500 15px var(--font-stack);
+      font: 450 14px var(--font-stack);
     }
     .ternary-name {
       font: 650 16px var(--font-stack);
@@ -44,7 +42,7 @@
     font-variant-numeric: tabular-nums lining-nums;
     fill: var(--plot-ink);
   }
-  body #scatter .ternary-axis-key text {
+  :root[data-page="explore"] body #scatter .ternary-axis-key text {
     font: 650 16px var(--font-stack);
   }
   body #scatter .ternary-overview > path:first-child {
@@ -225,9 +223,7 @@
       font-size: 12px;
     }
     .quantile-number {
-      font:
-        500 19px Georgia,
-        serif;
+      font: 550 19px var(--v6-type);
       font-variant-numeric: tabular-nums lining-nums;
     }
     .quantile-tether {

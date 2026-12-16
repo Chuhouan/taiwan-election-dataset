@@ -41,15 +41,15 @@
         gap: 3px;
       }
       & > div:first-child > span {
-        font-size: 12px;
-        line-height: 1.2;
+        font-size: 13px;
+        line-height: 1.35;
         letter-spacing: 0.05em;
         color: #c9cdc5;
       }
       & h2 {
-        font: 700 clamp(24px, 2vw, 34px)/1.18 var(--headline-font);
+        font: var(--display-weight) var(--atlas-display-size)/1.18 var(--headline-font);
         color: inherit;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.025em;
         margin: 0;
       }
     }
@@ -210,7 +210,7 @@
       }
       & #county-history-comparability {
         order: 10;
-        font-size: 12px;
+        font-size: 13px;
         min-width: 84px;
         color: var(--hist-faint);
         font-weight: 500;
@@ -240,9 +240,7 @@
         font: 400 13px var(--font-stack);
       }
       & :is(#county-history-a, #county-history-b) {
-        font:
-          500 21px Georgia,
-          var(--font-stack);
+        font: 600 18px var(--v6-type);
       }
       & #county-history-wipe-label {
         order: 7;
@@ -295,9 +293,7 @@
         align-items: center;
         overflow: visible;
         position: relative;
-        font:
-          400 16px/1.1 Georgia,
-          var(--font-stack);
+        font: 450 15px/1.2 var(--v6-type);
         color: var(--hist-faint);
         &::before {
           content: "";
@@ -383,7 +379,7 @@
           font-size: 14px;
         }
         & .history-map-key {
-          font-size: 12px;
+          font-size: 13px;
           color: var(--hist-faint);
         }
       }
@@ -407,10 +403,28 @@
         font-weight: 500;
       }
       & .history-panel-title :is(.history-map-value, .history-edition) {
-        font-family: Georgia, var(--font-stack);
-        font-weight: 400;
-        letter-spacing: -0.022em;
+        font-family: var(--v6-type);
+        font-weight: 550;
+        letter-spacing: -.015em;
         fill: var(--hist-ink);
+      }
+      & .history-panel-title .history-edition {
+        font-size: 24px;
+        font-weight: 500;
+      }
+      & .history-panel-title .history-edition[font-size="25"] {
+        font-size: 20px;
+      }
+      & .history-panel-title text[font-size="12"] {
+        font-size: 13px;
+      }
+      & .history-panel-title .history-map-value[font-size="30"] {
+        font-size: 31px;
+        font-weight: 600;
+        & .history-map-unit {
+          font-size: 18px;
+          font-weight: 450;
+        }
       }
       & .history-v6-probe rect {
         fill: var(--hist-copper);
@@ -444,7 +458,7 @@
           color: var(--hist-copper);
         }
         & strong {
-          font: 700 22px var(--headline-font);
+          font: 650 var(--atlas-label-size) var(--font-stack);
         }
         & details:not([open]) {
           flex: 0 0 auto;
@@ -496,9 +510,7 @@
         padding-block: 0;
         border-bottom: 1px solid var(--hist-hair);
         & button {
-          font:
-            400 clamp(24px, 2.4vw, 44px)/1.1 Georgia,
-            serif;
+          font: 500 clamp(22px, 1.95vw, 34px)/1.22 var(--v6-type);
           display: flex;
           justify-content: center;
           align-items: center;
@@ -532,7 +544,7 @@
         padding: 24px 2vw 12px 0;
       }
       & .history-chart-heading b {
-        font: 700 27px var(--headline-font);
+        font: 650 22px var(--font-stack);
       }
       & .history-detail {
         border: none;
@@ -549,14 +561,12 @@
         }
         & h3 {
           margin: 5px 0;
-          font: 700 29px/1.2 var(--headline-font);
+          font: 650 24px/1.35 var(--font-stack);
         }
         & .history-detail-year {
           justify-content: flex-start;
           gap: 14px;
-          font:
-            400 29px/1.1 Georgia,
-            serif;
+          font: 500 26px/1.22 var(--v6-type);
           color: var(--hist-copper);
         }
         & .history-detail-year small {
@@ -565,11 +575,9 @@
         }
         & .history-big {
           clear: both;
-          font:
-            400 clamp(41px, 6.5vh, 70px)/1.1 Georgia,
-            var(--font-stack);
+          font: 550 clamp(41px, 6.5vh, 70px)/1.1 var(--v6-type);
           margin: 15px 0 5px;
-          letter-spacing: -0.04em;
+          letter-spacing: -0.02em;
         }
         & .history-big small {
           font: 400 16px var(--font-stack);

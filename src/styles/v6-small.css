@@ -1,13 +1,11 @@
 @media (min-width: 1024px) {
   :root[data-page="explore"] body #scatter .small-panel {
-    .small-masthead .small-name {
-      font: 700 21px var(--headline-font);
+    .small-masthead text.small-name {
+      font: 650 20px var(--font-stack);
       fill: var(--ink);
     }
     .small-masthead .small-percent {
-      font:
-        500 27px Georgia,
-        var(--font-stack);
+      font: 550 27px var(--v6-type);
       fill: var(--ink);
       font-variant-numeric: tabular-nums lining-nums;
     }

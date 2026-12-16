@@ -9,9 +9,15 @@ Taipei Sans TC is a modified font of Adobe Source Han Sans.
 Official source and license: https://sites.google.com/view/jtfoundry/zh-tw/downloads
 Source TTF mirror: https://github.com/flyingpath/electron-hand-dicom/blob/master/TaipeiSansTCBeta-Regular.ttf
 
-Both derivative subsets retain the source copyright and license metadata.
+Atlas Taipei Bold — a glyph subset of JT Foundry Taipei Sans TC Beta Bold.
+The original outlines were collected from the Unicode-range WOFF2 files of
+@vp-tw/taipei-sans-tc 0.2.0, under the same SIL Open Font License, Version 1.1.
+Atlas Figures — a numeric subset of Noto Sans SC, shared across desktop locales.
+See Noto-Sans-SC-OFL.txt for its copyright and OFL notice.
+
+The derivative subsets retain the source copyright and license metadata.
 Changes: glyph subsetting, WOFF2 conversion, and family renaming. No glyph outlines edited.
-Both are distributed under SIL Open Font License, Version 1.1.
+They are distributed under SIL Open Font License, Version 1.1.
 Copyright 2024 The LXGW WenKai Project Authors (https://github.com/lxgw/LxgwWenkaiTC)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

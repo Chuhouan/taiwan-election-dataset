@@ -347,7 +347,16 @@ export function install(ctx) {
         const place = ctx.countyHistoryAsset.counties[code] || code;
         ctx.$$("#county-history-chart .history-map-value").forEach((node, index) => {
           const value = values[index], isNumber = Number.isFinite([aValue, bValue, change][index]);
-          node.textContent = index < 2 && comparisonMetric === "margin" && isNumber ? value.split(" ")[0] : value;
+          const showPercent = isNumber && comparisonMetric !== "winner" && value.endsWith("%");
+          if (showPercent) {
+            const unit = document.createElementNS(node.namespaceURI, "tspan");
+            unit.setAttribute("class", "history-map-unit");
+            unit.setAttribute("dx", "2");
+            unit.textContent = "%";
+            node.replaceChildren(value.slice(0, -1), unit);
+          } else {
+            node.textContent = index < 2 && comparisonMetric === "margin" && isNumber ? value.split(" ")[0] : value;
+          }
           node.setAttribute("font-size", isNumber && comparisonMetric !== "winner" ? 30 : 16);
           node.previousElementSibling.textContent = place + (isNumber && (index === 2 || comparisonMetric === "margin") ? " · 個百分點" : "");
         });

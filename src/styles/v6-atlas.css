@@ -11,7 +11,6 @@
     --v6-rule: #244c5427;
     --v6-marine: #e3eeec;
     --v6-marine-light: #f6f7ed;
-    --v6-type: Georgia, "Times New Roman", serif;
     --v6-edge: clamp(22px, 3vw, 78px);
     --v6-accent: #9b4e2d;
     --v6-bar: #15333b;
@@ -38,20 +37,21 @@
       }
       .brand b {
         color: var(--v6-ink);
-        letter-spacing: 0.02em;
+        letter-spacing: 0.035em;
+        font-weight: var(--display-weight);
       }
       .atlas-nav {
         display: flex;
-        gap: clamp(15px, 2vw, 44px);
+        gap: clamp(14px, 1.6vw, 36px);
         margin-left: clamp(8px, 1.4vw, 35px);
         align-items: stretch;
       }
       .atlas-nav a {
         display: flex;
         align-items: center;
-        letter-spacing: 0.035em;
+        letter-spacing: 0.02em;
         color: var(--v6-quiet);
-        font-size: clamp(13px, 1vw, 16px);
+        font-size: var(--atlas-reading-size);
         white-space: nowrap;
       }
       .atlas-nav a:is([aria-current], :hover) {
@@ -117,7 +117,7 @@
         border: 0 !important;
         box-shadow: none !important;
         padding: 0;
-        gap: clamp(5px, 0.9vw, 30px);
+        gap: clamp(5px, 0.8vw, 24px);
         button.view-switch:disabled:not([data-chart="map"]) {
           display: none !important;
         }
@@ -133,7 +133,7 @@
           color: var(--v6-quiet);
           background: none;
           box-shadow: none;
-          font-size: clamp(12px, 0.96vw, 16px);
+          font-size: var(--atlas-control-size);
           letter-spacing: 0.015em;
           svg {
             width: 20px;
@@ -156,12 +156,13 @@
         margin-left: auto;
         gap: 3px;
       }
-      .workspace-actions :is(> button, > details > summary) {
+      .workspace-actions > :is(button, #dual-view, #conditions-open, #list-toggle, #detail-toggle),
+      .workspace-actions > details > summary {
         border: 0;
         box-shadow: none;
         background: none;
         color: var(--v6-ink);
-        font-size: 13px;
+        font-size: var(--atlas-control-size);
         padding-inline: 7px;
       }
     }
@@ -205,8 +206,26 @@
       color: #e5f0ef !important;
       background: none !important;
     }
-    .analysis-state-tools summary {
-      font-size: 12px;
+    .analysis-state-line {
+      padding-block: 4px;
+      min-height: 36px;
+      :is(.scope-place, #scope-summary .scope-chip, #selection-bar,
+          .analysis-state-tools summary, #national-baseline summary b) {
+        font-size: var(--atlas-note-size);
+        font-weight: 450;
+        line-height: 1.45;
+        letter-spacing: .01em;
+      }
+      #scope-summary .scope-statistics,
+      #selection-bar {
+        font-weight: 600;
+      }
+      #scope-summary {
+        gap: 4px 14px;
+      }
+      #scope-summary .scope-pin::before {
+        content: none;
+      }
     }
     .analysis-state-summary {
       font-variant-numeric: tabular-nums;
@@ -232,12 +251,16 @@
       background: transparent;
     }
     .workspace-heading #chart-question {
-      font: 700 clamp(25px, 2.08vw, 42px)/1.2 var(--headline-font);
-      letter-spacing: 0.05em;
+      font: var(--display-weight) var(--atlas-display-size)/1.22 var(--headline-font);
+      letter-spacing: 0.018em;
       color: var(--v6-ink);
     }
-    #chart-guide-encoding {
-      font-size: 13px;
+    #chart-guide-encoding, .chart-stage-caption :is(#metric-formula, #source-badge, #boundary-badge) {
+      font-size: var(--atlas-note-size);
+      line-height: 1.5;
+    }
+    #chart-legend-slot .legend-parties, .map-toolbar :is(button,select) {
+      font-size: var(--atlas-control-size);
     }
     .linked-reading-band {
       background: var(--v6-paper);
@@ -288,7 +311,8 @@
       .atlas-tabs {
         gap: 2px;
       }
-      .workspace-actions :is(> button, > details > summary) {
+      .workspace-actions > :is(button, #dual-view, #conditions-open, #list-toggle, #detail-toggle),
+      .workspace-actions > details > summary {
         padding-inline: 4px;
         font-size: 12px;
       }
@@ -332,7 +356,7 @@
       .map-graticule text {
         stroke: none !important;
         pointer-events: none;
-        font: 12px var(--v6-type);
+        font: 500 12px var(--v6-type);
         fill: var(--v6-quiet);
         letter-spacing: 0.08em;
       }
@@ -343,7 +367,7 @@
         stroke: var(--v6-ink);
       }
       #map-host .north-mark text {
-        font: 14px var(--v6-type);
+        font: 500 14px var(--v6-type);
         fill: var(--v6-ink);
       }
       #map-host .scale-bar path {
@@ -352,11 +376,13 @@
       #map-host .scale-bar text {
         fill: var(--v6-ink);
       }
-      .inset-title:not(.inset-locality) {
-        letter-spacing: 0.13em;
+      #map .inset-title:not(.inset-locality) {
+        font-family: var(--atlas-geo-font, var(--font-stack));
         font-weight: 650;
+        font-size: 15px;
+        letter-spacing: .04em;
       }
-      .inset-summary {
+      #map .inset-summary {
         font-size: 13px;
       }
       #map-host {
@@ -397,19 +423,19 @@
           background: var(--v6-paper);
         }
         .workspace-heading #chart-question {
-          font-size: clamp(24px, 2.2vw, 46px);
+          font-size: clamp(29px, 2.24vw, 42px);
           margin: 8px 0;
         }
         .plate-year {
           display: flex;
           gap: 14px;
-          align-items: center;
+          align-items: baseline;
           color: var(--v6-quiet);
-          font-size: 14px;
-          letter-spacing: 0.1em;
+          font-size: var(--atlas-reading-size);
+          letter-spacing: .025em;
         }
         .plate-year b {
-          font: clamp(28px, 3.15vw, 64px)/1 var(--v6-type);
+          font: 600 clamp(22px, 1.68vw, 32px)/1.2 var(--v6-type);
           letter-spacing: -0.025em;
           color: var(--v6-ink);
         }
@@ -465,7 +491,7 @@
         width: min(22.5cqw, 400px);
         z-index: 3;
         color: var(--v6-ink);
-        font-size: clamp(13px, 1cqw, 16px);
+        font-size: var(--atlas-reading-size);
         font-variant-numeric: lining-nums tabular-nums;
         header {
           display: flex;
@@ -477,35 +503,57 @@
           padding-bottom: 10px;
         }
         header strong {
-          font: 700 clamp(22px, 2cqw, 37px)/1.1 var(--headline-font);
-          letter-spacing: 0.05em;
+          font: 650 clamp(22px, 1.74cqw, 32px)/1.3 var(--font-stack);
+          letter-spacing: 0.018em;
         }
         header small,
         p,
         > div > small {
           color: var(--v6-quiet);
-          font-size: 12px;
+          font-size: var(--atlas-note-size);
           white-space: nowrap;
-        }
-        p {
-          margin: 4px 0 max(10px, 2.4cqh);
-          font-size: 13px;
         }
         .plate-lead {
-          margin-top: clamp(10px, 2cqh, 26px);
-          display: flex;
-          gap: 5px;
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 4px 9px;
           align-items: baseline;
+          margin-block: clamp(12px, 2.6cqh, 25px) clamp(10px, 1.8cqh, 20px);
+        }
+        .plate-lead p {
+          grid-column: 1/-1;
+          display: flex;
+          justify-content: space-between;
+          gap: 0 8px;
           flex-wrap: wrap;
+          white-space: normal;
+          margin: 0;
+          line-height: 1.55;
+          color: var(--v6-ink);
+          font-size: var(--atlas-control-size);
+        }
+        .plate-lead :is(small,em) {
+          color: var(--v6-quiet);
+          font: 450 var(--atlas-note-size)/1.4 var(--font-stack);
+          letter-spacing: normal;
+        }
+        .plate-lead :is(b,span) {
+          display: inline-flex;
+          gap: .27rem;
+          align-items: baseline;
+          white-space: nowrap;
         }
         .plate-lead b {
-          font: clamp(36px, min(4.1cqw, 8cqh), 72px)/1.07 var(--v6-type);
-          letter-spacing: -0.05em;
+          font: 550 clamp(32px, min(3.55cqw, 7cqh), 64px)/1.15 var(--v6-type);
+          letter-spacing: -.035em;
+        }
+        .plate-lead b[data-long] {
+          font-size: clamp(23px, 2.21cqw, 40px);
         }
         .plate-lead span {
-          font-size: 13px;
-          white-space: nowrap;
-          margin-left: auto;
+          font-weight: 500;
+          justify-self: end;
+          font-size: var(--atlas-label-size);
         }
         ol {
           padding: 0;
@@ -539,23 +587,30 @@
         }
         li b {
           margin-left: auto;
-          font: clamp(18px, 1.76cqw, 32px) var(--v6-type);
+          font: 550 var(--atlas-figure-size)/1.3 var(--v6-type);
+          letter-spacing: -.015em;
           white-space: nowrap;
         }
         li b small {
-          font-size: 0.63em;
+          font-size: .6em;
+          margin-left: 2px;
+          font-weight: 450;
         }
         li span {
           display: flex;
+          overflow-wrap: anywhere;
+          min-width: 0;
           align-items: center;
           gap: 5px;
           font-weight: 600;
         }
         nav {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 3px 12px;
-          margin-top: clamp(9px, 2.6cqh, 27px);
+          display: grid;
+          grid-template-columns: repeat(3, max-content);
+          justify-content: space-between;
+          column-gap: 8px;
+          row-gap: 4px;
+          margin-top: clamp(10px, 2cqh, 22px);
         }
         button {
           background: none;
@@ -564,13 +619,14 @@
           border-radius: 0;
           color: var(--v6-ink);
           padding: 4px 0;
-          font-size: 13px;
-          line-height: 1.35;
+          font-size: var(--atlas-control-size);
+          text-align: left;
+          line-height: 1.5;
           min-height: 24px;
         }
         button:last-child {
-          margin-inline-start: auto;
           color: var(--v6-accent);
+          font-weight: 600;
         }
         button:hover {
           text-decoration: underline;
@@ -595,12 +651,22 @@
       display: none !important;
     }
   }
+  @container map (width < 1180px) {
+    #atlas-plate:not([hidden]) nav {
+      grid-template-columns: repeat(2, max-content) !important;
+    }
+  }
   @container map (height < 520px) {
     #atlas-plate:not([hidden]) li {
       padding: 4px 0 !important;
     }
     #atlas-plate:not([hidden]) .plate-lead b {
-      font-size: 32px !important;
+      font-size: 28px !important;
+    }
+    #atlas-plate:not([hidden]) nav {
+      display: flex !important;
+      flex-wrap: wrap;
+      gap: 0 12px !important;
     }
   }
   @media (max-height: 770px) {
@@ -609,7 +675,7 @@
       .workspace-heading
       .plate-year
       b {
-      font-size: 29px;
+      font-size: 21px;
     }
   }
   @keyframes v6-read {
@@ -662,9 +728,7 @@
         pointer-events: none;
       }
       #scatter .bubble-summary .bubble-stat-value {
-        font:
-          500 clamp(22px, 1.9vw, 34px) var(--v6-type),
-          var(--font-stack);
+        font: 550 clamp(22px, 1.9vw, 34px) var(--v6-type);
         fill: var(--v6-ink);
         letter-spacing: -0.03em;
       }
@@ -687,7 +751,7 @@
         letter-spacing: 0.06em;
       }
       #chart-pane .bubble-reading .bubble-total {
-        font: clamp(33px, 3.4vw, 64px) var(--v6-type);
+        font: 550 clamp(33px, 3.4vw, 64px) var(--v6-type);
         color: var(--v6-ink);
       }
       .bubble-reading .bubble-share span {
@@ -696,7 +760,7 @@
         gap: 7px;
       }
       #chart-pane .bubble-reading h3 {
-        font-size: clamp(22px, 1.8vw, 35px);
+        font: 650 clamp(20px, 1.6vw, 30px)/1.3 var(--font-stack);
       }
       #chart-pane .bubble-reading .bubble-share {
         background-size: 100% 2px;
@@ -742,6 +806,8 @@
       stroke-width: 2px;
       stroke-linejoin: round;
     }
+    &.dual-view .pane-title-row strong {font: 650 17px/1.35 var(--font-stack)}
+    &.dual-view :is(#dual-left-encoding, #dual-right-encoding) {font-size: 12px}
     .analysis-state .scope-statistics strong {
       font-size: 14px;
     }

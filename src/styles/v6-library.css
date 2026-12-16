@@ -32,9 +32,7 @@
       display: flex;
       align-items: center;
       gap: 0.36em;
-      font:
-        italic clamp(29px, 2.57vw, 49px)/1.12 Georgia,
-        serif;
+      font: 550 clamp(29px, 2.57vw, 49px)/1.12 var(--v6-type);
       color: var(--al-red);
     }
     .al-bound i {
@@ -48,9 +46,7 @@
       letter-spacing: 0.06em;
     }
     .al-mast strong {
-      font:
-        clamp(21px, 1.7vw, 29px) Georgia,
-        serif;
+      font: 550 clamp(21px, 1.7vw, 29px) var(--v6-type);
       letter-spacing: 0;
     }
     .al-mast nav {
@@ -105,9 +101,7 @@
       padding-bottom: 0.45em;
     }
     .al-years span {
-      font:
-        clamp(13px, 1.09vw, 19px) Georgia,
-        serif;
+      font: 550 clamp(13px, 1.09vw, 19px) var(--v6-type);
       padding-bottom: 0.55em;
       color: var(--al-sub);
     }
@@ -186,6 +180,9 @@
     }
     .reference-origin p {
       margin: 0.75em 0;
+      font: 400 clamp(16px, 1.12vw, 19px)/1.84 var(--font-stack);
+      max-width: 40em;
+      text-wrap: pretty;
     }
     .coverage-table {
       border-block: 1px solid var(--line);
@@ -215,7 +212,7 @@
       font-size: 27px;
     }
     #knowledge-index h3 {
-      font-size: clamp(19px, 1.55vw, 27px);
+      font: 600 var(--atlas-label-size)/1.45 var(--font-stack);
     }
     #knowledge-index button {
       font-size: clamp(14px, 1.1vw, 18px);

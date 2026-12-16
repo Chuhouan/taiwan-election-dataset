@@ -48,14 +48,16 @@ export function installAtlasPlate(ctx) {
     "</strong><small>" +
     kind +
     "</small></header>";
-  const lead = (n, unit, note) =>
-    '<div class="plate-lead"><b>' +
-    n +
-    "</b>" +
-    unit +
-    "<span>" +
-    note +
-    "</span></div>";
+  function lead(value, unit, label, note = "", order = "") {
+    const width = String(value).length > 6 ? " data-long" : "";
+    return (
+      '<div class="plate-lead"><p>' +
+      esc(label) +
+      (order ? "<small>" + esc(order) + "</small>" : "") +
+      "</p><b" + width + ">" + esc(String(value)) + "<em>" +
+      esc(unit) + "</em></b>" + note + "</div>"
+    );
+  }
   function row(name, party, rate, number, person) {
     return (
       '<li style="--pigment:' +
@@ -92,14 +94,12 @@ export function installAtlasPlate(ctx) {
     if (!concrete && counts) {
       const unit = ctx.isLeg() ? "席" : "地區";
       html +=
-        lead(rows.length, " " + unit, "") +
-        "<p>" +
-        (ctx.isLeg() ? "區域席次" : "各地第一名政黨") +
-        "</p><ol>" +
+        lead(rows.length, unit, ctx.isLeg() ? "區域席次" : "各地第一名政黨") +
+        "<ol>" +
         counts
           .slice(0, 4)
           .map(([party, n]) =>
-            row(party, party, (100 * n) / rows.length, n + " " + unit, false),
+            row(party, party, (100 * n) / rows.length, n + "<small>" + unit + "</small>", false),
           )
           .join("") +
         "</ol>";
@@ -118,29 +118,20 @@ export function installAtlasPlate(ctx) {
             : mark.value.toFixed(2)
           : "—";
         html += lead(
-          value,
-          " " + esc(mark.unit),
-          metric === "bivariate" ? "投票率 " + ctx.pct(ctx.turnoutOf(r)) : "",
+          value, mark.unit, mark.label + (metric === "runner" ? " · 第二名" : ""),
+          metric === "bivariate"
+            ? "<span><em>投票率</em>" + ctx.pct(ctx.turnoutOf(r)) + "</span>"
+            : "",
         );
-        html +=
-          "<p>" +
-          esc(mark.label) +
-          (metric === "runner" ? " · 第二名" : "") +
-          "</p>";
       } else {
         html += b
           ? lead(
-              fmt(a.votes - b.votes),
-              " 票",
-              (((a.votes - b.votes) * 100) / datum.total).toFixed(2) +
-                " 個百分點",
+              fmt(a.votes - b.votes), "票", "前兩名差距",
+              "<span>" + (((a.votes - b.votes) * 100) / datum.total).toFixed(2) +
+                "<em>個百分點</em></span>",
+              index ? "百分點由小至大　" + index + " / " + ranks.size : "",
             )
-          : lead(fmt(datum.total), " 票", "有效票");
-        html +=
-          "<p>" +
-          (b ? "前兩名差距" : "同額競選") +
-          (index ? "　百分點由小至大　" + index + " / " + ranks.size : "") +
-          "</p>";
+          : lead(fmt(datum.total), "票", "同額競選", "<span>有效票</span>");
       }
       html +=
         "<ol>" +

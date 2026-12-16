@@ -145,7 +145,7 @@ export function install(ctx) {
           .attr("text-anchor",onRight?"start":"end").text("累積達 50%").attr("fill","var(--muted)");
         note.append("text").attr("x",tx+(onRight?18:-18)).attr("y",ty+(onRight?60:-42))
           .attr("text-anchor",onRight?"start":"end").text(ctx.pct(mid.x))
-          .attr("fill","var(--ink)").style("font","26px Georgia,serif");
+          .attr("fill","var(--ink)").style("font","26px var(--v6-type, Georgia, serif)");
       }
       const dots = svg
         .selectAll(".ecdf-dot")
