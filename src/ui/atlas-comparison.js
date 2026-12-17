@@ -111,7 +111,7 @@ export function installAtlasComparison(ctx) {
       <div class="ac-title">
         <div><h1 id="ac-heading">地區對照</h1><span id="ac-election"></span></div>
         <div class="ac-top">
-          <label class="ac-search">
+          <small id="ac-local-count" aria-live="polite"></small><label class="ac-search">
             <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8.5" cy="8.5" r="6.2"/><path d="M13 13l5 5"/></svg>
             <input id="ac-query" maxlength="100" type="search" aria-label="在本表中尋找地區" placeholder="搜尋表內地區" autocomplete="off">
           </label>
@@ -549,6 +549,8 @@ export function installAtlasComparison(ctx) {
       empty.append(button);
       fragment.append(empty);
     }
+    $('label[for="ac-field"]').textContent="範圍內 "+rows.length+" "+unit+" 分布";
+    $("#ac-local-count").textContent=shown.length===rows.length?"":"僅本表 "+shown.length+" / "+rows.length;
     list.replaceChildren(fragment);
     if (was?.size) {
       const moves = shown.map((d) => [

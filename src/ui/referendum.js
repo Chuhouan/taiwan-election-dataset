@@ -8,15 +8,15 @@ const labels = {
   amendment: "修憲複決",
   local: "地方公投",
 };
-const count = (n) => n.toLocaleString("en-US");
-const pct = (rate) => (rate * 100).toFixed(2) + "%";
-const num = (row) => row.yes + row.no;
+const count = (n) => Number.isFinite(n) ? n.toLocaleString("en-US") : "—";
+const pct = (rate) => Number.isFinite(rate) ? (rate * 100).toFixed(2) + "%" : "—";
+const num = (row) => Number.isFinite(row.yes) && Number.isFinite(row.no) ? row.yes + row.no : NaN;
 const agree = (row) => row.yes / num(row);
 const turnout = (row) =>
   row.invalid == null
-    ? row.turnout / 100
+    ? (row.turnout ?? NaN) / 100
     : (num(row) + row.invalid) / row.eligible;
-const electorate = (row) => row.yes / row.eligible;
+const electorate = (row) => (row.yes ?? NaN) / row.eligible;
 const rates = { agree, turnout, electorate };
 const year = (item) => item.date.slice(0, 4);
 const rowName = (item) =>
@@ -278,7 +278,7 @@ function setup(dialog, data) {
               : [v.yes, v.no, metric === "agree" ? num(v) : v.eligible];
           return `<${element} class="rf-row" data-rf-position="${i}"${v.children ? ` type="button" data-rf-county="${i}"` : ""}>
           <span>${esc(v.name)}${v.children ? " ›" : ""}</span>
-          <span class="rf-track" aria-hidden="true"><i style="width:${100 * field(v)}%"></i></span>
+          <span class="rf-track" aria-hidden="true"><i style="width:${Number.isFinite(field(v))?100 * field(v):0}%;${metric==="turnout"?"background:#567e9e":""}"></i></span>
           <b>${pct(field(v))}</b>${values.map((x) => `<span>${count(x)}</span>`).join("")}
         </${element}>`;
         })

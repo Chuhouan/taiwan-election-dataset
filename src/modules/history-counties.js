@@ -384,6 +384,21 @@ export function install(ctx) {
       delta.textContent = (numeric ? " · " + comparison.b + " − " + comparison.a + " = " + ctx.sign(change) + " 個百分點" :
           " · " + status.textContent);
       pair.append(delta);
+      if(numeric) {
+        const note=document.createElement("small");
+        note.className="history-rounding";
+        note.textContent="按未四捨五入比率計算";
+        const raw = (year, unit, v) => {
+          const turnout=comparisonMetric==="turnout", margin=comparisonMetric==="margin";
+          const numerator=turnout ? unit.cast : margin ? unit.candidates[0].votes - unit.candidates[1].votes :
+            unit.candidates.find(c=>c.party===ctx.countyHistoryParty[comparisonMetric])?.votes;
+          return year+" · "+ctx.fmt(numerator)+" ／ "+ctx.fmt(turnout ? unit.eligible : unit.validVotes)+" · "+v.toFixed(4)+(margin?" 個百分點":"%");
+        };
+        note.title=raw(comparison.a,aUnit,aValue)+"\n"+raw(comparison.b,bUnit,bValue);
+        pair.append(note);
+        status.title += "\n" + note.textContent + "\n" + note.title;
+        if (comparison.view === "trend") status.textContent += " · 原值計算";
+      }
       if (comparison.view === "maps") {
         const values = [endpoint(aUnit, aValue), endpoint(bUnit, bValue), numeric ? ctx.sign(change) : status.textContent];
         const place = ctx.countyHistoryAsset.counties[code] || code;
@@ -402,7 +417,7 @@ export function install(ctx) {
           node.setAttribute("font-size", isNumber && comparisonMetric !== "winner" ? 30 : 16);
           const units = Object.values([aUnit, bUnit][index]?.originalUnits || {});
           const label = units.length > 1 ? units.join("＋") : place;
-          node.previousElementSibling.textContent = label + (isNumber && (index === 2 || comparisonMetric === "margin") ? " · 個百分點" : "");
+          node.previousElementSibling.textContent = label + (isNumber && (index === 2 || comparisonMetric === "margin") ? " · 個百分點" : "")+(index===2&&numeric?" · 原值計算":"");
         });
       }
       ctx.$("#county-history-readout").prepend(pair);

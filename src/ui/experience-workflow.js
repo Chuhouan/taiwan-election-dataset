@@ -100,7 +100,7 @@ export function installExperienceWorkflow(ctx) {
   applyRow.insertAdjacentHTML("beforeend", '<button id="filter-highlight" type="button">僅高亮</button>');
   $("#filter-highlight").onclick = () => ctx.applyConditionInputs("highlight");
   $("#filter-apply").textContent = "設為分析範圍";
-  $("#filter-apply").onclick = () => ctx.applyConditionInputs(["intersection", "union"].includes($("#filter-mode").value) ? $("#filter-mode").value : "replace");
+  $("#filter-apply").onclick = () => $("#filter-apply").dataset.clear === "true" ? $("#filter-reset").click() : ctx.applyConditionInputs(["intersection", "union"].includes($("#filter-mode").value) ? $("#filter-mode").value : "replace");
   $("#filter-logic option[value=and]").textContent = "同時滿足全部條件";
   $("#filter-logic option[value=or]").textContent = "滿足任一條件";
 

@@ -672,7 +672,10 @@ export function install(ctx) {
         const sorted=values.sort((a,b)=>a-b);
         const bounds=[.05,.95].map(q=>result(ctx.d3.quantileSorted(sorted,q)));
         const pad=(bounds[1]-bounds[0])*.06;
-        if(pad>0) result.domain([Math.max(0,bounds[0]-pad), Math.min(1,bounds[1]+pad)].map(result.invert));
+        if(pad>0) {
+          result.windowBounds=[Math.max(0,bounds[0]-pad), Math.min(1,bounds[1]+pad)];
+          result.domain(result.windowBounds.map(result.invert));
+        }
       }
       return result;
     }
@@ -706,9 +709,16 @@ export function install(ctx) {
         status.className="scatter-count";
         button.after(status);
       }
-      status.hidden = !focus && rs.length===visible.length;
+      status.hidden = !focus && rs.length === visible.length;
       status.textContent="顯示 "+visible.length+"／"+rs.length+
         (ctx.state.key && rs.some(r=>ctx.keyOf(r)===ctx.state.key) && !visible.some(r=>ctx.keyOf(r)===ctx.state.key) ? " · 固定地區未顯示" : "");
+      if(canFocus) {
+        const [a,b]=x.windowBounds || [0,1];
+        const gauge=document.createElement("i");
+        gauge.title="橫軸可見區間占全域的位置";
+        gauge.style.background="linear-gradient(to right,var(--v6-rule) "+a*100+"%,currentColor "+a*100+"% "+b*100+"%,var(--v6-rule) "+b*100+"%)";
+        status.prepend(gauge);
+      }
     }
     const clipId = publication
       ? "publication-scatter-clip"

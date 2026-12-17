@@ -121,7 +121,9 @@ export function install(ctx) {
       (b) =>
         (b.onclick = () => {
           ctx.historyYear = +b.dataset.historyYear;
+          const focus=document.activeElement===b;
           ctx.renderHistory();
+          if(focus) ctx.$(`[data-history-year="${ctx.historyYear}"]`).focus({preventScroll:true});
         }),
     );
     function detail(e, preview) {
@@ -134,26 +136,30 @@ export function install(ctx) {
       const panel = ctx.$("#history-detail");
       panel.dataset.year = e.year;
       panel.dataset.preview = preview;
+      const personal=mode==="winner";
+      panel.dataset.subject=personal?"winner":"general";
+      const subject = personal ? partyIcon(w.party) + ctx.esc(w.name) + electedMark :
+        margin ? ctx.esc(w.name)+" − "+ctx.esc(e.candidates[1].name) : stacked ? "各組得票率" : "全臺投票率";
       panel.innerHTML =
-        candidatePortrait(w.name, "president_" + e.year) +
+        (personal ? candidatePortrait(w.name, "president_" + e.year) : "") +
         '<div class="history-detail-year">' + e.year + '<small>' + (preview ? "預覽 · 點選固定" : "已選年份") +
-        '</small></div><h3>' + partyIcon(w.party) + ctx.esc(w.name) + electedMark + '</h3><p>' + ctx.esc(w.party) +
-        '</p><div class="history-big">' +
+        '</small></div><h3>' + subject + '</h3>' + (personal?'<p>'+ctx.esc(w.party)+'</p>':"") +
+        (stacked ? '<p>有效票 '+ctx.fmt(e.validVotes)+' 票</p>' : '<div class="history-big">' +
         (margin ? val(e).toFixed(2) + '<small class="history-pp"> 個百分點</small>' :
           ctx.pct(val(e)).replace("%","<small>%</small>")) +
-        '</div><p>' + summary + '</p><div class="history-change">' +
+        '</div><p>' + (margin?'前兩名票差 '+ctx.fmt(w.votes-e.candidates[1].votes)+' 票 ／ '+ctx.fmt(e.validVotes)+' 有效票':summary) + '</p>') + '<div class="history-change">' +
         (change === null ? (stacked ? "各候選人得票率" : "首屆總統直選") :
           metric + "較 " + previous.year + " 年 " + (change > 0 ? "+" : "") + change.toFixed(2) + " 個百分點") +
         '</div><div class="history-detail-stats"><div><small>' +
-        (mode === "turnout" ? "當選得票率" : "投票率") + '</small><b>' +
+        (mode === "turnout" ? ctx.esc(w.name)+" 得票率" : "投票率") + '</small><b>' +
         ctx.pct(mode === "turnout" ? w.share : e.turnout) + '</b></div><div><small>' +
-        (margin ? "當選得票率" : "前兩名差距") + '</small><b>' +
+        (margin ? ctx.esc(w.name)+" 得票率" : "前兩名差距") + '</small><b>' +
         (margin ? ctx.pct(w.share) : e.margin.toFixed(2) + " 個百分點") +
         '</b></div></div><div class="history-candidates">' +
         e.candidates
           .map(
-            (c) =>
-              '<div><span>' + partySwatch(c.party, ctx.historyPartyColor(c.party)) + ctx.esc(c.name) +
+            (c,i) =>
+              '<div data-candidate="'+i+'" title="'+ctx.esc(c.party)+' · '+ctx.fmt(c.votes)+' 票"><span>' + partySwatch(c.party, ctx.historyPartyColor(c.party)) + ctx.esc(c.name) +
               "</span><b>" +
               ctx.pct(c.share) +
               '</b></div><div class="history-track"><i style="width:' +
@@ -196,6 +202,11 @@ export function install(ctx) {
           ? d.margin
           : d.candidates[0].share;
     const stacked = ctx.historyMetric === "structure";
+    const nodeInk = d => ctx.historyMetric==="winner" ? ctx.historyPartyColor(d.candidates[0].party) : "var(--hist-copper,#915023)";
+    ctx.$$("[data-history-year]").forEach((b,i)=>{
+      b.setAttribute("aria-label",years[i].year+" 年 "+metric+(stacked?"":" "+val(years[i]).toFixed(2)+(ctx.historyMetric==="margin"?" 個百分點":"%")));
+      b.querySelector("i").style.background=nodeInk(years[i]);
+    });
     detail(selected, false);
     const ymax = stacked ? 100 : Math.min(100, Math.ceil((ctx.d3.max(years,val)+3)/10)*10);
     const ymin = stacked ? 0 : Math.max(0, Math.floor((ctx.d3.min(years,val)-4)/10)*10);
@@ -230,20 +241,28 @@ export function install(ctx) {
       const width = Math.min(55, ((chartWidth - 120) / years.length) * 0.64);
       for (const item of years) {
         let acc = 0;
-        for (const c of item.candidates) {
+        for (const [index,c] of item.candidates.entries()) {
           const start = acc;
           acc += c.share;
           svg
             .append("rect")
+            .attr("class","history-segment")
+            .attr("data-segment",index)
+            .on("pointerenter",()=>{
+              inspect(item);
+              ctx.$(`#history-detail [data-candidate="${index}"]`)?.classList.add("history-active");
+            })
+            .on("pointerleave",()=>ctx.$("#history-detail .history-active")?.classList.remove("history-active"))
+            .on("click",()=>{ctx.historyYear=item.year;ctx.renderHistory()})
             .attr("x", x(item.year) - width / 2)
             .attr("y", y(acc))
             .attr("height", Math.max(0, y(start) - y(acc)))
             .attr("width", width)
             .attr("fill", ctx.historyPartyColor(c.party))
             .attr("stroke", "var(--paper)")
-            .attr("stroke-width",1.5)
+            .attr("stroke-width",Math.min(1.2,(y(start)-y(acc))*.25))
             .append("title")
-            .text(item.year + " " + c.name + " " + ctx.pct(c.share));
+            .text(item.year + " " + c.name + " · " + c.party + " · " + ctx.pct(c.share));
         }
       }
       ctx.$("#history-method").textContent =
@@ -258,7 +277,7 @@ export function install(ctx) {
         .attr("stroke-width",3.2).attr("stroke-linejoin","round").attr("stroke-linecap","round");
       svg.append("circle").attr("class","history-halo").attr("r",15)
         .attr("cx",x(activeYear)).attr("cy",y(val(selected)))
-        .attr("fill",ctx.historyPartyColor(selected.candidates[0].party)).attr("fill-opacity",.19);
+        .attr("fill",nodeInk(selected)).attr("fill-opacity",.19);
       svg
         .selectAll(".history-dot")
         .data(years)
@@ -267,7 +286,7 @@ export function install(ctx) {
         .attr("cx", (d) => x(d.year))
         .attr("cy", (d) => y(val(d)))
         .attr("r", (d) => (d.year === ctx.historyYear ? 8 : 6))
-        .attr("fill", (d) => ctx.historyPartyColor(d.candidates[0].party))
+        .attr("fill",nodeInk)
         .attr("stroke", "var(--paper)")
         .attr("stroke-width", 2);
       svg
@@ -301,7 +320,7 @@ export function install(ctx) {
       const temporary = d !== selected;
       svg.select(".history-cursor").attr("x1", x(d.year)).attr("x2", x(d.year));
       svg.select(".history-halo").attr("cx", x(d.year)).attr("cy", y(val(d)))
-        .attr("fill", ctx.historyPartyColor(d.candidates[0].party));
+        .attr("fill",nodeInk(d));
       svg.selectAll(".history-dot").attr("r", row => row === d ? 8 : 6);
       svg.selectAll(".history-value").classed("current", row => row === d);
       ctx.$$("[data-history-year]").forEach(b => b.classList.toggle("preview", temporary && +b.dataset.historyYear === d.year));
@@ -322,31 +341,13 @@ export function install(ctx) {
       .attr("width", x.step())
       .attr("height", bottom - top)
       .attr("fill", "transparent")
-      .attr("tabindex", 0)
-      .attr("role", "button")
-      .attr(
-        "aria-label",
-        (d) =>
-          d.year +
-          " 年 " +
-          metric +
-          " " +
-          (ctx.historyMetric === "structure"
-            ? "查看候選人"
-            : val(d).toFixed(2)),
-      )
+      .attr("aria-hidden","true")
       .on("pointerenter", (_, d) => inspect(d))
       .on("click", (_, d) => {
         ctx.historyYear = d.year;
         ctx.renderHistory();
-      })
-      .on("keydown", (ev, d) => {
-        if (ev.key === "Enter" || ev.key === " ") {
-          ev.preventDefault();
-          ctx.historyYear = d.year;
-          ctx.renderHistory();
-        }
       });
+    if(stacked)svg.selectAll(".history-segment").raise();
     svg
       .attr("data-ready", "true")
       .attr("data-metric", ctx.historyMetric)

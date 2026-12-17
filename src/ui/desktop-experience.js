@@ -124,15 +124,23 @@ export function installDesktopExperience(ctx) {
     const spec = Object.fromEntries(Object.keys(ctx.filterSpec).map(k => [k, $("#filter-" + k).value]));
     const second = Object.fromEntries(Object.keys(ctx.filterSpec2).map(k => [k, $("#filter2-" + k).value]));
     const fields = [...$("#conditions").querySelectorAll('input[type="number"]')];
-    if (fields.some(input => !input.validity.valid)) {
+    const invalid = fields.some(input => !input.validity.valid);
+    const blank = fields.every(input => input.value === "");
+    const clear = !invalid && blank && ctx.hasConditions();
+    const apply = $("#filter-apply");
+    apply.dataset.clear = String(clear);
+    apply.disabled = invalid || (blank && !clear);
+    apply.textContent = clear ? "清除已套用條件" : "設為分析範圍";
+    $("#filter-highlight").disabled = invalid || blank;
+    $("#filter-sentence").textContent = "";
+    if (invalid) {
       $("#filter-preview").textContent = "請輸入 0–100 之間的比率，再預覽或套用條件";
       return;
     }
-    $("#filter-sentence").textContent = "";
-    if (!["share", "turnout", "margin"].some(key => spec[key] !== "" || second[key] !== "")) {
-      $("#filter-preview").textContent = spec.mode === "highlight"
-        ? "尚未設定條件；目前沒有條件高亮，分析合計不變"
-        : "尚未設定條件；套用後清除條件，恢復此地理範圍";
+    if (blank) {
+      $("#filter-preview").textContent = clear
+        ? "清除後恢復先前範圍，保留固定地區與分組"
+        : "先輸入至少一項條件，預覽符合地區與有效票";
       return;
     }
     const result = ctx.evaluateConditions(spec, second, $("#filter-inter").value);
@@ -318,12 +326,12 @@ export function installDesktopExperience(ctx) {
     if (chart === "bubble") encoding = "圓面積＝有效票 · " + arrangements[ctx.chartOptions.bubbleLayout] + " · 顏色＝" + color;
     if (chart === "small" && !seats) encoding = (ctx.relativeMaps
       ? "共同色階 ±25 個百分點 · 地區得票率 − 圖首全國基準"
-      : "共同色階 0–65% · 圖首為範圍內得票率") + " · 離島分幅比例不同" +
+      : "共同色階 0–65% · 圖首為範圍內得票率") + " · ▾ 地區讀數 · 離島分幅比例不同" +
       (ctx.smallMaps.difference ? " · 差值圖為 " + ctx.smallMaps.a + " − " + ctx.smallMaps.b + "，零中心 ±50 個百分點" : "");
     if (chart === "scatter" && ctx.state.distribution !== "scatter")
       encoding = distributions[ctx.state.distribution] + " · 地區等權" +
         (["swarm","dumbbell"].includes(ctx.state.distribution) ? "" : " · " + ctx.state.candidate);
-    if (chart === "ternary") encoding = "每點一" + scope.unit + " · 越靠近某頂點，該候選人的占比越高";
+    if (chart === "ternary") encoding = "每點一" + scope.unit + (ctx.dualMode ? " · 越靠近頂點，該候選人占比越高" : " · ◆ 全臺基準 · 越靠近某頂點，該候選人的占比越高");
     if (seats) encoding = ctx.fullParliament ? "每點一席 · 顏色依當選時政黨，輪廓區分席次類別" : "區域類別 73 席 · 全院過半門檻 57 席，依完整 113 席計算";
     $("#chart-guide-encoding").textContent = ctx.dualMode ? "左側地圖與右側圖表使用相同地區集合，編碼見各側圖例" : encoding;
     $("#chart-guide-hint").textContent = chart === "scatter" && ctx.state.distribution === "histogram"

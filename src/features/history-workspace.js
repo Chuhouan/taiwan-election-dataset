@@ -84,7 +84,9 @@ export function install(ctx) {
           nav.append(copy);
         }
         nav.append(back);
-        dialog.querySelector("header").after(nav);
+        const header=dialog.querySelector("header");
+        if(ctx.atlasDesktop?.matches) header.append(nav);
+        else header.after(nav);
         dialog.addEventListener("close",()=>{
           if (!document.querySelector(".atlas-history-page[open]")) {
             if(ctx.syncAtlasTitle)ctx.syncAtlasTitle();

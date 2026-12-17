@@ -3,7 +3,7 @@
   :root {--reading-ink:#465964;--read-link:#275a83;--read-wash:#edf1ee;--read-rule:#ced8d4}
   :root[data-theme=night]{--reading-ink:#bdcbd5;--read-link:#9cc8fa;--read-wash:#222d37;--read-rule:#3b4953}
   :root[data-page=home] #result-cover {
-    .cover-person{left:31%;height:min(69cqh,var(--size))}
+    .cover-person{left:var(--face-x,31%);height:min(69cqh,var(--size))}
     .cover-name{margin-top:min(6.8cqh,4cqw)}
     .cover-rate span{font-size:min(4.55cqw,10cqh);letter-spacing:-.05em}
     .cover-rate em{font-size:min(1.65cqw,3.5cqh)}

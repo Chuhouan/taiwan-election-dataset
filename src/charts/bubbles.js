@@ -11,7 +11,7 @@ const islandCounties = ["09007", "09020", "10016"];
 
 export function installBubbles(ctx) {
   ctx.drawPublicationBubbles = drawPublicationBubbles;
-  let query = "",
+  let jumpSignature = "", query = "",
     lastInspected = "",
     scopeSignature = "",
     layoutSignature = "",
@@ -34,6 +34,10 @@ export function installBubbles(ctx) {
   const reading=document.createElement("aside");
   reading.className="bubble-reading";
   reading.hidden=true;
+  const rankJump=document.createElement("select");
+  rankJump.className="bubble-jump";
+  rankJump.setAttribute("aria-label","按有效票排名定位地區");
+  rankJump.onchange=()=>{if(rankJump.value)ctx.selectRegion(rankJump.value,false)};
   pane.append(reading);
   const tabs = ctx.$("#bubble-compact-tabs");
   for (const button of tabs.querySelectorAll("button"))
@@ -200,6 +204,7 @@ export function installBubbles(ctx) {
     syncPinnedRow();
     ctx.refreshLinkedMarks?.();
   }
+  let coastKey = "", coastNodes;
   function layout(records, rect, mode, coastFrame) {
     const signature = [
       mode,
@@ -222,7 +227,14 @@ export function installBubbles(ctx) {
         radius: Math.sqrt(r.total / max) * 70,
       }));
     if (mode === "geo" && !ctx.state.county && !ctx.isLeg()) {
-      const placed = coastLayout(nodes, rect);
+      // The canonical solution is independent of panel dimensions.
+      const key = ctx.state.e + ":" + nodes.map(d => d.key + ":" + d.r.total).join("|");
+      const placed = coastFrame && coastKey === key ? coastNodes :
+        coastLayout(nodes, coastFrame ? {x:0,y:0,width:850,height:540} : rect);
+      if (placed && coastFrame) {
+        coastKey = key;
+        coastNodes = placed;
+      }
       if (placed) {
         layoutSignature = signature;
         cached = coastFrame ? fitCoastalGroup(placed, coastFrame) : placed;
@@ -338,7 +350,7 @@ export function installBubbles(ctx) {
     const bottom = ctx.d3.max(nodes, d => d.y + d.radius);
     const width = right - left;
     const height = bottom - top;
-    const scale = Math.min(1.5, frame.width / width, frame.height / height);
+    const scale = Math.min(frame.width / width, frame.height / height);
     const x = value => frame.x + (frame.width - width * scale) / 2 + (value - left) * scale;
     const y = value => frame.y + (frame.height - height * scale) / 2 + (value - top) * scale;
     return nodes.map(node => ({
@@ -364,7 +376,7 @@ export function installBubbles(ctx) {
       // On wide panes the summary and legend sit to the left of the island.
       // The central lane can use their vertical space without covering them.
       coastFrame = coast && !ctx.dualMode && plotWidth >= 900 && ch - top >= 250
-        ? {x: plotWidth * .34, y: top + 4, width: plotWidth * .37, height: ch - top - 22}
+        ? {x: plotWidth * .34, y: 10, width: plotWidth * .37, height: ch - 20}
         : null,
       bottom = ch - 105,
       rect = {
@@ -448,8 +460,8 @@ export function installBubbles(ctx) {
         .select("#scatter")
         .attr("viewBox", `0 0 ${cw} ${ch}`)
         .attr("data-bubble-workspace", "true");
-    if (ctx.altMode !== "bubble-workspace") {
-      svg.selectAll("*").remove();
+    if (ctx.altMode !== "bubble-workspace" || !svg.node().querySelector(".bubble-stage")) {
+      svg.node().replaceChildren();
       ctx.altMode = "bubble-workspace";
       svg.append("g").attr("class", "bubble-stage");
     }
@@ -477,6 +489,11 @@ export function installBubbles(ctx) {
       reading.style.width=Math.min(room, Math.max(244, plotWidth*.21))+"px";
       const rows=new Map(ranking.rows.map((d,i)=>[ctx.keyOf(d.r),i+1]));
       const largest=ranking.rows[0]?.r;
+      if(jumpSignature!==signature){
+        jumpSignature=signature;
+        rankJump.replaceChildren(new Option("依有效票順位定位地區",""),...ranking.rows.map(({r},i)=>new Option((i+1)+"　"+ctx.areaName(r,true)+" · "+ctx.fmt(r.total)+" 票",ctx.keyOf(r))));
+      }
+      rankJump.value=ctx.state.key||"";
       let last,lastStatus;
       ctx.readBubble = hovered=>{
         const row=hovered || ctx.records[ctx.state.key] || largest;
@@ -486,7 +503,12 @@ export function installBubbles(ctx) {
         if (row===last && status===lastStatus) return;
         last=row; lastStatus=status;
         coverage?.(rank);
-        reading.innerHTML='<header>'+status+'<span>'+(rank ? '第 '+rank+' / '+rows.size+' 名' : '範圍外')+'</span></header>'+
+        if(!reading.firstElementChild?.matches(".bubble-data")){
+          const data=document.createElement("div");
+          data.className="bubble-data";
+          reading.replaceChildren(data,rankJump);
+        }
+        reading.firstChild.innerHTML='<header>'+status+'<span>'+(rank ? '第 '+rank+' / '+rows.size+' 名' : '範圍外')+'</span></header>'+
           '<h3>'+ctx.esc(ctx.areaName(row,true))+'</h3><div class="bubble-total">'+ctx.fmt(row.total)+' <small>有效票</small></div>'+
           row.candidates.slice(0,3).map(c=>'<div class="bubble-share" style="--tone:'+ctx.color(c.party)+';--ratio:'+c.votes*100/row.total+'%"><span>'+partyIcon(c.party,ctx.state.e)+ctx.esc(c.name)+candidateMark(ctx,row,c)+'</span><b>'+ctx.pct(c.votes*100/row.total)+'</b></div>').join("")+
           '<footer>'+(row.candidates.length>1?'前兩名差距　'+ctx.marginOf(row).toFixed(2)+' 個百分點':'同額競選')+'</footer>';
@@ -516,16 +538,15 @@ export function installBubbles(ctx) {
           u.append("circle")
             .attr("class", "hit-area")
             .attr("fill", "transparent");
-          u.append("circle").attr("class", "unit-halo").attr("fill", "none");
+
           u.append("circle").attr("class", "unit-shape");
-          u.append("text")
-            .attr("class", "unit-name")
-            .attr("text-anchor", "middle");
-          u.append("text")
-            .attr("class", "unit-value")
-            .attr("text-anchor", "middle");
           return u;
         });
+    for (const [cls,min] of [["unit-name",25],["unit-value",31]]) {
+      units.filter(d=>d.radius<min).select("."+cls).remove();
+      units.filter(function(d){return d.radius>=min && !this.querySelector("."+cls)})
+        .append("text").attr("class",cls).attr("text-anchor","middle");
+    }
     const positions =
       previousLayout !== layoutSignature && !ctx.motionCross && motionDuration("layout")
         ? units
@@ -546,6 +567,7 @@ export function installBubbles(ctx) {
     ctx.wireChart(units);
     // Share the gap between neighbours without intercepting another disk.
     units.select(".hit-area").attr("r", d => {
+      if (previousLayout === layoutSignature && d.hitRadius != null) return d.hitRadius;
       if (d.radius>=12) return d.radius;
       let free=12-d.radius;
       for (const other of nodes) {
@@ -554,44 +576,25 @@ export function installBubbles(ctx) {
         if (Math.abs(dx)>24+other.radius || Math.abs(dy)>24+other.radius)continue;
         free=Math.min(free, (Math.hypot(dx,dy)-d.radius-other.radius)/2);
       }
-      return d.radius+Math.max(0,free);
+      return d.hitRadius = d.radius+Math.max(0,free);
     });
-    units
-      .select(".unit-halo")
-      .attr("r", (d) => Math.max(12, d.radius + 4))
-      .attr("pointer-events", "none");
+    if (nodes.length === cached.length) nodes.forEach((d,i)=>{cached[i].hitRadius=d.hitRadius;});
+    // A hover ring only needs to exist for the inspected disk.
+    svg.selectAll(".unit-halo").remove();
+    units.on("pointerenter.ring focus.ring",function(_,d) {
+      if (!this.querySelector(".unit-halo")) ctx.d3.select(this).append("circle")
+        .attr("class","unit-halo").attr("fill","none").attr("pointer-events","none")
+        .attr("r",Math.max(12,d.radius+4));
+    }).on("pointerleave.ring blur.ring",function(){
+      if (!this.matches(":hover,:focus-visible")) this.querySelector(".unit-halo")?.remove();
+    });
     units
       .select(".unit-shape")
       .attr("r", (d) => d.radius)
       .attr("fill", (d) => ctx.fill(d.r, d.key))
       .attr("fill-opacity", 0.78);
     // Give only outlying disks callouts. Lines must remain outside every other disk.
-    const tags=[];
-    if (ctx.state.labels && coastFrame && !reading.hidden && ctx.atlasDesktop?.matches) {
-      const gap=ch>510?23:20;
-      const sorted=nodes.filter(d=>!d.inset).sort((a,b)=>b.r.total-a.r.total);
-      const named=new Set();
-      for(const d of sorted){
-        if(tags.length>=6)break;
-        if(named.has(d.r.county)||d.y<top+25||d.y>ch-27)continue;
-        for(const side of (d.x>cw*.528?[1,-1]:[-1,1])){
-          const end=d.x+side*(d.radius+29);
-          if(end+side*68<(side===1 ? .34 : .295)*cw || end+side*78>cw*.731)continue;
-          if(nodes.some(o=>o!==d && Math.abs(o.y-d.y)<o.radius+3 && side*(o.x-d.x)>0))continue;
-          if(tags.some(t=>Math.abs(d.y-t.d.y)<gap && t.side===side))continue;
-          if(nodes.some(o=>o.inset && Math.abs(o.y-d.y)<48 && Math.abs(o.x-end)<115))continue;
-          tags.push({d,side,end});named.add(d.r.county);break;
-        }
-      }
-    }
-    const labels=svg.selectAll(".coast-annotation").data(tags,t=>t.d.key).join("g")
-        .attr("class","coast-annotation").attr("pointer-events","none");
-    labels.selectAll("*").remove();
-    labels.append("path").attr("d",t=>"M"+(t.d.x+t.side*(t.d.radius+2))+","+t.d.y+"H"+t.end)
-      .attr("stroke","var(--muted)").attr("opacity",.62);
-    labels.append("text").attr("x",t=>t.end+t.side*5).attr("y",t=>t.d.y+4)
-      .attr("text-anchor",t=>t.side===1?"start":"end").attr("fill","var(--ink)").attr("font-size",13)
-      .text(t=>ctx.areaName(t.d.r));
+    // Keep geographic silhouettes free of external label leaders.
     const leaders = [];
     if(ctx.state.labels && !compact && bars) {
       for (const [,list] of ctx.d3.group(nodes,d=>d.r.candidates[0].party)) {
@@ -622,7 +625,7 @@ export function installBubbles(ctx) {
           : ctx.areaName(d.r),
       )
       .style("display", (d) =>
-        ctx.state.labels && !tags.some(t=>t.d===d) && !leaders.includes(d) && d.radius >= 25 ? null : "none",
+        ctx.state.labels && !leaders.includes(d) && d.radius >= 25 ? null : "none",
       );
     units
       .select(".unit-value")
@@ -637,15 +640,17 @@ export function installBubbles(ctx) {
           : ctx.fmt(d.r.total),
       )
       .style("display", (d) => (d.radius >= 31 ? null : "none"));
-    const overflowing=[];
-    units.each(function (d) {
-      for (const selector of [".unit-name", ".unit-value"]) {
-        const label = this.querySelector(selector);
-        if (label.style.display!=="none" && label.getComputedTextLength() > d.radius * 1.8)
+    // Only labelled disks need text measurement. Keep reads after all writes.
+    const checkFit=()=>{
+      const overflowing=[];
+      for (const label of svg.node().querySelectorAll(".bubble-unit text")) {
+        if (label.style.display!=="none" && label.getComputedTextLength() > label.__data__.radius * 1.8)
           overflowing.push(label);
       }
-    });
-    for (const label of overflowing) label.style.display="none";
+      for (const label of overflowing) label.style.display="none";
+    };
+    if (ctx.motionCross && nodes.length>100) requestAnimationFrame(checkFit);
+    else checkFit();
     svg
       .selectAll(".bubble-party-caption")
       .data(

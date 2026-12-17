@@ -75,7 +75,7 @@
     .al-years,
     .al-rail {
       display: grid;
-      grid-template-columns: minmax(100px, 1.86fr) repeat(var(--al-years), 1fr);
+      grid-template-columns: minmax(9.2em, 2.5fr) repeat(var(--al-years), 1fr);
       align-items: stretch;
     }
     .al-years {

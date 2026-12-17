@@ -338,7 +338,7 @@ export function install(ctx) {
       ctx.altMode !== ctx.state.chart ||
       !svg.select(".alternative-stage").size()
     ) {
-      svg.selectAll("*").remove();
+      svg.node().replaceChildren();
       svg.append("g").attr("class", "alternative-stage");
       ctx.altPositions = new Map();
       ctx.altMode = ctx.state.chart;
@@ -366,6 +366,7 @@ export function install(ctx) {
       .append("g")
       .attr("class", "unit")
       .attr("transform", (d) => {
+        if (ctx.motionCross) return `translate(${d.x},${d.y})`;
         const prev = ctx.altPositions.get(d.key),
           geo = ctx.geoByKey[ctx.isLeg() ? d.r.county + "/000" : d.key],
           p = prev || (geo ? geo.path.centroid(geo.f) : [cw / 2, ch / 2]);
@@ -373,26 +374,17 @@ export function install(ctx) {
       })
       .style("opacity", 0);
     entering
-      .append("circle")
-      .attr("class", "unit-halo")
-      .attr("fill", "none")
-      .attr("pointer-events", "none");
-    entering
       .append(ctx.state.chart === "hex" ? "path" : "circle")
       .attr("class", "unit-shape")
       .attr("fill", (d) => ctx.fill(d.r, d.key));
-    entering
-      .append("text")
-      .attr("class", "unit-name")
-      .attr("text-anchor", "middle");
-    entering
-      .append("text")
-      .attr("class", "unit-value")
-      .attr("text-anchor", "middle");
-    entering
-      .append("text")
-      .attr("class", "unit-candidate")
-      .attr("text-anchor", "middle");
+    // Dense grouped grids use county headers. Do not lay out hundreds of
+    // invisible glyph runs. A change of layout may reuse the same units.
+    const dense = !!layout.headings && nodes.length>55;
+    const allUnits = entering.merge(joining);
+    if (dense) allUnits.selectAll("text").remove();
+    else for(const name of ["unit-name","unit-value","unit-candidate"])
+      allUnits.filter(function(){return !this.querySelector("."+name)})
+        .append("text").attr("class",name).attr("text-anchor","middle");
     const generation = (Number(svg.attr("data-generation")) || 0) + 1;
     svg.attr("data-generation", generation);
     const all = entering.merge(joining);
@@ -401,10 +393,6 @@ export function install(ctx) {
     all
       .classed("selected", (d) => d.key === ctx.state.key)
       .attr("data-region-key", (d) => d.key);
-    all
-      .select(".unit-halo")
-      .attr("r", (d) => Math.max(12, d.radius + 3))
-      .attr("display", ctx.state.chart === "bubble" ? null : "none");
     const shapes=all.select(".unit-shape");
     (ctx.motionCross ? shapes.interrupt() : shapes.transition().duration(ctx.duration()))
       .attr("d", (d) =>
@@ -417,7 +405,7 @@ export function install(ctx) {
         return ctx.state.chart === "bubble" ? "none" : "#fff";
       })
       .attr("stroke-width", (d) => (d.key === ctx.state.key ? 3 : 2));
-    all
+    if(!dense) all
       .select(".unit-name")
       .attr("y", (d) => (d.radius > 25 ? -11 : -4))
       .style("font-size", (d) => (d.radius > 28 ? "11px" : "9px"))
@@ -497,7 +485,7 @@ export function install(ctx) {
           ? 1
           : 0,
       );
-    if (ctx.state.chart === "hex" && (nodes.length>55 || ctx.dualMode && cw < 760)) {
+    if (!dense && ctx.state.chart === "hex" && (nodes.length>55 || ctx.dualMode && cw < 760)) {
       all.select(".unit-value").style("opacity",0);
       all.select(".unit-candidate").style("opacity",0);
       all.select(".unit-name").text(d => {
@@ -520,10 +508,10 @@ export function install(ctx) {
       all.classed("other-winner",false)
         .on("pointerenter.party",layout.party?(_,d)=>shade(d.r.candidates[0].party):null)
         .on("pointerleave.party",layout.party?ev=>shade(ev.relatedTarget?.closest?.(".unit")?.__data__?.r?.candidates[0].party):null);
-      all.style("--unit-county",d=>Math.max(11,Math.min(21,d.radius*.355))+"px")
+      if(!dense) all.style("--unit-county",d=>Math.max(11,Math.min(21,d.radius*.355))+"px")
         .style("--unit-metric",d=>Math.max(10,Math.min(19,d.radius*.31))+"px")
         .style("--unit-person",d=>Math.max(10,Math.min(14,d.radius*.24))+"px");
-      all.each(function(d) {
+      if(!dense) all.each(function(d) {
         const base=color(ctx.fill(d.r,d.key))?.rgb();
         if (!base) return;
         const luminance=[base.r,base.g,base.b].reduce((s,c,i)=>s+[.2126,.7152,.0722][i]*Math.pow((c/255+.055)/1.055,2.4),0);

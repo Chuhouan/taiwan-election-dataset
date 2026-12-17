@@ -291,12 +291,27 @@ export function install(ctx) {
   ctx.renderingUI = false;
   ctx.pendingUI = false;
   ctx.renderEpoch = 0;
+  let plotFrame = 0;
+  function paintPlot() {
+    ctx.drawScatter(true);
+    if (ctx.state.chart === "bubble") ctx.presentBubbleWorkspace?.();
+    ctx.updateGroupMarks();
+    ctx.presentResearchWorkspace?.();
+    ctx.presentStage?.();
+    ctx.syncChartReadout?.();
+  }
   function updateUI(inspecting = false) {
     if (!ctx.data) return;
     ctx.visualScheduler.cancel();
     if (ctx.renderingUI) {
       ctx.pendingUI = true;
       return;
+    }
+    if (plotFrame) {
+      cancelAnimationFrame(plotFrame);
+      plotFrame = 0;
+      ctx.$("#scatter").removeAttribute("aria-busy");
+      ctx.$("#map").removeAttribute("aria-busy");
     }
     ctx.renderingUI = true;
     const started = performance.now();
@@ -309,6 +324,16 @@ export function install(ctx) {
         delete tip.dataset.place;
       }
       ctx.beginVisualUpdate?.();
+      // Once the transfer anchors have been read, the outgoing dense plot
+      // should not participate in layout for the next set of controls.
+      const staged = ctx.motionCross && ctx.pushChartRoute && ctx.goToProductMode &&
+        ctx.state.level === "town" && !ctx.dualMode && !ctx.isLeg() &&
+        ["hex","bubble","map"].includes(ctx.state.chart) && !ctx.state.county &&
+        !ctx.filterActive && !ctx.state.brushed.length;
+      if (staged && ["hex","bubble-workspace"].includes(ctx.altMode)) {
+        ctx.$("#scatter").replaceChildren();
+        ctx.altMode = "";
+      }
       ctx.hydrateRoute();
       ctx.normalizeWorkbenchState();
       const hasResults = ctx.prepareAnalysisState();
@@ -317,6 +342,8 @@ export function install(ctx) {
       document.body.dataset.election=ctx.state.e;
       const layoutBeforeControls = ctx.canvasLayoutSignature;
       const plotAfterLayout = !!ctx.goToProductMode && ctx.state.chart!=="map" && hasResults;
+      const splitMap = staged && hasResults && ctx.state.chart === "map" && !!ctx.world;
+      const splitPaint = splitMap || (staged && plotAfterLayout && ["bubble","hex"].includes(ctx.state.chart));
       if(plotAfterLayout){
         ctx.prepareChartOptions();
         ctx.prepareStatisticsControls();
@@ -324,7 +351,7 @@ export function install(ctx) {
       }
       ctx.renderNationalStable();
       if (hasResults) {
-        ctx.renderPrimaryUI();
+        ctx.renderPrimaryUI(splitMap);
         ctx.presentWorkbench();
         ctx.presentAnalysis();
       } else ctx.renderEmptyAnalysis();
@@ -351,18 +378,35 @@ export function install(ctx) {
       const needsMap = ctx.goToProductMode && hasResults && (ctx.state.chart==="map" || ctx.dualMode) &&
         layoutBeforeControls && (!ctx.world || layoutBeforeControls!==canvasLayoutSignature());
       const refit = needsMap && inspecting === true && ctx.world;
-      if (needsMap && !refit) ctx.buildMap();
+      if (needsMap && !refit && (ctx.dualMode || !ctx.world ||
+          ctx.w !== ctx.$("#map-host").clientWidth || ctx.h !== ctx.$("#map-host").clientHeight))
+        ctx.buildMap();
       if (plotAfterLayout && !layoutBeforeControls && ctx.state.chart==="bubble" && !ctx.dualMode) {
         // The initial layout pass handles controls. Draw the packed chart after yielding.
         ctx.prepareBubbleLayout?.();
         ctx.initialBubbles = true;
+      } else if (splitPaint) {
+        // Let the new toolbar settle before mounting hundreds of marks.
+        // A later selection owns the next paint and cancels this callback.
+        const target = ctx.$(splitMap ? "#map" : "#scatter");
+        const chart = ctx.state.chart;
+        target.setAttribute("aria-busy","true");
+        if (!splitMap) target.dataset.renderReady="false";
+        plotFrame = requestAnimationFrame(() => {
+          plotFrame = 0;
+          target.removeAttribute("aria-busy");
+          if (ctx.state.chart !== chart) return;
+          if (splitMap) {
+            target.removeAttribute("hidden");
+            ctx.updateMap();
+            ctx.refreshLinkedMarks?.();
+          } else paintPlot();
+          document.body.dataset.renderMs = (performance.now() - started).toFixed(2);
+          ctx.finishVisualUpdate?.();
+          requestAnimationFrame(ctx.updateChartTabStops);
+        });
       } else if (plotAfterLayout) {
-        ctx.drawScatter();
-        if (ctx.state.chart === "bubble") ctx.presentBubbleWorkspace?.();
-        ctx.updateGroupMarks();
-        ctx.presentResearchWorkspace?.();
-        ctx.presentStage?.();
-        ctx.syncChartReadout?.();
+        paintPlot();
       } else if (needsMap) {
         ctx.updateGroupMarks();
         ctx.refreshLinkedMarks?.();
@@ -376,9 +420,11 @@ export function install(ctx) {
               (ctx.w!==ctx.$("#map-host").clientWidth || ctx.h!==ctx.$("#map-host").clientHeight)) ctx.buildMap();
         },0));
       }
-      ctx.finishVisualUpdate?.();
+      if (!splitPaint) {
+        ctx.finishVisualUpdate?.();
+        requestAnimationFrame(ctx.updateChartTabStops);
+      }
       ctx.store.commit();
-      requestAnimationFrame(ctx.updateChartTabStops);
       ctx.updateHash();
       ctx.recordRecentView?.();
       document.body.dataset.renderEpoch = String(++ctx.renderEpoch);
@@ -391,7 +437,7 @@ export function install(ctx) {
       }
     }
   }
-  function renderPrimaryUI() {
+  function renderPrimaryUI(deferMap = false) {
     ctx.$("#election").value = ctx.state.e;
     ctx.$("#county-filter").value = ctx.state.county;
     ctx.$("#sort").value = ctx.state.sort;
@@ -469,7 +515,7 @@ export function install(ctx) {
           ? ctx.state.swingParty
           : ctx.state.candidate;
     }
-    ctx.$("#map").toggleAttribute("hidden", ctx.state.chart !== "map");
+    ctx.$("#map").toggleAttribute("hidden", deferMap || ctx.state.chart !== "map");
     ctx.$("#scatter").toggleAttribute("hidden", ctx.state.chart === "map");
     ctx.$(".map-controls").hidden = ctx.state.chart !== "map" && !ctx.dualMode;
     ctx.$(".zoom-readout").hidden = ctx.state.chart !== "map" && !ctx.dualMode;
@@ -499,7 +545,7 @@ export function install(ctx) {
     ctx.renderDetailStable();
     ctx.renderLegend();
     ctx.renderDrawer();
-    if (!ctx.goToProductMode || ctx.state.chart === "map" || ctx.dualMode) ctx.updateMap();
+    if (!deferMap && (!ctx.goToProductMode || ctx.state.chart === "map" || ctx.dualMode)) ctx.updateMap();
     if (!ctx.goToProductMode && ctx.state.chart !== "map") ctx.drawScatter();
   }
   function national() {
@@ -977,7 +1023,7 @@ export function install(ctx) {
   }
 
   // A single chart dispatcher: preparation, geometry, annotations and export patterns.
-  function drawScatter() {
+  function drawScatter(prepared = false) {
     ctx.d3.select("#scatter").on(".zoom", null);
     const chart = ctx.state.chart;
     if (chart === "map") return;
@@ -996,8 +1042,10 @@ export function install(ctx) {
       }
       return;
     }
-    ctx.prepareChartOptions();
-    ctx.prepareStatisticsControls();
+    if (prepared !== true) {
+      ctx.prepareChartOptions();
+      ctx.prepareStatisticsControls();
+    }
 
     if (ctx.state.chart === "scatter") {
       if (

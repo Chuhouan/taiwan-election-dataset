@@ -449,7 +449,7 @@ export function install(ctx) {
       const legend = ctx.$("#legend");
       const title = legend.querySelector(".legend-title");
       title.textContent = "當選時政黨";
-      if (wide) title.insertAdjacentHTML("beforeend", "<small>過半 57 席</small>");
+      if (wide) title.insertAdjacentHTML("beforeend", "<small>橫條終點為過半門檻</small>");
       legend.querySelectorAll("[data-seat-kind-key]").forEach(button => {
         button.role = "button";
         button.tabIndex = 0;

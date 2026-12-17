@@ -13,6 +13,7 @@ export function installAtlasShell(ctx) {
     "afterbegin",
     '<div class="plate-year"></div>',
   );
+  const question = $("#chart-question"), questionHome = question.parentElement;
   const empty = document.createElement("section");
   empty.className = "atlas-empty";
   empty.hidden = true;
@@ -100,6 +101,11 @@ export function installAtlasShell(ctx) {
     true,
   );
   ctx.presentAtlasShell = () => {
+    const dock = media.matches && ctx.dualMode ? $(".workspace-context") : questionHome;
+    if (question.parentElement!==dock) {
+      if (dock===questionHome) dock.append(question);
+      else dock.prepend(question);
+    }
     const compare = media.matches && ctx.atlasView === "compare";
     if (ctx.state.chart === "bubble") bubbleVisited = true;
     if (!media.matches) delete body.dataset.atlasView;

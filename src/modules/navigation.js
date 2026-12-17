@@ -394,7 +394,7 @@ export function install(ctx) {
         const r = el.getBoundingClientRect();
         if (el.matches(".stage-identity,#legend") && ctx.atlasDesktop?.matches &&
             getComputedStyle(ctx.$(".workspace-heading")).position==="absolute")
-          return [0,0, Math.min(Math.max(ctx.w*.36,400),445),r.bottom-host.top+6];
+          return [0,0,Math.min(r.right-host.left+8,ctx.w*.385),r.bottom-host.top+8];
         return [
           r.left - host.left - 5,
           r.top - host.top - 5,
@@ -529,11 +529,10 @@ export function install(ctx) {
       reserved = ctx.mapReservedLabelBoxes(),
       boxes = [...reserved],
       leaders = [];
-    // Fixed coastal labels are placed before transient township callouts.
-    const outside = ctx.coastalLabels?.(defaultLabels, boxes);
-    if (!outside) ctx.world.select(".atlas-leaders").remove();
+    const inside = ctx.placeCountyNames?.(defaultLabels,boxes);
     for (const n of nodes) {
-      if (outside?.has(n)) continue;
+      if (inside?.has(n)) continue;
+      if (desktopLabels.matches && n.classList.contains("county-label") && detailed && ctx.transform.k>=threshold) continue;
       if (
         !ctx.state.labels &&
         ![ctx.state.key, ctx.hoveredLabelKey].includes(ctx.geoKey(n.__data__))
@@ -587,13 +586,13 @@ export function install(ctx) {
               ];
       if (!Number.isFinite(x + y)) continue;
       // Place coastal city labels outside the silhouette at overview scale.
-      const coastal = !f.properties.TOWNCODE && !ctx.dualMode && ctx.w>720 && ctx.transform.k<1.28;
+      const coastal = !desktopLabels.matches && !f.properties.TOWNCODE && !ctx.dualMode && ctx.w>720 && ctx.transform.k<1.28;
       const offset = coastal && ({"63000":[-99,-19],"10017":[78,-14],"65000":[100,10],"10018":[-80,4],"10020":[-94,10],"10007":[-96,1]})[f.properties.COUNTYCODE];
       if (offset) candidates.unshift(offset);
       // Chiayi City's anchor falls inside the county's centred label.
       if (coastal && innerWidth >= 1024 && f.properties.COUNTYCODE === "10010")
         candidates.unshift([32, 0]);
-      for (const [dx, dy] of candidates) {
+      for (const [dx, dy] of desktopLabels.matches ? [[0,0]] : candidates) {
         const px = x + dx,
           py = y + dy,
           breathingRoom = desktopLabels.matches && document.documentElement.dataset.page !== "legacy" ? 3 : 0,
@@ -614,7 +613,6 @@ export function install(ctx) {
           "transform",
           `translate(${+n.dataset.x + dx / ctx.transform.k},${+n.dataset.y + dy / ctx.transform.k}) scale(${1 / ctx.transform.k})`,
         );
-        n.classList.remove("at-coast");
         n.setAttribute("text-anchor","middle");
         n.classList.toggle("selected-label", selected || hovered);
         n.classList.toggle("on-land", !dx && !dy && !detailed && !selected && !hovered && !ctx.state.brushed.length &&
@@ -730,7 +728,7 @@ export function install(ctx) {
           .data([0])
           .join("g")
           .attr("class", "scale-bar")
-          .attr("transform", `translate(${scaleX},${ctx.h - 24})`)
+          .attr("transform", `translate(${scaleX},${ctx.h - (ctx.dualMode?31:24)})`)
           .attr("pointer-events", "none");
         scale
           .selectAll("path")

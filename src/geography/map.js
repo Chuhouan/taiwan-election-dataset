@@ -70,7 +70,7 @@ export function install(ctx) {
     const atlasMap = singleMap && ctx.atlasDesktop?.matches && host.clientWidth >= 950;
     const paneTop = ctx.dualMode
       ? Math.max(110, ctx.$("#left-pane-head").getBoundingClientRect().bottom - host.getBoundingClientRect().top + 16)
-      : atlasMap ? 52 : 30;
+      : atlasMap ? 12 : 24;
     ctx.$(".map-workspace").classList.toggle("map-compact", compactMap);
     ctx.$(".map-workspace").dataset.mapMetric = ctx.state.metric;
     const previous =
@@ -93,10 +93,12 @@ export function install(ctx) {
     const pr = ctx.d3.geoMercator().fitExtent(
       [
         [ctx.w * (ctx.goToProductMode && singleMap ? 0.11 : 0.22), paneTop],
-        [ctx.w * 0.87, ctx.h - 18],
+        [ctx.w * 0.87, ctx.h - (atlasMap ? 10 : 18)],
       ],
       fc(main),
     );
+    const [[x0,y0],[,y1]]=ctx.d3.geoPath(pr).bounds(fc(main));
+    ctx.islandFrame=[x0,y0,(y1-y0)/600];
     drawCoast(ctx, pr);
     ctx.mainProjection = pr;
     let paths = {};
@@ -172,7 +174,8 @@ export function install(ctx) {
           if (ctx.isLeg() && ctx.valid(ctx.records[key])) ctx.chartTip(ev,ctx.records[key]);
           else if (!ev.target.closest(".geo")) ctx.showTooltip(ev,ctx.records[key],key);
         })
-        .on("pointerleave.inset", () => {
+        .on("pointerleave.inset", (ev) => {
+          if(!ev.relatedTarget?.closest?.(".geo,.district-geo,.inset-scope")) ctx.showLinkedReading(ctx.records[ctx.state.key]);
           ctx.$("#map-tooltip").hidden = true;
         })
         .on("click", () => {
@@ -194,6 +197,7 @@ export function install(ctx) {
         .attr("fill", "transparent");
       group
         .append("line")
+        .attr("pointer-events","none")
         .attr("x1", ix)
         .attr("x2", ix + iw)
         .attr("y1", y)
@@ -625,12 +629,7 @@ export function install(ctx) {
   function updateLabels(basePathsReady = false) {
     if (!ctx.world) return;
     const k = ctx.transform.k;
-    ctx.world
-      .selectAll(".geo-label")
-      .attr("transform", function () {
-        return `translate(${this.dataset.x},${this.dataset.y}) scale(${1 / k})`;
-      })
-      .attr("display", "none");
+    // The collision pass writes transforms only on labels that survive.
     ctx.world
       .selectAll(".inset-title,.inset-summary")
       .attr("opacity", k > 2 ? 0 : 1);

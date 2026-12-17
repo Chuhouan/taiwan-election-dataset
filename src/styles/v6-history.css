@@ -28,9 +28,13 @@
     & :is(.history-header, .archive-header) {
       flex: none;
       box-sizing: border-box;
-      height: var(--hist-h);
-      min-height: 0;
-      padding: 0 var(--hist-edge);
+      display:flex;
+      flex-wrap:wrap;
+      gap:0 clamp(20px,3vw,60px);
+      height:auto;
+      min-height:var(--hist-h);
+      padding:0 var(--hist-edge);
+      & > div:first-child {padding-block:8px}
       align-items: center;
       background: var(--hist-mast);
       color: #fffaf2;
@@ -55,8 +59,9 @@
       }
     }
     & .history-workspace-nav {
-      position: absolute;
-      inset: 0 var(--hist-edge) auto 30%;
+      position: static;
+      flex:1 1 610px;
+      white-space:nowrap;
       display: flex;
       align-items: stretch;
       height: var(--hist-h);
@@ -64,7 +69,7 @@
       margin: 0;
       padding: 0;
       background: none;
-      gap: clamp(17px, 2vw, 42px);
+      gap: clamp(13px, 1.5vw, 34px);
       border: 0;
       & button {
         color: #c9d1ce;
@@ -891,4 +896,13 @@
       fill: var(--hist-stock);
     }
   }
+}
+@media(min-width:1024px){
+  #history-detail .history-candidates .history-active {background:color-mix(in srgb,var(--hist-copper) 14%,transparent);outline:4px solid color-mix(in srgb,var(--hist-copper) 14%,transparent)}
+  #history-detail .history-candidates .history-active span{font-weight:700}
+  #history-chart .history-segment {cursor:pointer}
+  #history-chart .history-segment:hover {filter:brightness(1.13)}
+  #history-detail[data-subject="general"] h3{padding-right:0;white-space:normal}
+  #history-detail[data-subject="general"] .history-note{display:none}
+  .history-rounding {color:var(--hist-faint);font-size:12px;margin-inline-start:12px}
 }

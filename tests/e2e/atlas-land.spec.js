@@ -44,10 +44,11 @@ test("map labels clear overlays, keep party-only relief optional and preserve th
   await expect(page.locator("#plate-numbers .elected-mark")).toHaveCount(1);
   for (const [width,height] of [[1440,900],[1280,720],[1280,1000]]) {
     await page.setViewportSize({width,height});
-    await expect(page.locator(".geo-label.at-coast:visible")).toHaveCount(19);
+    await expect.poll(()=>page.locator(".geo-label.county-label:visible").count()).toBeGreaterThanOrEqual(12);
+    await expect(page.locator(".geo-label.at-coast,.atlas-leaders line")).toHaveCount(0);
     await expect(page.locator(".map-graticule,.sea-cross")).toHaveCount(0);
     await expect.poll(()=>page.evaluate(()=>{
-      const labels=[...document.querySelectorAll(".geo-label.at-coast")].map(e=>e.getBoundingClientRect());
+      const labels=[...document.querySelectorAll(".geo-label.county-label")].filter(el=>el.getClientRects().length).map(e=>e.getBoundingClientRect());
       // The header is a transparent flex overlay across the map. Measure
       // actual title and legend text runs rather than its empty margins.
       const fixed=[document.querySelector("#atlas-plate").getBoundingClientRect()];

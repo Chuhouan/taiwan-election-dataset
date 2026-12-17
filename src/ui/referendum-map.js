@@ -3,16 +3,7 @@ import { feature } from "topojson-client";
 
 let shapes;
 const islands = ["連江縣", "金門縣", "澎湖縣"];
-const places = [
-  ["臺北市", 197, 14],
-  ["基隆市", 310, 21],
-  ["新竹市", 146, 57],
-  ["臺中市", 120, 103],
-  ["嘉義市", 97, 176],
-  ["花蓮縣", 308, 151],
-  ["高雄市", 100, 243],
-  ["臺東縣", 267, 256],
-];
+const places = ["臺中市","南投縣","宜蘭縣","花蓮縣","臺南市","臺東縣"];
 
 async function load() {
   const res = await fetch(new URL("home-counties.json", document.baseURI));
@@ -44,11 +35,13 @@ export async function draw(
     ],
     { type: "FeatureCollection", features: main },
   );
-  const rates = rows.map(field);
-  const lo = Math.floor(Math.min(...rates) * 100),
-    hi = Math.max(lo + 1, Math.ceil(Math.max(...rates) * 100));
-  const ramp = interpolateRgb("#c3e4d8", "#075653");
-  const color = (r) => ramp((100 * field(r) - lo) / (hi - lo));
+  const rates = rows.map(field), valid = rates.filter(Number.isFinite);
+  const lo = valid.length ? Math.floor(Math.min(...valid)*100) : 0;
+  const hi = valid.length ? Math.ceil(Math.max(...valid)*100) : 0;
+  const uniform = new Set(valid).size<=1;
+  const colors=metric==="turnout"?["#d5e4ee","#284c72"]:["#c3e4d8","#075653"];
+  const ramp = interpolateRgb(...colors);
+  const color = (r) => !Number.isFinite(field(r)) ? "#a49f99" : ramp(uniform ? .5 : (100 * field(r) - lo) / (hi - lo));
   const map = plane.querySelector(".rf-map");
   map.innerHTML = `<svg viewBox="0 0 342 330" role="group" aria-label="縣市分布 · ${label}">
     ${features
@@ -65,17 +58,17 @@ export async function draw(
                 ],
                 f,
               );
-        const tag = places.find(([name]) => rows[i].name === name);
+        const tag = places.includes(rows[i].name);
         const [x0, y0] = path.centroid(f);
         return `<g data-rf-place="${i}" role="button" aria-label="${rows[i].name} ${pct(rates[i])}">
         ${island < 0 ? "" : `<rect x="0" y="${y - 12}" width="78" height="98" fill="transparent"/><text x="39" y="${y}">${rows[i].name}</text><text class="rf-island-pct" x="39" y="${y + 16}">${pct(rates[i])}</text>`}
         <path d="${path(f)}" fill="${color(rows[i])}" stroke="${island < 0 ? "#f9fff9" : color(rows[i])}" stroke-width="${island < 0 ? 0.61 : 1}"/>
-        ${tag ? `<line x1="${x0}" y1="${y0}" x2="${tag[1] + (x0 > tag[1] ? 22 : -22)}" y2="${tag[2] - 5}"/><text x="${tag[1]}" y="${tag[2]}">${tag[0]}</text>` : ""}
+        ${tag ? `<text style="fill:#122b35;paint-order:stroke;stroke:#fff8;stroke-width:2px;font-size:11px;pointer-events:none" x="${x0}" y="${y0+3}">${rows[i].name.slice(0,2)}</text>` : ""}
       </g>`;
       })
       .join("")}
     </svg>
-    <div class="rf-ramp"><span>${label}</span>${lo}%<i></i>${hi}%</div>
+    <div class="rf-ramp"><span>${metric==="turnout"?"投票":"同意"}／${denominator}</span>${uniform ? valid.length ? "同值 "+pct(valid[0]) : "無資料" : `${lo}%<i style="background:linear-gradient(to right,${colors.join(",")})"></i>${hi}%`}${valid.length<rows.length?" · 灰色無資料":""}</div>
     <small>縣市示意 · Taiwan Atlas 0.0.2 · 離島比例不同</small>`;
   const info = plane.querySelector(".rf-inspect");
   const list = plane.querySelector(".rf-scroll");

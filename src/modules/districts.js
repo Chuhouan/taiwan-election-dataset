@@ -224,6 +224,7 @@ export function install(ctx) {
       return;
     ctx.world.selectAll(".county-label,.town-label").attr("display", "none");
     const boxes = ctx.mapReservedLabelBoxes();
+    const coast=ctx.world.select(".coastal-wash").node();
     const overview=ctx.transform.k<1.65;
     const nodes = ctx.world
       .selectAll(".district-label")
@@ -258,7 +259,8 @@ export function install(ctx) {
         continue;
       if (ctx.state.labels) {
         n.removeAttribute("display");
-        n.classList.toggle("on-land",["winner","runner"].includes(ctx.state.metric) && !ctx.state.county && !["09007","09020","10016"].includes(f.properties.COUNTYCODE));
+        const land = !coast || [-1,0,1].every(dx=>[-1,1].every(dy=>coast.isPointInFill(new DOMPoint(p[0]+dx*(half-7)/ctx.transform.k,p[1]+dy*8/ctx.transform.k))));
+        n.classList.toggle("on-land",land && ["winner","runner"].includes(ctx.state.metric) && !ctx.state.county && !["09007","09020","10016"].includes(f.properties.COUNTYCODE));
         n.setAttribute(
           "transform",
           `translate(${p[0]},${p[1]}) scale(${1 / ctx.transform.k})`,

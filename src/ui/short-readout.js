@@ -6,7 +6,7 @@ const axisNames = {
 
 const controlHelp = {
   election: "切換總統與立法委員選舉，圖表會套用對應的統計單位。",
-  search: "搜尋地區、候選人或分析工具。",
+
   "county-filter": "限定資料表與圖形的縣市範圍。",
   sort: "重新排列目前範圍的地區。",
   "distribution-style": "切換分布的讀法，保留目前分析範圍。",
@@ -107,7 +107,7 @@ export function installShortReadout(ctx, occupied) {
   document.addEventListener("focusin", (event) => {
     hide();
     const target = targetOf(event);
-    if (!target || occupied(target)) return;
+    if (!target || !target.matches(":focus-visible") || occupied(target)) return;
     const text = describe(target);
     if (text) show(target, text);
   });

@@ -18,6 +18,7 @@ export function installSearch(ctx) {
     ["歷屆選舉", "history-open", "比較歷屆全國結果"]];
   const show = () => {
     if (!ctx.data) return;
+    input.removeAttribute("aria-activedescendant");
     delete box.dataset.explicitChoice;
     const query = searchText(input.value.trim());
     box.replaceChildren(); box.hidden = !query;
@@ -29,6 +30,7 @@ export function installSearch(ctx) {
         const button = document.createElement("button"), text = document.createElement("span"), secondary = document.createElement("small");
         button.type = "button"; text.insertAdjacentHTML("afterbegin", partyIcon(party, ctx.state.e)); text.append(label); secondary.textContent = detail; button.append(text, secondary);
         button.onclick = () => { box.hidden = true; input.value = ""; action(); };
+        button.id="atlas-match-"+box.childElementCount;
         box.append(button);
       }
     };
@@ -107,8 +109,23 @@ export function installSearch(ctx) {
   };
   input.oninput = show;
   input.onkeydown = (event) => {
-    if (event.key === "Enter" && !box.hidden && !box.dataset.explicitChoice && !event.isComposing) box.querySelector("button")?.click();
-    if (event.key === "Escape") box.hidden = true;
+    if (box.hidden || event.isComposing || event.keyCode===229) return;
+    const active=box.querySelector(".search-active");
+    if (["ArrowDown","ArrowUp"].includes(event.key)) {
+      event.preventDefault();
+      const rows=[...box.querySelectorAll("button")];
+      if(!rows.length)return;
+      const i=rows.indexOf(active);
+      const next=rows[(event.key==="ArrowDown"?i+1:i<=0?rows.length-1:i-1)%rows.length];
+      active?.classList.remove("search-active");
+      next.classList.add("search-active");
+      next.scrollIntoView({block:"nearest"});
+      input.setAttribute("aria-activedescendant",next.id);
+    } else if(event.key==="Escape" || event.key==="Enter"){
+      if(event.key==="Escape")box.hidden=true;
+      else (active||(!box.dataset.explicitChoice && box.querySelector("button")))?.click();
+      input.removeAttribute("aria-activedescendant");
+    }
   };
 }
 

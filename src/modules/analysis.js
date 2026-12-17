@@ -742,16 +742,19 @@ export function install(ctx) {
       ),
       "臺灣選舉-AB比較.svg",
     );
+  let hadMarkedRegions = false;
   function updateGroupMarks() {
     if (!ctx.data) return;
+    const highlight = ctx.hasConditions() && ctx.filterSpec.mode === "highlight";
+    const active = highlight || !!(ctx.groupSelection.a.length || ctx.groupSelection.b.length);
+    if (!active && !hadMarkedRegions && ctx.$("#groups-panel").hidden) return;
+    hadMarkedRegions = active;
     ctx.renderMapGroups();
     if (ctx.isLeg()) return;
     for (const el of ctx.$$("#map .geo,#scatter [data-region-key]")) {
       const key = el.dataset.regionKey || el.dataset.key;
       el.classList.toggle("group-a", ctx.groupSelection.a.includes(key));
       el.classList.toggle("group-b", ctx.groupSelection.b.includes(key));
-      const highlight =
-        ctx.hasConditions() && ctx.filterSpec.mode === "highlight";
       el.classList.toggle(
         "condition-highlight",
         highlight && ctx.conditionHighlight.includes(key),

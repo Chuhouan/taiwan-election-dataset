@@ -8,6 +8,7 @@ import { partySymbolPath } from "./party-symbols.js";
 export function install(ctx) {
   Object.assign(ctx, { drawTernary, attachTernaryBrush });
   function drawTernary(target = null, dimensions = null, publication = false) {
+    if (!publication && ctx.chartOptions.ternaryAuto) ctx.chartOptions.ternaryFocus = ctx.state.level !== "county";
     const host = dimensions || ctx.chartDimensions(),
       cw = host.width,
       ch = host.height,
@@ -30,9 +31,9 @@ export function install(ctx) {
     ctx.altMode = "ternary";
     const cs = ctx.records["00000/000"].candidates,
       rs = ctx.scoped(),
-      top = publication ? 35 : ctx.chartToolsBottom() + 42,
+      top = publication ? 35 : ctx.chartToolsBottom() + (ctx.dualMode ? 45 : 42),
       bottom = ch - (!publication && ctx.dualMode
-        ? (ctx.chartOptions.ternaryFocus ? 78 : 96)
+        ? (ctx.chartOptions.ternaryFocus ? 55 : 71)
         : (ctx.chartOptions.ternaryFocus ? 32 : 56)),
       compact = !publication && ctx.dualMode && cw < 510,
       side = Math.min(
@@ -611,6 +612,29 @@ export function install(ctx) {
       const d = ctx.d3.greatest(brushNodes, n => ctx.shareOf(n.r, c.name));
       return d ? { ...d, candidate: c.name, label: ctx.areaName(d.r, true) + " · " + c.name + " " + ctx.pct(ctx.shareOf(d.r, c.name)) } : null;
     }).filter(Boolean);
+    if (!publication) {
+      const outside = extremes.filter(n => !inView(n));
+      if (selectedNode && !inView(selectedNode) && !outside.some(n=>n.key===selectedNode.key))
+        outside.unshift({...selectedNode,label:"固定 · "+ctx.areaName(selectedNode.r,true)});
+      let jump=ctx.$("#ternary-outside");
+      if (!jump) {
+        jump=document.createElement("select");
+        jump.id="ternary-outside";
+        jump.setAttribute("aria-label","畫外地區，選取後顯示完整三角形");
+        ctx.$("#ternary-view-count").after(jump);
+        jump.onchange=()=>{
+          const key=jump.value;
+          if (!key) return;
+          ctx.chartOptions.ternaryAuto=false;
+          ctx.chartOptions.ternaryFocus=false;
+          ctx.ternaryCamera=[1,0,0];
+          ctx.selectRegion(key,false);
+        };
+      }
+      jump.hidden=!outside.length;
+      jump.replaceChildren(new Option("畫外重點 "+outside.length,""),...outside.map(n=>new Option(n.label,n.key)));
+      jump.title=outside.map(n=>n.label).join("、");
+    }
     if (!publication) ctx.ternaryObservations = [
       ...(balancedNode ? [{ key: balancedNode.key, label: ctx.areaName(balancedNode.r, true) + " · 最接近三方均勢" }] : []),
       ...extremes.map(({ key, label }) => ({ key, label })),

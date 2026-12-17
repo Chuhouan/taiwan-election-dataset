@@ -25,7 +25,7 @@ export function install(ctx) {
   ctx.archiveState = {
     year: "2022",
     category: "地方",
-    office: "",
+    office: "catalog",
     entry: "",
     contest: "",
     query: "",
@@ -61,7 +61,7 @@ export function install(ctx) {
           String(e.year || "unknown") === ctx.archiveState.year) &&
         (!ctx.archiveState.category ||
           e.category === ctx.archiveState.category) &&
-        (!ctx.archiveState.office || e.office === ctx.archiveState.office),
+        (ctx.archiveState.office==="catalog" ? !/^(村里長|鄉鎮市民代表|鄉鎮市長)/.test(e.office) : !ctx.archiveState.office || e.office === ctx.archiveState.office),
     );
   }
   function archiveFilteredContests() {
@@ -89,9 +89,9 @@ export function install(ctx) {
           .map((e) => e.office),
       ),
     ].sort();
-    if (s.office && !offices.includes(s.office)) s.office = "";
+    if (s.office && s.office!=="catalog" && !offices.includes(s.office)) s.office = "";
     ctx.$("#archive-office").innerHTML =
-      '<option value="">全部職位</option>' +
+      '<option value="catalog">總目錄職位</option><option value="">全部原始職位</option>' +
       offices.map((o) => "<option value=\"" + ctx.esc(o) + "\">" + ctx.esc(o) + "</option>").join("");
     ctx.$("#archive-office").value = s.office;
     const entries = ctx.archiveCatalogEntries();
@@ -571,6 +571,7 @@ export function install(ctx) {
     const chosen = ctx.archiveCatalog.entries.find(
       (e) => e.id === ctx.archiveState.entry,
     );
+    if (chosen && ctx.archiveState.office==="catalog" && /^(村里長|鄉鎮市民代表|鄉鎮市長)/.test(chosen.office)) ctx.archiveState.office="";
     if (chosen && ctx.archiveState.year === "unknown")
       ctx.archiveState.year = String(chosen.year || "unknown");
     const entries = ctx.renderArchiveCatalog(),
@@ -780,7 +781,7 @@ export function install(ctx) {
     )
       ? p.get("archive-category")
       : "";
-    ctx.archiveState.office = p.get("archive-office") || "";
+    ctx.archiveState.office = p.get("archive-office") ?? (p.get("archive-all")==="1"?"":"catalog");
     ctx.archiveState.contest = p.get("archive-contest") || "";
     ctx.archiveState.county = p.get("archive-county") || "";
     ctx.archiveState.query = p.get("archive-query") || "";
@@ -797,6 +798,7 @@ export function install(ctx) {
       "archive-year": ctx.archiveState.year,
       "archive-category": ctx.archiveState.category,
       "archive-office": ctx.archiveState.office,
+      "archive-all":ctx.archiveState.office===""?"1":"",
       "archive-contest": ctx.archiveState.contest,
       "archive-county": ctx.archiveState.county,
       "archive-query": ctx.archiveState.query,

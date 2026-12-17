@@ -228,8 +228,9 @@ export function install(ctx) {
           continue;
         }
         kind.text(r && roomy ? prefix+"　" : "");
+        indicator.attr("aria-label",r?prefix+" · "+ctx.areaName(r,true)+" "+format(r,panels[i]):"");
         place.text(r ? (roomy ? "" : (pinned ? "" : "最高 ")) + ctx.areaName(r,wide) : "無符合地區");
-        result.text(r ? format(r,panels[i]) : "");
+        result.text(r ? "▾ "+format(r,panels[i]) : "");
         const metric=value(r,panels[i]);
         indicator.attr("visibility",metric==null?"hidden":null)
           .style("transform","translateX("+position(metric??0)+"px)");

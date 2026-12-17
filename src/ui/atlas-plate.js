@@ -29,6 +29,10 @@ export function installAtlasPlate(ctx) {
   const numbers = $("#plate-numbers");
   numbers.addEventListener("click", (ev) => {
     if (ev.target.closest(".plate-rank")) rank.click();
+    if (!ev.target.closest(".plate-all")) return;
+    const datum = displayed || primary, party = ctx.state.e.startsWith("partylist_");
+    const place = displayed ? ctx.areaName(displayed,true) : title;
+    import("./all-returns.js").then(({showReturns})=>showReturns(ctx,datum,party,place));
   });
   let fixed,
     primary,
@@ -156,7 +160,7 @@ export function installAtlasPlate(ctx) {
           })
           .join("") +
         "</ol>";
-      if (datum.candidates.length > 3) html += "<small>列得票率前三名</small>";
+      if (datum.candidates.length > 3) html += '<button class="plate-all" type="button">查看全部 ' + datum.candidates.length + (ctx.state.e.startsWith("partylist_")?" 個政黨":" 組候選人") + ' ↗</button>';
     }
     numbers.innerHTML = html;
     numbers.toggleAttribute("data-fixed", !!fixed && fixed === r);
@@ -207,7 +211,7 @@ export function installAtlasPlate(ctx) {
       "縣市層級",
     )
       ? "只看此縣市"
-      : "轄內鄉鎮";
+      : (fixed ? ctx.areaName(fixed) + " · " : "") + "轄內鄉鎮";
     compare.hidden = !fixed;
     compare.textContent = ctx.state.pins.includes(ctx.state.key)
       ? "查看對照"

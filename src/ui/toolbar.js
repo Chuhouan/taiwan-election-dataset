@@ -214,7 +214,11 @@ export function install(ctx) {
         "aria-description",
         "使用方向鍵瀏覽地區，按 Enter 選取，Home 和 End 移至首尾。",
       );
-      const items = ctx.chartKeyboardItems(svg);
+      // All unit-chart marks are in the viewport. Avoid a bounding-box
+      // read on each disk/grid cell just to set one active tab stop.
+      const items = svg.id === "scatter" && ["bubble","hex"].includes(ctx.state.chart)
+        ? [...svg.querySelectorAll('.unit[role="button"][tabindex]')]
+        : ctx.chartKeyboardItems(svg);
       if (!items.length) continue;
       const focused = items.find((el) => el === document.activeElement),
         selected = items.find(
@@ -223,12 +227,11 @@ export function install(ctx) {
             el.dataset.memberId === ctx.selectedMember ||
             el.classList.contains("selected"),
         );
-      svg
-        .querySelectorAll('[role="button"][tabindex]')
-        .forEach(
-          (el) =>
-            (el.tabIndex = el === (focused || selected || items[0]) ? 0 : -1),
-        );
+      const target = focused || selected || items[0];
+      for (const el of svg.querySelectorAll('[role="button"][tabindex="0"]')) {
+        if (el !== target) el.tabIndex = -1;
+      }
+      if (target.tabIndex !== 0) target.tabIndex = 0;
     }
   }
 
@@ -289,7 +292,7 @@ export function install(ctx) {
     );
   document.body.insertAdjacentHTML(
     "beforeend",
-    '<dialog id="cartography-dialog" class="scatter-settings-dialog"><div class="filter-title"><h2>製圖設定</h2><button id="cartography-close" aria-label="關閉製圖設定">×</button></div><div class="cartography-options"><label>標籤密度<select id="cartography-labels"><option value="sparse">精簡 · 優先主要城市</option><option value="standard">標準 · 隨縮放顯示</option><option value="rich">詳細 · 較早顯示鄉鎮</option></select></label><label>行政邊界<select id="cartography-boundaries"><option value="county">縣市優先</option><option value="town">顯示鄉鎮界</option><option value="subtle">低對比邊界</option></select></label><label>離島分幅<select id="cartography-insets"><option value="expanded">展開</option><option value="compact">緊湊</option></select></label></div><p>標籤會避讓文字，選取及懸浮地區優先；關閉「地名」時僅保留目前檢視及懸浮標籤。離島各自投影，比例與本島不同。選區圖以官方村里歸屬合併，不是測量界線。</p><p>設定隨分析連結保存。各選舉的來源與圖資版本可在「資料與方法」查看。</p></dialog>',
+    '<dialog id="cartography-dialog" class="scatter-settings-dialog"><div class="filter-title"><h2>製圖設定</h2><button id="cartography-close" aria-label="關閉製圖設定">×</button></div><div class="cartography-options"><label>標籤密度<select id="cartography-labels"><option value="sparse">精簡 · 主要城市與東部</option><option value="standard">標準 · 圖內縣市名</option><option value="rich">密集 · 短地名與鄉鎮</option></select></label><label>行政邊界<select id="cartography-boundaries"><option value="county">縣市優先</option><option value="town">顯示鄉鎮界</option><option value="subtle">低對比邊界</option></select></label><label>離島分幅<select id="cartography-insets"><option value="expanded">展開</option><option value="compact">緊湊</option></select></label></div><p>標籤會避讓文字，選取及懸浮地區優先；關閉「地名」時僅保留目前檢視及懸浮標籤。離島各自投影，比例與本島不同。選區圖以官方村里歸屬合併，不是測量界線。</p><p>設定隨分析連結保存。各選舉的來源與圖資版本可在「資料與方法」查看。</p></dialog>',
   );
   ctx.$("#cartography-open").onclick = () => {
     for (const key of Object.keys(ctx.state.cartography))

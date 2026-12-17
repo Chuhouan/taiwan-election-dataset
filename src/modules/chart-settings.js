@@ -61,6 +61,7 @@ export function install(ctx) {
     button.onclick = () => {
       const focus = button.dataset.ternaryView === "focus";
       if (focus === ctx.chartOptions.ternaryFocus) return;
+      ctx.chartOptions.ternaryAuto = false;
       ctx.chartOptions.ternaryFocus = focus;
       ctx.ternaryCamera = [1, 0, 0];
       ctx.updateUI();
@@ -378,7 +379,7 @@ export function install(ctx) {
       p.set("bubble-panel", "rank");
     p.set("hex-layout", ctx.chartOptions.hexLayout);
     p.set("hex-labels", ctx.chartOptions.hexLabels);
-    p.set("ternary-focus", ctx.chartOptions.ternaryFocus ? "1" : "0");
+    if (!ctx.chartOptions.ternaryAuto) p.set("ternary-focus", ctx.chartOptions.ternaryFocus ? "1" : "0");
     p.set("density-weight", ctx.chartOptions.densityWeight);
     p.set("ternary-references", String(ctx.chartOptions.ternaryReferences));
     p.set("ternary-extremes", String(ctx.chartOptions.ternaryExtremes));
@@ -411,7 +412,8 @@ export function install(ctx) {
       hexLabels: ["simple", "standard", "detail"].includes(p.get("hex-labels"))
         ? p.get("hex-labels")
         : innerWidth>=1024 ? "standard" : "simple",
-      ternaryFocus: p.get("ternary-focus") !== "0",
+      ternaryAuto: !p.has("ternary-focus"),
+      ternaryFocus: p.has("ternary-focus") ? p.get("ternary-focus") !== "0" : p.get("l") !== "county",
       densityWeight: p.get("density-weight") === "votes" ? "votes" : "regions",
       ternaryReferences: p.get("ternary-references") === "true",
       ternaryExtremes: p.get("ternary-extremes") !== "false",

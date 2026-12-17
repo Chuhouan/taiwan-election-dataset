@@ -119,6 +119,15 @@ export function installVisualMotion(ctx) {
     const result = new Map();
     if (!meta || !["map", "hex", "bubble"].includes(meta.chart)) return result;
     const allowed = new Set(meta.keys.split(","));
+    // Only measure the moving anchors. All marks stay on the actual chart.
+    if (allowed.size > 100) {
+      const counties = new Set();
+      for (const key of allowed) {
+        const county = ctx.records[key]?.county;
+        if (counties.has(county) && key !== meta.key) allowed.delete(key);
+        counties.add(county);
+      }
+    }
     const nodes =
       meta.chart === "map"
         ? ctx.$$("#map .geo[d], #map .district-geo[d]")
@@ -176,12 +185,10 @@ export function installVisualMotion(ctx) {
     transient.clear();
     for (const node of ctx.$$(".motion-receiving"))
       node.classList.remove("motion-receiving");
-    for (const animation of document.getAnimations())
-      if (
-        animation.id.startsWith("atlas-spatial") ||
-        animation.id === "atlas-view-enter"
-      )
-        animation.cancel();
+    for (const node of ctx.$$("#scatter, #map .map-world"))
+      for (const animation of node.getAnimations())
+        if (animation.id.startsWith("atlas-spatial") || animation.id === "atlas-view-enter")
+          animation.cancel();
   }
   function settleTransfer() {
     if (!activeTransfer) return;
@@ -190,10 +197,11 @@ export function installVisualMotion(ctx) {
     cancelAnimationFrame(frame);
     overlay = null;
     activeTransfer = null;
-    for (const group of svg.querySelectorAll("[data-motion-region]")) {
-      const style = getComputedStyle(group),
-        transform = style.transform,
-        opacity = style.opacity;
+    const frozen = Array.from(svg.querySelectorAll("[data-motion-region]"), group => {
+      const {transform,opacity} = getComputedStyle(group);
+      return {group,transform,opacity};
+    });
+    for (const {group,transform,opacity} of frozen) {
       for (const animation of group.getAnimations()) animation.cancel();
       group.style.transform = transform;
       group.style.opacity = opacity;
@@ -226,9 +234,9 @@ export function installVisualMotion(ctx) {
         transferable(previous,ctx.state.chart) && motionDuration()
           ? points(previous)
           : new Map(),
-      rects: previous ? rects() : new Map(),
+      rects: previous && !transferable(previous,ctx.state.chart) && motionDuration() ? rects() : new Map(),
     };
-    if (previous?.chart === "map" && before.points.size)
+    if (previous?.chart === "map" && before.points.size && previous.keys.split(",").length <= 100)
       before.shapes = ctx
         .$$("#map .geo[d]")
         .filter(
@@ -287,6 +295,7 @@ export function installVisualMotion(ctx) {
     )
       return false;
     const keys = [...target.keys()];
+    const sampled = next.keys.split(",").length > 100;
     if (keys.some((key) => !old.points.has(key))) return false;
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.classList.add("region-transfer");
@@ -296,7 +305,7 @@ export function installVisualMotion(ctx) {
     svg.dataset.to = next.chart;
     const receiver = $(next.chart === "map" ? "#map .map-world" : "#scatter");
     receiver?.classList.add("motion-receiving");
-    const duration = target.size > 100 ? 530 : motionDuration("transform"),
+    const duration = sampled ? 530 : motionDuration("transform"),
       token = epoch;
     document.body.append(svg);
     const overlayBox = svg.getBoundingClientRect();
@@ -304,7 +313,7 @@ export function installVisualMotion(ctx) {
     overlay = svg;
     activeTransfer = { svg, receiver };
     const caption = document.createElementNS(svg.namespaceURI, "text");
-    caption.textContent = "同一地區 · 改變排列，範圍與票數不變";
+    caption.textContent = sampled ? "縣市定位點 · 範圍與票數不變" : "同一地區 · 改變排列，範圍與票數不變";
     const host = $(
       next.chart === "map" ? "#map-host" : "#chart-pane",
     ).getBoundingClientRect();
@@ -472,7 +481,7 @@ export function installVisualMotion(ctx) {
     const next = descriptor(),
       old = before;
     previous = next;
-    showNavigation();
+    if (navIndicator) requestAnimationFrame(showNavigation);
     ctx.showLinkedReading?.(ctx.records?.[ctx.state.key]);
     ctx.motionCross = false;
     if (!old?.meta || !motionDuration()) return;

@@ -1,4 +1,3 @@
-import { installStudyPages } from "./ui/study-page.js";
 const reading = import("./ui/reading-page.js");
 import { installStage } from "./ui/stage.js";
 import appManifest from "../package.json";
@@ -66,7 +65,7 @@ const ctx = createContext({
 });
 const publicHomepage = document.documentElement.dataset.page === "home";
 const desktop = document.documentElement.dataset.page === "explore"
-    ? Promise.all([import("./ui/workspace-dock.js"), import("./ui/desktop-experience.js"), import("./ui/atlas-shell.js")])
+    ? Promise.all([import("./ui/workspace-dock.js"), import("./ui/desktop-experience.js"), import("./ui/atlas-shell.js"), import("./ui/study-page.js")])
     : null;
 installTheme();
 installLazyFeatures(ctx);
@@ -100,7 +99,7 @@ installResearch(ctx);
 installSavedViews(ctx);
 installSearch(ctx);
 installOutliers(ctx);
-if (desktop) installStudyPages(ctx);
+if (desktop) (await desktop)[3].installStudyPages(ctx);
 installDownloads(ctx);
 installProductPage(ctx);
 const language = installLanguage(ctx);

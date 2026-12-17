@@ -38,6 +38,7 @@ export function installAtlasLibrary(ctx) {
     host.innerHTML = `<header><strong>選舉索引</strong>${ballots}${register}</header>
       ${groups.map((g,i)=>`<div><span>${names[i]}</span><nav aria-label="${names[i]}">${g.sort((a,b)=>b[1].year-a[1].year).map(([id,c])=>
         `<a data-id="${id}" href="${url(id)}" aria-label="${c.year} ${names[i]} · ${c.pres?"切換首頁":"開啟地圖"}">${c.year}</a>`).join("")}${extra[i]}</nav></div>`).join("")}`;
+    for(const a of host.querySelectorAll("a[data-id]")) a.title = ctx.CFG[a.dataset.id].pres ? "切換封面年份" : "進入該屆版圖";
     const election=ctx.$("#election");
     const current=()=>host.querySelectorAll("a[data-id]").forEach(a=>{
       if(a.dataset.id===election.value)a.setAttribute("aria-current","true");
@@ -106,7 +107,7 @@ export function installAtlasLibrary(ctx) {
   <div class="al-shelf">
     <div class="al-mast">
       <div class="al-bound"><span>${years[0]}</span><i></i><span>${years.at(-1)}</span></div>
-      <p><strong>${groups.length}</strong> 類選舉　<strong>${records.length}</strong> 組版圖</p>
+      <p><strong>${groups.length}</strong> 類選舉　<strong>${records.length}</strong> 組版圖</p><small>總目錄按場次收錄，自 1987 年起。資料室按原始檔案分組。</small>
       <nav class="al-more">${register}${ballots}${archive}</nav><nav aria-label="本頁索引"><a href="${ctx.esc(location.pathname + location.search)}#al-sources">資料來源 ↓</a><a href="${ctx.esc(location.pathname + location.search)}#al-terms">術語索引 ↓</a></nav>
     </div>
     <div class="al-sheet">

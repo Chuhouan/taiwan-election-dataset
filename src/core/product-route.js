@@ -48,7 +48,6 @@ const defaults = {
   "axis-x": "turnout", "axis-y": "margin", "axis-size": "votes", "axis-color": "party",
   "point-color": "party", "point-size": "fixed", "density-mode": "contour", "density-weight": "regions",
   "bubble-layout": "bar", "hex-layout": "geo",
-  "ternary-focus": "1",
   "ternary-references": "false", "ternary-extremes": "true", "reference-share": "40",
   "reference-candidate": "賴清德",
 };

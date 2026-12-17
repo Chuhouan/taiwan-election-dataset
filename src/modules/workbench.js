@@ -501,6 +501,11 @@ export function install(ctx) {
       '<div id="finding" class="finding" aria-live="polite"></div>',
     );
   ctx.$("#list-toggle").onclick = () => {
+    if(ctx.atlasDesktop?.matches && !document.body.classList.contains("list-open")){
+      if (!ctx.$("#conditions").hidden) ctx.setConditionsOpen(false);
+      if (!ctx.$("#groups-panel").hidden) ctx.setGroupsOpen(false);
+      if (!ctx.$("#explore-dock")?.hidden) ctx.$("#explore-dock-close")?.click();
+    }
     document.body.classList.toggle("list-open");
     if (ctx.goToProductMode && document.body.classList.contains("list-open")) ctx.renderList();
     ctx
@@ -515,6 +520,10 @@ export function install(ctx) {
     ctx.$("#list-toggle").setAttribute("aria-expanded", "false");
   };
   ctx.$("#detail-toggle").onclick = () => {
+    if(ctx.atlasDesktop?.matches && document.body.classList.contains("list-open")){
+      ctx.$("#regions-close").click();
+      document.body.classList.add("detail-closed");
+    }
     if (!ctx.$("#conditions").hidden || !ctx.$("#groups-panel").hidden) {
       if (!ctx.$("#conditions").hidden) ctx.setConditionsOpen(false);
       if (!ctx.$("#groups-panel").hidden) ctx.setGroupsOpen(false);

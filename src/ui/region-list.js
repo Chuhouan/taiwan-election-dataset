@@ -154,6 +154,11 @@ export function install(ctx) {
       .on("pointerleave", () =>
         ctx.world?.selectAll(".geo").classed("hovering", false),
       );
+    if(ctx.atlasDesktop?.matches && document.body.classList.contains("list-open")){
+      const current=rows.nodes().findIndex(el=>el.classList.contains("active"));
+      ctx.$("#list-count").textContent=(current>=0?(current+1)+" / ":"")+rs.length;
+      if(current>=0) rows.nodes()[current].scrollIntoView({block:"nearest",behavior:"instant"});
+    }
     ctx.animateRankRows?.(rows.nodes(),before);
     if (!ctx.goToProductMode || ctx.state.drawer === "table") ctx.renderTable();
   }
