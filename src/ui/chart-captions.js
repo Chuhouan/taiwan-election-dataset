@@ -17,6 +17,7 @@ function presentChartCaption(ctx) {
   const ternaryEncoding = densityMode === "hexbin" ? "分箱：" + ternaryWeight :
     pointEncoding + (densityMode === "contour" ? " · 密度：" + ternaryWeight : "");
   const bubbleOrder = {
+    county: "圓心經避讓調整，非精確地點",
     bar: "按第一名政黨分群，排行按有效票",
     geo: "按近似地理位置排列",
     rank: "按有效票排序",

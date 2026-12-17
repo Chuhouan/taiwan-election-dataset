@@ -20,6 +20,7 @@ const mapReading = {
   bivariate: "橫向為得票率、縱向為投票率，色塊對應兩個區間",
 };
 const arrangements = {
+  county: "縣市內避讓排列，離島另幅",
   geo: "近似地理排列", party: "按各地第一名政黨排列",
   margin: "按領先差距排列", votes: "按有效票排列",
   rank: "按有效票排序", pack: "緊密排列，位置不表示地理",

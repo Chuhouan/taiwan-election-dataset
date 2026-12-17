@@ -62,7 +62,7 @@
     }
     #chart-pane #legend,#map-host #legend{border-radius:3px;box-shadow:none}
     .bubble-reading{display:none}
-    &:not(.dual-view)[data-chart=bubble][data-bubble-layout=geo]{
+    &:not(.dual-view)[data-chart=bubble]:is([data-bubble-layout=geo],[data-bubble-layout=county]){
       #chart-pane.side-reading .bubble-reading:not([hidden]){
         display:block;position:absolute;top:48%;transform:translateY(-50%);right:clamp(22px,3vw,64px);
         font-variant-numeric:tabular-nums;pointer-events:none;line-height:1.45;

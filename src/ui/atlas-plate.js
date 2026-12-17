@@ -45,6 +45,8 @@ export function installAtlasPlate(ctx) {
     ctx.atlasDesktop.matches && ctx.state.chart === "map" && !ctx.dualMode;
   ctx.compactInspection = () =>
     ctx.atlasView === "compare" ||
+    (ctx.state.chart === "bubble" && ctx.chartOptions.bubbleLayout === "county" &&
+      ctx.atlasDesktop.matches && !!$("#chart-pane.side-reading .bubble-reading:not([hidden])")) ||
     (isMap() &&
       !$("#map-host").classList.contains("map-transformed") &&
       $("#map-host").clientWidth >= 950 &&

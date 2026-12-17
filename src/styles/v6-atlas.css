@@ -898,7 +898,7 @@
       #bubble-rank-list .bubble-row-track {
         height: 3px;
       }
-      &[data-bubble-layout="geo"]
+      &:is([data-bubble-layout="geo"],[data-bubble-layout="county"])
         #exploration
         .map-workspace:has(.side-reading) {
         background: radial-gradient(

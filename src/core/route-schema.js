@@ -11,7 +11,7 @@ export const routeEnums = {
   "f-logic": ["and", "or"], "f-mode": ["replace", "intersection", "union", "highlight"],
   "point-color": ["party", "county"], "point-size": ["fixed", "votes"],
   "density-mode": ["points", "contour", "hexbin"], "density-weight": ["regions", "votes"],
-  "bubble-layout": ["geo", "rank", "pack", "bar"], "bubble-panel": ["rank", "chart"],
+  "bubble-layout": ["county", "geo", "rank", "pack", "bar"], "bubble-panel": ["rank", "chart"],
   "hex-layout": ["geo", "party", "margin", "votes"], "hex-labels": ["simple", "standard", "detail"],
   "axis-x": ["turnout", "margin", "share", "votes"], "axis-y": ["turnout", "margin", "share", "votes"],
   "axis-color": ["party", "county"], "axis-size": ["fixed", "votes"],

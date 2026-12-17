@@ -29,7 +29,7 @@ export function install(ctx) {
     .$(".map-workspace")
     .insertAdjacentHTML(
       "beforeend",
-      '<div id="chart-options" class="chart-options" hidden><label id="ternary-color-label">顏色<select id="ternary-color"><option value="party">第一名政黨</option><option value="county">縣市</option></select></label><label id="ternary-size-label">點大小<select id="ternary-size"><option value="fixed">固定</option><option value="votes">有效票數</option></select></label><label id="density-label"><input id="density-toggle" type="checkbox" checked>地區密度</label><label id="bubble-layout-label">排列<select id="bubble-layout"><option value="geo">近似地理</option><option value="rank">依票數排序</option><option value="pack">緊密氣泡</option><option value="bar">政黨分群＋完整排行</option></select></label></div>',
+      '<div id="chart-options" class="chart-options" hidden><label id="ternary-color-label">顏色<select id="ternary-color"><option value="party">第一名政黨</option><option value="county">縣市</option></select></label><label id="ternary-size-label">點大小<select id="ternary-size"><option value="fixed">固定</option><option value="votes">有效票數</option></select></label><label id="density-label"><input id="density-toggle" type="checkbox" checked>地區密度</label><label id="bubble-layout-label">排列<select id="bubble-layout"><option value="county">縣市輪廓</option><option value="geo">近似地理</option><option value="rank">依票數排序</option><option value="pack">緊密氣泡</option><option value="bar">政黨分群＋完整排行</option></select></label></div>',
     );
   for (const [id, key] of [
     ["ternary-color", "ternaryColor"],
@@ -401,7 +401,7 @@ export function install(ctx) {
       density: mode === "contour",
       densityMode: mode,
       bubbleCompactView: p.get("bubble-panel") === "rank" ? "rank" : "chart",
-      bubbleLayout: ["geo", "rank", "pack", "bar"].includes(
+      bubbleLayout: ["county", "geo", "rank", "pack", "bar"].includes(
         p.get("bubble-layout"),
       )
         ? p.get("bubble-layout")

@@ -277,7 +277,7 @@ export function install(ctx) {
   }
   function chartTip(ev, r) {
     const tip = ctx.$("#map-tooltip");
-    if (ctx.showLinkedReading && (ctx.dualMode || ctx.state.chart === "ternary" || (ctx.state.chart==="bubble" && ctx.chartOptions.bubbleLayout==="geo" && innerWidth>=1024))) {
+    if (ctx.showLinkedReading && (ctx.dualMode || ctx.state.chart === "ternary" || (ctx.state.chart==="bubble" && ["geo","county"].includes(ctx.chartOptions.bubbleLayout) && innerWidth>=1024))) {
       ctx.showLinkedReading(r); tip.hidden = true; return;
     }
     if (!tip.hidden && tip.dataset.place === String(r.id ?? r.county+"/"+r.town))
