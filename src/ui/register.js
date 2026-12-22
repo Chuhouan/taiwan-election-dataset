@@ -1,3 +1,4 @@
+import { loadElectionContests } from "../data/election-workbench.js";
 import { electedMark } from "./elected-mark.js";
 import "../styles/register.css";
 
@@ -63,7 +64,7 @@ export async function openRegister(ctx) {
       <button type="reset">重設</button><output aria-live="polite">讀取中…</output>
     </form>
     <div class="er-main"><section aria-label="目錄條目"></section><article aria-live="polite"></article></div>
-    <footer>按票種或案件列項，非場次。不含村里長、鄉鎮市長及鄉鎮市民代表。早期仍有缺漏。<a href="./register/notices.json" download>公告索引 ↓</a><a href="./register/gaps.json" download>缺項 ↓</a><a href="./register/index.json" download>目錄 JSON ↓</a></footer>`;
+    <footer>按票種或案件列項，非場次。不含村里長、鄉鎮市長及鄉鎮市民代表。早期仍有缺漏。<a href="./register/notices.json" download>公告索引 ↓</a><a href="./election-gaps.json" download>缺項 ↓</a><a href="./election-index.json" download>目錄 JSON ↓</a></footer>`;
   document.body.append(dialog);
   dialog.showModal();
   $(".er-close").onclick = () => dialog.close();
@@ -126,8 +127,8 @@ export async function openRegister(ctx) {
         known = candidates.filter((c) => c[3] != null),
         incomplete = known.length < candidates.length,
         hideRate = only || incomplete || r.noRates?.includes(a),
-        valid = hideRate ? null : known.reduce((v, c) => v + c[3], 0);
-      dst.innerHTML = `<div class="er-outcome"><b>${esc(a)}</b><span>${only ? "僅列當選人" : incomplete ? `已有票數 ${known.length} / ${candidates.length} 人` : hideRate ? "有效票待核" : "有效票 " + count(valid)}</span></div>
+        indirect = r.kind==="間接選舉", valid = hideRate ? null : indirect ? r.poll?.[1] : known.reduce((v, c) => v + c[3], 0);
+      dst.innerHTML = `<div class="er-outcome"><b>${esc(a)}</b><span>${only ? "僅列當選人" : incomplete ? `已有票數 ${known.length} / ${candidates.length} 人` : hideRate ? "有效票待核" : (indirect?"投票數（含無效票） ":"有效票 ") + count(valid)}</span></div>
         <table><thead><tr><th>${r.ordinal || only ? "序" : "號次"}</th><th>候選人</th><th>推薦政黨</th><th>得票數</th>${hideRate ? "" : "<th>得票率</th>"}</tr></thead>
         <tbody>${[...candidates]
           .sort((a, b) => (b[3] ?? -1) - (a[3] ?? -1))
@@ -136,7 +137,7 @@ export async function openRegister(ctx) {
               `<tr><td>${no}</td><td>${esc(n)} ${s === "是" ? electedMark : s === "同票" ? "同票" : ""}</td><td>${esc(p || "—")}</td><td>${count(v)}</td>${hideRate ? "" : `<td>${percent(v, valid)}</td>`}</tr>`,
           )
           .join("")}</tbody></table>
-        <p>${electedMark} 當選　${only || incomplete ? "票數未齊，不計得票率。破折號表示未取得資料。" : hideRate ? "有效票分母待核。" : "得票率以本選區有效票計算。"}${r.ordinal || only ? "序號依原表列名順序，非選票號次。" : ""}${candidates.some((c) => c[4] === "同票") ? "清冊列同票，抽籤結果待核。" : ""}</p>`;
+        <p>${electedMark} 當選　${only || incomplete ? "票數未齊，不計得票率。破折號表示未取得資料。" : hideRate ? "有效票分母待核。" : indirect?"比例以全部投票數（含無效票）計算。":"得票率以本選區有效票計算。"}${r.ordinal || only ? "序號依原表列名順序，非選票號次。" : ""}${candidates.some((c) => c[4] === "同票") ? "清冊列同票，抽籤結果待核。" : ""}</p>`;
     };
     if (areas.length === 1) {
       show(areas[0]);
@@ -173,12 +174,12 @@ export async function openRegister(ctx) {
     panel.scrollTop = 0;
     updateLink(r.id, area);
     panel.innerHTML = `<div class="er-meta">${r.date ? (r.date.length === 4 ? "投票年 " : "投票日 ") + r.date : "投票日待查"}　${r.published ? "公告 " + r.published : ""}　${r.kind}</div>
-      <h3>${esc(r.name)}</h3>
+      <h3>${esc(r.workbench?.title || r.name)}</h3>
       <a class="archive-workbench-link" href="./explore/?contest=${encodeURIComponent(r.id)}">在分析台查看 ↗</a>
       <div class="er-data">${
         r.total
           ? ballot(r)
-          : r.local
+          : r.parts ? "讀取中…" : r.local
             ? `<div class="er-outcome"><b>${count(r.districts)} 選區</b><span>${count(r.count)} 筆參選資料</span></div>
         ${r.local.map((id) => `<a class="er-action" href="./explore/?mode=history&amp;archive=${id}&amp;archive-year=${r.date.slice(0, 4)}">${esc(r.local.length > 1 ? r.labels[r.local.indexOf(id)] : "查看各選區原始票數")} ↗</a>`).join(" ")}`
             : r.allocation
@@ -190,10 +191,11 @@ export async function openRegister(ctx) {
       ${r.note ? `<p>${esc(r.note)}</p>` : ""}
       ${r.pollSummary ? `<p>選舉人數 ${count(r.pollSummary.eligible)} · 投票數 ${count(r.pollSummary.cast)} · 投票率 ${percent(r.pollSummary.cast, r.pollSummary.eligible)}</p>` : Number.isFinite(r.reportedTurnout) ? `<p>官方公布投票率 ${r.reportedTurnout.toFixed(2)}%</p>` : ""}
       ${r.poll ? `<p>選舉人數 ${count(r.poll[0])} · 投票數 ${count(r.poll[1])} · 無效票 ${count(r.poll[2])} · 投票率 ${percent(r.poll[1], r.poll[0])}</p>` : ""}
-      <nav>${ext(r.source, r.mirror ? "政大典藏選舉資料" : r.local ? "中選會選舉目錄" : "中選會原件")} ${r.extra ? ext(r.extra, esc(r.extraLabel || "補充來源")) : ""} ${(r.references || []).map(([url, label]) => ext(url, esc(label))).join(" ")} ${r.file ? `<a href="./register/${r.file}" download>選區 JSON ↓</a>` : ""}</nav>`;
-    if (r.votes || r.file) {
+      <nav>${ext(r.source, r.mirror ? "政大典藏選舉資料" : r.local ? "中選會選舉目錄" : "原始來源")} ${r.extra ? ext(r.extra, esc(r.extraLabel || "補充來源")) : ""} ${(r.references || []).map(([url, label]) => ext(url, esc(label))).join(" ")} ${r.file ? `<a href="./register/${r.file}" download>選區 JSON ↓</a>` : ""}</nav>`;
+    if (r.votes || r.file || r.parts) {
       try {
-        const data = r.votes || (await load(r.file));
+        const data = r.parts ? Object.fromEntries((await Promise.all([r,...records.filter(item=>item.id===r.rerun)].map(item=>loadElectionContests(ctx.loadJSON,item)))).flat()
+          .map(row=>[row.county,row.candidates.map(c=>[c.ballot,c.name,c.party,c.votes,c.elected?"是":""])])) : r.votes || (await load(r.file));
         if (seq === version) districtTable(r, data, area);
       } catch {
         if (seq === version)
@@ -207,7 +209,7 @@ export async function openRegister(ctx) {
         .slice(0, limit)
         .map(
           (r) =>
-            `<button data-row="${esc(r.id)}"${r === active ? ' aria-current="true"' : ""}><time>${r.date || "公告 " + r.published}</time><span>${esc(r.name)}</span><small>${r.status}</small></button>`,
+            `<button data-row="${esc(r.id)}"${r === active ? ' aria-current="true"' : ""}><time>${r.date || "公告 " + r.published}</time><span>${esc(r.workbench?.title || r.name)}</span><small>${r.status}</small></button>`,
         )
         .join("") +
       (matches.length > limit ? "<button data-more>繼續顯示 ↓</button>" : "");
@@ -247,7 +249,9 @@ export async function openRegister(ctx) {
   form.oninput = () => filter(active?.id, url.searchParams.get("district"));
   form.onreset = () => queueMicrotask(() => filter());
   try {
-    const all = await load("index.json");
+    const all = await ctx.electionIndex();
+    const requested=all.find(r=>r.parts?.some(p=>p.id===url.searchParams.get("register")));
+    if(requested) url.searchParams.set("register",requested.id);
     if (!dialog.open) return;
     records = all.map((r) => ({
       ...r,
@@ -255,7 +259,7 @@ export async function openRegister(ctx) {
         [
           r.date || r.published,
           r.kind,
-          r.name,
+          r.workbench.title, ...r.workbench.areas, r.name,
           r.summary || "",
           r.section || "",
           ...(r.allocation || []).map(([party]) => party),
@@ -275,7 +279,12 @@ export async function openRegister(ctx) {
       const value = url.searchParams.get("reg-" + key);
       if (value) field(key).value = value;
     }
-    filter(url.searchParams.get("register"), url.searchParams.get("district"));
+    const target = url.searchParams.get("register");
+    filter(target, url.searchParams.get("district"));
+    if (target && target !== "all" && !all.some(r=>r.id===target)) {
+      choose(null);
+      panel.innerHTML = "<h3>此項目未列入目前收錄範圍</h3><p>請從目錄另選。</p>";
+    }
   } catch (e) {
     $("output").textContent = "讀取失敗";
     panel.textContent = "請重新開啟目錄。";

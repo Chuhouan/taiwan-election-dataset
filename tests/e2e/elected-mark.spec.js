@@ -11,7 +11,7 @@ test("the stamp identifies the election winner, independent of the local leader"
     ["e=legislator&chart=map&detail=0&l=county&r=63000:01/000", /[吳吴]思[瑤瑶]/],
   ]) {
     await page.goto("/explore/?" + query + (query.includes("l=county") ? "" : "&l=town"));
-    const marked = page.locator("#atlas-plate li span:has(.elected-mark)");
+    const marked = page.locator("#atlas-plate li > span:has(.elected-mark)");
     await expect(marked).toHaveCount(1);
     await expect(marked).toContainText(name);
   }
@@ -26,9 +26,15 @@ test("scope detail emblems never collide with names and the national totals stay
   await expect(page.locator("#atlas-plate .elected-mark")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   const names = page.locator("#atlas-plate li > span");
-  expect(await names.evaluateAll(rows => rows.every(row =>
-    row.offsetHeight <= parseFloat(getComputedStyle(row).lineHeight) + 1
-  ))).toBe(true);
+  await expect(page.locator("#atlas-plate .plate-ticket")).toHaveCount(3);
+  expect(await names.evaluateAll(rows => rows.every(row => {
+    const [badge,ticket] = row.children;
+    const [primary,deputy] = ticket.children;
+    return badge.getBoundingClientRect().right <= ticket.getBoundingClientRect().left &&
+      primary.getBoundingClientRect().bottom <= deputy.getBoundingClientRect().top &&
+      ticket.getBoundingClientRect().right <= row.parentElement.querySelector(":scope > b").getBoundingClientRect().left &&
+      primary.offsetHeight <= parseFloat(getComputedStyle(primary).lineHeight) + 1;
+  }))).toBe(true);
   await page.locator("#national-baseline > summary").click();
   const baseline = page.locator("#national-scores .national-card");
   await expect(baseline.first()).toBeVisible();

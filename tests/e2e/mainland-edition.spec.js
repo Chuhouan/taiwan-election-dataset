@@ -34,6 +34,8 @@ test("covers, history and analysis use edition wording with unchanged routes",as
   await page.goto("/explore/?e=legislator");
   await expect(page.locator("#election option:checked")).toContainText("台湾地区民意代表选举");
   await page.goto("/explore/?e=legislator&r=63000%3A01%2F000&inspect=1");
+  await expect(page.locator("#plate-numbers li:has(.elected-mark)")).toContainText("吴思瑶");
+  await page.goto("/explore/?e=legislator&r=63000%3A01%2F000&inspect=1&detail=1");
   await expect(page.locator("#detail-result .elected-mark")).toBeVisible();
   await expect(page.locator("#detail-result")).not.toContainText(/选区当选|全台当选/);
   await page.goto("/explore/?mode=history&history-region=maps&history-county=10018&history-a=2020&history-b=2024");

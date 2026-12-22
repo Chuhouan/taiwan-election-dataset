@@ -1,3 +1,4 @@
+import {ballotPairs} from "../data/ballot-pairs.js";
 import { partyIcon } from "./party-emblems.js";
 import { candidateMark } from "./elected-mark.js";
 import { candidatePortrait } from "./candidate-portraits.js";
@@ -30,7 +31,7 @@ export function installAtlasPlate(ctx) {
   numbers.addEventListener("click", (ev) => {
     if (ev.target.closest(".plate-rank")) rank.click();
     if (!ev.target.closest(".plate-all")) return;
-    const datum = displayed || primary, party = ctx.state.e.startsWith("partylist_");
+    const datum = displayed || primary, party = ctx.partyBallot();
     const place = displayed ? ctx.areaName(displayed,true) : title;
     import("./all-returns.js").then(({showReturns})=>showReturns(ctx,datum,party,place));
   });
@@ -69,6 +70,7 @@ export function installAtlasPlate(ctx) {
     );
   }
   function row(name, party, rate, number, person, votes, mark = "") {
+    const mate=person && ctx.state.e.startsWith("president") && ballotPairs[ctx.CFG[ctx.state.e].year]?.[name];
     return (
       '<li style="--pigment:' +
       ctx.color(party) +
@@ -78,7 +80,7 @@ export function installAtlasPlate(ctx) {
       (person ? candidatePortrait(name, ctx.state.e) : "") +
       "<span>" +
       partyIcon(party, ctx.state.e) +
-      esc(name) + mark +
+      (mate ? '<span class="plate-ticket"><span>'+esc(name)+mark+'</span><small>'+esc(mate)+'</small></span>' : esc(name) + mark) +
       "</span>" +
       (votes == null ? "" : '<small class="plate-tally">' + fmt(votes) + ' 票</small>') +
       "<b>" +
@@ -104,9 +106,10 @@ export function installAtlasPlate(ctx) {
       concrete ? (r === fixed ? "固定查看" : "游標位置") : "分析範圍",
     );
     if (!concrete && counts) {
-      const unit = ctx.isLeg() ? "席" : "地區";
+      const seats = ctx.isLeg() || ctx.catalogElection()?.entry.workbench.singleDistricts;
+      const unit = seats ? "席" : "地區";
       html +=
-        lead(rows.length, unit, ctx.isLeg() ? "區域席次" : "各地第一名政黨") +
+        lead(rows.length, unit, seats ? "區域席次" : "各地第一名政黨") +
         "<ol>" +
         counts
           .slice(0, 4)
@@ -151,7 +154,7 @@ export function installAtlasPlate(ctx) {
           .slice(0, 3)
           .map((c) => {
             const share = (c.votes * 100) / datum.total;
-            const list = ctx.state.e.startsWith("partylist_");
+            const list = ctx.partyBallot();
             return row(
               list ? c.party : c.name,
               c.party,
@@ -162,7 +165,7 @@ export function installAtlasPlate(ctx) {
           })
           .join("") +
         "</ol>";
-      if (datum.candidates.length > 3) html += '<button class="plate-all" type="button">查看全部 ' + datum.candidates.length + (ctx.state.e.startsWith("partylist_")?" 個政黨":" 組候選人") + ' ↗</button>';
+      if (datum.candidates.length > 3) html += '<button class="plate-all" type="button">查看全部 ' + datum.candidates.length + (ctx.partyBallot()?" 個政黨":" 組候選人") + ' ↗</button>';
     }
     numbers.innerHTML = html;
     numbers.toggleAttribute("data-fixed", !!fixed && fixed === r);
@@ -186,7 +189,7 @@ export function installAtlasPlate(ctx) {
     counts = null;
     title = ctx.state.brushed.length
       ? "篩選合計"
-      : ctx.data.counties[ctx.state.county] || "全臺";
+      : ctx.data.counties[ctx.state.county] || ctx.catalogElection()?.entry.workbench.scope || "全臺";
     if (ctx.hasSharedBallot())
       primary =
         ctx.aggregateCurrentSelection() ||

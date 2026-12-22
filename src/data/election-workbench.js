@@ -70,6 +70,10 @@ function ballotContest(id, name, totals, county = "") {
 }
 
 export async function loadElectionContests(loadJSON, election) {
+  if (election.parts) {
+    const parts = await Promise.all(election.parts.map(part=>loadElectionContests(loadJSON,part)));
+    return parts.flat();
+  }
   if (election.total) {
     const all = election.ballot ? await loadJSON("referendum.json") : [];
     const ballot = all.find(b => (b.kind === "local" ? `local-${b.date.slice(0, 4)}-${b.area}-${b.number}` : `${b.kind}-${b.number}`) === election.ballot);

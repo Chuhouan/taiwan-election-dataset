@@ -55,7 +55,7 @@ export function installProductPage(ctx) {
     link.dataset.workspace=key;
     if (key === page) link.setAttribute("aria-current","page");
     if (key === "referendum" && page === "explore") link.onclick = event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || ctx.resultPage) return;
       event.preventDefault();
       ctx.openReferendumPage();
     };
@@ -80,15 +80,17 @@ export function installProductPage(ctx) {
   lookup.setAttribute("aria-label", "按類型、年份或地區查找所有選舉");
   election.after(lookup);
   import("./election-picker.js").then(({installElectionPicker}) => installElectionPicker(ctx, lookup, page));
-  ctx.electionIndex().then(index => {
+  ctx.directoryReady = ctx.electionIndex().then(index => {
+    const current=election.value;
+    election.replaceChildren();
     for (const type of [...new Set(index.map(entry=>entry.workbench.type))]) {
       const group = document.createElement("optgroup");
       group.label = type;
-      for (const entry of index.filter(item=>item.workbench.type===type && !item.workbench.election))
-        group.append(new Option(entry.date + " · " + entry.workbench.title, catalogId(entry.id)));
+      for (const entry of index.filter(item=>item.workbench.type===type))
+        group.append(new Option((entry.kind==="改選" ? entry.date.slice(0,4) : entry.date) + " · " + entry.workbench.title, entry.workbench.election || catalogId(entry.id)));
       if (group.children.length) election.append(group);
     }
-    if (ctx.state.e && page === "explore") election.value = ctx.state.e;
+    election.value = page==="explore" ? ctx.state.e : current;
   }).catch(() => {});
   if (page !== "explore") import("../styles/v6-atlas.css");
   $("#theme-toggle").title = "切換日間與夜間配色";
@@ -110,7 +112,7 @@ export function installProductPage(ctx) {
       const e = event.target.value;
       if (cover?.choose(e)) return;
       event.target.value = "president";
-      if (e !== "president") location.assign(url("explore/", new URLSearchParams({e,l:"county"})));
+      if (e !== "president") location.assign(url("explore/", new URLSearchParams({e})));
     };
     $("#search").addEventListener("focus", async () => {
       if (cover?.historical()) {

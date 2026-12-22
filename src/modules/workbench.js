@@ -379,7 +379,7 @@ export function install(ctx) {
       "縣市",
       "地區",
       "號次",
-      ctx.state.e.startsWith("partylist_") ? "政黨名稱" : "候選人",
+      ctx.partyBallot() ? "政黨名稱" : "候選人",
       "副總統",
       "政黨",
       "票數",

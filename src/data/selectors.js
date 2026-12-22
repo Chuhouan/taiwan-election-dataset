@@ -18,6 +18,7 @@ export function install(ctx) {
     swing,
   });
   ctx.hasSharedBallot = () => commonBallot(ctx.state.e);
+  ctx.partyBallot = () => ctx.state.e.startsWith("partylist_") || ctx.catalogElection()?.entry.name==="國大代表（政黨票）";
   ctx.ballotNames = () => ballotNames(ctx.records,ctx.state.e);
   ctx.canShow = view => capabilitiesFor(ctx.state.e).views.includes(view);
   ctx.canFilter = () => capabilitiesFor(ctx.state.e).conditions;

@@ -108,33 +108,36 @@ if (__ATLAS_MAINLAND__) await language;
 if (document.documentElement.dataset.page !== "legacy")
   import("./ui/knowledge.js").then(({ installKnowledge }) => installKnowledge(ctx));
 if (document.documentElement.dataset.page !== "about") {
-  if (!publicHomepage) {
-    const { install } = await import("./charts/units.js");
-    install(ctx);
+  const dedicated = !publicHomepage && await (await import("./ui/election-entry.js")).showElectionEntry(ctx);
+  if (!dedicated) {
+    if (!publicHomepage) {
+      const { install } = await import("./charts/units.js");
+      install(ctx);
+    }
+    const { installVisualMotion } = await import("./ui/visual-motion.js");
+    installVisualMotion(ctx);
+    await ctx.ensureRouteFeatures();
+    if (!publicHomepage) {
+      const { installChartCaptions } = await import("./ui/chart-captions.js");
+      installChartCaptions(ctx);
+    }
+    if (desktop) {
+      const [{ installWorkspaceDock }, { installDesktopExperience }, { installAtlasShell }] = await desktop;
+      installWorkspaceDock(ctx);
+      installDesktopExperience(ctx);
+      installAtlasShell(ctx);
+    }
+    const route = new URLSearchParams(location.search);
+    ctx.openingReferendum = route.has("referendum") || route.has("ballot");
+    await ctx.init();
+    if (ctx.openingReferendum) {
+      await ctx.restoreReferendumRoute?.();
+      ctx.openingReferendum = false;
+    }
+    if (document.documentElement.dataset.mode === "filter" && ctx.data && ctx.canFilter() &&
+        !ctx.state.drawer && ctx.$("#groups-panel").hidden)
+      ctx.setConditionsOpen(true);
   }
-  const { installVisualMotion } = await import("./ui/visual-motion.js");
-  installVisualMotion(ctx);
-  await ctx.ensureRouteFeatures();
-  if (!publicHomepage) {
-    const { installChartCaptions } = await import("./ui/chart-captions.js");
-    installChartCaptions(ctx);
-  }
-  if (desktop) {
-    const [{ installWorkspaceDock }, { installDesktopExperience }, { installAtlasShell }] = await desktop;
-    installWorkspaceDock(ctx);
-    installDesktopExperience(ctx);
-    installAtlasShell(ctx);
-  }
-  const route = new URLSearchParams(location.search);
-  ctx.openingReferendum = route.has("referendum") || route.has("ballot");
-  await ctx.init();
-  if (ctx.openingReferendum) {
-    await ctx.restoreReferendumRoute?.();
-    ctx.openingReferendum = false;
-  }
-  if (document.documentElement.dataset.mode === "filter" && ctx.data && ctx.canFilter() &&
-      !ctx.state.drawer && ctx.$("#groups-panel").hidden)
-    ctx.setConditionsOpen(true);
 }
 ctx.presentPageArrival?.();
 delete document.documentElement.dataset.bootLayout;

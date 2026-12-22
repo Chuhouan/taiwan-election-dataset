@@ -33,14 +33,18 @@ test("the cover index separates maps, referendum records and original constituen
   await expect(page.locator(".rf-summary")).toContainText("未列");
   await page.locator(".rf-head form button").click();
   await page.locator('.atlas-nav [data-workspace="home"]').click();
-  await index.locator(".cover-archive").first().click();
+  await index.locator("[data-all-polls]").click();
+  await expect(page.locator(".election-picker output")).toContainText("292");
+  await page.locator(".picker-close").click();
+  await page.goto("/explore/?mode=history&archive=all&archive-year=all");
+  await expect(page.locator(".archive-entry")).toHaveCount(144);
+  await page.selectOption("#archive-office","立法委員（區域）");
   await expect(page.locator(".archive-entry")).toHaveCount(9);
-  await expect(page.locator("#archive-office")).toHaveValue("立法委員（區域）");
   await page.selectOption("#archive-office","");
-  await expect(page.locator(".archive-entry")).toHaveCount(174);
+  await expect(page.locator(".archive-entry")).toHaveCount(144);
 });
 
-test("map labels clear overlays, keep party-only relief optional and preserve the stamp", async ({page})=>{
+test("map labels clear overlays, exclude decorative overlays and preserve the stamp", async ({page})=>{
   await page.goto("/explore/?l=town&r=10009/080");
   await expect(page.locator("#plate-numbers .elected-mark")).toHaveCount(1);
   for (const [width,height] of [[1440,900],[1280,720],[1280,1000]]) {
@@ -65,14 +69,10 @@ test("map labels clear overlays, keep party-only relief optional and preserve th
       return labels.some((a,i)=>labels.slice(i+1).concat(fixed).some(b=>a.y<b.bottom&&a.bottom>b.y&&a.x<b.right&&a.right>b.x));
     })).toBe(false);
   }
-  const toggle=page.locator("#terrain-toggle");
-  await expect(page.locator(".atlas-relief")).toBeVisible();
-  await toggle.click();
-  await expect(page.locator(".atlas-relief")).toBeHidden();
-  await toggle.click();
+  await expect(page.locator(".atlas-relief, #terrain-toggle")).toHaveCount(0);
   await page.goto("/explore/?l=town&m=turnout");
   await expect(page.locator("#plate-numbers")).toBeVisible();
-  await expect(toggle).toBeHidden();
+  await expect(page.locator("#terrain-toggle")).toBeHidden();
   await expect(page.locator(".atlas-relief")).toBeHidden();
 });
 

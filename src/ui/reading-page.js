@@ -115,7 +115,7 @@ export function installReadingPage(ctx) {
     const area = ctx.state.county ? ctx.data.counties[ctx.state.county] : "全臺";
     const title = selected ? ctx.areaName(selected, true) :
       ctx.filterActive || ctx.state.brushed.length ? area + "目前分析範圍" : area;
-    const local=ctx.state.e.startsWith("mayor_"), party=ctx.state.e.startsWith("partylist_");
+    const local=ctx.state.e.startsWith("mayor_"), party=ctx.partyBallot();
     const cfg=ctx.CFG[ctx.state.e];
     ctx.$('#source-election').textContent=cfg.year+" "+cfg.title;
     ctx.$('#reading-result-title').textContent=title+' · '+(cfg.catalog ? cfg.title : ctx.isLeg()?'區域立委結果':local?'縣市長選舉結果':party?'立委政黨票':'總統選舉結果');
@@ -233,8 +233,8 @@ export function installReadingPage(ctx) {
       ctx.$("#region-directory header p").textContent = ctx.isLeg() ? "選取縣市切換選區範圍。各縣市輪廓比例不同。" : "點選縣市查看結果。各縣市輪廓比例不同。";
     } else ctx.$("#competition-section h2").textContent=metric==="share"?"各地第一名拿到多少選票？":metric==="votes"?"勝負之間，差了幾票？":"勝負之間，差了多少？";
     for(const b of ctx.$$('[data-reading-metric]')) b.classList.toggle('active',b.dataset.readingMetric===metric);
-    ctx.$('#reading-close-races').innerHTML=`<div class="reading-race-heading"><h3>競爭最接近的地區</h3><button id="reading-rank-open" type="button">查看完整排名 ↗</button></div><div class="reading-races">`+rs.slice().sort((a,b)=>ctx.marginOf(a)-ctx.marginOf(b)).slice(0,6).map(closeRace).join('')+'</div>';
-    ctx.$("#reading-close-races").hidden=!rs.length;
+    ctx.$('#reading-close-races').innerHTML=`<div class="reading-race-heading"><h3>競爭最接近的地區</h3><button id="reading-rank-open" type="button">查看完整排名 ↗</button></div><div class="reading-races">`+rs.filter(r=>Number.isFinite(ctx.marginOf(r))).sort((a,b)=>ctx.marginOf(a)-ctx.marginOf(b)).slice(0,6).map(closeRace).join('')+'</div>';
+    ctx.$("#reading-close-races").hidden=!rs.some(r=>Number.isFinite(ctx.marginOf(r)));
     ctx.$("#reading-rank-open").onclick = () => {
       ctx.state.sort = "margin";
       if (!document.body.classList.contains("list-open")) ctx.$("#list-toggle").click();

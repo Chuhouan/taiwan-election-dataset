@@ -28,7 +28,7 @@ const muted = "#859aa5";
 // distinct electoral contests as though they had run against one another.
 function composition(ctx, rows) {
   const common = ctx.hasSharedBallot(),
-    list = ctx.state.e.startsWith("partylist_");
+    list = ctx.partyBallot();
   const shades = new Map();
   const colors = (p) => {
     const n = shades.get(p) || 0;
@@ -164,7 +164,7 @@ export function installAtlasComparison(ctx) {
     const national = ctx.records["00000/000"];
     const candidate = subject.value ? national?.candidates.find(c=>c.name===subject.value) : null;
     reference = candidate ? ctx.shareOf(national,candidate.name) : null;
-    subjectName = candidate ? (ctx.state.e.startsWith("partylist_") ? candidate.party : candidate.name) : "";
+    subjectName = candidate ? (ctx.partyBallot() ? candidate.party : candidate.name) : "";
     for(const d of rows){
       d.el=null;
       const share = candidate ? ctx.shareOf(d.r,candidate.name) : null;
@@ -451,7 +451,7 @@ export function installAtlasComparison(ctx) {
       .map((c) => esc(c.name) + " " + pct(c.value))
       .join(" · ");
     const name = esc(d.name),
-      primary = ctx.state.e.startsWith("partylist_")
+      primary = ctx.partyBallot()
         ? winner.party
         : winner.name;
     el.innerHTML =
@@ -662,7 +662,7 @@ export function installAtlasComparison(ctx) {
       })
       .join("");
     const benchmark = same || (!ref && common);
-    const title = ctx.state.e.startsWith("partylist_") ? "政黨" : "候選人";
+    const title = ctx.partyBallot() ? "政黨" : "候選人";
     let comparison = "";
     if (ref) {
       const delta =

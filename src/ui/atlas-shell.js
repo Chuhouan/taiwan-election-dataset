@@ -10,6 +10,7 @@ export function installAtlasShell(ctx) {
     media = (ctx.atlasDesktop = matchMedia("(min-width:1024px)")),
     body = document.body;
   const tabs = $(".atlas-tabs");
+  if(ctx.resultsAnchor) tabs.prepend(ctx.resultsAnchor);
   ctx.flatChartTabs = media;
   const distributionMenu = document.createElement("details");
   distributionMenu.className = "distribution-menu";
@@ -191,6 +192,17 @@ export function installAtlasShell(ctx) {
       else a.removeAttribute("aria-current");
     }
     const cfg = ctx.CFG[ctx.state.e];
+    if(ctx.resultsAnchor){
+      const county=ctx.records[ctx.state.key]?.county || ctx.state.county;
+      const returns=new URL(ctx.electionReturn);
+      if(county && ctx.data.counties[county])returns.searchParams.set("election-region",ctx.data.counties[county]);
+      else returns.searchParams.delete("election-region");
+      const contest=ctx.records[ctx.state.key]?.catalogContest;
+      if(contest)returns.searchParams.set("district",contest.id);
+      const key = ctx.state.key?.match(/^(\d{2})(\d{3}):(\d+)[/]/);
+      if (ctx.legislatorArchive && key) returns.searchParams.set("district",ctx.legislatorArchive+":"+key[1]+":"+key[2]+":"+key[3]+":000:0000");
+      ctx.resultsAnchor.href=returns.href;
+    }
     $(".plate-year").innerHTML = "<b>" + cfg.year + "</b>" + ctx.esc(cfg.title);
     ctx.refreshAtlasPlate();
     if (compare) ctx.renderAtlasComparison();
@@ -205,7 +217,7 @@ export function installAtlasShell(ctx) {
       document.title =
         (body.dataset.atlasView==="compare"
           ? $("#ac-heading").textContent
-          : $("#chart-question").textContent) + "｜臺灣選舉觀測";
+          : ctx.CFG[ctx.state.e].year+" · "+ctx.CFG[ctx.state.e].title+" · "+$("#chart-question").textContent) + "｜臺灣選舉觀測";
   };
   media.addEventListener("change", () => ctx.data && ctx.updateUI());
 }

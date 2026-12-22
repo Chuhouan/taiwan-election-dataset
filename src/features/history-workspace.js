@@ -135,7 +135,7 @@ export function install(ctx) {
           }
           ctx.updateHash();
         };
-      });
+      },ctx);
       ctx.updateHash();
     } catch { ctx.toast("公投資料載入失敗，請重試"); }
   };

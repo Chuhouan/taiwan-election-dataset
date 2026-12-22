@@ -67,9 +67,7 @@ export function install(ctx) {
       "scatter",
     ].includes(p.get("chart"))
       ? p.get("chart")
-      : e === "legislator"
-        ? "hex"
-        : "map";
+      : "map";
     ctx.state.metric = [
       "winner",
       "runner",
@@ -234,6 +232,7 @@ export function install(ctx) {
       p.set("boundary-style", ctx.state.cartography.boundaries);
     if (ctx.state.cartography.insets !== "expanded")
       p.set("island-insets", ctx.state.cartography.insets);
+    if (ctx.state.e.startsWith("partylist_") || ctx.electionReturn) p.set("atlas","1");
     ctx.serializeVillageRoute(p);
     ctx.serializeCountyHistoryRoute(p);
     ctx.serializeScaleRoute(p);

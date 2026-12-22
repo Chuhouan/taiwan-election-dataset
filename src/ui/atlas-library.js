@@ -15,7 +15,7 @@ export function installAtlasLibrary(ctx) {
   );
   const url = (id) =>
     new URL(
-      "explore/?e=" + encodeURIComponent(id) + "&chart=map&l=county",
+      "explore/?e=" + encodeURIComponent(id) + (id.startsWith("partylist_") ? "" : "&chart=map&l=county"),
       document.baseURI,
     ).href;
   const mark =
@@ -54,7 +54,7 @@ export function installAtlasLibrary(ctx) {
               c.year +
               " " +
               title +
-              ' · 開啟地圖" data-yr="' +
+              ' · 開啟結果" data-yr="' +
               i +
               '" data-id="' +
               id +
@@ -71,16 +71,21 @@ export function installAtlasLibrary(ctx) {
     })
     .join("");
   if (host) {
-    host.innerHTML = `<header><strong>版圖收錄範圍</strong><nav><a href="./explore/?choose-election=1">查找選舉 ↗</a>${ballots}${register}</nav></header>
-      <div class="cover-index-scroll"><table aria-label="版圖收錄範圍"><thead>
+    host.innerHTML = `<header><strong>選舉索引</strong><nav><a data-all-polls href="./explore/?choose-election=1">全部投票 ↗</a>${ballots}${register}</nav></header>
+      <div class="cover-index-scroll"><table aria-label="常用選舉捷徑"><thead>
       <tr><th scope="col">選舉</th>${years.map(y=>`<th scope="col">${y}</th>`).join("")}</tr>
       </thead><tbody>${groups.map((group,i)=>`<tr><th scope="row">${titles[i]}</th>${years.map(y=>{
         const entry=group.find(([, c])=>c.year===y);
         if (!entry) return '<td class="cover-index-empty"><span aria-hidden="true">·</span></td>';
         const [id,c]=entry;
-        const action=c.pres ? "切換封面年份" : "開啟該屆版圖";
+        const action=c.pres ? "切換封面年份" : "開啟該屆結果";
         return `<td><a data-id="${id}" href="${url(id)}" title="${y} ${titles[i]}" aria-label="${y} ${titles[i]} · ${action}">${mark}</a></td>`;
       }).join("")}</tr>`).join("")}</tbody></table></div>`;
+    ctx.electionIndex().then(index=>{host.querySelector("[data-all-polls]").textContent="全部 "+index.length+" 項 ↗";});
+    host.querySelector("[data-all-polls]").onclick=event=>{
+      if(event.ctrlKey || event.metaKey || !ctx.$(".election-picker"))return;
+      event.preventDefault();ctx.$(".election-lookup").click();
+    };
     const election=ctx.$("#election");
     const current=()=>host.querySelectorAll("a[data-id]").forEach(a=>{
       if(a.dataset.id===election.value)a.setAttribute("aria-current","true");
@@ -107,17 +112,17 @@ export function installAtlasLibrary(ctx) {
   <div class="al-shelf">
     <div class="al-mast">
       <div class="al-bound"><span>${years[0]}</span><i></i><span>${years.at(-1)}</span></div>
-      <p><strong>${groups.length}</strong> 類選舉　<strong>${records.length}</strong> 組版圖</p><small>總目錄按場次收錄，自 1987 年起。資料室按原始檔案分組。</small>
+      <p><strong>${groups.length}</strong> 類選舉　<strong>${records.length}</strong> 組捷徑</p><small>總目錄按票種及案件收錄，自 1987 年起。資料室按原始檔案分組。</small>
       <nav class="al-more">${register}${ballots}${archive}</nav><nav aria-label="本頁索引"><a href="${ctx.esc(location.pathname + location.search)}#al-sources">資料來源 ↓</a><a href="${ctx.esc(location.pathname + location.search)}#al-terms">術語索引 ↓</a></nav>
     </div>
     <div class="al-sheet">
-      <div class="al-years"><b>版圖收錄範圍</b>${columns}</div>
+      <div class="al-years"><b>常用選舉</b>${columns}</div>
       ${lanes}
-      <div class="al-key"><span>${mark} 開啟該屆版圖</span><span><i></i> 此年無版圖</span><span id="al-preview"></span></div>
+      <div class="al-key"><span>${mark} 開啟該屆結果</span><span><i></i> 此欄無捷徑</span><span id="al-preview"></span></div>
     </div>
   </div>`;
   if (matchMedia("(min-width:1024px)").matches && new URL(location.href).searchParams.has("ballot")) {
-    import("./referendum.js").then(({openReferendum})=>openReferendum());
+    import("./referendum.js").then(({openReferendum})=>openReferendum(undefined,ctx));
   }
   const media = matchMedia("(min-width:1024px)");
   if (media.matches && new URLSearchParams(location.search).has("register"))

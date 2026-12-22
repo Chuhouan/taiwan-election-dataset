@@ -212,7 +212,7 @@ export function install(ctx) {
       ) && !!ctx.hasSharedBallot();
     if (template) {
       const mode = ctx.state.distribution;
-      const object=ctx.state.e.startsWith("partylist_")?"政黨":"候選人";
+      const object=ctx.partyBallot()?"政黨":"候選人";
       ctx.$("#stats-candidate").parentNode.firstChild.textContent=object+(mode==="dumbbell"?" A":"");
       ctx.$("#stats-other-label").firstChild.textContent=object+" B";
       ctx.$("#stats-order-label").hidden = mode !== "dumbbell" || !ctx.atlasDesktop?.matches;
@@ -243,7 +243,7 @@ export function install(ctx) {
     ctx.$("#axis-candidate-label").hidden =
       !ctx.hasSharedBallot() ||
       !["share"].some((v) => ctx.axes.x === v || ctx.axes.y === v);
-    ctx.$("#axis-candidate-label").firstChild.textContent=ctx.state.e.startsWith("partylist_")?"政黨":"候選人";
+    ctx.$("#axis-candidate-label").firstChild.textContent=ctx.partyBallot()?"政黨":"候選人";
     ctx.$("#axis-candidate").value = ctx.state.candidate;
     ctx.$("#axes-control").hidden =
       ctx.state.chart !== "scatter" || ctx.state.distribution !== "scatter";

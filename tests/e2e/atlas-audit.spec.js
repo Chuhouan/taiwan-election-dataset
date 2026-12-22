@@ -64,7 +64,7 @@ test("empty conditions distinguish inactive drafts from resetting applied highli
 
 test("direct dual links reserve the count and outside list before positioning the axis", async ({page}) => {
   await page.setViewportSize({width:1280,height:720});
-  await page.goto("/explore/?dual=1&l=town&chart=ternary&split=60");
+  await page.goto("/explore/?dual=1&l=town&chart=ternary&ternary-focus=1&split=60");
   await expect(page.locator("#ternary-outside")).toBeVisible();
   await expect(page.locator(".ternary-axis-key text")).toHaveCount(3);
   await expect.poll(()=>page.evaluate(()=>{

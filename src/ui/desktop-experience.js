@@ -208,7 +208,7 @@ export function installDesktopExperience(ctx) {
     const national = ctx.hasSharedBallot() ? ctx.records["00000/000"] : null;
     const delta = national && ctx.turnoutOf(r) !== null && ctx.turnoutOf(national) !== null
       ? ctx.turnoutOf(r) - ctx.turnoutOf(national) : null;
-    $("#inspection-baseline").textContent = delta === null ? ctx.state.e.startsWith("partylist_") ? "政黨票數以當地有效票為分母" : "候選人票數以本選區有效票為分母" :
+    $("#inspection-baseline").textContent = delta === null ? ctx.partyBallot() ? "政黨票數以當地有效票為分母" : "候選人票數以本選區有效票為分母" :
       "本地投票率 " + ctx.pct(ctx.turnoutOf(r)) + " · 較全國 " + ctx.sign(delta) + " 個百分點";
     $("#inspection-compare").textContent = ctx.state.pins.includes(ctx.state.key) ? "查看地區對照" : "＋ 加入對照";
     const county = !ctx.isLeg() && r.town === "000";
@@ -243,7 +243,7 @@ export function installDesktopExperience(ctx) {
       (!ctx.filterActive || ctx.state.brushed.length > 0);
     document.body.classList.toggle("town-bubble-atlas", townBubble && ctx.chartOptions.bubbleCanvas !== "fit");
     document.body.classList.toggle("town-bubble-fit", townBubble && ctx.chartOptions.bubbleCanvas === "fit");
-    const partyBallot = ctx.state.e.startsWith("partylist_");
+    const partyBallot = ctx.partyBallot();
     if(!ctx.presentAtlasShell)document.title = ($(".atlas-study-page[open] h2") || $(".atlas-history-page[open] h2") || $("#view-title")).textContent + "｜臺灣選舉觀測";
     const seats = ctx.isLeg() && chart === "small";
     const unit = scope.unit;

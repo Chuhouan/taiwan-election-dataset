@@ -61,7 +61,7 @@ export function install(ctx) {
           String(e.year || "unknown") === ctx.archiveState.year) &&
         (!ctx.archiveState.category ||
           e.category === ctx.archiveState.category) &&
-        (ctx.archiveState.office==="catalog" ? !/^(村里長|鄉鎮市民代表|鄉鎮市長)/.test(e.office) : !ctx.archiveState.office || e.office === ctx.archiveState.office),
+        (!ctx.archiveState.office || e.office === ctx.archiveState.office),
     );
   }
   function archiveFilteredContests() {
@@ -89,9 +89,9 @@ export function install(ctx) {
           .map((e) => e.office),
       ),
     ].sort();
-    if (s.office && s.office!=="catalog" && !offices.includes(s.office)) s.office = "";
+    if (s.office && !offices.includes(s.office)) s.office = "";
     ctx.$("#archive-office").innerHTML =
-      '<option value="catalog">總目錄職位</option><option value="">全部原始職位</option>' +
+      '<option value="">全部收錄職位</option>' +
       offices.map((o) => "<option value=\"" + ctx.esc(o) + "\">" + ctx.esc(o) + "</option>").join("");
     ctx.$("#archive-office").value = s.office;
     const entries = ctx.archiveCatalogEntries();
@@ -410,7 +410,7 @@ export function install(ctx) {
         " · " +
         ctx.fmt(d.votes) +
         " 票 · " +
-        (d.share == null ? "無有效票" : ctx.pct(d.share)) +
+        (d.share == null ? "比例待核" : ctx.pct(d.share)) +
         (allocation
           ? " · " + (d.seats ?? 0) + "席"
           : ["?", "？"].includes(d.electedFlag)
@@ -448,6 +448,11 @@ export function install(ctx) {
         const r = await fetch("archive/" + id + ".json");
         if (!r.ok) throw Error("archive");
         asset = await r.json();
+        for (const contest of asset.contests) {
+          if (contest.issues?.length && contest.validVotes !== contest.candidates.reduce((sum,c)=>sum+c.votes,0)) {
+            for (const c of contest.candidates) c.share = null;
+          }
+        }
         ctx.archiveCache.set(id, asset);
       }
       if (request !== ctx.archiveRequest || !ctx.$("#archive-dialog").open)
@@ -555,6 +560,7 @@ export function install(ctx) {
         const r = await fetch("archive-catalog.json");
         if (!r.ok) throw Error("catalog");
         ctx.archiveCatalog = await r.json();
+        ctx.archiveCatalog.entries = ctx.archiveCatalog.entries.filter(e=>!/^(村里長|鄉鎮市民代表|鄉鎮市長)/.test(e.office));
         // Supplemental batches were recorded separately. Present newest first.
         ctx.archiveCatalog.entries.sort((a,b)=>(b.year || 0) - (a.year || 0));
         ctx.$("#archive-year").innerHTML =
@@ -579,7 +585,11 @@ export function install(ctx) {
     const chosen = ctx.archiveCatalog.entries.find(
       (e) => e.id === ctx.archiveState.entry,
     );
-    if (chosen && ctx.archiveState.office==="catalog" && /^(村里長|鄉鎮市民代表|鄉鎮市長)/.test(chosen.office)) ctx.archiveState.office="";
+    if (!chosen && ctx.archiveState.entry && ctx.archiveState.entry!=="all") {
+      ctx.renderArchiveCatalog();
+      ctx.$("#archive-detail").innerHTML='<p class="archive-empty">此項目未列入目前收錄範圍，請從目錄另選。</p>';
+      return;
+    }
     if (chosen && ctx.archiveState.year === "unknown")
       ctx.archiveState.year = String(chosen.year || "unknown");
     const entries = ctx.renderArchiveCatalog(),
@@ -789,7 +799,7 @@ export function install(ctx) {
     )
       ? p.get("archive-category")
       : "";
-    ctx.archiveState.office = p.get("archive-office") ?? (p.get("archive-all")==="1"?"":"catalog");
+    ctx.archiveState.office = p.get("archive-office") || "";
     ctx.archiveState.contest = p.get("archive-contest") || "";
     ctx.archiveState.county = p.get("archive-county") || "";
     ctx.archiveState.query = p.get("archive-query") || "";

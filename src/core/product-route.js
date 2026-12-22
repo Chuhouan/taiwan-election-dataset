@@ -69,10 +69,10 @@ export function productQuery(input, page, mode = "map") {
   }
   const expectedChart = mode === "chart"
     ? chartDefault(params.get("e") || "president")
-    : params.get("e") === "legislator" ? "hex" : "map";
+    : "map";
   if (params.get("chart") === expectedChart) params.delete("chart");
   if(params.get("hex-labels")==="standard" && params.get("chart")!=="hex") params.delete("hex-labels");
-  if (params.get("l") === "town" && !params.get("e")?.startsWith("catalog-")) params.delete("l");
+  if (params.get("l") === "town" && !/^(catalog-|mayor_)/.test(params.get("e"))) params.delete("l");
   if (!params.has("r") && params.get("detail")==="0") params.delete("detail");
   for (const [key, value] of Object.entries(defaults)) if (params.get(key) === value) params.delete(key);
   if (mode !== "map") params.set("mode", mode);

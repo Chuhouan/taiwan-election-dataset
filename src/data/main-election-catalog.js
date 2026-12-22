@@ -44,7 +44,7 @@ export function installMainElectionCatalog(ctx) {
     } else if (entry.date < "2014-11-29") counties = counties.map(f => f.properties.COUNTYCODE === "68000"
       ? {...f, properties:{...f.properties, COUNTYNAME:"桃園縣"}} : f);
     const labels = Object.fromEntries(counties.map(f=>[f.properties.COUNTYCODE,f.properties.COUNTYNAME]));
-    const whole = assembly.test(entry.name) || !!entry.ballot ||
+    const whole = !!entry.parts || assembly.test(entry.name) || !!entry.ballot ||
       /^(?:縣市長|直轄市長)$/.test(entry.name) || /^(?:補選|重行選舉)$/.test(entry.kind) && /(?:縣長|市長)/.test(entry.name) && contests.length === 1;
     const regionCount = new Map();
     for (const r of contests) if (r.county) regionCount.set(r.county,(regionCount.get(r.county)||0)+1);
@@ -70,7 +70,7 @@ export function installMainElectionCatalog(ctx) {
       if (county === "HAREA") labels[county] = "選舉範圍";
     }
     labels.HAREA ||= "選舉範圍";
-    const geo = Object.values(records).some(r=>r.county !== "00000" && r.county !== "HAREA") || entry.workbench.areas.length > 0;
+    const geo = contests.length>1 && (Object.values(records).some(r=>r.county !== "00000" && r.county !== "HAREA") || entry.workbench.areas.length > 0);
     const known = Object.values(records).filter(r=>r.county!=="00000" && r.total > 0);
     const districts = entry.name === "立法委員（區域）" && ["2020-01-11","2024-01-13"].includes(entry.date)
       ? await ctx.loadJSON(entry.date.startsWith("2020") ? "workbench-districts-2020.json" : "districts-2024.json") : null;
@@ -104,11 +104,12 @@ export function installMainElectionCatalog(ctx) {
     }
     const hasCountyRows = known.some(r=>r.town === "000");
     const hasDistrictRows = known.some(r=>r.town !== "000");
-    const views = [...(geo ? ["map"] : []), ...(geo && known.length ? ["hex","bubble"] : []), ...(geo && known.length > 1 ? ["scatter"] : [])];
+    const mapped = features.length>0 || hasCountyRows;
+    const views = [...(mapped ? ["map"] : []), ...(known.length > 1 ? ["hex","bubble"] : []), ...(known.length >= 5 ? ["scatter"] : [])];
     if (shared && hasCountyRows && records["00000/000"].candidates.length === 3 && !entry.ballot) views.push("ternary");
     if (shared && hasCountyRows && records["00000/000"].candidates.length >= 2 &&
       records["00000/000"].candidates.length <= 5) views.push("small");
-    if (!views.length) views.push("map");
+    if (!views.length) views.push("results");
     const type = hasCountyRows || !hasDistrictRows ? "county" : "town";
     const metrics = ["winner","validVotes","enp","concentration",
       ...(known.some(r=>r.candidates.length > 1) ? ["runner"] : []),
@@ -116,7 +117,7 @@ export function installMainElectionCatalog(ctx) {
       ...(known.some(r=>r.turnout != null) ? ["turnout"] : []),
       ...(shared ? ["share","difference","advantage"] : []),
     ];
-    const note = !contests.length ? "本場已有目錄與出處，得票明細待補。" : !geo ? "本場以票數或席次呈現，沒有可對應的地理投票單位。"
+    const note = entry.name==="臺灣省長" ? "當屆省轄 21 縣市，直轄市及金門、連江未參選。" : !contests.length ? "本場已有目錄與出處，得票明細待補。" : !geo ? "本場以票數或席次呈現，沒有可對應的地理投票單位。"
       : districts && features.length ? "依當屆投票村里歸屬合併選區，圖形經簡化。"
       : provinceCouncil && features.length ? "採改制前縣市界繪製同名選區；跨區原住民選區列於圖表與結果。"
       : features.length ? "以現行鄉鎮界按縣市與鄉鎮名定位；僅同名對應處著色。"

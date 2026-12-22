@@ -14,7 +14,7 @@ export function installElectionPicker(ctx, trigger, page) {
   const form = dialog.querySelector("form");
   const results = dialog.querySelector(".picker-results");
   const output = dialog.querySelector("output");
-  const norm = text => placeName(ctx.normalizeSearchText?.(text) || text).replaceAll("縣","县").toLowerCase();
+  const norm = text => placeName(ctx.normalizeSearchText?.(text) || text).replaceAll("縣","县").replace(/[「」年·]/g,"").toLowerCase();
   const href = (id, region) => {
     const url = new URL("explore/", document.baseURI);
     url.searchParams.set("e",id);
@@ -30,7 +30,7 @@ export function installElectionPicker(ctx, trigger, page) {
     const aliases = locationAliases(region);
     filtered = list.filter(item=>(!type || item.workbench.type===type) && item.date.startsWith(year) &&
       (!region || item.workbench.areas.some(name=>aliases.includes(name))) &&
-      norm(item.date + " " + item.workbench.title + " " + item.name + " " + item.workbench.areas.join(" ")).includes(norm(query.trim())));
+      norm(query.trim()).split(/\s+/).every(token=>norm(item.date + " " + item.workbench.type+" "+item.kind+" "+item.workbench.title + " " + item.name + " " + item.workbench.areas.join(" ")).includes(token)));
     output.textContent = filtered.length + " 筆";
     results.innerHTML = filtered.slice(0,limit).map(item=>{
       const id = item.workbench.election || catalogId(item.id);
@@ -63,7 +63,7 @@ export function installElectionPicker(ctx, trigger, page) {
   results.onclick = event => {
     if (event.target.closest(".picker-more")) { limit+=75; render(); return; }
     const link = event.target.closest("a[data-picker-id]");
-    if (!link || page !== "explore" || event.metaKey || event.ctrlKey || event.shiftKey || !ctx.data) return;
+    if (!link || page !== "explore" || event.metaKey || event.ctrlKey || event.shiftKey || ctx.resultPage || !ctx.data) return;
     event.preventDefault();
     dialog.close();
     ctx.setElection(link.dataset.pickerId,form.elements.region.value);

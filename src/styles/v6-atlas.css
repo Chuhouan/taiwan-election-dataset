@@ -1118,3 +1118,13 @@
     #exploration .zoom-readout {bottom:3px}
   }
 }
+
+@media (min-width:1024px) {
+  .atlas-tabs .poll-returns {color:var(--v6-accent);font-size:15px;align-self:center;text-decoration:none;white-space:nowrap; padding:5px 10px}
+  .atlas-tabs .poll-returns:hover {text-decoration:underline}
+}
+
+@media (min-width:1024px) {
+  #atlas-plate li span.plate-ticket {flex-direction:column;gap:2px;align-items:flex-start;white-space:nowrap}
+  #atlas-plate li .plate-ticket small {color:var(--v6-quiet);font:450 13px/1.1 var(--v6-type)}
+}

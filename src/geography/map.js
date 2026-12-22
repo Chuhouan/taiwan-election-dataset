@@ -536,12 +536,13 @@ export function install(ctx) {
       return this.dataset.county === ctx.records[ctx.state.key]?.county;
     });
     const focusRows = ctx.filterActive || ctx.state.brushed.length ? ctx.scoped() : null;
+    const absent=ctx.catalogElection()?.entry.workbench.scope ? "非本次改選範圍" : "無資料";
     ctx.world.selectAll(".inset-summary").text(function () {
       if (focusRows) {
         const count = focusRows.filter(r => r.county === this.dataset.county).length;
         const total = Object.values(ctx.records).filter(r => r.county===this.dataset.county &&
           ctx.valid(r) && (ctx.state.level==="county" ? r.town==="000" : r.town!=="000")).length;
-        if (!total) return "無資料";
+        if (!total) return absent;
         return count ? "符合 " + count + "／" + total : "0 符合 · 已排除";
       }
       const r = ctx.records[insetKey(this.dataset.county)],
@@ -558,7 +559,7 @@ export function install(ctx) {
         }
       }
       return !c
-        ? "無資料"
+        ? absent
         : this.parentNode.querySelector("rect").getAttribute("width") < 130
           ? c.name + " " + Math.round((c.votes / r.total) * 100) + "%"
           : c.name +

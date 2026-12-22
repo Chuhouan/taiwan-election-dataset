@@ -5,6 +5,9 @@ export {presentationAttributes} from "./presentation-attributes.js";
 // Context-sensitive replacements run before the short UI dictionary. Keep
 // named parties, personal names and historical titles out of office labels.
 export const mainlandCopyRules = [
+  [/第8任副總統選舉/g,"台灣地區副領導人選舉"],
+  [/第8任副總統間接選舉/g,"台灣地區副領導人間接選舉"],
+  [/第8任總統間接選舉/g,"台灣地區領導人間接選舉"],
   [/民國\s*(\d{2,3})\s*年/g, (_, year) => Number(year) + 1911 + "年"],
   [/1120928(?=圖資|歷史(?:村里)?圖資)/g, "2023-09-28 "],
   [/(?:臺灣|台灣)-?(?=(?:歷屆)?總統|立委)/g, ""],

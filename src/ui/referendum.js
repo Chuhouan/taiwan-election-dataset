@@ -43,6 +43,11 @@ function headline(item) {
   const row = item.total,
     total = num(row),
     eligible = item.kind === "amendment" ? "選舉人" : "投票權人";
+  const amendment=item.kind==="amendment";
+  const legacy=item.kind==="general" && item.number<=6;
+  const ruleValue=legacy?turnout(row):electorate(row);
+  const threshold=amendment||legacy?50:25;
+  const measure=item.kind==="local"?"":'<div class="rf-threshold"><span>'+(legacy?"投票率":"同意票占"+eligible)+' <b>'+pct(ruleValue)+'</b></span><div><i style="width:'+100*ruleValue+'%"></i><em style="left:'+threshold+'%"></em></div><span>門檻 '+threshold+'%</span></div>';
   return `<div class="rf-context">
       <span>${esc(item.date.replaceAll("-", " / "))}</span>　${rowName(item)} · 第 ${item.number} 案
       <strong>${item.passed ? "通過" : "未通過"}</strong>
@@ -54,9 +59,10 @@ function headline(item) {
       <div><span>${count(row.no)} 票</span><b>${pct(1 - agree(row))}</b><span>不同意</span></div>
     </div>
     <div class="rf-scale" aria-hidden="true"><i style="width:${100 * agree(row)}%"></i></div>
+    ${measure}
     <div class="rf-stats">
-      <span>投票率 <b>${pct(turnout(row))}</b></span>
-      <span>同意票占${eligible} <b>${pct(electorate(row))}</b></span>
+      ${legacy?"":'<span>投票率 <b>'+pct(turnout(row))+'</b></span>'}
+      ${legacy||item.kind==="local"?'<span>同意票占'+eligible+' <b>'+pct(electorate(row))+'</b></span>':""}
       <span>${eligible} <b>${count(row.eligible)}</b> 人</span>
       <span>無效票 <b>${row.invalid == null ? "未列" : count(row.invalid)}</b></span>
     </div>
@@ -92,7 +98,7 @@ function methodology(item) {
     <p>${link(item.report, "投票結果表")}　${item.regionReport ? link(item.regionReport, "地區原表") : ""}</p>`;
 }
 
-function setup(dialog, data) {
+function setup(dialog, data, ctx) {
   const $ = (selector) => dialog.querySelector(selector);
   // Use official numbers and local jurisdiction/year, never array offsets.
   const id = item => item.kind === "local" ? "local-" + year(item) + "-" + item.area + "-" + item.number : item.kind + "-" + item.number;
@@ -104,6 +110,7 @@ function setup(dialog, data) {
     geography = route.get("rf-view") === "map",
     metric = Object.hasOwn(rates,route.get("rf-metric")) ? route.get("rf-metric") : "agree",
     sort = ["asc","source"].includes(route.get("rf-sort")) ? route.get("rf-sort") : "desc";
+  if (data[current]?.kind==="local" && !route.has("rf-sort")) sort="source";
   const share = $("#rf-link");
   const feedback = $("#rf-message");
   let messageTimer;
@@ -188,12 +195,40 @@ function setup(dialog, data) {
     share.hidden = !proposal;
     feedback.textContent="";
     if (!proposal) {
+      dialog.querySelector("#rf-download")?.remove();
+      delete summary.dataset.ballot;
       summary.innerHTML = results.querySelector("[data-rf-id]") ?
         "<h3>未收錄此案，請從左側選擇投票案</h3>" : "<h3>無符合條件的投票案</h3>";
       source.replaceChildren();
       regions.replaceChildren();
       return;
     }
+    if (dialog.open && dialog.classList.contains("atlas-history-page")) {
+      const u=new URL(location.href);
+      u.searchParams.set("ballot",id(proposal));
+      u.searchParams.set("referendum","1");
+      for(const k of ["rf-county","rf-view","rf-metric","rf-sort"])u.searchParams.delete(k);
+      if(county!=null)u.searchParams.set("rf-county",proposal.regions[county].name);
+      if(geography && proposal.regions.length===22)u.searchParams.set("rf-view","map");
+      if(metric!=="agree")u.searchParams.set("rf-metric",metric);
+      if(sort!=="desc")u.searchParams.set("rf-sort",sort);
+      history.replaceState(null,"",u);
+    }
+    if(ctx){
+      const download=dialog.querySelector("#rf-download")||document.createElement("button");
+      download.id="rf-download";
+      download.textContent="本案 CSV";
+      download.onclick=()=>{
+        const data=county===null?[{...proposal.total,name:rowName(proposal)},...proposal.regions]:proposal.regions[county].children;
+        const title=ballotTitle(proposal);
+        const voter = proposal.kind==="amendment" ? "選舉人" : "投票權人";
+        const rate = n=>Number.isFinite(n)?n*100:null;
+        ctx.csvTable(["日期","案別","範圍","同意","不同意","有效票","無效票",voter+"數","投票率 (%)","同意占有效票 (%)","同意占"+voter+" (%)","整案結果","來源"],
+          data.map(r=>[proposal.date,ctx.editionText?.(title)||title,r.name,r.yes,r.no,num(r),r.invalid,r.eligible,rate(turnout(r)),rate(agree(r)),rate(electorate(r)),proposal.passed?"通過":"未通過",proposal.report]),id(proposal)+".csv");
+      };
+      share.before(download);
+    }
+    summary.dataset.ballot=id(proposal);
     summary.innerHTML = headline(proposal);
     source.innerHTML = sources(proposal);
     if (!proposal.regions.length) {
@@ -335,6 +370,7 @@ function setup(dialog, data) {
         ?.setAttribute("aria-pressed", "false");
       b.setAttribute("aria-pressed", "true");
       current = Number(key.rfId);
+      sort=data[current].kind==="local"?"source":"desc";
       county = null;
     } else if ("rfView" in key) geography = key.rfView === "map";
     else if ("rfCounty" in key) county = Number(key.rfCounty);
@@ -352,7 +388,7 @@ function setup(dialog, data) {
   list(true);
 }
 
-export function openReferendum(show = dialog => dialog.showModal()) {
+export function openReferendum(show = dialog => dialog.showModal(),ctx) {
   let dialog = document.getElementById("referendum-dialog");
   if (dialog) {
     if (!dialog.open) show(dialog);
@@ -384,7 +420,13 @@ export function openReferendum(show = dialog => dialog.showModal()) {
             label + " " + data.filter((r) => r.kind === kind).length + " 案",
         )
         .join("　");
-      setup(dialog, data);
+      if (ctx?.electionIndex) {
+        const dates = new Map((await ctx.electionIndex().catch(()=>[])).filter(r=>r.ballot).map(r=>[r.ballot,r.date]));
+        for (const item of data) if (item.kind==="local" && item.date.length===4) {
+          item.date = dates.get("local-"+item.date+"-"+item.area+"-"+item.number) || item.date;
+        }
+      }
+      setup(dialog, data, ctx);
     } catch {
       const body = dialog.querySelector(".rf-body");
       body.innerHTML =

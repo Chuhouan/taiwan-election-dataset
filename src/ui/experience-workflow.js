@@ -118,9 +118,12 @@ export function installExperienceWorkflow(ctx) {
         if (legend.parentElement !== $("#chart-legend-slot")) $("#chart-legend-slot").append(legend);
       } else if (ctx.state.chart !== "bubble" && legend.parentElement === $("#chart-legend-slot")) legendHome.after(legend);
       const n = ctx.national();
+      const wb=ctx.catalogElection()?.entry.workbench;
+      baseline.querySelector("summary b").textContent=wb?.scope && wb.scope!=="全臺" ? wb.scope+"結果" :
+        wb?.singleDistricts || ctx.isLeg() ? "區域席次" : ctx.state.e.startsWith("mayor_") ? "縣市長結果" : "全臺得票結果";
       $("#national-baseline-values").textContent = ctx.isLeg()
         ? "2024 立法委員選舉 · 區域與全院席次分開統計"
-        : n.candidates.map((c) => c.name + " " + (ctx.hasSharedBallot() ? ctx.pct(c.votes / n.total * 100) : c.votes + " 縣市")).join("　");
+        : n.candidates.map((c) => c.name + " " + (ctx.hasSharedBallot() ? ctx.pct(c.votes / n.total * 100) : c.votes + (wb?.singleDistricts?" 席":" 縣市"))).join("　");
       $("#dual-left-encoding").textContent = ctx.dualMode ? mapEncoding : "";
       $("#dual-right-encoding").textContent = ctx.dualMode ? encoding : "";
       const next = $("#context-next");

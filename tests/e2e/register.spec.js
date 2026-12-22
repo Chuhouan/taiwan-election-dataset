@@ -73,7 +73,7 @@ test("cover to register, district, refresh and archive", async ({ page }) => {
   await expect(box.locator("article dl")).toBeVisible();
   await sel("kind", "改選");
   await sel("year", "2026");
-  await box.locator('[data-row="2026-C1"]').click();
+  await box.locator('[data-row="mayors-2026"]').click();
   await box.locator(".er-data input").fill("高雄");
   await expect(box.locator("tbody tr")).toHaveCount(5);
   await expect(box.locator("tbody .elected-mark")).toHaveCount(1);

@@ -120,7 +120,7 @@
   #cover-index th {font-weight:550;padding-block:.28em}
   #cover-index th:first-child {text-align:start;padding:0 .5em 0 0}
   #cover-index thead th:not(:first-child) {font-size:clamp(8px,.7cqw,13px);padding-inline:.13em}
-  #cover-index td a {width:100%;min-height:clamp(21px,2.55cqh,28px);display:grid;place-items:center;color:inherit}
+  #cover-index td a {width:100%;min-height:clamp(24px,2.55cqh,28px);display:grid;place-items:center;color:inherit}
   #cover-index td a svg {width:clamp(11px,1.04cqw,18px);height:auto}
   #cover-index td a:is(:hover,:focus-visible,[aria-current=true]) {background:#ffd290;color:#183b43}
   #cover-index .cover-index-empty {color:#95afad}

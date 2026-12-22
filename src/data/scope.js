@@ -20,7 +20,7 @@ export function describeScope(ctx) {
       : ctx.hasConditions() && ctx.filterSpec.mode === "highlight",
     highlighted = highlight ? ctx.conditionHighlight.filter((key) => keys.has(key)).length : null;
   return {
-    area: ctx.state.county ? ctx.data.counties[ctx.state.county] : "全臺",
+    area: ctx.state.county ? ctx.data.counties[ctx.state.county] : catalog?.entry?.workbench?.scope || "全臺",
     count: rs.length,
     total: universe.length,
     unit: catalog && !catalog.geo ? "結果單位"
