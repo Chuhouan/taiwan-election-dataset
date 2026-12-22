@@ -4,19 +4,22 @@
   html:root[data-page=explore] body .analysis-state-line { min-height:26px; padding-block:2px; }
   html:root[data-page=explore] body .analysis-state-summary { font-size:12px; }
   body[data-chart] .workspace-context [hidden] { display:none !important; }
-  .stat-view-menu { position:relative; z-index:30; }
-  .stat-view-menu summary {
-    list-style:none; cursor:pointer; padding:7px 10px;
-    color:var(--v6-ink); white-space:nowrap; font-weight:550;
+  html:root[data-page=explore] body[data-atlas-view] .workspace-context {
+    flex-wrap:wrap;
+    row-gap:0;
+    .atlas-tabs {
+      flex:0 1 auto;
+      flex-wrap:wrap;
+      min-width:0;
+      gap:0 clamp(2px,.32vw,7px);
+      .view-switch:not([hidden]) { white-space:nowrap; }
+      @media (max-width:1519px) {
+        .view-switch:not([hidden]) svg { display:none; }
+        .view-switch:not([hidden]) { padding-inline:5px; }
+      }
+    }
+    .workspace-actions { flex:0 1 auto; max-width:100%; }
   }
-  .stat-view-menu summary::after { content:"⌄"; margin-inline-start:7px; }
-  .stat-view-menu.active summary { border-bottom:2px solid var(--v6-accent); }
-  .stat-view-menu > div {
-    position:absolute; top:100%; inset-inline-start:0; min-width:150px;
-    background:var(--v6-paper); border:1px solid var(--v6-rule);
-    padding:5px; box-shadow:0 8px 24px #14303a24;
-  }
-  .stat-view-menu > div .view-switch { width:100%; justify-content:start; }
   #inspection-status-slot:not([hidden]) {
     display:flex; justify-content:flex-end; padding:4px var(--v6-edge);
     background:var(--v6-paper);
@@ -34,11 +37,6 @@
   #bubble-extra-controls { display:inline-flex; gap:5px; white-space:nowrap; }
   #bubble-extra-controls button { font-size:13px; min-height:32px; }
   #bubble-extra-controls button[aria-pressed=true] { background:var(--v6-bar); color:#fff; }
-  #scatter .bubble-town-borders {
-    fill:none; stroke:var(--v6-quiet); stroke-width:.45; opacity:.43;
-    vector-effect:non-scaling-stroke; pointer-events:none;
-  }
-  #scatter .county-detail .bubble-town-borders { stroke-width:.7; opacity:.65; }
   .returns-person img.candidate-portrait,
   #history-detail .history-candidates img.candidate-portrait {
     width:35px; height:35px; border-radius:50%; object-fit:cover;

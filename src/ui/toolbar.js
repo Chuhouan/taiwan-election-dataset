@@ -1,3 +1,5 @@
+import { canShowDistribution } from "./workspace.js";
+
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -170,7 +172,13 @@ export function install(ctx) {
       option.hidden = option.disabled = ctx.$('button[data-metric="' + option.value + '"]').disabled;
     for (const section of ctx.$$("#metric-mode optgroup"))
       section.hidden = [...section.children].every(option => option.hidden);
-    for (const option of ctx.$("#pane-chart-type").options) option.hidden = option.disabled = !ctx.canShow(option.value);
+    const flat = !!ctx.flatChartTabs?.matches;
+    for (const option of ctx.$("#pane-chart-type").options) {
+      const mode = option.dataset.distribution;
+      option.hidden = option.disabled = mode
+        ? !flat || !canShowDistribution(ctx, mode)
+        : !ctx.canShow(option.value) || (flat && option.value === "scatter");
+    }
     for(const button of ctx.$$("[data-map-mode]")) {
       const metric={support:"share",difference:"difference",bivariate:"bivariate",scale:"validVotes",territory:"winner"}[button.dataset.mapMode];
       button.disabled=!ctx.canUseMetric(metric);

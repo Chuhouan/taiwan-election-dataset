@@ -112,10 +112,10 @@ test("the chart, labels and finding all describe the same visible statistics",as
   await expect(page.locator("#scope-summary")).toContainText("78／368");
   await page.locator("#undo-range").click();
   await expect(page.locator("#scope-summary")).toContainText("368／368");
-  await page.locator("#distribution-style").selectOption("box");
+  await page.locator('[data-distribution-tab="box"]').click();
   await expect(page.locator(".box-median")).toHaveCount(22);
   await expect(page.locator("#finding")).toContainText("中間一半");
-  await page.locator("#distribution-style").selectOption("dumbbell");
+  await page.locator('[data-distribution-tab="dumbbell"]').click();
   for(const height of [720,900]){
     await page.setViewportSize({width:1440,height});
     await expect.poll(async()=>{
@@ -123,7 +123,7 @@ test("the chart, labels and finding all describe the same visible statistics",as
       return n>0 && (await page.locator("#finding").innerText()).includes("圖中 "+n+" 地區");
     }).toBe(true);
   }
-  await page.locator("#distribution-style").selectOption("scatter");
+  await page.locator('[data-distribution-tab="scatter"]').click();
   await page.locator("#axis-y").selectOption("votes");
   await expect(page.locator("#finding")).toContainText("有效票");
   await expect(page.locator(".marginal-rug")).toHaveCount(1);
@@ -278,11 +278,11 @@ test("reading a competition interval keeps its count across hover and navigation
 
 test("docked filters leave room for dual axes, legends and the three candidate labels", async ({page}) => {
   await page.setViewportSize({width:1280,height:800});
-  await open(page,"dual=1&chart=scatter&split=60");
+  await open(page,"dual=1&chart=scatter&split=60&ternary-focus=1");
   if (!await page.locator("#conditions-open").isVisible()) await page.locator("#research-summary").click();
   await page.locator("#conditions-open").click();
   for(const mode of ["swarm","scatter","histogram","ecdf","box","dumbbell"]){
-    await page.selectOption("#distribution-style",mode);
+    await page.selectOption("#pane-chart-type", "distribution:" + mode);
     await expect.poll(()=>page.evaluate(()=>{
       const box = selector=>document.querySelector(selector).getBoundingClientRect();
       const labels = [...document.querySelectorAll("#scatter .scatter-axis text,#scatter .scatter-label")]

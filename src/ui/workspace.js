@@ -1,3 +1,12 @@
+export const distributionViews = [
+  ["swarm", "蜂群圖"], ["scatter", "散點圖"], ["histogram", "直方圖"],
+  ["ecdf", "累積分布"], ["box", "箱線圖"], ["dumbbell", "啞鈴圖"],
+];
+
+export function canShowDistribution(ctx, mode) {
+  return ctx.canShow("scatter") && (ctx.hasSharedBallot() || mode === "swarm" || mode === "scatter");
+}
+
 function installDivider(ctx, host) {
   const grip = document.createElement("div");
   grip.id = "chart-divider";
@@ -56,16 +65,18 @@ export function installWorkspace(ctx) {
     "afterbegin",
     '<header id="right-pane-head" class="pane-head" hidden><div class="pane-title-row"><select id="pane-chart-type" aria-label="右側圖表"><option value="ternary">三方競爭</option><option value="hex">等格圖</option><option value="bubble">票數規模</option><option value="small">並列比較</option><option value="scatter">分布分析</option></select><div id="right-pane-tools"></div></div><div id="right-pane-controls"></div></header>',
   );
-  $("#pane-chart-type").onchange = async (event) => {
-    const request=++ctx.chartRequestId, chart=event.target.value;
-    const feature=ctx.chartFeature(chart);
-    if(feature) {
-      try { await ctx.ensureFeature(feature); } catch { return; }
-      if(request!==ctx.chartRequestId)return;
-    }
-    ctx.state.chart=chart;
-    ctx.pushChartRoute=true;
-    try { ctx.updateUI(); } finally { ctx.pushChartRoute=false; }
+  const paneChart = $("#pane-chart-type");
+  const splitDistributions = distributionViews.map(([mode, label]) => {
+    const option = new Option(label, "distribution:" + mode);
+    option.dataset.distribution = mode;
+    option.hidden = option.disabled = true;
+    return option;
+  });
+  paneChart.append(...splitDistributions);
+  paneChart.onchange = (event) => {
+    const option = event.target.selectedOptions[0];
+    const mode = option.dataset.distribution;
+    ctx.selectChart(mode ? "scatter" : option.value, null, mode);
   };
   pane.insertAdjacentHTML(
     "beforeend",
@@ -121,7 +132,10 @@ export function installWorkspace(ctx) {
         if (node.parentElement !== target) target.append(node);
       } else if (node.previousSibling !== homes[i]) homes[i].after(node);
     });
-    $("#pane-chart-type").value = ctx.state.chart;
+    const flat = !!ctx.flatChartTabs?.matches;
+    paneChart.value = flat && ctx.state.chart === "scatter"
+      ? "distribution:" + ctx.state.distribution
+      : ctx.state.chart;
     if (dual) {
       const workspace = $(".map-workspace"),
         top = ctx.goToProductMode ? 12 : $(".workspace-heading").getBoundingClientRect().bottom -

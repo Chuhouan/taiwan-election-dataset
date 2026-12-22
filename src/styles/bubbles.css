@@ -287,24 +287,10 @@ body[data-chart=bubble] #chart-pane > #legend.with-location-key .bubble-scale { 
   stroke: color-mix(in srgb,var(--v6-quiet,#678) 63%,var(--v6-paper,white));
   stroke-width: .95;
 }
-.county-bubble-map path.active { fill:var(--county-focus,#d0dfd9); }
-.county-bubble-map path.inset-origin {
-  fill:color-mix(in srgb, var(--county-land,#fffdf5) 75%, var(--v6-quiet,#678));
-  stroke-dasharray:2 2;
-}
-[data-theme=night] .county-bubble-map { --county-land:#314c57; --county-focus:#456773; }
-.county-detail text { fill:var(--v6-quiet);font-size:13px; }
-.county-detail .county-name { fill:var(--v6-ink);font:600 23px var(--v6-type); }
-.county-detail .county-outline {
-  stroke:var(--v6-quiet); stroke-width:1; vector-effect:non-scaling-stroke;
-  fill:color-mix(in srgb, var(--v6-paper) 77%, transparent);
-}
-.county-detail circle { fill-opacity:.85; }
-.county-detail .current { stroke:var(--v6-ink); stroke-width:1.4px; vector-effect:non-scaling-stroke; }
-[data-theme=night] body[data-bubble-layout=county] #scatter :is(.county-detail circle,.unit-shape) {
+[data-theme=night] .county-bubble-map { --county-land:#314c57; }
+[data-theme=night] body[data-bubble-layout=county] #scatter .unit-shape {
   filter:brightness(1.5) saturate(1.06);
 }
-[data-theme=night] .county-detail .county-outline { fill:#263e49; }
 body[data-bubble-layout=county] #scatter .bubble-unit .unit-shape {fill-opacity:.89}
 body[data-bubble-layout=county] #scatter .county-bubble-map path {stroke-width:1.1}
 body[data-bubble-layout=county] #scatter .unit-halo {stroke:var(--v6-quiet);stroke-width:1;opacity:.7}
@@ -328,7 +314,7 @@ body[data-chart="bubble"] #chart-pane.bubble-list-only > #legend {
     overflow:visible;
     #exploration {
       flex:0 0 auto !important;
-      height:clamp(1180px, 115vw, 1750px) !important;
+      height:clamp(1550px, 145vw, 2350px) !important;
     }
     #exploration :is(.map-workspace,#map-host,#chart-pane) {
       overflow:visible;

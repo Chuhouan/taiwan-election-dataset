@@ -3,16 +3,6 @@ import { geoCentroid } from "d3";
 // Project the same polygons for both drawing and packing. Even-odd scan lines
 // leave enclaves (Taipei, Chiayi) open, including in multipolygons.
 const offshore = ["09007", "09020", "10016"];
-// Small cities with many votes need a larger footprint to keep a common
-// circle scale. Their true outlines remain on the main map.
-const insetBands = [
-  { share: 0.23, ids: ["63000"] },
-  { share: 0.13, ids: ["10017", "10018"] },
-  { share: 0.10, ids: ["10020"] },
-  { share: 0.13, ids: ["09007"] },
-  { share: 0.12, ids: ["09020"] },
-  { share: 0.29, ids: ["10016"] },
-];
 const code = (f) => f.properties.COUNTYCODE;
 const polygons = (f) =>
   f.geometry.type === "Polygon"
@@ -121,46 +111,33 @@ export function countyBubbles(ctx, nodes, box, tall = false) {
   const { width: w, height: h, x, y } = box;
   const fit = (features, extent) =>
     d3.geoMercator().fitExtent(extent, { type: "FeatureCollection", features });
-  const side = Math.min(w * 0.245, h * 0.19);
-  const insetBoxes = new Map();
-  if (tall && !single) {
-    let top = y + 198;
-    for (const { share, ids } of insetBands) {
-      const height = (h - 198) * share, width = side / ids.length;
-      ids.forEach((id, i) => insetBoxes.set(id, {
-        cx: x + width * (i + 0.5),
-        cy: top + height / 2 + 8,
-        hw: width * 0.46,
-        hh: height / 2 - 16,
-      }));
-      top += height;
-    }
-  }
+  const side = Math.min(w * (tall ? 0.18 : 0.245), h * 0.19);
   const projection =
     main.length &&
     fit(main, [
       [x + (single ? 0 : side + 8), y],
       [x + w, y + h],
     ]);
+  if (tall && projection) {
+    const [[, top]] = d3.geoPath(projection).bounds({ type: "FeatureCollection", features: main });
+    const [tx, ty] = projection.translate();
+    projection.translate([tx, ty + y - top]);
+  }
   const byCounty = d3.group(nodes, (d) => d.r.county);
   for (const county of counties) {
     const id = code(county),
-      index = offshore.indexOf(id),
-      inset = insetBoxes.get(id),
-      moved = !!inset && index < 0;
+      index = offshore.indexOf(id);
     let project = projection;
     const subset = byCounty.get(id) || [];
-    const projectRings = (shape, transform = project) => polygons(shape).flatMap(p => p.map(ring =>
-      ring.map(pt => transform(pt).map(v => Math.round(v * 1000) / 1000))));
+    const projectRings = (shape) => polygons(shape).flatMap(p => p.map(ring =>
+      ring.map(pt => project(pt).map(v => Math.round(v * 1000) / 1000))));
     const toPath = rings => rings.map(ring => "M" + ring.join("L") + "Z").join("");
-    if (moved)
-      areas.push({ id, path: toPath(projectRings(county)), empty: !subset.length, insetOrigin: true });
-    if (index >= 0 || inset) {
-      const { cx, cy, hw, hh } = inset || {
+    if (index >= 0) {
+      const { cx, cy, hw, hh } = {
         cx: single ? x + w / 2 : x + side * 0.5,
         cy: single ? y + h / 2 : y + h * (0.27 + 0.205 * index),
         hw: single ? w * 0.47 : side * 0.46,
-        hh: single ? h * 0.47 : h * 0.071,
+        hh: single ? h * 0.47 : h * (tall ? 0.085 : 0.071),
       };
       // Give remote Wuqiu a separate inset next to Kinmen.
       if (id === "09020") {
@@ -197,12 +174,10 @@ export function countyBubbles(ctx, nodes, box, tall = false) {
         );
       }
       if (!single)
-        labels.push({ id, x: cx, y: cy - hh - 9, name: ctx.data.counties[id], moved });
+        labels.push({ id, x: cx, y: cy - hh - 9, name: ctx.data.counties[id] });
     }
     const rings = projectRings(county);
     const path = toPath(rings);
-    areas.push({ id, path, empty: !subset.length });
-    if (!subset.length) continue;
     const flat = rings.flat(),
       xs = flat.map((p) => p[0]),
       ys = flat.map((p) => p[1]);
@@ -212,7 +187,8 @@ export function countyBubbles(ctx, nodes, box, tall = false) {
       w: Math.max(...xs) - Math.min(...xs),
       h: Math.max(...ys) - Math.min(...ys),
     };
-    areas.at(-1).bounds = bounds;
+    areas.push({ id, path, bounds, empty: !subset.length });
+    if (!subset.length) continue;
     // Constrain disks to their county, and use individual town centroids
     // to preserve relative geography where the available space permits it.
     const cells = cellsFor(rings, bounds.w, bounds.h);
@@ -266,14 +242,13 @@ export function drawCountyFrame(svg, frame) {
   if (!frame) return;
   base
     .selectAll("path[data-county]")
-    .data(frame.areas, (d) => d.id + (d.insetOrigin ? "/origin" : ""))
+    .data(frame.areas, (d) => d.id)
     .join("path")
     .attr("data-county", (d) => d.id)
     .attr("fill-rule", "evenodd")
     .attr("d", (d) => d.path)
     .attr("stroke-linejoin", "round")
-    .classed("empty", (d) => d.empty)
-    .classed("inset-origin", (d) => d.insetOrigin);
+    .classed("empty", (d) => d.empty);
   base
     .selectAll("text")
     .data(frame.labels, (d) => d.id)
@@ -283,107 +258,5 @@ export function drawCountyFrame(svg, frame) {
     .attr("y", (d) => d.y)
     .attr("class", "bubble-island-name")
     .attr("data-place-name", "")
-    .text((d) => d.moved ? d.name + " · 放大" : d.name);
-}
-
-// A true magnification of the county and its disks, not a second packing.
-// Keep the main map in place and only rebuild the detail on a county change.
-export function countyDetail(ctx, svg, frame, w, h) {
-  const detail = svg
-    .selectAll(".county-detail")
-    .data(frame ? [frame] : [])
-    .join("g")
-    .attr("class", "county-detail")
-    .attr("pointer-events", "none")
-    .attr("aria-hidden", "true");
-  if (!frame) return null;
-  detail.selectAll("*").remove();
-  const width = w * 0.214,
-    height = Math.min(h - 230, width * 1.12);
-  const left = w * 0.042,
-    top = Math.max(43, (h - height - 136) / 2);
-  detail.attr("transform", "translate(" + left + "," + top + ")");
-  const title = detail
-    .append("text")
-    .attr("class", "county-name")
-    .attr("y", -14);
-  const amount = detail
-    .append("text")
-    .attr("x", width)
-    .attr("y", -15)
-    .attr("text-anchor", "end");
-  detail
-    .append("path")
-    .attr("d", "M0 0H" + width)
-    .attr("stroke", "var(--v6-rule)");
-  const group = detail.append("g");
-  const outline = group
-    .append("path")
-    .attr("class", "county-outline")
-    .attr("fill-rule", "evenodd");
-  const caption = detail.append("text").attr("y", height + 39);
-  let current;
-  const shapes = svg.selectAll(".county-bubble-map path[data-county]");
-  return (row) => {
-    const id = row.county;
-    if (id !== current) {
-      const area = frame.areas.find((a) => a.id === id);
-      detail.attr("display", area?.bounds ? null : "none");
-      shapes.classed("active", (a) => a.id === id);
-      current = id;
-      if (!area?.bounds) return;
-      const b = area.bounds;
-      const k = Math.min(width / b.w, height / b.h);
-      group.attr(
-        "transform",
-        "translate(" +
-          (width - k * b.w) / 2 +
-          "," +
-          (18 + (height - k * b.h) / 2) +
-          ") scale(" +
-          k +
-          ") translate(" +
-          -b.x +
-          "," +
-          -b.y +
-          ")",
-      );
-      title.text(ctx.data.counties[id]);
-      const nodes = frame.nodes.filter((n) => n.r.county === id);
-      amount.text(
-        ctx.isLeg()
-          ? nodes.length + " 個選區"
-          : nodes[0].r.town === "000"
-            ? "縣市合計"
-            : nodes.length + " 個鄉鎮市區",
-      );
-      caption.text("局部放大 ×" + k.toFixed(1) + "　·　點選氣泡固定查看");
-      outline.attr("d", area.path);
-      group
-        .selectAll("circle")
-        .data(nodes, (d) => d.key)
-        .join("circle")
-        .attr("cx", (d) => d.x)
-        .attr("cy", (d) => d.y)
-        .attr("r", (d) => d.radius)
-        .attr("fill", (d) => ctx.fill(d.r, d.key))
-        .attr("pointer-events", "fill")
-        .style("cursor", "pointer")
-        .on("pointerenter", (_, d) => {
-          ctx.setRegionHover(d.key);
-          ctx.showLinkedReading(d.r);
-        })
-        .on("pointerleave", () => {
-          ctx.setRegionHover("");
-          ctx.showLinkedReading(ctx.records[ctx.state.key]);
-        })
-        .on("click", (e, d) => {
-          e.stopPropagation();
-          ctx.selectRegion(d.key, false);
-        });
-    }
-    group
-      .selectAll("circle")
-      .classed("current", (d) => d.key === ctx.keyOf(row));
-  };
+    .text((d) => d.name);
 }

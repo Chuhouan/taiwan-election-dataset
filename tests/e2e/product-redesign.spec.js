@@ -258,11 +258,10 @@ test("chart families preserve the selected level and expose parallel views", asy
   await expect(page.locator("#chart-guide-encoding")).toContainText("依縣市分組");
   await page.locator('[data-chart="bubble"]').click();
   await expect(page.locator(".bubble-unit")).toHaveCount(368);
-  await page.locator('[data-chart="scatter"]').click();
-  await page.locator("#distribution-style").selectOption("box");
+  await page.locator('[data-distribution-tab="box"]').click();
   await expect(page.locator("#stats-candidate")).toHaveValue("柯文哲");
   await expect(page.locator("#chart-guide-extra")).toContainText("最小／最大值");
-  await page.locator("#distribution-style").selectOption("ecdf");
+  await page.locator('[data-distribution-tab="ecdf"]').click();
   await expect(page.locator("#stats-candidate")).toHaveValue("柯文哲");
   await expect(page.locator("#scope-summary")).toContainText("368／368");
 });

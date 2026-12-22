@@ -63,13 +63,14 @@ test("long township canvas fits readable and proportional disks within counties"
   const disks = page.locator(".bubble-unit");
   const county = page.locator("#bubble-county-label select");
   await expect(disks).toHaveCount(368);
-  await expect(page.locator(".county-bubble-map .inset-origin")).toHaveCount(4);
+  await expect(page.locator(".county-bubble-map path[data-county]")).toHaveCount(22);
+  await expect(page.locator(".county-bubble-map .bubble-island-name")).toHaveCount(3);
+  await expect(page.locator(".county-detail")).toHaveCount(0);
   expect(await disks.evaluateAll(nodes => {
     const radii = nodes.map(node => +node.dataset.radius).sort((a, b) => a - b);
     return radii.at(-1) / radii[184];
   })).toBeGreaterThan(4);
-  expect(await disks.evaluateAll(nodes => Math.max(...nodes.map(node => +node.dataset.radius)))).toBeGreaterThan(14);
-  expect(await page.locator(".bubble-location").count()).toBeLessThan(45);
+  expect(await disks.evaluateAll(nodes => Math.max(...nodes.map(node => +node.dataset.radius)))).toBeGreaterThan(10);
   await expect(page.locator(".bubble-location-key")).toBeVisible();
   const height = await page.locator("#scatter").evaluate(el => el.clientHeight);
   expect(height).toBeGreaterThan(1200);
@@ -95,6 +96,37 @@ test("long township canvas fits readable and proportional disks within counties"
   await expect(county).toHaveValue("65000");
   await county.selectOption("");
   await expect(disks).toHaveCount(368);
+});
+
+test("desktop chart strip switches straight between statistical views", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/explore/?chart=bubble&bubble-layout=county");
+  const tabs = page.locator(".atlas-tabs");
+  await expect(tabs.locator('[data-chart="bubble"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(tabs.locator('[data-chart="ternary"]')).toBeVisible();
+  for (const mode of ["swarm", "scatter", "histogram", "ecdf", "box", "dumbbell"]) {
+    const tab = tabs.locator('[data-distribution-tab="' + mode + '"]');
+    await expect(tab).toBeVisible();
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => {
+      const query = new URL(page.url()).searchParams;
+      return [query.get("chart"), query.get("distribution") || "swarm"];
+    }).toEqual(["scatter", mode]);
+    await expect(page.locator("#distribution-filter")).toBeHidden();
+  }
+  await page.reload();
+  await expect(tabs.locator('[data-distribution-tab="dumbbell"]')).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/explore/?dual=1&chart=scatter&distribution=box");
+  const pane = page.locator("#pane-chart-type");
+  await expect(pane).toHaveValue("distribution:box");
+  await pane.selectOption("distribution:scatter");
+  await expect(pane).toHaveValue("distribution:scatter");
+  await expect(page.locator("#axes-control")).toBeVisible();
+  await expect(page.locator("#distribution-filter")).toBeHidden();
+  await page.goto("/explore/?e=legislator&chart=scatter");
+  await expect(tabs.locator('[data-distribution-tab="swarm"]')).toBeVisible();
+  await expect(tabs.locator('[data-distribution-tab="box"]')).toBeHidden();
 });
 
 test("dumbbell order preserves the selected cohort across a reload",async({page})=>{

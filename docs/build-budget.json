@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-22T14:40:13.668Z",
-  "initialJSgzip": 186412,
+  "generatedAt": "2026-12-22T15:25:19.777Z",
+  "initialJSgzip": 187274,
   "budgetBytes": 194560,
   "withinBudget": true,
   "files": [
     {
-      "file": "assets/index-Cy0ez1ez.js",
+      "file": "assets/index-BuKXT8f5.js",
       "entry": true,
       "initial": true,
       "qa": false,
-      "raw": 335708,
-      "gzip": 109822
+      "raw": 328890,
+      "gzip": 107449
     },
     {
       "file": "assets/vendor-d3-BturnttK.js",
@@ -29,7 +29,7 @@
       "gzip": 5980
     },
     {
-      "file": "assets/product-page-Bw43mI-5.js",
+      "file": "assets/product-page-DCvBAwW3.js",
       "entry": false,
       "initial": false,
       "qa": false,
@@ -53,12 +53,20 @@
       "gzip": 11214
     },
     {
-      "file": "assets/atlas-shell-Bu1n13XI.js",
+      "file": "assets/atlas-shell--pre2K16.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 31695,
-      "gzip": 13293
+      "raw": 31480,
+      "gzip": 13216
+    },
+    {
+      "file": "assets/workspace-JMaH1oZq.js",
+      "entry": false,
+      "initial": true,
+      "qa": false,
+      "raw": 7527,
+      "gzip": 3235
     },
     {
       "file": "assets/study-page-ByzWTMTv.js",
@@ -197,12 +205,12 @@
       "gzip": 1129
     },
     {
-      "file": "assets/bubbles-B6EVoKiR.js",
+      "file": "assets/bubbles-e7hmvC-z.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 33866,
-      "gzip": 14374
+      "raw": 31544,
+      "gzip": 13550
     },
     {
       "file": "assets/history-BwAkeuEt.js",

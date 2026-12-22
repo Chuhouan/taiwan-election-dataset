@@ -1,6 +1,7 @@
 import { installAtlasComparison } from "./atlas-comparison.js";
 import { installAtlasPlate } from "./atlas-plate.js";
 import { installAtlasPreviews } from "./atlas-previews.js";
+import { canShowDistribution, distributionViews } from "./workspace.js";
 import "../styles/v6-atlas.css";
 import {installCartography} from "../geography/atlas-land.js";
 
@@ -9,6 +10,7 @@ export function installAtlasShell(ctx) {
     media = (ctx.atlasDesktop = matchMedia("(min-width:1024px)")),
     body = document.body;
   const tabs = $(".atlas-tabs");
+  ctx.flatChartTabs = media;
   const info = $("#metric-info");
   info.textContent = "ⓘ";
   info.setAttribute("aria-label", "指標定義");
@@ -17,15 +19,17 @@ export function installAtlasShell(ctx) {
   $("#source-badge").textContent = "資料來源與邊界";
   displayMenu.prepend($("#download"), $("#image-export"));
   displayMenu.append($("#source-badge"));
-  const charts = document.createElement("details");
-  charts.className = "stat-view-menu";
-  charts.innerHTML = '<summary>統計圖表</summary><div></div>';
-  for (const view of ["ternary","small","scatter"]) charts.lastElementChild.append(tabs.querySelector(`[data-chart="${view}"]`));
-  charts.addEventListener("click", event => { if (event.target.closest(".view-switch")) charts.open = false; });
-  document.addEventListener("pointerdown", event => {
-    if (charts.open && !charts.contains(event.target)) charts.open = false;
+  const distributionTabs = distributionViews.map(([mode, label]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "view-switch distribution-tab";
+    button.dataset.distributionTab = mode;
+    button.textContent = label;
+    button.hidden = true;
+    button.onclick = () => ctx.selectChart("scatter", button, mode);
+    return button;
   });
-  tabs.append(charts);
+  tabs.append(...distributionTabs);
   const nav = (key) => $('[data-workspace="' + key + '"]');
   $(".stage-identity").insertAdjacentHTML(
     "afterbegin",
@@ -137,18 +141,18 @@ export function installAtlasShell(ctx) {
       empty.querySelector("p").textContent =
         $(".scope-dsl")?.textContent || "目前範圍沒有符合結果";
     }
-    const charts = $(".stat-view-menu");
-    if (charts) {
-      const available = [...charts.querySelectorAll(".view-switch")].filter(button => !button.disabled);
-      charts.hidden = available.length === 0;
-      const selected = available.find(button => button.dataset.chart === ctx.state.chart);
-      charts.querySelector("summary").textContent = selected ? selected.textContent.trim() : "統計圖表";
-      charts.classList.toggle("active", !!selected);
+    for (const button of distributionTabs) {
+      const mode = button.dataset.distributionTab;
+      const available = canShowDistribution(ctx, mode);
+      const active = ctx.state.chart === "scatter" && ctx.state.distribution === mode;
+      button.hidden = !media.matches || !available;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
     }
     const current =
       document.querySelector("#referendum-dialog.atlas-history-page[open]") ? "referendum" :
       document.querySelector(".atlas-history-page[open]") ? "history" :
-      compare || ["scatter", "ternary"].includes(ctx.state.chart)
+      compare
         ? "compare"
         : ctx.isLeg() && ctx.state.chart === "small"
           ? "seats"

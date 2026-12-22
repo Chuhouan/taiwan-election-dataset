@@ -32,16 +32,16 @@ const records = Object.entries(data.president)
 
 test.each([
   { tall: false, width: 525, height: 432 },
-  { tall: true, width: 1028, height: 1490 },
+  { tall: true, width: 1100, height: 2000 },
 ])("county outlines preserve vote scale with long canvas $tall", ({ tall, width, height }) => {
-  const { areas, nodes } = countyBubbles(ctx, records, { x: 10, y: 6, width, height }, tall);
-  expect(areas.filter((area) => !area.insetOrigin)).toHaveLength(22);
-  expect(areas.filter((area) => area.insetOrigin)).toHaveLength(tall ? 4 : 0);
-  if (tall) expect(d3.max(nodes, (d) => d.radius)).toBeGreaterThan(17);
+  const { areas, labels, nodes } = countyBubbles(ctx, records, { x: 10, y: 6, width, height }, tall);
+  expect(areas).toHaveLength(22);
+  expect(new Set(areas.map((area) => area.id)).size).toBe(22);
+  expect(labels.map((label) => label.id).sort()).toEqual(["09007", "09020", "10016"]);
   expect(new Set(nodes.map((d) => d.key)).size).toBe(368);
   const k = nodes[0].radius ** 2 / nodes[0].r.total;
   const rings = new Map(
-    areas.filter((a) => !a.insetOrigin).map((a) => [
+    areas.map((a) => [
       a.id,
       a.path
         .split("Z")

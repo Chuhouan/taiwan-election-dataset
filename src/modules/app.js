@@ -491,9 +491,9 @@ export function install(ctx) {
       b.classList.toggle("active", ctx.state.chart === b.dataset.chart);
       const views = capabilitiesFor(ctx.state.e).views || [];
       b.disabled = !views.includes(b.dataset.chart);
-      b.hidden = b.disabled;
+      b.hidden = b.disabled || (b.dataset.chart === "scatter" && ctx.flatChartTabs?.matches);
     });
-    ctx.$("#distribution-filter").hidden = ctx.state.chart !== "scatter";
+    ctx.$("#distribution-filter").hidden = ctx.state.chart !== "scatter" || !!ctx.flatChartTabs?.matches;
     ctx.$("#distribution-style").value = ctx.state.distribution;
     ctx.$("#labels-toggle").hidden = !["map","hex"].includes(ctx.state.chart);
     ctx.$("#labels-toggle").classList.toggle("active", ctx.state.labels);
@@ -1422,20 +1422,22 @@ export function install(ctx) {
       }),
   );
   ctx.chartRequestId=0;
+  ctx.selectChart = async (chart, button, distribution) => {
+    const request = ++ctx.chartRequestId;
+    const feature = ctx.chartFeature(chart);
+    if (feature) {
+      button?.setAttribute("aria-busy", "true");
+      try { await ctx.ensureFeature(feature); }
+      catch { return; }
+      finally { button?.removeAttribute("aria-busy"); }
+      if (request !== ctx.chartRequestId) return;
+    }
+    if (distribution) ctx.state.distribution = distribution;
+    ctx.state.chart = chart;
+    ctx.visualScheduler.schedule("chart");
+  };
   ctx.$$("button[data-chart]").forEach(
-    (b) => (b.onclick = async () => {
-      const request=++ctx.chartRequestId, chart=b.dataset.chart;
-      const feature=ctx.chartFeature(chart);
-      if(feature) {
-        b.setAttribute("aria-busy","true");
-        try { await ctx.ensureFeature(feature); }
-        catch { return; }
-        finally { b.removeAttribute("aria-busy"); }
-        if(request!==ctx.chartRequestId)return;
-      }
-      ctx.state.chart=chart;
-      ctx.visualScheduler.schedule("chart");
-    }),
+    (button) => (button.onclick = () => ctx.selectChart(button.dataset.chart, button)),
   );
   ctx.$$("[data-level]").forEach(
     (b) =>
