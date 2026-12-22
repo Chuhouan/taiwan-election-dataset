@@ -1,5 +1,6 @@
 import { partyIcon } from "./party-emblems.js";
 import { candidatePortrait } from "./candidate-portraits.js";
+import { candidateMark } from "./elected-mark.js";
 /** National context remains fixed; the result bars follow cursor or pinned geography. */
 export function installHomeObservation(ctx) {
   const $ = ctx.$, table = $(".home-results");
@@ -71,7 +72,8 @@ export function installHomeObservation(ctx) {
       const row = body.rows[index], bar = row.querySelector(".home-candidate-bar");
       const active = ref.name === layer;
       buttons[index].setAttribute("aria-pressed", String(active));
-      buttons[index].innerHTML = candidatePortrait(ref.name, ctx.state.e) + partyIcon(c.party, ctx.state.e) + ctx.esc(ref.name);
+      buttons[index].innerHTML = candidatePortrait(ref.name, ctx.state.e) + partyIcon(c.party, ctx.state.e) +
+        "<span>" + ctx.esc(ref.name) + candidateMark(ctx, r, c) + "</span>";
       buttons[index].title = active ? "切回各地第一名" : "查看" + ref.name + "各地得票率";
       row.style.setProperty("--choice-color", ctx.color(c.party));
       row.style.setProperty("--national", (100*ref.votes/ctx.national().total)+"%");

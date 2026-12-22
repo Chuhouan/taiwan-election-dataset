@@ -88,13 +88,17 @@ export function install(ctx) {
     const islandIds = ["09007", "09020", "10016"],
       fc = (features) => ({ type: "FeatureCollection", features });
     const actualPosition = ctx.state.cartography.insets === "true-position";
+    const narrowInsets = singleMap && !actualPosition && ctx.w <= 600 &&
+      document.documentElement.dataset.edition === "mainland" &&
+      matchMedia("(max-width: 1023px)").matches;
+    const narrowInsetWidth = Math.min(120, Math.floor(ctx.w * .3));
     const main = ctx.counties.filter(
       (f) => !islandIds.includes(f.properties.COUNTYCODE),
     );
     const pr = ctx.d3.geoMercator().fitExtent(
       [
-        [ctx.w * (actualPosition ? .05 : ctx.goToProductMode && singleMap ? 0.11 : 0.22), paneTop],
-        [ctx.w * (actualPosition ? .78 : .87), ctx.h - (atlasMap ? 5 : 18)],
+        [narrowInsets ? narrowInsetWidth + 28 : ctx.w * (actualPosition ? .05 : ctx.goToProductMode && singleMap ? 0.11 : 0.22), paneTop],
+        [ctx.w * (narrowInsets ? .96 : actualPosition ? .78 : .87), ctx.h - (atlasMap ? 5 : 18)],
       ],
       fc(actualPosition ? ctx.counties : main),
     );
@@ -107,7 +111,7 @@ export function install(ctx) {
     // Insets are separately projected, then participate in the same zoomable scene.
     // Frame size follows geographic complexity (island count × extent), not equal boxes.
     if (!actualPosition) {
-      const ix = ctx.dualMode ? 18 : Math.min(70,ctx.w*.04),
+      const ix = narrowInsets ? 10 : ctx.dualMode ? 18 : Math.min(70,ctx.w*.04),
         iyBase = ctx.dualMode ? paneTop + 15 : atlasMap ? ctx.state.metric==="bivariate"? Math.min(236,ctx.h*.39):Math.min(194,ctx.h*.32) : singleMap ? 24 : 180,
         iwBase = Math.min(190, ctx.w * 0.22),
         availH = ctx.dualMode ? Math.max(210,ctx.h-iyBase-64)
@@ -138,7 +142,7 @@ export function install(ctx) {
             minimum,
             Math.min(150, (availH * m.weight) / weightSum),
           ),
-          iw = Math.max(
+          iw = narrowInsets ? narrowInsetWidth : Math.max(
             120,
             Math.min(180, ctx.w * .17, iwBase * Math.max(0.85, Math.min(1.35, m.aspect / 1.1))),
           );
@@ -164,6 +168,7 @@ export function install(ctx) {
         const group = ctx.world
           .append("g")
           .attr("class", "inset-scope")
+          .classed("inset-narrow", narrowInsets)
           .attr("data-county", id)
           .attr("role", "button")
           .attr("tabindex", 0)

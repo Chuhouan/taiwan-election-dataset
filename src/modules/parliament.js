@@ -2,6 +2,7 @@ import { arc as arcShape, rollups } from "d3";
 import "../styles/v6-parliament.css";
 import { partyIcon } from "../ui/party-emblems.js";
 import { candidatePortrait } from "../ui/candidate-portraits.js";
+import { electedMark } from "../ui/elected-mark.js";
 import { placeTip } from "../ui/plot-tip.js";
 import { seatLayout } from "../charts/seat-layout.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
@@ -50,7 +51,7 @@ export function install(ctx) {
   function renderElectedMember(member) {
     const list = member.kind === "不分區";
     renderMemberHeading(member.name, member.party);
-    ctx.$("#detail-scope").textContent = "2024選舉當選 · " + member.kind;
+    ctx.$("#detail-scope").textContent = "2024 · " + member.kind;
     ctx.$("#detail-stats").innerHTML =
       '<div class="detail-stat"><small>政黨</small><strong>' +
       ctx.esc(member.party) +
@@ -99,7 +100,7 @@ export function install(ctx) {
   function renderMemberHeading(name, party) {
     ctx.$("#detail-title").innerHTML = '<span class="parliament-member-heading">' +
       candidatePortrait(name, "legislator") + '<span>' +
-      partyIcon(party, "legislator") + ctx.esc(name) + '</span></span>';
+      partyIcon(party, "legislator") + ctx.esc(name) + electedMark + '</span></span>';
   }
   ctx
     .$(".map-workspace")
@@ -321,26 +322,16 @@ export function install(ctx) {
           {duration:420,easing:"cubic-bezier(.2,.7,.16,1)"});
     }
     svg.attr("data-chamber-order",String(byKind));
-    svg.selectAll(".seat-majority-gate").remove();
-    const gateAngle = (slots[56].angle + slots[57].angle) / 2,
-      gate = svg.append("g").attr("class", "seat-majority-gate").attr("pointer-events","none");
-    gate
-      .append("line")
-      .attr("x1", cx + Math.cos(gateAngle) * radius * 0.4)
-      .attr("y1", cy - Math.sin(gateAngle) * radius * 0.4)
-      .attr("x2", cx + Math.cos(gateAngle) * radius * 1.06)
-      .attr("y2", cy - Math.sin(gateAngle) * radius * 1.06)
-      .attr("stroke", "#9d824f")
-      .attr("stroke-width", 2)
-      .attr("stroke-dasharray", "5 4");
-    gate
-      .append("text")
-      .attr("x", cx + Math.cos(gateAngle) * radius * 1.16)
-      .attr("y", Math.max(22, cy - Math.sin(gateAngle) * radius * 1.16 + 4))
+    const topSeatEdge = ctx.d3.min(nodes, d => d.y) - Number(circles.attr("r")) - 1.5;
+    svg.append("text")
+      .attr("class", "seat-majority-label")
+      .attr("pointer-events", "none")
+      .attr("x", cx)
+      .attr("y", topSeatEdge - 10)
       .attr("text-anchor", "middle")
       .attr("font-size", 12)
-      .attr("fill", "#8b734a")
-      .text("過半 57");
+      .attr("fill", "var(--accent)")
+      .text("過半門檻 57 席");
     svg
       .insert("g", ".seat-dot")
       .selectAll("circle")

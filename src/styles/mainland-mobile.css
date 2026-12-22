@@ -31,6 +31,7 @@
     #map-host { min-height:0; height:clamp(410px, 68dvh, 690px); flex:none; }
     body.full-parliament #map-host { height:390px; }
     #map { touch-action:pan-y; }
+    #map .inset-narrow .inset-summary { font-size:11px; }
     .map-toolbar, .workspace-heading, .context-bar, .toolbar-actions {
       flex-wrap:wrap; gap:6px;
     }
@@ -89,6 +90,7 @@
       .rf-ballots { display:grid; grid-template-columns:1fr 1fr; gap:5px 12px; align-items:end; }
       .rf-ballots > div { display:flex; flex-direction:column; }
       .rf-ballots > div:last-child { text-align:end; }
+      .rf-ballots > div:last-child > span:last-child { order:-1; }
       .rf-ballots > span { grid-row:2; grid-column:1/-1; color:var(--muted); }
       .rf-ballots b { font-size:26px; color:var(--ink); }
       .rf-scale { background:#b16a3e; height:5px; margin:8px 0; }
@@ -96,7 +98,7 @@
       .rf-stats { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:10px 0; font-size:13px; }
       .rf-scroll { overflow-x:auto; }
       .rf-row,.rf-columns {
-        display:grid; grid-template-columns:minmax(51px,1.1fr) .72fr repeat(3,minmax(52px,1fr));
+        display:grid; grid-template-columns:minmax(51px,1.1fr) repeat(3,minmax(52px,1fr)) minmax(42px,.85fr);
         gap:4px; width:100%; align-items:center; min-height:40px; padding:5px 0;
         text-align:start; font-variant-numeric:tabular-nums; font-size:11px;
         border-bottom:1px solid var(--line);
@@ -112,6 +114,13 @@
   }
   html:root[data-edition=mainland][data-page=home] #home-summary .home-kicker > span { display:none; }
   html:root[data-edition=mainland][data-page=home] #home-summary .home-results tbody { gap:12px; }
+  html:root[data-edition=mainland][data-page=home] #home-summary .home-results tr {
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+  }
+  html:root[data-edition=mainland][data-page=home] #home-summary .home-results td:nth-child(2) { grid-area:1 / 2; }
+  html:root[data-edition=mainland][data-page=home] #home-summary .home-results td:last-child { grid-area:2 / 2; }
+  html:root[data-edition=mainland][data-page=home] #home-summary .home-choice { text-align:start; }
   html:root[data-edition=mainland][data-page=home] .home-actions { gap:10px; flex-wrap:wrap; }
   html:root[data-edition=mainland][data-page=home] .home-map-label {
     inset-inline:12px; top:10px; display:flex; flex-wrap:wrap;

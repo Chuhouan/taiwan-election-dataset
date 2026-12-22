@@ -29,11 +29,8 @@
         letter-spacing: -0.02em;
         fill: var(--v6-ink);
       }
-      & .seat-majority-gate text {
+      & .seat-majority-label {
         fill: var(--v6-accent);
-      }
-      & .seat-majority-gate line {
-        stroke: var(--v6-accent);
       }
       & .seat-selection-title {font-family:var(--font-stack); font-weight: 600}
       & .seat-selection-title,

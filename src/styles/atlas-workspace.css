@@ -193,7 +193,7 @@
  .bubble-unit :is(.unit-name,.unit-value){stroke:none}
  #scatter .seat-selection-title{font-family:var(--headline-font);fill:var(--ink)}
  #scatter .seat-selection-subtitle{fill:var(--muted)}
- #scatter .seat-majority-gate text{font-weight:650;font-size:14px;fill:var(--accent)}
+ #scatter .seat-majority-label{font-weight:650;font-size:14px;fill:var(--accent)}
  #scatter .unit:not(.bubble-unit,.selected) .unit-shape{stroke:none}
  #scatter .hex-county-title text{font-family:var(--font-stack)}
  #scatter .swarm-dot:not(.mark-selected){fill-opacity:.84}
