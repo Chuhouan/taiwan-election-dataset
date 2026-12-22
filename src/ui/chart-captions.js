@@ -10,7 +10,8 @@ function presentChartCaption(ctx) {
   if (ctx.mapEncoding === "symbols") mapCaption = "圓面積代表有效票。 " + mapFormula;
   else if (metric === "winner" || metric === "runner")
     mapCaption = "顏色代表各地" + (metric === "winner" ? "第一名" : "第二名") + "的政黨。 " + mapFormula;
-  const { bubbleLayout, densityMode, densityWeight, ternaryColor, ternarySize } = ctx.chartOptions;
+  const { densityMode, densityWeight, ternaryColor, ternarySize } = ctx.chartOptions;
+  const bubbleLayout = $("#scatter").dataset.bubbleFallback || ctx.chartOptions.bubbleLayout;
   const ternaryWeight = densityWeight === "votes" ? "有效票加權" : "地區等權";
   const pointEncoding = (ternarySize === "votes" ? "點大小：有效票" : "點大小一致") +
     " · 顏色：" + (ternaryColor === "county" ? "所屬縣市" : "第一名政黨");
@@ -60,6 +61,8 @@ function distributionCaption(ctx) {
     const color = ctx.scatterSettings.neutral ? "中性色" : ctx.axes.color === "county" ? "所屬縣市" : "第一名政黨";
     return "橫軸：" + axis(ctx.axes.x) + " · 縱軸：" + axis(ctx.axes.y) + " · " + size + " · 顏色：" + color;
   }
+  if (!ctx.hasSharedBallot() && ["histogram","ecdf"].includes(mode))
+    return "橫軸：前兩名差距（個百分點） · 縱軸：" + (mode === "histogram" ? "各區間的地區數" : "差距不高於該值的地區占比（%）");
   const captions = {
     histogram: "橫軸：候選人得票率（%） · 縱軸：各區間的地區數",
     ecdf: "橫軸：候選人得票率（%） · 縱軸：低於或等於該得票率的地區占比（%）",

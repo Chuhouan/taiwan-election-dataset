@@ -208,7 +208,7 @@ export function countyBubbles(ctx, nodes, box, tall = false) {
     g.limit = bound(g);
   });
   groups.sort((a, b) => a.limit - b.limit);
-  let scale = groups[0].limit;
+  let scale = groups[0]?.limit;
   for (const g of groups) {
     if (place(g, scale)) continue;
     let low = 0,
@@ -227,7 +227,7 @@ export function countyBubbles(ctx, nodes, box, tall = false) {
     if (packed.every(Boolean) && packed.flat().length === nodes.length)
       return { areas, labels, nodes: packed.flat() };
   }
-  throw new Error("無法將全部地區對應至縣市邊界");
+  return null;
 }
 
 export function drawCountyFrame(svg, frame) {

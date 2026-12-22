@@ -8,7 +8,8 @@ export const distributionViews = [
 ];
 
 export function canShowDistribution(ctx, mode) {
-  return ctx.canShow("scatter") && (ctx.hasSharedBallot() || mode === "swarm" || mode === "scatter");
+  return ctx.canShow("scatter") && (ctx.hasSharedBallot() || mode === "scatter" ||
+    (ctx.catalogElection?.() ? ctx.canUseMetric("margin") && ["swarm", "histogram", "ecdf"].includes(mode) : mode === "swarm"));
 }
 
 function installDivider(ctx, host) {

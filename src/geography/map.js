@@ -20,7 +20,12 @@ export function install(ctx) {
   // Each of the three offshore counties elects one regional member in 2024.
   // Their county totals and single-member district results have distinct keys.
   function insetKey(id) {
-    return ctx.isLeg() ? id + ":01/000" : id + "/000";
+    if (ctx.isLeg()) return id + ":01/000";
+    if (ctx.catalogElection() && ctx.state.level === "town") {
+      const rows = ctx.catalogElection().known.filter(row => row.county === id);
+      if (rows.length === 1) return ctx.keyOf(rows[0]);
+    }
+    return id + "/000";
   }
   function geoOpacity(f) {
     const base = ctx.state.brushed.length
@@ -48,6 +53,11 @@ export function install(ctx) {
     if (!ctx.data) return;
     const start = performance.now();
     ctx.appliedLod = "";
+    if (ctx.catalogElection() && !ctx.catalogElection().geo) {
+      ctx.d3.select("#map").selectAll("*").remove();
+      ctx.world = undefined;
+      return;
+    }
     ctx.buildBaseMap();
     ctx.restoreMapViewport();
     ctx.wireMapListHover();
@@ -224,6 +234,7 @@ export function install(ctx) {
           .attr("x", ix + 4)
           .attr("y", y + ih - 5);
       });
+      if (!ctx.catalogGeography) {
       // 烏坵離金門本島較遠，獨立分幅避免全縣範圍令本島縮成幾個像素。
       const kin = ctx.counties.find((f) => f.properties.COUNTYCODE === "09020"),
         kinBox = insetBox["09020"],
@@ -370,6 +381,7 @@ export function install(ctx) {
           ? penghuPaths[ctx.geoKey(f)].centroid(f)
           : [ix + pw / 2, py + ph / 2];
       paths["10016"] = penghuPath;
+      }
     }
     const townGroup = ctx.world.append("g").attr("class", "town-geometries"),
       countyGroup = ctx.world.append("g").attr("class", "county-geometries");
@@ -410,6 +422,20 @@ export function install(ctx) {
         })
         .on("click", (ev, f) => {
           ev.stopPropagation();
+          if (ctx.catalogGeography && !ctx.records[ctx.geoKey(f)]) {
+            const county = f.properties.COUNTYCODE;
+            const matches = Object.values(ctx.records).filter(r=>r.county === county);
+            if (matches.length === 1) ctx.selectRegion(ctx.keyOf(matches[0]), false);
+            else if (matches.length > 1) {
+              ctx.state.county = county;
+              ctx.state.key = "";
+              ctx.state.brushed = [];
+              ctx.state.inspection = false;
+              document.body.classList.add("list-open");
+              ctx.updateUI();
+            }
+            return;
+          }
           if (ctx.isLeg()) {
             ctx.state.county = f.properties.COUNTYCODE;
             ctx.state.key = "";
@@ -551,7 +577,7 @@ export function install(ctx) {
       .select(".county-geometries")
       .attr(
         "display",
-        ctx.state.level === "county" || ctx.isLeg() ? "" : "none",
+        ctx.state.level === "county" || ctx.isLeg() || ctx.catalogElection() && !ctx.towns.length ? "" : "none",
       );
     ctx.world
       .selectAll(".geo")
@@ -560,7 +586,12 @@ export function install(ctx) {
           ? ctx.extraMetricValue(ctx.records[ctx.geoKey(f)])
           : null,
       )
-      .attr("fill", (f) => ctx.fill(ctx.records[ctx.geoKey(f)], ctx.geoKey(f)))
+      .attr("fill", (f) => {
+        const key = ctx.geoKey(f);
+        if (ctx.catalogGeography && !ctx.records[key] && ctx.catalogGeography.known.some(r=>r.county === f.properties.COUNTYCODE))
+          return "var(--surface-hover)";
+        return ctx.fill(ctx.records[key], key);
+      })
       .attr("fill-opacity", ctx.geoOpacity)
       .classed(
         "condition-highlight",
@@ -718,7 +749,7 @@ export function install(ctx) {
         )
         .join("") +
       '<div class="tip-bottom"><span>差距 ' +
-      r.margin.toFixed(2) +
+      (ctx.marginOf(r)?.toFixed(2) ?? "—") +
       " pp</span><span>投票率 " +
       ctx.pct(r.turnout) +
       "</span></div>";

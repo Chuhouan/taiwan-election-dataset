@@ -174,7 +174,7 @@ export async function openRegister(ctx) {
     updateLink(r.id, area);
     panel.innerHTML = `<div class="er-meta">${r.date ? (r.date.length === 4 ? "投票年 " : "投票日 ") + r.date : "投票日待查"}　${r.published ? "公告 " + r.published : ""}　${r.kind}</div>
       <h3>${esc(r.name)}</h3>
-      <a class="archive-workbench-link" href="./elections/?contest=${encodeURIComponent(r.id)}">在分析台查看 ↗</a>
+      <a class="archive-workbench-link" href="./explore/?contest=${encodeURIComponent(r.id)}">在分析台查看 ↗</a>
       <div class="er-data">${
         r.total
           ? ballot(r)

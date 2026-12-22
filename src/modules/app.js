@@ -3,6 +3,7 @@ import { partyIcon, partySwatch } from "../ui/party-emblems.js";
 import { candidatePortrait } from "../ui/candidate-portraits.js";
 import { motionDuration } from "../core/motion.js";
 import { capabilitiesFor } from "../core/capabilities.js";
+import { isCatalogId, catalogId } from "../core/capabilities.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 import { readRoute } from "../core/product-route.js";
 export function install(ctx) {
@@ -61,8 +62,9 @@ export function install(ctx) {
     民眾黨: "#267b84",
     無黨籍: "#81613d",
     親民黨: "#cf7c30",
+    同意: "#218378", 不同意: "#a45453",
   };
-  ctx.ACCESSIBLE_COLORS = { 民進黨: "#007f5b", 國民黨: "#0066a6", 民眾黨: "#9d4278", 無黨籍: "#626262", 親民黨: "#996500" };
+  ctx.ACCESSIBLE_COLORS = { 同意: "#167566", 不同意: "#a34064", 民進黨: "#007f5b", 國民黨: "#0066a6", 民眾黨: "#9d4278", 無黨籍: "#626262", 親民黨: "#996500" };
   ctx.color = (p) => (ctx.colorMode === "accessible" ? ctx.ACCESSIBLE_COLORS[p] : ctx.COLORS[p]) || "#9983b4";
   const wholeNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
   ctx.fmt = (n) => wholeNumber.format(Number(n || 0));
@@ -88,6 +90,15 @@ export function install(ctx) {
   // lazily (on first use), never on a plain 2024 page load. This tiny static index
   // gives each id its year/title/pres/level so controls work before records arrive.
   ctx.HISTORY_META = {};
+  ctx.electionIndex = () => ctx.loadJSON("election-index.json");
+  ctx.catalogElection = () => undefined;
+  ctx.applyElectionGeography = () => {};
+  let catalogModule;
+  ctx.ensureCatalogElection = async id => {
+    if (!isCatalogId(id)) return;
+    await (catalogModule ||= import("../data/main-election-catalog.js").then(module => module.installMainElectionCatalog(ctx)));
+    await ctx.ensureCatalogElection(id);
+  };
   const HIST_META = [
     ...[1996, 2000, 2004, 2008, 2012, 2016, 2020].map((y) => [`president_${y}`, y, "總統副總統", true]),
     ...[2014, 2018, 2022].map((y) => [`mayor_${y}`, y, "縣市長", false]),
@@ -177,8 +188,17 @@ export function install(ctx) {
     ctx.updateUI();
     ctx.zoomTo(ctx.d3.zoomIdentity);
   }
-  async function setElection(e) {
+  async function setElection(e, region = "") {
     const request=ctx.electionRequest=(ctx.electionRequest||0)+1;
+    if (isCatalogId(e)) {
+      try { await ctx.ensureCatalogElection(e); }
+      catch (error) {
+        ctx.$("#election").value = ctx.state.e;
+        ctx.toast(error.message);
+        return;
+      }
+      if (request !== ctx.electionRequest) return;
+    }
     if (/_\d{4}$/.test(e) && !ctx.data[e]) {
       try { await ensureHistory(); } catch (_) {
         ctx.$("#election").value=ctx.state.e; ctx.toast("歷屆結果未能載入，請重試"); return;
@@ -186,31 +206,33 @@ export function install(ctx) {
       if(request!==ctx.electionRequest)return;
     }
     const previous={...ctx.state};
+    ctx.applyElectionGeography(e);
     ctx.resetElectionAnalysis();
     ctx.state.e = e;
+    ctx.pushChartRoute = true;
     if (ctx.isLeg()) ctx.loadDistrictScopes?.();
     ctx.state.inspection = false;
     ctx.records = ctx.data[e];
     ctx.state.key = "";
-    ctx.state.county = "";
+    ctx.state.county = countyForEntry(region);
     ctx.state.pins = [];
     ctx.state.brushed = [];
     ctx.state.brushEnabled = false;
     const switchedSeatView=(previous.e==="legislator")!==ctx.isLeg() && previous.chart==="small";
-    if (switchedSeatView || !ctx.canShow(ctx.state.chart)) ctx.state.chart = "hex";
+    if (switchedSeatView || !ctx.canShow(ctx.state.chart)) ctx.state.chart = ctx.defaultChart();
     if (!ctx.canUseMetric(ctx.state.metric)) ctx.state.metric = "winner";
     const names=ctx.ballotNames();
     ctx.state.candidate = names.includes(previous.candidate) ? previous.candidate : names[0] || "";
     ctx.state.otherCandidate = names.includes(previous.otherCandidate) && previous.otherCandidate!==ctx.state.candidate ?
       previous.otherCandidate : names.find(n=>n!==ctx.state.candidate) || "";
     ctx.state.drawer=null;
-    document.body.classList.add("detail-closed");
-    ctx.state.level = (ctx.isLeg() || previous.e==="legislator") ? "town" : previous.level;
+    document.body.classList.toggle("detail-closed", !ctx.catalogElection() || !!ctx.catalogElection().known.length || !ctx.catalogElection().geo);
+    ctx.state.level = ctx.catalogElection()?.type || ((ctx.isLeg() || previous.e==="legislator") ? "town" : previous.level);
     ctx.$("#search").value = "";
     ctx.updateUI();
     ctx.buildMap();
     const changed=[];
-    if(previous.chart!==ctx.state.chart)changed.push("此選舉不適用原圖，改用等格圖");
+    if(previous.chart!==ctx.state.chart)changed.push("已切換至本場選舉可用的圖表");
     if(previous.metric!==ctx.state.metric)changed.push("指標改為第一名");
     if(previous.candidate && ctx.state.candidate && previous.candidate!==ctx.state.candidate &&
        (["share","difference","advantage","bivariate"].includes(previous.metric) || previous.chart==="scatter"))
@@ -362,7 +384,7 @@ export function install(ctx) {
       ctx.presentControls();
       const badge = ctx.$("#boundary-badge");
       if (badge)
-        badge.textContent = ctx.isLeg()
+        badge.textContent = ctx.catalogElection() ? (ctx.catalogElection().districts ? "當屆選區圖資" : "選舉資料與地理範圍") : ctx.isLeg()
           ? "衍生區域選區範圍"
           : (ctx.state.level === "town" ? "鄉鎮市區界" : "縣市界") +
             (ctx.CFG[ctx.state.e].year < 2024 ? " · 按現行範圍彙整" : " · Taiwan Atlas");
@@ -487,6 +509,9 @@ export function install(ctx) {
         (!ctx.goToProductMode && !ctx.dualMode &&
           (ctx.state.chart === "hex" || ctx.state.chart === "bubble"));
     });
+    const townUnit = ctx.catalogElection()?.hasDistrictRows && !ctx.catalogElection().isTownshipOffice ? "選區" : "鄉鎮市區";
+    const townButton = ctx.$("[data-level=town]");
+    if (townButton.textContent !== townUnit) townButton.textContent = townUnit;
     ctx.$$("button[data-chart]").forEach((b) => {
       b.classList.toggle("active", ctx.state.chart === b.dataset.chart);
       const views = capabilitiesFor(ctx.state.e).views || [];
@@ -495,7 +520,7 @@ export function install(ctx) {
     });
     ctx.$("#distribution-filter").hidden = ctx.state.chart !== "scatter" || !!ctx.flatChartTabs?.matches;
     ctx.$("#distribution-style").value = ctx.state.distribution;
-    ctx.$("#labels-toggle").hidden = !["map","hex"].includes(ctx.state.chart);
+    ctx.$("#labels-toggle").hidden = ctx.catalogElection() && !ctx.catalogElection().geo || !["map","hex"].includes(ctx.state.chart);
     ctx.$("#labels-toggle").classList.toggle("active", ctx.state.labels);
     ctx.$("#labels-toggle").setAttribute("aria-pressed", ctx.state.labels);
     ctx.$("#candidate-filter").hidden =
@@ -517,10 +542,13 @@ export function install(ctx) {
           ? ctx.state.swingParty
           : ctx.state.candidate;
     }
-    ctx.$("#map").toggleAttribute("hidden", deferMap || ctx.state.chart !== "map");
+    const resultOnly = ctx.catalogElection() && !ctx.catalogElection().geo;
+    ctx.$("#catalog-result-sheet").hidden = !resultOnly;
+    ctx.$(".map-workspace").classList.toggle("catalog-returns-only", !!resultOnly);
+    ctx.$("#map").toggleAttribute("hidden", resultOnly || deferMap || ctx.state.chart !== "map");
     ctx.$("#scatter").toggleAttribute("hidden", ctx.state.chart === "map");
-    ctx.$(".map-controls").hidden = ctx.state.chart !== "map" && !ctx.dualMode;
-    ctx.$(".zoom-readout").hidden = ctx.state.chart !== "map" && !ctx.dualMode;
+    ctx.$(".map-controls").hidden = resultOnly || ctx.state.chart !== "map" && !ctx.dualMode;
+    ctx.$(".zoom-readout").hidden = resultOnly || ctx.state.chart !== "map" && !ctx.dualMode;
     ctx.$(".map-metrics").hidden = ["scatter", "ternary", "small"].includes(
       ctx.state.chart,
     );
@@ -551,6 +579,10 @@ export function install(ctx) {
     if (!ctx.goToProductMode && ctx.state.chart !== "map") ctx.drawScatter();
   }
   function national() {
+    if (ctx.catalogElection() && !ctx.hasSharedBallot()) {
+      const rows = ctx.catalogElection().known;
+      return { candidates:[], total:rows.length, cast:null, turnout:null };
+    }
     if (ctx.hasSharedBallot()) return ctx.rec("00000/000");
     const rs = Object.values(ctx.records).filter(
       (r) => ctx.valid(r) && r.town === "000",
@@ -581,13 +613,13 @@ export function install(ctx) {
       r = ctx.national();
     const shared=ctx.hasSharedBallot(), unit=ctx.isLeg() ? "席" : " 縣市";
     ctx.$("#score-year").textContent = cfg.year;
-    ctx.$("#score-title").textContent = "全國 · " + cfg.title;
+    ctx.$("#score-title").textContent = (cfg.catalog ? "" : "全國 · ") + cfg.title;
     ctx.$("#score-date").textContent =
-      (cfg.date ? cfg.date+" · " : "") + (shared ? "全國結果" : "收錄 "+r.total+unit);
+      (cfg.date ? cfg.date+" · " : "") + (cfg.catalog ? ctx.catalogElection().entry.status : shared ? "全國結果" : "收錄 "+r.total+unit);
     ctx.$("#national-turnout").textContent = ctx.pct(r.turnout);
     ctx.$("#national-total").textContent = shared
       ? ctx.fmt(r.total) + " 張有效票"
-      : ctx.fmt(r.cast) + " 人投票";
+      : cfg.catalog ? r.total + " 個有完整票數的結果單位" : ctx.fmt(r.cast) + " 人投票";
     ctx.$(".scoreboard").classList.toggle("many-results",r.candidates.length > 4);
     ctx.$("#national-scores").innerHTML = r.candidates
       .map(
@@ -647,7 +679,7 @@ export function install(ctx) {
       '</div><div class="result-caption"><span>' +
       (seat ? "當選席次" : ctx.state.e.startsWith("partylist_") ? "政黨" : "候選人") +
       "</span><span>" +
-      (seat ? "席次 / 占比" : "得票率 / 票數") +
+      (seat ? "席次 / 占比" : r.catalogContest?.voteShareBasis === "cast" ? "占投票數 / 票數" : "得票率 / 票數") +
       "</span></div>" +
       r.candidates
         .map(
@@ -659,13 +691,13 @@ export function install(ctx) {
             (seat ? "" : candidatePortrait(c.name, ctx.state.e)) +
             partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) + candidateMark(ctx, r, c) +
             '</span><span class="result-share">' +
-            (seat ? c.votes : c.share.toFixed(2)) +
+            (seat ? c.votes : Number.isFinite(c.share) ? c.share.toFixed(2) : "—") +
             "<small>" +
             (seat ? "席" : "%") +
             '</small></span></div><div class="result-meta"><span>' +
             ctx.esc(c.runningMate ? "副總統 " + c.runningMate : c.party) +
             "</span><span>" +
-            (seat ? ctx.pct(c.share) : ctx.fmt(c.votes) + " 票") +
+            (seat ? ctx.pct(c.share) : c.votes == null ? "—" : ctx.fmt(c.votes) + " 票") +
             '</span></div><div class="result-bar"><i style="background:' +
             ctx.color(c.party) +
             ";width:" +
@@ -676,6 +708,43 @@ export function install(ctx) {
     );
   }
   function renderDetail() {
+    const catalog = ctx.catalogElection();
+    if (catalog) {
+      const row = ctx.records[ctx.state.key] || (ctx.state.county && ctx.records[ctx.state.county + "/000"]) ||
+        ctx.records["00000/000"] || Object.values(ctx.records).find(r=>!ctx.state.county || r.county === ctx.state.county);
+      ctx.$("#detail-title").textContent = row?.name || catalog.entry.workbench.title;
+      ctx.$("#detail-scope").textContent = catalog.entry.status +
+        (catalog.entry.passed == null ? "" : catalog.entry.passed ? " · 通過" : " · 未通過");
+      ctx.$("#detail-title").title = catalog.entry.date + " · " + catalog.entry.workbench.title;
+      ctx.$("#detail-stats").innerHTML = row?.total > 0 ? '<div class="detail-stat"><small>' + (row.catalogContest.allocation ? "彙計票數" : "有效票") +
+        '</small><strong>' + ctx.fmt(row.total) + '</strong></div>' : "";
+      const results = row ? row.catalogContest.allocation
+        ? '<table class="detail-allocation"><thead><tr><th>政黨</th><th>彙計票數</th><th>不分區</th><th>僑選</th><th>合計席次</th></tr></thead><tbody>' +
+          row.candidates.map(c => '<tr><th scope="row">' + partyIcon(c.party,ctx.state.e) + ctx.esc(c.name) + "</th><td>" + ctx.fmt(c.votes) +
+            "</td><td>" + c.listed + "</td><td>" + c.overseas + "</td><td>" + c.seats + "</td></tr>").join("") + "</tbody></table>"
+        : ctx.resultCandidates(row) : "<p>得票明細待核</p>";
+      ctx.$("#detail-result").innerHTML = results;
+      if (!catalog.geo) ctx.$("#catalog-result-sheet").innerHTML = '<div class="catalog-sheet-kicker">' +
+        ctx.esc(catalog.entry.date) + " · " + ctx.esc(catalog.entry.status) + "</div><h1>" +
+        ctx.esc(catalog.entry.workbench.title) + "</h1>" + (row?.name && row.name !== catalog.entry.workbench.title
+          ? '<p class="catalog-sheet-scope">' + ctx.esc(row.name) + "</p>" : "") + results;
+      ctx.$("#detail-chart").textContent = "";
+      const note = ctx.$("#detail-note");
+      note.textContent = catalog.entry.note || capabilitiesFor(ctx.state.e).note;
+      if (catalog.entry.source?.startsWith("https://")) {
+        const source = document.createElement("a");
+        source.href = catalog.entry.source;
+        source.textContent = " · 查閱原始來源 ↗";
+        note.append(source);
+      }
+      if (!catalog.geo) {
+        const evidence = document.createElement("p");
+        evidence.className = "catalog-sheet-evidence";
+        evidence.append(...[...note.childNodes].map(node => node.cloneNode(true)));
+        ctx.$("#catalog-result-sheet").append(evidence);
+      }
+      return;
+    }
     if (
       ctx.hasSharedBallot() &&
       !ctx.state.key &&
@@ -920,7 +989,9 @@ export function install(ctx) {
       ctx.renderAlternativeLegend();
       return;
     }
-    const name = ctx.state.level === "town" ? "鄉鎮市區" : "縣市";
+    const name = ctx.state.level === "town"
+      ? ctx.catalogElection()?.hasDistrictRows && !ctx.catalogElection().isTownshipOffice ? "選區" : "鄉鎮市區"
+      : "縣市";
     let html = "";
     if (ctx.state.chart === "scatter") {
       html =
@@ -1077,7 +1148,7 @@ export function install(ctx) {
       (ctx.state.county ? ctx.data.counties[ctx.state.county] + " · " : "") +
       rs.length +
       " 個" +
-      (ctx.isLeg() ? "選區" : ctx.state.level === "town" ? "鄉鎮市區" : "縣市");
+      (ctx.isLeg() || ctx.catalogElection()?.hasDistrictRows && ctx.state.level === "town" ? "選區" : ctx.state.level === "town" ? "鄉鎮市區" : "縣市");
     ctx.$("#data-rows").innerHTML = rs
       .map((r) => {
         let k = ctx.keyOf(r),
@@ -1100,7 +1171,7 @@ export function install(ctx) {
           "</td>" +
           cell("share", ctx.pct(c.share)) +
           cell("valid_votes", ctx.fmt(r.total)) +
-          cell("margin_pp", r.margin.toFixed(2) + " 個百分點") +
+          cell("margin_pp", Number.isFinite(r.margin) ? r.margin.toFixed(2) + " 個百分點" : "—") +
           cell("turnout", ctx.pct(r.turnout)) +
           '<td><button class="compare-add" data-add-pin="' +
           k +
@@ -1283,6 +1354,14 @@ export function install(ctx) {
   }
   ctx.ensureHistory = ensureHistory;
 
+  function countyForEntry(region) {
+    if (!region) return "";
+    const labels = Object.entries(ctx.data.counties);
+    const exact = labels.find(([, label]) => label === region);
+    if (exact) return exact[0];
+    const aliases = {臺北縣:"新北市", 新北市:"臺北縣", 桃園縣:"桃園市", 桃園市:"桃園縣"};
+    return labels.find(([,label]) => label === aliases[region])?.[0] || "";
+  }
   async function init() {
     try {
       const p = readRoute();
@@ -1294,7 +1373,6 @@ export function install(ctx) {
       );
       ctx.homeHighlights = ctx.data.highlights;
       // History records are a large file: only fetch when the route opens one.
-      if (!ctx.homeCompact && /_\d{4}$/.test(p.get("e") || "")) await ensureHistory();
       ctx.counties = ctx.topojson.feature(
         ctx.topology,
         ctx.topology.objects.counties,
@@ -1303,6 +1381,39 @@ export function install(ctx) {
         ctx.topology,
         ctx.topology.objects.towns,
       ).features;
+      ctx.standardGeography = {counties:ctx.counties, towns:ctx.towns, labels:ctx.data.counties};
+      const legacy = p.has("source") || p.has("contest");
+      if (legacy) {
+        const index = await ctx.electionIndex();
+        const entry = index.find(item=>item.id === p.get("contest") || item.local?.includes(p.get("source")));
+        if (entry) p.set("e", entry.workbench.election || catalogId(entry.id));
+        else p.set("choose-election", "1");
+      }
+      if (!ctx.homeCompact && /_\d{4}$/.test(p.get("e") || "")) await ensureHistory();
+      if (!ctx.homeCompact && isCatalogId(p.get("e"))) {
+        try {
+          await ctx.ensureCatalogElection(p.get("e"));
+          ctx.applyElectionGeography(p.get("e"));
+          const contestKey = ctx.catalogElection(p.get("e")).actual.get(p.get("district"));
+          if (contestKey) {
+            p.set("r", contestKey);
+            p.set("inspect", "1");
+            p.set("detail", "1");
+          }
+        } catch (error) {
+          ctx.toast(error.message || "選舉未能載入");
+          p.delete("e");
+        }
+      }
+      const selectedCounty = countyForEntry(p.get("election-region") || (legacy ? p.get("county") : ""));
+      if (selectedCounty) p.set("c",selectedCounty);
+      if (legacy || p.has("election-region")) {
+        p.delete("election-region");
+        for (const key of ["source","contest","county","district","show","type","year","q"]) p.delete(key);
+        const url = new URL(location.href);
+        url.search = p;
+        history.replaceState(null,"",url);
+      }
       ctx.lodFeatures[0] = new Map(
         [...ctx.counties, ...ctx.towns].map((f) => [ctx.geoKey(f), f]),
       );
@@ -1321,6 +1432,7 @@ export function install(ctx) {
       )
         ctx.state.metric = p.get("m");
       if (["town", "county"].includes(p.get("l"))) ctx.state.level = p.get("l");
+      else if (ctx.catalogElection()) ctx.state.level = ctx.catalogElection().type;
       if (
         ["scatter", "hex", "bubble", "ternary", "small"].includes(
           p.get("chart"),

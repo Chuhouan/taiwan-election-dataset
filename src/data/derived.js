@@ -13,7 +13,7 @@ export function install(ctx) {
     const shares = r.candidates.map((c) => c.votes / r.total);
     switch (ctx.state.metric) {
       case "leadVotes":
-        return r.candidates[0].votes - (r.candidates[1]?.votes || 0);
+        return r.candidates[1] ? r.candidates[0].votes - r.candidates[1].votes : null;
       case "advantage":
         return (
           ctx.shareOf(r, ctx.state.candidate) -
@@ -214,6 +214,7 @@ export function install(ctx) {
   }
 
   function fill(r, key) {
+    if (r?.catalogContest && !(r.total > 0)) return "url(#map-missing)";
     if (!r || !r.total)
       return ctx.isLeg() && ctx.state.chart === "map"
         ? "#dce2e7"

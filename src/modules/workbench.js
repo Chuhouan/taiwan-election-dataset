@@ -2,6 +2,8 @@
 import { describeScope } from "../data/scope.js";
 import { geographyEvidence } from "../data/geography-evidence.js";
 import { readRoute } from "../core/product-route.js";
+import { capabilitiesFor } from "../core/capabilities.js";
+import { canShowDistribution } from "../ui/workspace.js";
 
 export function install(ctx) {
   Object.assign(ctx, {
@@ -39,12 +41,15 @@ export function install(ctx) {
         ctx.state.county = ctx.records[ctx.state.key].county;
     }
     ctx.bindBallot();
+    const geography = ctx.catalogElection() && ctx.catalogElection().type;
+    if (geography && !capabilitiesFor(ctx.state.e).geography.includes(ctx.state.level)) ctx.state.level = geography;
     if (!ctx.canShow(ctx.state.chart)) {
       ctx.state.chart = ctx.defaultChart();
-      ctx.toast("此選舉不適用原圖形，已切換為等格圖");
+      ctx.toast("已切換至本場可用的圖表");
     }
     if (!ctx.canUseMetric(ctx.state.metric)) ctx.state.metric="winner";
-    if (!ctx.hasSharedBallot() && !["swarm","scatter"].includes(ctx.state.distribution)) ctx.state.distribution="swarm";
+    if (ctx.state.chart === "scatter" && !canShowDistribution(ctx,ctx.state.distribution))
+      ctx.state.distribution=canShowDistribution(ctx,"swarm") ? "swarm" : "scatter";
     const names = ctx.ballotNames();
     const alternative = names.find(n=>n!==ctx.state.candidate);
     if (!names.includes(ctx.state.otherCandidate) || ctx.state.otherCandidate===ctx.state.candidate) ctx.state.otherCandidate=alternative||"";
@@ -54,7 +59,7 @@ export function install(ctx) {
     }
     if (!names.includes(ctx.statsOther) || ctx.statsOther===ctx.state.candidate) ctx.statsOther=alternative;
     if (!names.includes(ctx.chartOptions.referenceCandidate)) ctx.chartOptions.referenceCandidate=names[0]||"";
-    if(ctx.state.e==="partylist_2008"){
+    if(ctx.state.e==="partylist_2008" || ctx.catalogElection() && !ctx.canUseMetric("turnout")){
       if(ctx.axes.x==="turnout")ctx.axes.x="votes";
       if(ctx.axes.y==="turnout")ctx.axes.y="margin";
     }
@@ -115,10 +120,13 @@ export function install(ctx) {
   }
   function renderBaseFinding() {
     const rs = ctx.scoped();
-    if (!rs.length) return;
-    const closest = ctx.d3.least(rs, (r) => r.margin),
+    if (!rs.length) {
+      ctx.$("#finding").textContent = "";
+      return;
+    }
+    const closest = ctx.d3.least(rs, r => r.margin),
       largest = ctx.d3.greatest(rs, (r) => r.total);
-    let text =
+    let text = closest ?
       ctx.areaName(closest, true) +
       "，前兩名相差 " +
       ctx.fmt(
@@ -126,14 +134,14 @@ export function install(ctx) {
       ) +
       " 票（" +
       closest.margin.toFixed(2) +
-      " 個百分點）。";
+      " 個百分點）。" : "";
     if (ctx.state.chart === "bubble")
       text =
         ctx.areaName(largest, true) +
         " 的有效票最多：" +
         ctx.fmt(largest.total) +
         " 票。圓面積對應有效票數。";
-    if (ctx.state.chart === "scatter")
+    if (ctx.state.chart === "scatter" && closest)
       text =
         "目前 " +
         rs.length +
@@ -173,6 +181,7 @@ export function install(ctx) {
     if (ctx.state.e === "partylist_2008") add("未提供投票人數與投票率", "coverage-note");
     if (ctx.CFG[ctx.state.e].history && ctx.state.chart === "map")
       add(ctx.CFG[ctx.state.e].year + " 結果 · 現行範圍定位", "coverage-note");
+    if (ctx.catalogElection() && ctx.state.chart === "map") add(capabilitiesFor(ctx.state.e).note, "coverage-note");
     if (scope.pending) {
       add("席次資料載入中", "scope-chip");
       ctx.$("#selection-bar").textContent = "";
@@ -555,6 +564,7 @@ export function install(ctx) {
   ctx.$("#detail-stats").setAttribute("aria-live", "polite");
 
   function decorateDetailPresentation() {
+    if (ctx.catalogElection()) return;
     const r = ctx.state.key
       ? ctx.rec()
       : !ctx.isLeg() && ctx.state.county

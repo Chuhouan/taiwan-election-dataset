@@ -1,3 +1,4 @@
+import { canShowDistribution } from "../ui/workspace.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -221,22 +222,20 @@ export function install(ctx) {
     }
     ctx.$("#stat-template-controls").hidden =
       ctx.state.chart !== "scatter" || !template;
-    for (const option of ctx.$("#distribution-style").options)
-      if (["histogram", "ecdf", "box", "dumbbell"].includes(option.value))
-        option.disabled = !ctx.hasSharedBallot();
-    if (
-      !ctx.hasSharedBallot() &&
-      ["histogram", "ecdf", "box", "dumbbell"].includes(ctx.state.distribution)
-    )
-      ctx.state.distribution = "swarm";
+    for (const option of ctx.$("#distribution-style").options) {
+      option.disabled = !canShowDistribution(ctx, option.value);
+      if (option.value === "histogram") option.textContent = ctx.hasSharedBallot() ? "得票率直方圖" : "前兩名差距直方圖";
+    }
     if (ctx.state.chart === "scatter" && template)
       ctx.$("#axes-control").hidden = true;
     if (!ctx.hasSharedBallot()) {
-      if (ctx.axes.x === "share") ctx.axes.x = "turnout";
+      if (ctx.axes.x === "share") ctx.axes.x = ctx.canUseMetric("turnout") ? "turnout" : "votes";
       if (ctx.axes.y === "share") ctx.axes.y = "margin";
+      if (ctx.catalogElection() && !ctx.canUseMetric("margin")) ctx.axes.y = ctx.canUseMetric("turnout") ? "turnout" : "votes";
     }
     for (const key of ["x", "y"]) {
-      ctx.$("#axis-"+key).querySelector("option[value=turnout]").disabled=ctx.state.e==="partylist_2008";
+      ctx.$("#axis-"+key).querySelector("option[value=turnout]").disabled=!ctx.canUseMetric("turnout");
+      ctx.$("#axis-"+key).querySelector("option[value=margin]").disabled=!ctx.canUseMetric("margin");
       ctx.$("#axis-" + key).value = ctx.axes[key];
       ctx.$("#axis-" + key).querySelector("option[value=share]").disabled =
         !ctx.hasSharedBallot();

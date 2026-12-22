@@ -58,5 +58,19 @@ export async function writeElectionIndex(directory) {
   }
   const missing = catalog.entries.filter(e => !/^(村里長|鄉鎮市長|鄉鎮市民代表)/.test(e.office) && !byId.has(e.id));
   if (missing.length) throw Error("Missing archive records: " + missing.map(e => e.id).join(", "));
+  for (const entry of catalog.entries.filter(e => !byId.has(e.id))) {
+    const archive = await json("archive/" + entry.id + ".json");
+    const byElection = /補選/.test(entry.office);
+    register.push({
+      id: entry.id, date: entry.election_date || String(entry.year || ""),
+      kind: byElection ? "補選" : "改選", name: entry.office,
+      source: "https://db.cec.gov.tw/ElecTable", status: "原始資料", local: [entry.id],
+      workbench: {
+        title: byElection ? entry.title : entry.office + "選舉", type: byElection ? "補選" : entry.office.replace(/（.*）/g, ""),
+        areas: [...new Set(archive.contests.map(c => placeName(c.county)).filter(n => n.match(places)))].sort(),
+      },
+    });
+  }
+  register.sort((a,b) => b.date.localeCompare(a.date));
   await writeFile(directory + "/election-index.json", JSON.stringify(register));
 }

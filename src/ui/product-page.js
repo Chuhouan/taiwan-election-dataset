@@ -1,5 +1,5 @@
 import { productAddress, productMode, productQuery, readRoute } from "../core/product-route.js";
-import { capabilityNote, electionCapabilities, capabilitiesFor } from "../core/capabilities.js";
+import { capabilityNote, electionCapabilities, capabilitiesFor, catalogId } from "../core/capabilities.js";
 import "../styles/recording-revision.css";
 import { installCover } from "./result-cover.js";
 
@@ -43,7 +43,6 @@ export function installProductPage(ctx) {
   nav.setAttribute("aria-label","全站導覽");
   for (const [key,label,path] of [
     ["home","首頁","./"],["explore","選舉版圖","explore/"],
-    ["elections","歷屆選舉","elections/"],
     ["compare","地區分析","explore/?view=compare&l=county"],
     ["history","歷屆比較","explore/?mode=history&national-history=2024"],
     ["seats","國會席次","explore/?e=legislator&chart=small&detail=0"],
@@ -73,18 +72,24 @@ export function installProductPage(ctx) {
     nav.append(link);
   }
   $(".brand").after(nav);
-  if (page === "elections") {
-    document.body.classList.remove("loading");
-    document.body.setAttribute("aria-busy", "false");
-    return;
-  }
   const election = $("#election");
-  election.add(new Option("查找所有歷屆選舉…", "election-workbench"));
-  election.addEventListener("change", event => {
-    if (election.value !== "election-workbench") return;
-    event.stopImmediatePropagation();
-    location.assign(url("elections/"));
-  }, true);
+  const lookup = document.createElement("button");
+  lookup.type = "button";
+  lookup.className = "election-lookup";
+  lookup.textContent = "找選舉";
+  lookup.setAttribute("aria-label", "按類型、年份或地區查找所有選舉");
+  election.after(lookup);
+  import("./election-picker.js").then(({installElectionPicker}) => installElectionPicker(ctx, lookup, page));
+  ctx.electionIndex().then(index => {
+    for (const type of [...new Set(index.map(entry=>entry.workbench.type))]) {
+      const group = document.createElement("optgroup");
+      group.label = type;
+      for (const entry of index.filter(item=>item.workbench.type===type && !item.workbench.election))
+        group.append(new Option(entry.date + " · " + entry.workbench.title, catalogId(entry.id)));
+      if (group.children.length) election.append(group);
+    }
+    if (ctx.state.e && page === "explore") election.value = ctx.state.e;
+  }).catch(() => {});
   if (page !== "explore") import("../styles/v6-atlas.css");
   $("#theme-toggle").title = "切換日間與夜間配色";
   if (page !== "about") {

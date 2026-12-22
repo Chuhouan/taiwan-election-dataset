@@ -41,7 +41,7 @@ export function install(ctx) {
       svg = ctx.d3.select("#scatter").attr("viewBox", `0 0 ${cw} ${ch}`);
     svg.selectAll("*").remove();
     ctx.altMode = "swarm";
-    const rs = ctx.scoped(),
+    const rs = ctx.scoped().filter(r => Number.isFinite(ctx.marginOf(r))),
       parties = [...new Set(rs.map((r) => r.candidates[0].party))],
       left = ctx.atlasDesktop?.matches && cw>900 ? 114 : 78,
       right = cw - 45,

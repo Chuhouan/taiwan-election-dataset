@@ -120,7 +120,7 @@ export function install(ctx) {
         ctx.chartOptions.hexLayout === "geo" &&
         !ctx.isLeg() &&
         !ctx.state.county &&
-        rs.every((r) => r.town === "000"),
+        rs.every((r) => r.town === "000" && ctx.COUNTY_TILES[r.county]),
       summary = countyLayout && cw >= 900,
       plotWidth = summary ? cw * 0.57 : cw;
     if (!countyLayout && !ctx.isLeg() && ctx.chartOptions.hexLayout==="geo" && !ctx.state.county &&

@@ -24,6 +24,7 @@ const fromArchive = (raw, asset) => ({
   id: asset.id + ":" + raw.id,
   archive: asset.id,
   district: raw.scope?.[2],
+  township: raw.town,
   name: placeName(raw.name),
   county: countyOf(raw.county),
   valid: raw.validVotes,

@@ -23,6 +23,12 @@ export function install(ctx) {
   ctx.canFilter = () => capabilitiesFor(ctx.state.e).conditions;
   ctx.canUseMetric = metric => metricAllowed(ctx.state.e,metric);
   ctx.defaultChart = () => chartDefault(ctx.state.e);
+  ctx.catalogScope = () => {
+    const {known} = ctx.catalogElection();
+    if (ctx.filterActive || ctx.state.brushed.length) return ctx.state.brushed.map(k=>ctx.records[k]).filter(valid);
+    return known.filter(r => (!ctx.state.county || r.county === ctx.state.county) &&
+      (ctx.state.level === "county" ? r.town === "000" : r.town !== "000"));
+  };
   let last;
   ctx.bindBallot = () => {
     if (last===ctx.state.e) return;
@@ -47,11 +53,12 @@ export function install(ctx) {
   }
 
   function valid(r) {
-    return r && ctx.data.counties[r.county] && r.total > 0;
+    return r && ctx.data.counties[r.county] && (r.total > 0 || r.catalogContest?.candidates.length > 0);
   }
 
   function areaName(r, full = false) {
     if (!r) return "全臺";
+    if (r.catalogContest) return r.name;
     const c = ctx.data.counties[r.county] || "全臺";
     if (ctx.isLeg()) return c + " · 第" + Number(r.district) + "選區";
     return r.town === "000" ? c : (full ? c + " · " : "") + r.name;
@@ -66,6 +73,7 @@ export function install(ctx) {
   }
 
   function marginOf(r) {
+    if (r?.catalogContest) return Number.isFinite(r.margin) ? r.margin : null;
     return r?.total
       ? ((r.candidates[0].votes - (r.candidates[1]?.votes || 0)) / r.total) *
           100
@@ -73,7 +81,7 @@ export function install(ctx) {
   }
 
   function turnoutOf(r) {
-    return r?.eligible ? (r.cast / r.eligible) * 100 : null;
+    return r?.eligible && r.cast != null ? (r.cast / r.eligible) * 100 : null;
   }
 
   function shareOf(r, name) {
@@ -82,6 +90,7 @@ export function install(ctx) {
   }
 
   function scoped() {
+    if (ctx.catalogElection()) return ctx.catalogScope();
     if (ctx.filterActive && !ctx.state.brushed.length) return [];
     if (ctx.state.brushed.length)
       return ctx.state.brushed.map((k) => ctx.records[k]).filter(ctx.valid);

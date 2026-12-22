@@ -42,7 +42,7 @@ export function installAtlasPlate(ctx) {
     counts,
     title;
   const isMap = () =>
-    ctx.atlasDesktop.matches && ctx.state.chart === "map" && !ctx.dualMode;
+    ctx.atlasDesktop.matches && ctx.state.chart === "map" && !ctx.dualMode && ctx.catalogElection()?.geo !== false;
   ctx.compactInspection = () =>
     ctx.atlasView === "compare" ||
     (ctx.state.chart === "bubble" && ctx.chartOptions.bubbleLayout === "county" && !ctx.chartOptions.bubbleParty &&

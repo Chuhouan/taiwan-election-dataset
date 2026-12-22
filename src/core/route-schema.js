@@ -1,5 +1,5 @@
 import { cameraFromRoute } from "./router.js";
-import { capabilitiesFor, ballotNames, metricAllowed } from "./capabilities.js";
+import { capabilitiesFor, ballotNames, metricAllowed, isCatalogId, chartDefault } from "./capabilities.js";
 
 export const routeEnums = {
   e: ["president", "legislator"], chart: ["map", "hex", "bubble", "ternary", "small", "scatter"],
@@ -32,7 +32,7 @@ export function validateRoute(input, { records, counties, extraMetrics = [] } = 
   const remove = (key) => { p.delete(key); corrected.add(key); };
   const enums = {
     ...routeEnums,
-    e: [...new Set([...routeEnums.e, ...Object.keys(records || {}).filter(id=>/^(president|mayor|partylist)_\d{4}$/.test(id))])],
+    e: [...new Set([...routeEnums.e, ...Object.keys(records || {}).filter(id=>isCatalogId(id) || /^(?:president|mayor|partylist)_\d{4}$/.test(id))])],
     m: ["winner", "runner", "margin", "turnout", "share", ...extraMetrics],
   };
   if (!p.has("m") && p.has("v") && enums.m.includes(p.get("v"))) { p.set("m", p.get("v")); p.delete("v"); }
@@ -57,7 +57,7 @@ export function validateRoute(input, { records, counties, extraMetrics = [] } = 
     if (clean !== original) { if (clean) p.set(key, clean); else p.delete(key); corrected.add(key); }
   }
   const {views,dual,conditions} = capabilitiesFor(election);
-  if (p.has("chart") && !views.includes(p.get("chart"))) { p.set("chart","hex"); corrected.add("chart"); }
+  if (p.has("chart") && !views.includes(p.get("chart"))) { p.set("chart",chartDefault(election)); corrected.add("chart"); }
   if (p.has("m") && !metricAllowed(election,p.get("m"))) { p.set("m","winner"); corrected.add("m"); }
   if (!dual && p.has("dual")) remove("dual");
   if (!conditions) for(const k of [...p.keys()]) if (/^(f2?-|group-|groups$)/.test(k)) remove(k);

@@ -125,6 +125,7 @@ export function install(ctx) {
       .style("transform", "translateY(0px)");
   }
   function overviewRecords() {
+    if (ctx.catalogElection()) return ctx.catalogScope();
     if (ctx.filterActive && !ctx.state.brushed.length) return [];
     if (ctx.state.brushed.length)
       return ctx.state.brushed.map((k) => ctx.records[k]).filter(ctx.valid);
@@ -168,7 +169,9 @@ export function install(ctx) {
   function renderAlternativeLegend() {
     let base =
       ctx.state.chart === "hex"
-        ? ctx.isLeg()
+        ? ctx.catalogElection()?.hasDistrictRows && ctx.state.level === "town"
+          ? "每格 1 選區"
+          : ctx.isLeg()
           ? "每格 1 選區＝1 席"
           : ctx.overviewRecords().some((r) => r.town !== "000")
             ? "每格 1 鄉鎮市區"

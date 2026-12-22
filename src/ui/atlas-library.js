@@ -71,7 +71,7 @@ export function installAtlasLibrary(ctx) {
     })
     .join("");
   if (host) {
-    host.innerHTML = `<header><strong>版圖收錄範圍</strong><nav><a href="./elections/">查找歷屆選舉 ↗</a>${ballots}${register}</nav></header>
+    host.innerHTML = `<header><strong>版圖收錄範圍</strong><nav><a href="./explore/?choose-election=1">查找選舉 ↗</a>${ballots}${register}</nav></header>
       <div class="cover-index-scroll"><table aria-label="版圖收錄範圍"><thead>
       <tr><th scope="col">選舉</th>${years.map(y=>`<th scope="col">${y}</th>`).join("")}</tr>
       </thead><tbody>${groups.map((group,i)=>`<tr><th scope="row">${titles[i]}</th>${years.map(y=>{

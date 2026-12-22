@@ -39,6 +39,7 @@ export function install(ctx) {
   };
   function parseRoute() {
     const route = readRoute();
+    ctx.applyElectionGeography(route.get("e") || "president");
     ctx.atlasView = route.get("view") === "compare" ? "compare" : "plot";
     ctx.restoreLedger?.(ctx.atlasView==="compare"?route:null);
     const validation = validateRoute(route, {
@@ -84,7 +85,7 @@ export function install(ctx) {
       if (!["winner", "runner", "margin", "turnout"].includes(ctx.state.metric))
         ctx.state.metric = "winner";
     }
-    ctx.state.level = p.get("l") === "county" ? "county" : "town";
+    ctx.state.level = !p.has("l") && ctx.catalogElection() ? ctx.catalogElection().type : p.get("l") === "county" ? "county" : "town";
     ctx.state.key = ctx.valid(rs[p.get("r")]) ? p.get("r") : "";
     ctx.state.inspection = !!ctx.state.key && p.get("inspect") === "1";
     ctx.state.county = ctx.state.inspection
@@ -152,7 +153,8 @@ export function install(ctx) {
     ctx.$("#small-difference").checked = ctx.smallMaps.difference;
     ctx.$("#small-a").value = ctx.smallMaps.a;
     ctx.$("#small-b").value = ctx.smallMaps.b;
-    document.body.classList.toggle("detail-closed", p.has("detail") ? p.get("detail") === "0" : !ctx.state.key || (ctx.atlasDesktop?.matches && ctx.state.chart==="map"));
+    document.body.classList.toggle("detail-closed", p.has("detail") ? p.get("detail") === "0" : ctx.catalogElection()?.geo && !ctx.catalogElection().known.length
+      ? false : !ctx.state.key || (ctx.atlasDesktop?.matches && ctx.state.chart==="map"));
     document.body.classList.toggle("list-open", p.get("list") === "1");
     ctx.routeCamera = ctx.cameraFromRoute(p.get("camera"));
     ctx.routeViewportPending = true;
@@ -304,6 +306,7 @@ export function install(ctx) {
     ctx.pushChartRoute=false;
     const generation = ctx.restoreGeneration = (ctx.restoreGeneration || 0) + 1;
     await ctx.ensureRouteFeatures();
+    if (ctx.data) await ctx.ensureCatalogElection(readRoute().get("e"));
     if (/_\d{4}$/.test(readRoute().get("e") || "") && !ctx.historyReady) await ctx.ensureHistory();
     if (ctx.homeCompact && readRoute().get("l") === "town") await ctx.ensureHomeTowns?.();
     if (!ctx.data || generation !== ctx.restoreGeneration) return;
@@ -464,11 +467,13 @@ export function install(ctx) {
       .select(".county-geometries")
       .attr(
         "display",
-        ctx.isLeg() || ctx.state.level === "county" ? "" : "none",
+        ctx.isLeg() || ctx.state.level === "county" || ctx.catalogElection() && !ctx.towns.length ? "" : "none",
       );
     if (ctx.state.chart === "map" && !ctx.isLeg())
       ctx.$("#view-description").textContent =
-        (ctx.state.level === "county"
+        (ctx.catalogElection()?.hasDistrictRows && ctx.state.level === "town"
+          ? ctx.towns.length ? "選區結果" : "依縣市位置查找選區"
+          : ctx.state.level === "county"
           ? "縣市統計"
           : detailed
             ? "鄉鎮市區統計"
@@ -698,6 +703,7 @@ export function install(ctx) {
   };
   function updateMapLOD(basePathsReady = false) {
     if (!ctx.world) return;
+    if (ctx.catalogGeography) return;
     const tier = ctx.transform.k < 2 ? 0 : ctx.transform.k < 5 ? 1 : 2,
       signature =
         tier +

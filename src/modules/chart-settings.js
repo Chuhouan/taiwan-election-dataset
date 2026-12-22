@@ -31,7 +31,7 @@ export function install(ctx) {
     .$(".map-workspace")
     .insertAdjacentHTML(
       "beforeend",
-      '<div id="chart-options" class="chart-options" hidden><label id="ternary-color-label">顏色<select id="ternary-color"><option value="party">第一名政黨</option><option value="county">縣市</option></select></label><label id="ternary-size-label">點大小<select id="ternary-size"><option value="fixed">固定</option><option value="votes">有效票數</option></select></label><label id="density-label"><input id="density-toggle" type="checkbox" checked>地區密度</label><label id="bubble-layout-label">排列<select id="bubble-layout"><option value="county">縣市輪廓</option><option value="geo">近似地理</option></select></label><span id="bubble-extra-controls" hidden><button type="button" id="bubble-party" aria-pressed="false">政黨分群</button><button type="button" id="bubble-ranking" aria-pressed="false">完整排行</button></span></div>',
+      '<div id="chart-options" class="chart-options" hidden><label id="ternary-color-label">顏色<select id="ternary-color"><option value="party">第一名政黨</option><option value="county">縣市</option></select></label><label id="ternary-size-label">點大小<select id="ternary-size"><option value="fixed">固定</option><option value="votes">有效票數</option></select></label><label id="density-label"><input id="density-toggle" type="checkbox" checked>地區密度</label><label id="bubble-layout-label">排列<select id="bubble-layout"><option value="county">縣市輪廓</option><option value="geo">近似地理</option><option value="pack">緊密排列</option></select></label><span id="bubble-extra-controls" hidden><button type="button" id="bubble-party" aria-pressed="false">政黨分群</button><button type="button" id="bubble-ranking" aria-pressed="false">完整排行</button></span></div>',
     );
   ctx.$("#bubble-layout-label").insertAdjacentHTML("afterend",
     '<label id="bubble-canvas-label" hidden>畫布<select id="bubble-canvas"><option value="tall">長幅</option><option value="fit">一屏</option></select></label>');
@@ -423,7 +423,7 @@ export function install(ctx) {
       densityMode: mode,
       bubbleCompactView: p.get("bubble-panel") === "rank" || p.get("bubble-layout") === "bar" ? "rank" : "chart",
       bubbleParty: p.get("bubble-group") === "party" || p.get("bubble-layout") === "bar",
-      bubbleLayout: p.get("bubble-layout") === "geo" ? "geo" : "county",
+      bubbleLayout: ["pack","geo"].includes(p.get("bubble-layout")) ? p.get("bubble-layout") : "county",
       bubbleCanvas: p.get("bubble-canvas") === "fit" ? "fit" : "tall",
       hexLayout: ["party", "margin", "votes"].includes(p.get("hex-layout"))
         ? p.get("hex-layout")
@@ -455,7 +455,8 @@ export function install(ctx) {
     ctx.$("#hex-labels").value = ctx.chartOptions.hexLabels;
   }
   function renderChartFindings() {
-    const rs = ctx.scoped();
+    const swarm = ctx.state.chart === "scatter" && ctx.state.distribution === "swarm";
+    const rs = swarm ? ctx.scoped().filter(r=>Number.isFinite(ctx.marginOf(r))) : ctx.scoped();
     if (!rs.length) return;
     if (ctx.state.chart === "scatter" && ctx.state.distribution !== "swarm") {
       ctx.$("#finding").textContent=ctx.statFinding?.text || "目前座標範圍內沒有可比較的地區";

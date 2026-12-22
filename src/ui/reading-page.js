@@ -118,7 +118,7 @@ export function installReadingPage(ctx) {
     const local=ctx.state.e.startsWith("mayor_"), party=ctx.state.e.startsWith("partylist_");
     const cfg=ctx.CFG[ctx.state.e];
     ctx.$('#source-election').textContent=cfg.year+" "+cfg.title;
-    ctx.$('#reading-result-title').textContent=title+' · '+(ctx.isLeg()?'區域立委結果':local?'縣市長選舉結果':party?'立委政黨票':'總統選舉結果');
+    ctx.$('#reading-result-title').textContent=title+' · '+(cfg.catalog ? cfg.title : ctx.isLeg()?'區域立委結果':local?'縣市長選舉結果':party?'立委政黨票':'總統選舉結果');
     const hasBenchmark = ctx.hasSharedBallot() && r && r !== national;
     ctx.$('#reading-result-note').textContent = ctx.isLeg() && !selected
       ? "區域選區按當選席次統計；各選區候選人分開計票。"
@@ -136,11 +136,11 @@ export function installReadingPage(ctx) {
       const parties=ctx.d3.rollups(rs,v=>v.length,d=>d.candidates[0].party).sort((a,b)=>b[1]-a[1]);
       ctx.$('#reading-results').innerHTML=parties.map(([p,n])=>`<div class="reading-result-row"><div><b>${partyIcon(p, ctx.state.e)}${esc(p)}</b><small>區域選區當選席次</small></div><div class="reading-track"><i style="width:${rs.length?n/rs.length*100:0}%;background:${ctx.color(p)}"></i></div><strong>${n}<small>席 / ${rs.length}</small></strong></div>`).join('');
     } else ctx.$('#reading-results').innerHTML=(r?.candidates||[]).map(c=>{
-      const share = c.votes / r.total * 100;
+      const share = r.catalogContest ? c.share : c.votes / r.total * 100;
       const nationalCandidate = hasBenchmark ? national.candidates.find((entry) => entry.name === c.name) : null;
       const base = nationalCandidate ? 100 * nationalCandidate.votes / national.total : null;
       const comparison = base === null ? "" : `<small class="reading-benchmark">全國 ${ctx.pct(base)} · ${ctx.sign(share - base)} 個百分點</small>`;
-      return `<div class="reading-result-row"><div><b>${partyIcon(c.party, ctx.state.e)}${esc(c.name)}</b>${c.name===c.party?"":"<small>"+esc(c.party)+"</small>"}</div><div class="reading-track"><i style="width:${share}%;background:${ctx.color(c.party)}"></i>${base===null?'':`<em style="left:${base}%" title="全國 ${ctx.pct(base)}"></em>`}</div><strong>${ctx.pct(share)}<small>${ctx.fmt(c.votes)} 票</small>${comparison}</strong></div>`;
+      return `<div class="reading-result-row"><div><b>${partyIcon(c.party, ctx.state.e)}${esc(c.name)}</b>${c.name===c.party?"":"<small>"+esc(c.party)+"</small>"}</div><div class="reading-track"><i style="width:${share}%;background:${ctx.color(c.party)}"></i>${base===null?'':`<em style="left:${base}%" title="全國 ${ctx.pct(base)}"></em>`}</div><strong>${ctx.pct(share)}<small>${c.votes == null ? "—" : ctx.fmt(c.votes) + " 票"}</small>${comparison}</strong></div>`;
     }).join('') || '<p>目前範圍沒有可用結果。</p>';
     if(party)ctx.$("#reading-result-note").textContent=hasBenchmark?"同一政黨的本地得票率與全國基準（細線）":"各政黨票數占全國有效政黨票的比率";
     const rows = ctx.$$("#reading-results .reading-result-row");

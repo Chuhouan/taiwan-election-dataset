@@ -53,12 +53,12 @@ export function installSearch(ctx) {
       .map((r) => ({ label: ctx.areaName(r, true), detail: "檢視結果", action: () => ctx.openSearchRegion ? ctx.openSearchRegion(r) : ctx.selectRegion(ctx.keyOf(r)) })));
     const seen = new Set(), candidateItems = [];
     for (const r of records) for (const c of r.candidates) {
-      const id = c.name + (!ctx.hasSharedBallot() ? r.county+(r.district||"") : "");
+      const id = c.name + (!ctx.hasSharedBallot() ? ctx.keyOf(r) : "");
       if (!searchText(c.name).includes(query) || seen.has(id)) continue;
       seen.add(id);
       candidateItems.push({ label: c.name, party: c.party, detail: !ctx.hasSharedBallot() ? ctx.areaName(r) : c.party, action: () => {
         if (ctx.openSearchCandidate) ctx.openSearchCandidate(c);
-        else if (!ctx.hasSharedBallot()) ctx.selectRegion(ctx.isLeg()?ctx.keyOf(r):r.county+"/000");
+        else if (!ctx.hasSharedBallot()) ctx.selectRegion(ctx.isLeg() || ctx.catalogElection() ? ctx.keyOf(r) : r.county+"/000");
         else { ctx.state.chart="map"; ctx.mapEncoding="area";ctx.state.candidate = c.name; ctx.state.metric = "share"; ctx.updateUI(); }
       } });
     }

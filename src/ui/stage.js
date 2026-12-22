@@ -88,7 +88,12 @@ export function installStage(ctx) {
     $("#small-view-tab span").textContent = ctx.isLeg() ? "立法院席次" : views.small[0];
     for (const button of ctx.$$("button[data-chart]")) {
       button.setAttribute("aria-pressed", String(button.dataset.chart === chart));
-      if (!button.disabled) button.title = button.dataset.purpose;
+      if (button.dataset.chart === "map") {
+        const resultOnly = ctx.catalogElection() && !ctx.catalogElection().geo;
+        const label = resultOnly ? "選舉結果" : views.map[0];
+        if (button.querySelector("span")?.textContent !== label) button.querySelector("span").textContent = label;
+        button.title = resultOnly ? label : button.dataset.purpose;
+      } else if (!button.disabled) button.title = button.dataset.purpose;
     }
     showInspector();
     ctx.presentAnalysisState?.();
@@ -178,13 +183,13 @@ function installInspector(ctx) {
       ? ctx.records?.[ctx.state.county + "/000"]
       : null;
     const lead = $("#inspector-lead");
-    lead.hidden = !ctx.valid(r) || (ctx.isLeg() && ctx.state.chart === "small");
+    lead.hidden = !ctx.valid(r) || !r.total || (ctx.isLeg() && ctx.state.chart === "small");
     if (!lead.hidden) {
       const winner = r.candidates[0];
       $("#inspector-winner").textContent = r.candidates[1] ? winner.name+"領先"+r.candidates[1].name : winner.name;
       $("#inspector-share").textContent = ctx.fmt(winner.votes-(r.candidates[1]?.votes||0))+" 票";
       $("#inspector-gap").textContent = r.candidates.length > 1
-        ? "前兩名相差 " + ctx.marginOf(r).toFixed(2) + " 個百分點"
+        ? "前兩名相差 " + (ctx.marginOf(r)?.toFixed(2) ?? "—") + " 個百分點"
         : "";
       lead.style.setProperty("--winner-color", ctx.color(winner.party));
     }

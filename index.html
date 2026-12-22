@@ -17,8 +17,19 @@
     <script type="module" src="/src/main.js"></script>
     <script>
       const path = location.pathname.replace(/\/$/, "");
+      if (path.endsWith("/elections")) {
+        const target = new URL(path.replace(/elections$/, "explore/"), location.origin);
+        const params = new URLSearchParams(location.search);
+        if (params.has("q")) params.set("election-query", params.get("q"));
+        if (!params.has("contest") && !params.has("source")) params.set("choose-election", "1");
+        if (params.get("show") === "spread") { params.set("chart", "scatter"); params.set("distribution", "histogram"); }
+        if (params.get("show") === "gap") params.set("m", "margin");
+        if (params.get("show") === "table") params.set("drawer", "table");
+        target.search = params;
+        location.replace(target);
+      }
       document.documentElement.dataset.page = path.endsWith("/about")
-        ? "about" : path.endsWith("/elections") ? "elections" : path.endsWith("/explore")
+        ? "about" : path.endsWith("/explore")
           ? "explore" : location.hash.includes("=") || new URLSearchParams(location.search).get("qa") === "release"
             ? "legacy" : "home";
       // Preserve existing links into the interactive results and their camera.
@@ -212,6 +223,7 @@
           ><select id="candidate-select"></select>
         </div>
         <div id="map-host" class="map-host">
+          <section id="catalog-result-sheet" class="catalog-result-sheet" aria-label="選舉結果" hidden></section>
           <svg
             id="map"
             role="group"

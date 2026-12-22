@@ -41,7 +41,7 @@ export function install(ctx) {
   }
   function formatListMetric(r) {
     const v = ctx.listMetric(r);
-    return v == null
+    return !Number.isFinite(v)
       ? "—"
       : ["leadVotes", "validVotes"].includes(ctx.state.metric)
         ? ctx.fmt(v)
@@ -55,6 +55,7 @@ export function install(ctx) {
     const rs = ctx.listRecords();
     ctx.$("#list-title").textContent = ctx.state.brushed.length
       ? "已選地區"
+      : ctx.catalogElection() ? (rs[0]?.town === "000" ? "縣市結果" : "選區結果")
       : ctx.isLeg()
         ? "區域立委選區"
         : rs[0]?.town !== "000"
@@ -76,7 +77,7 @@ export function install(ctx) {
         : ctx.state.metric === "share"
           ? ctx.state.candidate
           : "第一名");
-    ctx.$("#coverage").textContent = ctx.isLeg()
+    ctx.$("#coverage").textContent = ctx.catalogElection() ? rs.length + " 個結果單位" : ctx.isLeg()
       ? "73 個區域選區"
       : ctx.state.brushed.length
         ? rs.length + " 個已選鄉鎮"

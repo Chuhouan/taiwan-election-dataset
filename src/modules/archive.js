@@ -465,9 +465,9 @@ export function install(ctx) {
           : "");
       ctx.$("#archive-office-label").textContent = asset.office;
       ctx.$(".archive-workbench-link")?.remove();
-      if (!/^(村里長|鄉鎮市長|鄉鎮市民代表)/.test(asset.office)) {
+      {
         const analysis = document.createElement("a");
-        analysis.href = "./elections/?source=" + encodeURIComponent(asset.id);
+        analysis.href = "./explore/?source=" + encodeURIComponent(asset.id);
         analysis.textContent = "在分析台查看結果 ↗";
         analysis.className = "archive-workbench-link";
         ctx.$("#archive-office-label").after(analysis);

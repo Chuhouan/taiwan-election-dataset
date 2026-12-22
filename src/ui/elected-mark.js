@@ -4,6 +4,7 @@ export const electedMark = '<svg class="elected-mark" viewBox="0 0 32 32" width=
 // totals are checked against the official winner series in elected-mark.test.
 // Keep the raw records intact: local rank and election outcome are different.
 export function candidateMark(ctx, r, c) {
+  if (r.catalogContest) return c.elected && c.seats == null ? electedMark : "";
   const id = ctx.state.e;
   if (id === "legislator") return c.elected ? electedMark : "";
   const county = id.startsWith("president") ? "00000" :

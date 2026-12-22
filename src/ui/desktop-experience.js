@@ -288,12 +288,14 @@ export function installDesktopExperience(ctx) {
     const color = metric === "winner" ? "各地第一名政黨" : metric === "runner" ? "各地第二名政黨" :
       (["share", "advantage", "bivariate"].includes(metric) ? ctx.state.candidate + " " : "") + ctx.metricDefinition().title;
     if (chart === "hex") encoding = (ctx.chartOptions.hexLayout==="geo" && scope.unit!=="縣市"?"依縣市分組，非地理位置":arrangements[ctx.chartOptions.hexLayout]) + " · 顏色＝" + color;
-    if (chart === "bubble") encoding = "圓面積＝有效票 · " + (ctx.chartOptions.bubbleParty ? "按各地第一名政黨分組" : arrangements[ctx.chartOptions.bubbleLayout]) + " · 顏色＝" + color;
+    if (chart === "bubble") encoding = "圓面積＝有效票 · " + (ctx.chartOptions.bubbleParty ? "按各地第一名政黨分組" : arrangements[$("#scatter").dataset.bubbleFallback || ctx.chartOptions.bubbleLayout]) + " · 顏色＝" + color;
     if (chart === "small" && !seats) encoding = (ctx.relativeMaps
       ? "共同色階 ±25 個百分點 · 地區得票率 − 圖首全國基準"
       : "共同色階 0–100% · 圖首為範圍內得票率") + " · ▾ 地區讀數 · 離島分幅比例不同" +
       (ctx.smallMaps.difference ? " · 差值圖為 " + ctx.smallMaps.a + " − " + ctx.smallMaps.b + "，零中心 ±50 個百分點" : "");
-    if (chart === "scatter" && ctx.state.distribution !== "scatter")
+    if (chart === "scatter" && !ctx.hasSharedBallot() && ["histogram","ecdf"].includes(ctx.state.distribution))
+      encoding = "橫軸為前兩名差距（個百分點） · 地區等權";
+    else if (chart === "scatter" && ctx.state.distribution !== "scatter")
       encoding = distributions[ctx.state.distribution] + " · 地區等權" +
         (["swarm","dumbbell"].includes(ctx.state.distribution) ? "" : " · " + ctx.state.candidate);
     if (chart === "ternary") encoding = "每點一" + scope.unit + (ctx.dualMode ? " · 越靠近頂點，該候選人占比越高" : " · ◆ 全臺基準 · 越靠近某頂點，該候選人的占比越高");
@@ -302,10 +304,15 @@ export function installDesktopExperience(ctx) {
     $("#chart-guide-hint").textContent = chart === "scatter" && ctx.state.distribution === "histogram"
       ? "點選柱形會將該區間地區設為分析範圍"
       : seats ? "移到席次查看當選人；點選固定詳情" : "移到圖形查看讀數；點選地區固定詳情";
-    if (!scope.count) {
-      if (!scope.pending) $("#chart-question").textContent = "沒有符合條件的地區";
+    const catalog = ctx.catalogElection();
+    if (catalog && (!catalog.geo || !catalog.known.length) && chart === "map") {
+      $("#chart-question").textContent = catalog.entry.workbench.title;
+      $("#chart-guide-encoding").textContent = catalog.entry.note || "";
+      $("#chart-guide-hint").textContent = "";
+    } else if (!scope.count) {
+      if (!scope.pending) $("#chart-question").textContent = ctx.catalogElection() && !ctx.catalogElection().known.length ? "選舉結果與來源" : "沒有符合條件的地區";
       $("#chart-guide-encoding").textContent = scope.pending ? "席次資料載入中" : "目前範圍沒有符合地區";
-      $("#chart-guide-hint").textContent = scope.pending ? "" : "調整或清除條件後可重新顯示結果";
+      $("#chart-guide-hint").textContent = scope.pending || ctx.catalogElection() && !ctx.catalogElection().known.length ? "" : "調整或清除條件後可重新顯示結果";
     }
     const heading=$("#chart-question");
     if (partyBallot) {

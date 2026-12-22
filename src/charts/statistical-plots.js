@@ -66,7 +66,12 @@ export function install(ctx) {
   Object.assign(ctx, { drawStatTemplate, decorateSwarmStatistics, drawStatScatter });
   function drawStatTemplate() {
     ctx.statFinding = null;
-    const rs = ctx.scoped().filter(r => Number.isFinite(ctx.shareOf(r,ctx.state.candidate))),
+    const margins = !ctx.hasSharedBallot();
+    const valueOf = margins ? ctx.marginOf : r => ctx.shareOf(r, ctx.state.candidate);
+    const unit = margins ? " 個百分點" : "%";
+    const subject = margins ? "前兩名差距" : ctx.state.candidate + "得票率";
+    const reading = n => margins ? n.toFixed(2) + unit : ctx.pct(n);
+    const rs = ctx.scoped().filter(r => Number.isFinite(valueOf(r))),
       host = ctx.chartDimensions(),
       cw = host.width,
       ch = host.height,
@@ -84,20 +89,20 @@ export function install(ctx) {
       x = ctx.d3.scaleLinear().domain([0, 100]).range([left, right]);
     ctx.$("#stats-candidate").value = candidate;
     ctx.$("#stats-other").value = other;
-    const plotColor = ctx.color(ctx.national().candidates.find(c=>c.name===candidate)?.party);
+    const plotColor = margins ? "var(--accent)" : ctx.color(ctx.national().candidates.find(c=>c.name===candidate)?.party);
     const narrow = cw<680;
     const upper = Math.max(10, Math.min(100,Math.ceil(((ctx.d3.max(rs,r=>ctx.shareOf(r,candidate))||0)+4)/10)*10));
     svg.style("--plot-color",plotColor);
     if (mode === "ecdf") {
-      const nodes = cumulativeRegions(rs, (r) => ctx.shareOf(r, candidate), ctx.keyOf);
+      const nodes = cumulativeRegions(rs, valueOf, ctx.keyOf);
       ctx.ecdfValues = new Map(nodes.map((d) => [d.key, d]));
       const y = ctx.d3.scaleLinear().domain([0, 100]).range([bottom, top]);
       svg
         .append("g")
         .attr("class", "scatter-axis")
-        .attr("data-axis", "share")
+        .attr("data-axis", margins ? "margin" : "share")
         .attr("transform", `translate(0,${bottom})`)
-        .call(ctx.d3.axisBottom(x).ticks(narrow ? 5 : 10).tickFormat((v) => v + "%"));
+        .call(ctx.d3.axisBottom(x).ticks(narrow ? 5 : 10).tickFormat((v) => v + (margins ? "" : "%")));
       svg
         .append("g")
         .attr("class", "scatter-axis")
@@ -132,11 +137,11 @@ export function install(ctx) {
           if(tx+dir*148<left || tx+dir*148>right) continue;
           flank.append("path").attr("d","M"+tx+","+ty+"h"+dir*138);
           flank.append("text").attr("x",tx+dir*16).attr("y",ty+(dir>0 ? 18 : -9))
-            .attr("text-anchor",dir===1?"start":"end").text("達 "+threshold+"%　"+ctx.pct(sample.x));
+            .attr("text-anchor",dir===1?"start":"end").text("達 "+threshold+"%　"+reading(sample.x));
         }
       }
       const mid = nodes.find(d => d.y >= 50);
-      if (mid) ctx.statFinding = {region:mid.r, text:ctx.areaName(mid.r,true)+" 的 "+candidate+" 得票率為 "+ctx.pct(mid.x)+"，有 "+ctx.pct(mid.y)+" 的地區不高於此值。"};
+      if (mid) ctx.statFinding = {region:mid.r, text:ctx.areaName(mid.r,true)+" 的"+subject+"為 "+reading(mid.x)+"，有 "+ctx.pct(mid.y)+" 的地區不高於此值。"};
       if (mid && cw > 490 && bottom - top > 175) {
         const tx=x(mid.x),ty=y(50);
         const note = svg.append("g").attr("class","ecdf-half").attr("pointer-events","none");
@@ -146,7 +151,7 @@ export function install(ctx) {
         note.append("text").attr("x",tx+(onRight?18:-18)).attr("y",ty+(onRight?29:-18))
           .attr("text-anchor",onRight?"start":"end").text("累積達 50%").attr("fill","var(--muted)");
         note.append("text").attr("x",tx+(onRight?18:-18)).attr("y",ty+(onRight?60:-42))
-          .attr("text-anchor",onRight?"start":"end").text(ctx.pct(mid.x))
+          .attr("text-anchor",onRight?"start":"end").text(reading(mid.x))
           .attr("fill","var(--ink)").style("font","26px var(--v6-type, Georgia, serif)");
       }
       const dots = svg
@@ -162,7 +167,7 @@ export function install(ctx) {
         .attr("fill", (d) => ctx.color(d.r.candidates[0].party));
       ctx.wireChart(dots);
       coordinateReadout(svg,dots,ctx.state.key,{left,bottom,right,top},
-        d=>[x(d.x),y(d.y)],d=>[ctx.pct(d.x),ctx.pct(d.y)]);
+        d=>[x(d.x),y(d.y)],d=>[reading(d.x),ctx.pct(d.y)]);
       svg
         .append("text")
         .attr("x", left)
@@ -171,19 +176,19 @@ export function install(ctx) {
         .text("累積地區比例（%） · n=" + nodes.length);
       ctx.$("#legend").innerHTML =
         '<div class="legend-title">' +
-        ctx.esc(candidate) +
+        ctx.esc(subject) +
         ' · 累積分布</div><div class="legend-foot">點色為各地第一名政黨，階梯保留同票率地區。</div>';
     } else if (mode === "histogram") {
       const bins = ctx.d3.bin().domain([0,100]).thresholds(ctx.d3.range(5,100,5))
-        .value(r=>ctx.shareOf(r, candidate))(rs);
+        .value(valueOf)(rs);
       const peak=ctx.d3.max(bins,b=>b.length)||1;
       const last = ctx.d3.max(bins.filter(b=>b.length),b=>b.x1)||100;
       const end=Math.min(100,Math.ceil((last+5)/10)*10);
       x.domain([0,end]);
       const y=ctx.d3.scaleLinear().domain([0,peak*1.07]).nice().range([bottom,top+20]);
-      svg.append("g").attr("class","scatter-axis").attr("data-axis","share")
+      svg.append("g").attr("class","scatter-axis").attr("data-axis",margins ? "margin" : "share")
         .attr("transform","translate(0,"+bottom+")")
-        .call(ctx.d3.axisBottom(x).ticks(narrow?5:10).tickPadding(9).tickFormat(v=>v+"%"));
+        .call(ctx.d3.axisBottom(x).ticks(narrow?5:10).tickPadding(9).tickFormat(v=>v+(margins ? "" : "%")));
       svg.append("g").attr("class","scatter-axis").attr("data-axis","count")
         .attr("transform","translate("+left+",0)")
         .call(ctx.d3.axisLeft(y).ticks(Math.min(5,peak)).tickSize(-(right-left)).tickPadding(9));
@@ -193,9 +198,9 @@ export function install(ctx) {
         .attr("stop-color",plotColor).attr("stop-opacity",alpha);
       svg.append("text").attr("class","scatter-label").attr("x",left).attr("y",top-16).text("地區數");
       const width=x(5)-x(0), pad=Math.min(5,width*.075), active=bins.filter(b=>b.x0<end);
-      const valueText=b=>b.x0+"% ≤ 得票率 "+(b.x1===100?"≤ ":"< ")+b.x1+"% · "+b.length+" 個地區";
+      const valueText=b=>b.x0+unit+" ≤ "+subject+" "+(b.x1===100?"≤ ":"< ")+b.x1+unit+" · "+b.length+" 個地區";
       const modal = active.filter(b=>b.length===peak);
-      if (modal.length) ctx.statFinding={text:candidate+" 得票率最集中的區間　"+valueText(modal[0])+(modal.length>1?"（共 "+modal.length+" 個區間並列）":"")};
+      if (modal.length) ctx.statFinding={text:subject+"最集中的區間　"+valueText(modal[0])+(modal.length>1?"（共 "+modal.length+" 個區間並列）":"")};
       function selectBin(b) {
         if(!b.length)return;
         ctx.selectSubrange(b.map(ctx.keyOf));
@@ -222,8 +227,8 @@ export function install(ctx) {
       }
       ctx.$("#legend").innerHTML =
         '<div class="legend-title">' +
-        ctx.esc(candidate) +
-        ' · 地區得票率分布</div><div class="legend-foot">選取柱形可縮小範圍 · 各區間含下界，不含上界，100% 計入末箱。</div>';
+        ctx.esc(subject) +
+        ' · 地區分布</div><div class="legend-foot">選取柱形可縮小範圍 · 各區間含下界，末箱含上界。</div>';
     } else if (mode === "box") {
       const groups = Array.from(
           ctx.d3.group(rs, (r) => r.county),

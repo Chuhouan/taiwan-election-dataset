@@ -13,11 +13,18 @@ export const electionCapabilities = {
     dual: false,
   },
 };
+export const catalogId = id => "catalog-" + id;
+export const isCatalogId = id => typeof id === "string" && id.startsWith("catalog-");
+const indexedElections = new Map();
+export function registerElectionCapabilities(id, options) {
+  indexedElections.set(id, options);
+}
 
 const geography = ["county", "town"];
 const common = ["map", "hex", "bubble", "scatter"];
 const localMetrics = ["winner","runner","margin","turnout","validVotes","leadVotes","competitive","enp","concentration"];
 export function capabilitiesFor(id) {
+  if (indexedElections.has(id)) return indexedElections.get(id);
   if (Object.hasOwn(electionCapabilities,id)) return electionCapabilities[id];
   if (/^president_/.test(id)) {
     // Keep the original triangle only for a shared, complete three-way ballot.
@@ -28,8 +35,9 @@ export function capabilitiesFor(id) {
   if (/^partylist_/.test(id)) return {geography,views:common,conditions:false,dual:false};
   return electionCapabilities.president;
 }
-export const chartDefault = id => capabilitiesFor(id).views.includes("ternary") ? "ternary" : "hex";
-export const commonBallot = id => id !== "legislator" && !id.startsWith("mayor_");
+export const chartDefault = id => indexedElections.has(id) ? capabilitiesFor(id).views[0]
+  : capabilitiesFor(id).views.includes("ternary") ? "ternary" : "hex";
+export const commonBallot = id => indexedElections.get(id)?.shared ?? (id !== "legislator" && !id.startsWith("mayor_"));
 export function metricAllowed(id,metric) {
   const {metrics}=capabilitiesFor(id);
   if(id==="partylist_2008" && ["turnout","bivariate"].includes(metric)) return false;
@@ -41,6 +49,7 @@ export function ballotNames(records,id) {
 }
 
 export function capabilityNote(election) {
+  if (indexedElections.has(election)) return indexedElections.get(election).note;
   if (/_\d{4}$/.test(election)) {
     return "歷屆結果以現行縣市／鄉鎮市區邊界作示意定位；各屆行政區改制與村里調整存在，跨屆鄉鎮差值不據此直接推算。僅供同屆內比較。";
   }
