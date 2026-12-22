@@ -57,6 +57,46 @@ test("cumulative curve points to the ranked bubble and can pin it", async ({page
   await expect(page).toHaveURL(/[?&]r=/);
 });
 
+test("long township canvas fits readable and proportional disks within counties", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/explore/?l=town&chart=bubble&bubble-layout=county");
+  const disks = page.locator(".bubble-unit");
+  const county = page.locator("#bubble-county-label select");
+  await expect(disks).toHaveCount(368);
+  await expect(page.locator(".county-bubble-map .inset-origin")).toHaveCount(4);
+  expect(await disks.evaluateAll(nodes => {
+    const radii = nodes.map(node => +node.dataset.radius).sort((a, b) => a - b);
+    return radii.at(-1) / radii[184];
+  })).toBeGreaterThan(4);
+  expect(await disks.evaluateAll(nodes => Math.max(...nodes.map(node => +node.dataset.radius)))).toBeGreaterThan(14);
+  expect(await page.locator(".bubble-location").count()).toBeLessThan(45);
+  await expect(page.locator(".bubble-location-key")).toBeVisible();
+  const height = await page.locator("#scatter").evaluate(el => el.clientHeight);
+  expect(height).toBeGreaterThan(1200);
+  await page.mouse.wheel(0, 700);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(500);
+  await expect(page.locator(".bubble-reading")).toBeInViewport();
+  await page.evaluate(() => scrollTo(0, 0));
+  const proportions = () => disks.evaluateAll(nodes => nodes.map(g =>
+    Number(g.querySelector(".unit-shape").getAttribute("r")) ** 2 / Number(g.dataset.votes)));
+  const all = await proportions();
+  expect(Math.max(...all) / Math.min(...all)).toBeCloseTo(1, 9);
+  const smallest = await disks.evaluateAll(nodes => nodes.reduce((a,b) =>
+    +a.dataset.votes < +b.dataset.votes ? a : b).dataset.regionKey);
+  await expect(page.locator(".bubble-unit[data-region-key='"+smallest+"'] .bubble-location")).toBeVisible();
+  await county.selectOption("65000");
+  await expect(disks).toHaveCount(29);
+  await expect(page).toHaveURL(/[?&]c=65000/);
+  const local = await proportions();
+  expect(await page.locator("#scatter").evaluate(el => el.clientHeight)).toBeLessThan(height);
+  expect(local[0]).toBeGreaterThan(all[0]);
+  expect(Math.max(...local) / Math.min(...local)).toBeCloseTo(1, 9);
+  await page.reload();
+  await expect(county).toHaveValue("65000");
+  await county.selectOption("");
+  await expect(disks).toHaveCount(368);
+});
+
 test("dumbbell order preserves the selected cohort across a reload",async({page})=>{
   await page.goto("/explore/?chart=scatter&distribution=dumbbell");
   const keys=()=>page.locator(".dumbbell-row").evaluateAll(ns=>ns.map(n=>n.dataset.regionKey));

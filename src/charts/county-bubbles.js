@@ -3,6 +3,16 @@ import { geoCentroid } from "d3";
 // Project the same polygons for both drawing and packing. Even-odd scan lines
 // leave enclaves (Taipei, Chiayi) open, including in multipolygons.
 const offshore = ["09007", "09020", "10016"];
+// Small cities with many votes need a larger footprint to keep a common
+// circle scale. Their true outlines remain on the main map.
+const insetBands = [
+  { share: 0.23, ids: ["63000"] },
+  { share: 0.13, ids: ["10017", "10018"] },
+  { share: 0.10, ids: ["10020"] },
+  { share: 0.13, ids: ["09007"] },
+  { share: 0.12, ids: ["09020"] },
+  { share: 0.29, ids: ["10016"] },
+];
 const code = (f) => f.properties.COUNTYCODE;
 const polygons = (f) =>
   f.geometry.type === "Polygon"
@@ -99,7 +109,7 @@ function place(group, scale) {
   return occupied;
 }
 
-export function countyBubbles(ctx, nodes, box) {
+export function countyBubbles(ctx, nodes, box, tall = false) {
   if (!nodes.length) return { areas: [], labels: [], nodes: [] };
   const { d3 } = ctx,
     single = ctx.state.county;
@@ -112,6 +122,20 @@ export function countyBubbles(ctx, nodes, box) {
   const fit = (features, extent) =>
     d3.geoMercator().fitExtent(extent, { type: "FeatureCollection", features });
   const side = Math.min(w * 0.245, h * 0.19);
+  const insetBoxes = new Map();
+  if (tall && !single) {
+    let top = y + 198;
+    for (const { share, ids } of insetBands) {
+      const height = (h - 198) * share, width = side / ids.length;
+      ids.forEach((id, i) => insetBoxes.set(id, {
+        cx: x + width * (i + 0.5),
+        cy: top + height / 2 + 8,
+        hw: width * 0.46,
+        hh: height / 2 - 16,
+      }));
+      top += height;
+    }
+  }
   const projection =
     main.length &&
     fit(main, [
@@ -121,14 +145,23 @@ export function countyBubbles(ctx, nodes, box) {
   const byCounty = d3.group(nodes, (d) => d.r.county);
   for (const county of counties) {
     const id = code(county),
-      index = offshore.indexOf(id);
+      index = offshore.indexOf(id),
+      inset = insetBoxes.get(id),
+      moved = !!inset && index < 0;
     let project = projection;
     const subset = byCounty.get(id) || [];
-    if (index >= 0) {
-      const cx = single ? x + w / 2 : x + side * 0.5,
-        cy = single ? y + h / 2 : y + h * (0.27 + 0.205 * index);
-      const hw = single ? w * 0.47 : side * 0.46,
-        hh = single ? h * 0.47 : h * 0.071;
+    const projectRings = (shape, transform = project) => polygons(shape).flatMap(p => p.map(ring =>
+      ring.map(pt => transform(pt).map(v => Math.round(v * 1000) / 1000))));
+    const toPath = rings => rings.map(ring => "M" + ring.join("L") + "Z").join("");
+    if (moved)
+      areas.push({ id, path: toPath(projectRings(county)), empty: !subset.length, insetOrigin: true });
+    if (index >= 0 || inset) {
+      const { cx, cy, hw, hh } = inset || {
+        cx: single ? x + w / 2 : x + side * 0.5,
+        cy: single ? y + h / 2 : y + h * (0.27 + 0.205 * index),
+        hw: single ? w * 0.47 : side * 0.46,
+        hh: single ? h * 0.47 : h * 0.071,
+      };
       // Give remote Wuqiu a separate inset next to Kinmen.
       if (id === "09020") {
         const parts = polygons(county);
@@ -164,11 +197,8 @@ export function countyBubbles(ctx, nodes, box) {
         );
       }
       if (!single)
-        labels.push({ id, x: cx, y: cy - hh - 5, name: ctx.data.counties[id] });
+        labels.push({ id, x: cx, y: cy - hh - 9, name: ctx.data.counties[id], moved });
     }
-    const projectRings = shape => polygons(shape).flatMap(p => p.map(ring =>
-      ring.map(pt => project(pt).map(v => Math.round(v * 1000) / 1000))));
-    const toPath = rings => rings.map(ring => "M" + ring.join("L") + "Z").join("");
     const rings = projectRings(county);
     const path = toPath(rings);
     areas.push({ id, path, empty: !subset.length });
@@ -183,20 +213,8 @@ export function countyBubbles(ctx, nodes, box) {
       h: Math.max(...ys) - Math.min(...ys),
     };
     areas.at(-1).bounds = bounds;
-    const localTowns = ctx.towns || [...ctx.lodFeatures[0].values()].filter(f => f.properties.TOWNCODE);
-    const townKeys = subset.map(d => ctx.lodFeatures[0].get(d.key));
-    const aligned = subset.every((d,i) => d.r.town !== "000" && townKeys[i]?.properties.TOWNCODE);
-    if (aligned) {
-      areas.at(-1).townPaths = localTowns.filter(f => code(f) === id).map(f => toPath(projectRings(f))).join("");
-      subset.forEach((node,i) => {
-        const town = townKeys[i], rings = projectRings(town), points = rings.flat();
-        const xs = points.map(p=>p[0]), ys=points.map(p=>p[1]);
-        const cells = cellsFor(rings, Math.max(...xs)-Math.min(...xs), Math.max(...ys)-Math.min(...ys));
-        const [ax,ay] = project(geoCentroid(town));
-        groups.push({items:[{...node,ax,ay,townPath:toPath(rings)}],cells});
-      });
-      continue;
-    }
+    // Constrain disks to their county, and use individual town centroids
+    // to preserve relative geography where the available space permits it.
     const cells = cellsFor(rings, bounds.w, bounds.h);
     const items = subset
       .map((d) => {
@@ -248,15 +266,14 @@ export function drawCountyFrame(svg, frame) {
   if (!frame) return;
   base
     .selectAll("path[data-county]")
-    .data(frame.areas, (d) => d.id)
+    .data(frame.areas, (d) => d.id + (d.insetOrigin ? "/origin" : ""))
     .join("path")
     .attr("data-county", (d) => d.id)
     .attr("fill-rule", "evenodd")
     .attr("d", (d) => d.path)
     .attr("stroke-linejoin", "round")
-    .classed("empty", (d) => d.empty);
-  base.selectAll(".bubble-town-borders").data(frame.areas.filter(d=>d.townPaths),d=>d.id).join("path")
-    .attr("class","bubble-town-borders").attr("d",d=>d.townPaths);
+    .classed("empty", (d) => d.empty)
+    .classed("inset-origin", (d) => d.insetOrigin);
   base
     .selectAll("text")
     .data(frame.labels, (d) => d.id)
@@ -266,7 +283,7 @@ export function drawCountyFrame(svg, frame) {
     .attr("y", (d) => d.y)
     .attr("class", "bubble-island-name")
     .attr("data-place-name", "")
-    .text((d) => d.name);
+    .text((d) => d.moved ? d.name + " · 放大" : d.name);
 }
 
 // A true magnification of the county and its disks, not a second packing.
@@ -304,7 +321,6 @@ export function countyDetail(ctx, svg, frame, w, h) {
     .append("path")
     .attr("class", "county-outline")
     .attr("fill-rule", "evenodd");
-  const townBorders = group.append("path").attr("class","bubble-town-borders");
   const caption = detail.append("text").attr("y", height + 39);
   let current;
   const shapes = svg.selectAll(".county-bubble-map path[data-county]");
@@ -343,12 +359,6 @@ export function countyDetail(ctx, svg, frame, w, h) {
       );
       caption.text("局部放大 ×" + k.toFixed(1) + "　·　點選氣泡固定查看");
       outline.attr("d", area.path);
-      townBorders.attr("d", area.townPaths || null);
-      group.selectAll("path.county-town-pick").data(nodes.filter(n=>n.townPath),d=>d.key).join("path")
-        .attr("class","county-town-pick").attr("d",d=>d.townPath).attr("fill","transparent")
-        .attr("pointer-events","fill")
-        .on("pointerenter",(_,d)=>{ctx.setRegionHover(d.key);ctx.showLinkedReading(d.r);})
-        .on("click",(e,d)=>{e.stopPropagation();ctx.selectRegion(d.key,false);});
       group
         .selectAll("circle")
         .data(nodes, (d) => d.key)

@@ -22127,7 +22127,7 @@
         [
           6,
           "楊林宏",
-          "",
+          "親民黨",
           null,
           "否"
         ],
@@ -22192,7 +22192,7 @@
         [
           6,
           "曾俊傑",
-          "",
+          "親民黨",
           null,
           "否"
         ],
@@ -22250,7 +22250,7 @@
         [
           7,
           "李志宏",
-          "",
+          "親民黨",
           null,
           "否"
         ],
@@ -22350,7 +22350,7 @@
         [
           13,
           "簡吉輝",
-          "",
+          "親民黨",
           null,
           "否"
         ],
@@ -22444,6 +22444,10 @@
       [
         "https://web.cec.gov.tw/api/file/615ae906-d300-48ad-b3fd-c3c8b456ba1a.pdf#page=11",
         "中選會第335次會議 · 當選審定"
+      ],
+      [
+        "https://www.pfp.org.tw/TW/News/ugC_News_Detail.asp?hidNewsCatID=4&hidNewsID=567",
+        "親民黨 · 2004年7月6日公布四名候選人"
       ]
     ],
     "partial": true,
@@ -25643,9 +25647,17 @@
       [
         "https://www.chcc.gov.tw/content/index.aspx?Parser=1%2C4%2C28",
         "彰化縣議會 · 歷屆議員"
+      ],
+      [
+        "https://journal.th.gov.tw/query.php?act=search&Query_Field=kw&Query_String=%E9%99%B3%E6%A6%AE%E5%A6%B9",
+        "臺灣文獻館 · 彰化縣議會議事錄第1195頁（黨籍）、1197頁（宣誓）"
+      ],
+      [
+        "https://www.cy.gov.tw/AP_Home/Op_Upload/eDoc/%E5%87%BA%E7%89%88%E5%93%81/97/0970000221009701709b.pdf#page=126",
+        "監察院 · 同場五人登記，非開票統計"
       ]
     ],
-    "note": "第243次會議列候選人。第244次會議載陳榮妹283票當選；完整清冊為該次會議提案附件，其餘四人票數待查。",
+    "note": "第243次會議列候選人。第244次會議載陳榮妹283票當選；縣議會就職紀錄核對黨籍。公開會議紀錄未列其餘四人票數。",
     "partial": true,
     "ordinal": true,
     "districtData": {
@@ -25653,7 +25665,7 @@
         [
           1,
           "陳榮妹",
-          "",
+          "中國國民黨",
           283,
           "是"
         ],

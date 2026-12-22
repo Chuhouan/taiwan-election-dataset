@@ -20,7 +20,7 @@ const mapReading = {
   bivariate: "橫向為得票率、縱向為投票率，色塊對應兩個區間",
 };
 const arrangements = {
-  county: "鄉鎮細界與縣市輪廓",
+  county: "縣市界內重新排列",
   geo: "近似地理排列", party: "按各地第一名政黨排列",
   margin: "按領先差距排列", votes: "按有效票排列",
   rank: "按有效票排序", pack: "緊密排列，位置不表示地理",
@@ -279,6 +279,11 @@ export function installDesktopExperience(ctx) {
     const scope = describeScope(ctx), { chart, metric } = ctx.state;
     const election = ctx.CFG[ctx.state.e];
     document.body.dataset.bubbleLayout = chart === "bubble" ? ctx.chartOptions.bubbleLayout : "";
+    document.body.classList.toggle("town-bubble-atlas",
+      chart === "bubble" && ctx.chartOptions.bubbleLayout === "county" &&
+      ctx.state.level === "town" && !ctx.state.county && !ctx.dualMode &&
+      !ctx.chartOptions.bubbleParty && ctx.chartOptions.bubbleCompactView !== "rank" &&
+      (!ctx.filterActive || ctx.state.brushed.length > 0));
     const partyBallot = ctx.state.e.startsWith("partylist_");
     if(!ctx.presentAtlasShell)document.title = ($(".atlas-study-page[open] h2") || $(".atlas-history-page[open] h2") || $("#view-title")).textContent + "｜臺灣選舉觀測";
     const seats = ctx.isLeg() && chart === "small";

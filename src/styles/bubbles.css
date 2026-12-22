@@ -274,12 +274,24 @@ body[data-chart="bubble"]
   color: var(--paper);
   border-color: #263f50;
 }
+#bubble-county-label select { min-width:8.4em; }
+#bubble-county-label[hidden] { display:none; }
+.bubble-unit .bubble-location { pointer-events:none; opacity:.88; }
+.bubble-unit:is(.linked-region,.pinned-selection) .bubble-location { opacity:1; }
+.bubble-location-key { display:flex; align-items:center; gap:6px; color:var(--v6-quiet); grid-column:2; font-size:var(--font-caption); }
+body[data-chart=bubble] #chart-pane > #legend.with-location-key .bubble-scale { grid-row:1/5; }
+[data-theme=night] .bubble-location { filter:brightness(1.45) saturate(1.08); }
+.bubble-location-key svg { fill:currentColor; flex:none; }
 .county-bubble-map path {
   fill: var(--county-land, #fffdf5);
   stroke: color-mix(in srgb,var(--v6-quiet,#678) 63%,var(--v6-paper,white));
   stroke-width: .95;
 }
 .county-bubble-map path.active { fill:var(--county-focus,#d0dfd9); }
+.county-bubble-map path.inset-origin {
+  fill:color-mix(in srgb, var(--county-land,#fffdf5) 75%, var(--v6-quiet,#678));
+  stroke-dasharray:2 2;
+}
 [data-theme=night] .county-bubble-map { --county-land:#314c57; --county-focus:#456773; }
 .county-detail text { fill:var(--v6-quiet);font-size:13px; }
 .county-detail .county-name { fill:var(--v6-ink);font:600 23px var(--v6-type); }
@@ -307,4 +319,43 @@ body[data-bubble-layout=county] #chart-pane .bubble-scale text {fill:var(--v6-qu
 }
 body[data-chart="bubble"] #chart-pane.bubble-list-only > #legend {
   display: none !important;
+}
+
+@media (min-width:1024px) {
+  html:root[data-page=explore] body[data-atlas-view=plot].town-bubble-atlas:not(.has-history-workspace) {
+    height:auto !important;
+    min-height:100dvh !important;
+    overflow:visible;
+    #exploration {
+      flex:0 0 auto !important;
+      height:clamp(1180px, 115vw, 1750px) !important;
+    }
+    #exploration :is(.map-workspace,#map-host,#chart-pane) {
+      overflow:visible;
+    }
+    #exploration #chart-pane.side-reading .bubble-reading:not([hidden]) {
+      position:sticky;
+      top:28px;
+      right:auto;
+      margin-left:auto;
+      margin-right:3vw;
+      margin-top:58px;
+      transform:none;
+    }
+    #exploration #chart-pane > #legend.bubble-workspace-legend {
+      top:54px !important;
+      bottom:auto !important;
+      grid-template-columns:max-content;
+      column-gap:0;
+      row-gap:7px;
+      max-width:min(230px,21vw) !important;
+      .bubble-scale,.legend-title,.bubble-color-key,.legend-foot,.bubble-location-key {
+        grid-column:1;
+        grid-row:auto;
+      }
+      .bubble-scale {order:2}
+      .bubble-location-key {order:3}
+      .bubble-color-key .legend-parties {gap:5px 9px}
+    }
+  }
 }

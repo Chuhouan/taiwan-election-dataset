@@ -38,8 +38,34 @@ export function installBubbles(ctx) {
   const rankJump=document.createElement("select");
   rankJump.className="bubble-jump";
   rankJump.setAttribute("aria-label","按有效票排名定位地區");
-  rankJump.onchange=()=>{if(rankJump.value)ctx.selectRegion(rankJump.value,false)};
+  rankJump.onchange = () => {
+    const key = rankJump.value;
+    if (!key) return;
+    ctx.selectRegion(key, false);
+    if (!document.body.classList.contains("town-bubble-atlas")) return;
+    const disk = ctx.$('.bubble-unit[data-region-key="' + CSS.escape(key) + '"] .unit-shape');
+    if (!disk) return;
+    const bounds = disk.getBoundingClientRect();
+    if (bounds.top < 130 || bounds.bottom > innerHeight - 64)
+      window.scrollBy({ top: bounds.top - innerHeight * .52, behavior: "instant" });
+  };
   pane.append(reading);
+  const countyLabel = document.createElement("label");
+  countyLabel.id = "bubble-county-label";
+  countyLabel.hidden = true;
+  const countySelect = document.createElement("select");
+  countySelect.setAttribute("aria-label", "放大查看縣市鄉鎮");
+  countyLabel.append(countySelect);
+  ctx.$("#bubble-layout-label").after(countyLabel);
+  countySelect.onchange = () => {
+    const county = countySelect.value;
+    if (county) {
+      ctx.useCountyScope(county);
+      if (ctx.state.county === county && ctx.state.key === county + "/000")
+        ctx.clearInspection();
+    } else if (ctx.state.county) ctx.$("#restore-area")?.click();
+    countySelect.value = ctx.state.county;
+  };
   const tabs = ctx.$("#bubble-compact-tabs");
   for (const button of tabs.querySelectorAll("button"))
     button.onclick = () => {
@@ -81,6 +107,20 @@ export function installBubbles(ctx) {
       ctx.state.chart !== "bubble" ||
       !ctx.scoped().length ||
       (ctx.dualMode && ctx.dualFocus === "map");
+    countyLabel.hidden = ctx.state.chart !== "bubble" || ctx.isLeg() ||
+      (ctx.state.level !== "town" && !ctx.state.county) || ctx.chartOptions.bubbleLayout !== "county" ||
+      ctx.chartOptions.bubbleParty;
+    if (!countyLabel.hidden) {
+      const counties = Object.entries(ctx.data.counties)
+        .filter(([code]) => ctx.valid(ctx.records[code + "/000"]));
+      const signature = counties.map(([code]) => code).join();
+      if (countySelect.dataset.options !== signature) {
+        countySelect.dataset.options = signature;
+        countySelect.replaceChildren(new Option("全臺 · 放大縣市", ""),
+          ...counties.map(([code, name]) => new Option(name, code)));
+      }
+      countySelect.value = ctx.state.county;
+    }
     syncPinnedRow();
   };
   function syncPinnedRow() {
@@ -203,9 +243,10 @@ export function installBubbles(ctx) {
   }
   let countyFrame;
   let coastKey = "", coastNodes;
-  function layout(records, rect, mode, coastFrame) {
+  function layout(records, rect, mode, coastFrame, tall = false) {
     const signature = [
       mode,
+      tall,
       rect.x,
       rect.y,
       rect.width,
@@ -226,7 +267,7 @@ export function installBubbles(ctx) {
         radius: Math.sqrt(r.total / max) * 70,
       }));
     if (mode === "county") {
-      countyFrame = countyBubbles(ctx,nodes,coastFrame || rect);
+      countyFrame = countyBubbles(ctx,nodes,coastFrame || rect,tall && !!coastFrame);
       layoutSignature = signature;
       cached = countyFrame.nodes;
       return cached.map(d=>({...d}));
@@ -382,9 +423,12 @@ export function installBubbles(ctx) {
       plotWidth = cw - rankWidth,
       // On wide panes the summary and legend sit to the left of the island.
       // The central lane can use their vertical space without covering them.
+      tall = document.body.classList.contains("town-bubble-atlas") && ch >= 1040,
       coastFrame = coast && !ctx.dualMode && plotWidth >= 900 && ch - top >= 250
-        ? outlined ? {x:plotWidth*.285, y:9, width:plotWidth*.415, height:ch-18}
-        : {x: plotWidth * .34, y: 10, width: plotWidth * .37, height: ch - 20}
+        ? outlined
+          ? tall ? {x:plotWidth*.034, y:12, width:plotWidth*.714, height:ch-42}
+            : {x:plotWidth*(ctx.state.county ? .35 : .255), y:0, width:plotWidth*(ctx.state.county ? .35 : .45), height:ch}
+          : {x: plotWidth * .34, y: 10, width: plotWidth * .37, height: ch - 20}
         : null,
       bottom = ch - 105,
       rect = outlined && showRanking && !compact ? {
@@ -395,7 +439,7 @@ export function installBubbles(ctx) {
         width: Math.max(80, plotWidth - 52),
         height: Math.max(90, bottom - top - (bars ? 35 : 8)),
       };
-    return {cw,ch,records,bars,showRanking,compact,baseTop,top,rankWidth,plotWidth,coastFrame,bottom,rect};
+    return {cw,ch,records,bars,showRanking,compact,baseTop,top,rankWidth,plotWidth,coastFrame,bottom,rect,tall};
   }
   // On a cold landing, compute the coast packing in the controls task and
   // reuse it in the next task. Layout verifies its full signature on every draw.
@@ -465,7 +509,7 @@ export function installBubbles(ctx) {
     };
   }
   function draw() {
-    const {cw,ch,records,bars,showRanking,compact,baseTop,top,rankWidth,plotWidth,coastFrame,bottom,rect}=measure();
+    const {cw,ch,records,bars,showRanking,compact,baseTop,top,rankWidth,plotWidth,coastFrame,bottom,rect,tall}=measure();
     const svg = ctx.d3
         .select("#scatter")
         .attr("viewBox", `0 0 ${cw} ${ch}`)
@@ -485,27 +529,16 @@ export function installBubbles(ctx) {
     ranking = rankVoteRegions(records);
     const previousLayout = layoutSignature;
     svg.selectAll(".unit.moving").classed("moving", false);
-    const nodes = layout(records, rect, bars ? "bar" : ctx.chartOptions.bubbleLayout, coastFrame);
+    const nodes = layout(records, rect, bars ? "bar" : ctx.chartOptions.bubbleLayout, coastFrame, tall);
     const outlined = !bars && ctx.chartOptions.bubbleLayout === "county";
     drawCountyFrame(svg, outlined ? countyFrame : null);
-    const touch = svg.selectAll(".bubble-town-targets").data(outlined?[0]:[]).join("g")
-      .attr("class","bubble-town-targets");
-    if (outlined) {
-      touch.selectAll("path").data(nodes.filter(d=>d.townPath),d=>d.key).join("path")
-        .attr("d",d=>d.townPath).attr("fill","transparent").attr("pointer-events","fill")
-        .attr("aria-hidden","true").attr("data-region-key",d=>d.key)
-        .on("pointermove",(event,d)=>ctx.chartTip(event,d.r))
-        .on("click",(event,d)=>{event.stopPropagation();ctx.selectRegion(d.key,false);});
-      // Disk hit areas take priority over the underlying township shapes.
-      svg.select(".bubble-stage").raise();
-    }
     // Anchor readings outside the complete (mainland + islands) bounding box.
     const rightEdge = Math.max(...nodes.map(d=>d.x+d.radius));
     const room = plotWidth-rightEdge-48;
     reading.hidden=!coastFrame || room<222 || ch<310;
     pane.classList.toggle("side-reading", !reading.hidden);
-    const detail = countyDetail(ctx, svg, outlined && !reading.hidden && !ctx.state.county ? countyFrame : null, plotWidth,ch);
-    const coverage=drawCoverage(svg,ranking,!detail && !reading.hidden && ctx.atlasDesktop?.matches ? {
+    const detail = countyDetail(ctx, svg, outlined && !tall && !reading.hidden && !ctx.state.county ? countyFrame : null, plotWidth,ch);
+    const coverage=drawCoverage(svg,ranking,!tall && !detail && !reading.hidden && ctx.atlasDesktop?.matches ? {
       x:plotWidth*.045, y:top+ch*.13+161,
       w:Math.min(275,plotWidth*.19), h:Math.min(116,ch-top-ch*.13-161-157),
     } : null);
@@ -613,6 +646,16 @@ export function installBubbles(ctx) {
       .attr("r", (d) => d.radius)
       .attr("fill", (d) => ctx.fill(d.r, d.key))
       .attr("fill-opacity", 0.78);
+    // A fixed diamond makes subpixel disks findable without inflating their area.
+    const isSubpixel = d => outlined && d.radius < 1.45;
+    units.each(function (d) {
+      ctx.d3.select(this).selectAll(".bubble-location")
+        .data(isSubpixel(d) ? [d] : [])
+        .join("path").attr("class", "bubble-location")
+        .attr("d", "M0,-1.95 1.95,0 0,1.95 -1.95,0Z")
+        .attr("fill", n => ctx.fill(n.r, n.key));
+    });
+    const needsLocator = nodes.some(isSubpixel);
     svg
       .selectAll(".bubble-party-caption")
       .data(
@@ -669,11 +712,11 @@ export function installBubbles(ctx) {
     panel.classList.toggle("compact", compact);
     if (showRanking) renderRows();
     else ctx.$("#bubble-rank-list").replaceChildren();
-    drawLegend(nodes, plotWidth, false);
+    drawLegend(nodes, plotWidth, false, needsLocator, outlined && tall && !!coastFrame);
     legend.style.setProperty("--bubble-key-top", bottom + "px");
     ctx.$("#view-description").textContent = bars
       ? "依地區第一名分群 · 圓面積＝有效票，非政黨得票 · 完整排行可獨立開啟"
-      : outlined ? "圓面積＝有效票 · 鄉鎮氣泡置於可核對的鄉鎮界內 · 離島另幅，圓面積同尺度"
+      : outlined ? "圓面積＝有效票 · 氣泡在所屬縣市內重新排列 · 分幅圓面積同尺度"
       : ctx.chartOptions.bubbleLayout === "geo"
         ? insets.length
           ? "本島沿海岸輪廓排布 · 離島分列 · 圓面積＝有效票"
@@ -686,7 +729,7 @@ export function installBubbles(ctx) {
       .attr("data-render-ready", "true")
       .attr("data-total-count", nodes.length);
   }
-  function drawLegend(nodes, plotWidth, compact) {
+  function drawLegend(nodes, plotWidth, compact, needsLocator, hasCityInsets) {
     const colorLabel = ctx.state.metric === "winner" ? "各地第一名政黨" :
       ctx.state.metric === "runner" ? "各地第二名政黨" : ctx.metricDefinition().title;
     const max = ctx.d3.greatest(nodes, (d) => d.r.total),
@@ -701,18 +744,23 @@ export function installBubbles(ctx) {
     if (!max) return;
     const countyMode = !ctx.chartOptions.bubbleParty && ctx.chartOptions.bubbleLayout === "county";
     const radius = (v) => max.radius * Math.sqrt(v / max.r.total),
-      values = [100, 1000, 10000, 50000, 100000, 500000, 1000000, 2000000]
+      values = [100, 1000, 10000, 50000, 100000, 200000, 500000, 1000000, 2000000]
         .filter((v) => v <= max.r.total && radius(v) <= 34)
         .slice(-3);
     let x = 14;
-    const height = 86,
+    const baseline = Math.ceil(2 * radius(values.at(-1) ?? 0)) + 4;
+    const height = baseline + 19,
       items = values.map((v) => {
         const r = radius(v),
           cx = x + r;
         x += r * 2 + (countyMode ? 34 : 20);
-        return `<circle data-votes="${v}" cx="${cx}" cy="${68 - r}" r="${r}" fill="none" stroke="#6b7f8d"/><text x="${cx}" y="84" text-anchor="middle" font-size="12" fill="#455f70">${v >= 10000 ? v / 10000 + "萬" : ctx.fmt(v)}</text>`;
+        return `<circle data-votes="${v}" cx="${cx}" cy="${baseline - r}" r="${r}" fill="none" stroke="#6b7f8d"/><text x="${cx}" y="${baseline + 16}" text-anchor="middle" font-size="12" fill="#455f70">${v >= 10000 ? v / 10000 + "萬" : ctx.fmt(v)}</text>`;
       });
-    legend.innerHTML = `<div class="legend-title">圓面積＝有效票數</div><svg class="bubble-scale" role="img" aria-label="與圖中同一比例的票數面積圖例" width="${x}" height="${height}" viewBox="0 0 ${x} ${height}">${items.join("")}</svg><div class="bubble-color-key">${colorKey}</div><div class="legend-foot">顏色：${ctx.esc(colorLabel)} · ${countyMode?"主圖圓面積同尺度":"所有圓使用同一面積比例"}${ctx.chartOptions.bubbleParty ? "。組別由各地第一名決定；圓大小並非該黨得票數。" : ""}</div>`;
+    const scaleNote = hasCityInsets ? "分幅與主圖的圓面積同尺度" : "所有圓使用同一面積比例";
+    legend.innerHTML = `<div class="legend-title">圓面積＝有效票數</div><svg class="bubble-scale" role="img" aria-label="與圖中同一比例的票數面積圖例" width="${x}" height="${height}" viewBox="0 0 ${x} ${height}">${items.join("")}</svg><div class="bubble-color-key">${colorKey}</div><div class="legend-foot">顏色：${ctx.esc(colorLabel)} · ${scaleNote}${ctx.chartOptions.bubbleParty ? "。組別由各地第一名決定；圓大小並非該黨得票數。" : ""}</div>`;
+    legend.classList.toggle("with-location-key", needsLocator);
+    if (needsLocator) legend.insertAdjacentHTML("beforeend",
+      '<div class="bubble-location-key"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9 5 5 9 1 5Z"/></svg> 小圓的定位標記 · 可放大縣市讀取</div>');
     legend.classList.add("bubble-workspace-legend");
     legend.style.setProperty("--bubble-legend-width", plotWidth - 36 + "px");
     legend.classList.toggle("bubble-legend-compact", compact);

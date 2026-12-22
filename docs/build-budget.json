@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-22T14:13:32.636Z",
+  "generatedAt": "2026-12-22T14:40:13.668Z",
   "initialJSgzip": 186412,
   "budgetBytes": 194560,
   "withinBudget": true,
   "files": [
     {
-      "file": "assets/index-Tb4C3psh.js",
+      "file": "assets/index-Cy0ez1ez.js",
       "entry": true,
       "initial": true,
       "qa": false,
@@ -45,12 +45,12 @@
       "gzip": 1909
     },
     {
-      "file": "assets/desktop-experience-C-Vf8kpU.js",
+      "file": "assets/desktop-experience-D5b-dbUk.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 29259,
-      "gzip": 11134
+      "raw": 29532,
+      "gzip": 11214
     },
     {
       "file": "assets/atlas-shell-Bu1n13XI.js",
@@ -197,12 +197,12 @@
       "gzip": 1129
     },
     {
-      "file": "assets/bubbles-BnrAYyDO.js",
+      "file": "assets/bubbles-B6EVoKiR.js",
       "entry": false,
       "initial": false,
       "qa": false,
-      "raw": 32870,
-      "gzip": 13737
+      "raw": 33866,
+      "gzip": 14374
     },
     {
       "file": "assets/history-BwAkeuEt.js",
