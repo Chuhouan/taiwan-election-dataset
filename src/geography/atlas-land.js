@@ -3,11 +3,11 @@ import "../styles/atlas-land.css";
 // Interior anchors in the projected 600-unit mainland frame. Tiny cities
 // keep distinct county/city suffixes when the dense style is requested.
 const anchors = {
-  10017:[281,32,"基隆市"],63000:[249,37,"北市"],65000:[266,73,"新北"],
+  10017:[283,28,"基隆"],63000:[249,43,"北市"],65000:[266,73,"新北"],
   68000:[196,65,"桃園"],10018:[153,92,"竹市"],10004:[196,111,"竹縣"],
   10005:[149,147,"苗栗"],66000:[141,196,"臺中"],10007:[76,234,"彰化"],
-  10008:[157,260,"南投"],10009:[66,281,"雲林"],10020:[73,323,"嘉義市"],
-  10010:[108,328,"嘉縣"],67000:[49,383,"臺南"],64000:[87,413,"高雄"],
+  10008:[157,260,"南投"],10009:[66,281,"雲林"],10020:[72,323,"嘉市"],
+  10010:[110,337,"嘉縣"],67000:[49,383,"臺南"],64000:[87,413,"高雄"],
   10013:[106,486,"屏東"],10014:[163,436,"臺東"],10015:[224,269,"花蓮"],
   10002:[264,125,"宜蘭"]
 };
@@ -28,10 +28,10 @@ export function installCartography(ctx) {
       const minor = ["10017","10018","10020"].includes(code);
       const major = code.endsWith("000");
       const label = (dense || scale<.79 || (minor && scale<2) || (code==="63000" && scale<1.45)) ? short : n.__data__.properties.COUNTYNAME;
-      const size = minor && scale < 1.42 ? 9 : Math.max(11,Math.min(18,Math.round(scale*3+ (minor?9:major?11.5:10.5))));
+      const size = minor && scale < 1.42 ? 10 : Math.max(11,Math.min(18,Math.round(scale*3+ (minor?9:major?11.5:10.5))));
       const [x,y] = t.apply(anchors[code] ? [x0+u*ratio,y0+v*ratio] : [+n.dataset.x,+n.dataset.y]);
       return {n,code,label,size,x,y,minor,major,active};
-    }).sort((a,b)=>b.active-a.active||b.minor-a.minor||b.major-a.major);
+    }).sort((a,b)=>b.active-a.active||b.major-a.major||b.minor-a.minor);
     for (const {n,code,label,size,x,y,minor,major,active} of nodes) {
       if (!active && (!s.labels || (s.county && code!==s.county) ||
         (sparse && !major && !["10002","10015","10014","10013","10008"].includes(code)))) continue;
@@ -42,7 +42,7 @@ export function installCartography(ctx) {
       n.style.fontSize=size+"px";
       n.setAttribute("transform","translate("+t.invertX(x)+","+t.invertY(y+size*.34)+") scale("+1/t.k+")");
       n.classList.toggle("selected-label",active);
-      n.classList.toggle("on-land",!!anchors[code]&&!ctx.filterActive&&!s.brushed.length&&
+      n.classList.toggle("on-land",!!anchors[code]&&(!minor||scale>=1.6)&&!ctx.filterActive&&!s.brushed.length&&
         ["winner","runner"].includes(s.metric)&&ctx.mapEncoding==="area"&&(!s.county||s.county===code));
       n.removeAttribute("display");
       boxes.push(box);

@@ -73,6 +73,31 @@ export function installCover(ctx, desktop) {
   loadIndex();
   desktop.addEventListener("change",loadIndex);
   const rounds = JSON.parse($("#cover-rounds").textContent);
+  const series = document.createElement("nav");
+  series.className = "cover-series";
+  series.setAttribute("aria-label", "歷屆當選得票率");
+  series.innerHTML = '<strong>歷屆當選得票率</strong><div>' + rounds.map(r =>
+    '<button type="button" data-round="'+r.year+'" aria-label="'+r.year+' '+r.name+' '+r.rate+'%" title="'+r.name+' · '+r.rate+'%"><i style="height:'+r.rate+'%"></i><b>'+r.year+'</b></button>'
+  ).join("") + "</div>";
+  const markYear = year => series.querySelectorAll("button").forEach(button =>
+    button.setAttribute("aria-pressed",String(+button.dataset.round === year)));
+  series.onclick = event => {
+    const year = event.target.closest("button")?.dataset.round;
+    if (!year || !desktop.matches) return;
+    election.value = year === "2024" ? "president" : "president_" + year;
+    election.dispatchEvent(new Event("change",{bubbles:true}));
+  };
+  markYear(2024);
+  root.append(series);
+  const readout = document.createElement("output");
+  readout.className = "cover-reading";
+  $(".cover-geography").append(readout);
+  const inspect = event => {
+    const region = event.target.closest("[data-place]");
+    readout.textContent = region?.getAttribute("aria-label") || "";
+  };
+  for (const type of ["pointerover","focusin"]) $(".cover-map").addEventListener(type, inspect);
+  for (const type of ["pointerleave","focusout"]) $(".cover-map").addEventListener(type, () => {readout.textContent = "";});
   const explore = document.querySelector('.atlas-nav a[href$="explore/"]');
   const election = document.getElementById("election");
   const historical = () => desktop.matches && root.dataset.past;
@@ -89,6 +114,8 @@ export function installCover(ctx, desktop) {
     gaze.reset();
     root.dataset.photo = round.photo;
     root.dataset.tone = round.tone;
+    markYear(year);
+    readout.textContent = "";
     $("#cover-election span").textContent = year;
     $("#cover-election").lastChild.textContent = __ATLAS_MAINLAND__ ? "年台灣地區領導人選舉" : "第 " + round.term + " 任總統選舉";
     $(".cover-name strong").textContent = round.name;

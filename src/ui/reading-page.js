@@ -39,7 +39,13 @@ export function installReadingPage(ctx) {
   ctx.$(".analysis-state").append(ctx.$("#ab-strip"));
   const inspector = document.createElement("div");
   inspector.id = "inspection-status-slot";
-  main.before(inspector);
+  const desktop = matchMedia("(min-width:1024px)");
+  function dockInspection() {
+    if (desktop.matches) ctx.$(".analysis-state-tools").before(inspector);
+    else main.before(inspector);
+  }
+  dockInspection();
+  desktop.addEventListener("change", dockInspection);
   ctx.presentAnalysisState = () => {
     const pin = ctx.$("#scope-summary .scope-pin");
     inspector.replaceChildren(...(pin ? [pin] : []));

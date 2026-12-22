@@ -19,13 +19,13 @@ test("covers, history and analysis use edition wording with unchanged routes",as
   await expect(coverMark).toHaveAccessibleName("当选");
   await expect(page.locator(".cover-name")).toHaveText("赖清德");
   await page.evaluate(()=>document.fonts.ready);
-  expect(await page.locator(".cover-name strong").evaluate(el=>getComputedStyle(el).fontFamily)).toContain("Atlas Simplified Kai");
+  expect(await page.locator(".cover-name strong").evaluate(el=>getComputedStyle(el).fontFamily)).toContain("Atlas Simplified");
   expect(await page.locator(".cover-results").evaluate(el=>getComputedStyle(el).fontFamily.split(",")[0])).toBe('"Atlas Simplified"');
   await page.selectOption("#election","president_2000");
   await expect(page.locator("#cover-election")).toHaveText("2000年台湾地区领导人选举");
   await page.click("#language-toggle");
   await expect(page.locator("#cover-election")).toHaveText("2000年臺灣地區領導人選舉");
-  expect(await page.locator(".cover-name strong").evaluate(el=>getComputedStyle(el).fontFamily)).toContain("Atlas Kai");
+  expect(await page.locator(".cover-name strong").evaluate(el=>getComputedStyle(el).fontFamily)).toContain("Atlas Taipei");
   await expect(page.locator("#election")).toHaveValue("president_2000");
   await page.click("#language-toggle");
   await page.locator(".cover-enter").click();

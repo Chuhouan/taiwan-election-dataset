@@ -7,6 +7,9 @@ export function installSeatReading(ctx) {
   legend.addEventListener("pointerover", (event) => {
     const target = event.target.closest("[data-seat-party],[data-seat-kind-key]");
     if (!target || !ctx.parliamentData) return;
+    if (target.contains(event.relatedTarget)) return;
+    // A multi-party trial remains the visible selection until cleared.
+    if (legend.querySelector('[data-seat-party][aria-pressed="true"]')) return;
     const { seatParty: party, seatKindKey: kind } = target.dataset;
     const matches = (d) => party ? d.party === party : kind === "原住民" ? d.kind.includes(kind) : d.kind === kind;
     const seats = ctx.$$(".seat-dot"), count = seats.filter((n) => matches(n.__data__)).length;

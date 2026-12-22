@@ -31,7 +31,7 @@ export function install(ctx) {
     ctx.altMode = "ternary";
     const cs = ctx.records["00000/000"].candidates,
       rs = ctx.scoped(),
-      top = publication ? 35 : ctx.chartToolsBottom() + (ctx.dualMode ? 45 : 42),
+      top = publication ? 35 : ctx.chartToolsBottom() + (ctx.dualMode ? 45 : ctx.atlasDesktop?.matches ? 49 : 42),
       bottom = ch - (!publication && ctx.dualMode
         ? (ctx.chartOptions.ternaryFocus ? 55 : 71)
         : (ctx.chartOptions.ternaryFocus ? 32 : 56)),
@@ -502,6 +502,35 @@ export function install(ctx) {
     const leftEdge = originX - Math.min(side*k/2,(panelBottom-originY)/Math.sqrt(3));
     const canRead = !ctx.dualMode && !publication && cw>=1070 && panelBottom<=bottom + 1 &&
       !ctx.state.brushEnabled && leftEdge>panelWidth+panelX+48;
+    const flankWidth = Math.min(252, cw*.18);
+    const flankX = cw-panelX-flankWidth;
+    const flankY = top+34;
+    const flankH = Math.min(94,(ch-flankY-118)/3);
+    const flank = canRead && desktop && camera[0]===1 && !camera[1] && !camera[2] &&
+      !ctx.chartOptions.ternaryFocus && flankX>cx+side/2+65 && flankH>=57 && nodes.length>=10;
+    let locateShare;
+    if (flank) {
+      const panel=svg.append("g").attr("class","ternary-histograms")
+        .attr("transform","translate("+flankX+","+flankY+")").attr("pointer-events","none");
+      panel.append("text").attr("font-size",17).attr("font-weight",650).text("各地得票率分布");
+      panel.append("text").attr("y",23).attr("class","caption").text("每格 5 個百分點 · 柱高為地區數");
+      const bins = cs.map(c=>ctx.d3.bin().domain([0,100]).thresholds(ctx.d3.range(5,100,5))(
+        nodes.map(d=>ctx.shareOf(d.r,c.name)).filter(Number.isFinite)));
+      const peak = Math.max(1,...bins.flat().map(b=>b.length));
+      const markers=bins.map((series,i)=>{
+        const row=panel.append("g").attr("transform","translate(0,"+(33+i*flankH)+")");
+        row.append("text").attr("y",16).attr("font-size",14).text(cs[i].name);
+        row.selectAll("rect").data(series).join("rect").attr("fill",ctx.color(cs[i].party))
+          .attr("x",(_,j)=>flankWidth*j/20).attr("width",flankWidth/20-1.5).attr("rx",1.5)
+          .attr("y",b=>flankH-6-(flankH-28)*b.length/peak).attr("height",b=>(flankH-28)*b.length/peak);
+        row.append("path").attr("stroke","var(--rule)").attr("d","M0,"+(flankH-5)+"h"+flankWidth);
+        return row.append("line").attr("stroke","var(--pen)").attr("stroke-width",1.5)
+          .attr("y1",21).attr("y2",flankH-4);
+      });
+      [0,50,100].forEach((v,i)=>panel.append("text").attr("class","caption")
+        .attr("text-anchor",["start","middle","end"][i]).attr("x",flankWidth*v/100).attr("y",3*flankH+47).text(v+"%"));
+      locateShare = (index,share)=>markers[index].attr("x1",flankWidth*share/100).attr("x2",flankWidth*share/100);
+    }
     if (canRead) {
       const panel = svg.append("g").attr("class","ternary-comparison")
         .attr("pointer-events","none").attr("transform","translate("+panelX+","+panelY+")");
@@ -560,6 +589,7 @@ export function install(ctx) {
           binned ? "指向任一格，查看合計得票率" : "指向任一點，與全國對照");
         rows.forEach(({value,bar,marker,note,diff,pct},i)=>{
           const v=d?.shares?.[i] ?? ctx.shareOf(r,cs[i].name);
+          locateShare?.(i,v);
           value.text(v.toFixed(2));
           note.text(d ? ctx.pct(pct) : ctx.fmt(cs[i].votes)+" 票");
           const delta = Number((v-pct).toFixed(2));
@@ -647,6 +677,7 @@ export function install(ctx) {
     ctx.drawCallouts(svg, compact ? annotated.slice(0, 1) : annotated, { left: 26, right: cw - 26, top: top + 12, bottom: bottom - 10,
       obstacles: [
         ...focusedTicks,
+        ...(flank?[{x:flankX-5,y:flankY-20,w:flankWidth+10,h:flankH*3+74}]:[]),
         { x: nx*baseK*camera[0]+baseX*camera[0]+camera[1]*cw-9,
           y: ny*baseK*camera[0]+baseY*camera[0]+camera[2]*ch-9,w:18,h:18 },
         ...(!ctx.chartOptions.ternaryFocus ? [1,2,3,4].flatMap(i=>{
@@ -757,7 +788,7 @@ export function install(ctx) {
             }));
           symbols = g.selectAll(".accessible-symbol").nodes().map((node) => ({ node, radius: +node.dataset.symbolRadius * camera[0], party: node.__data__.r.candidates[0].party }));
           svg
-            .selectAll(".ternary-overview,.ternary-screen-callouts,.ternary-comparison")
+            .selectAll(".ternary-overview,.ternary-screen-callouts,.ternary-comparison,.ternary-histograms")
             .attr("visibility", "hidden");
           ctx.$("#map-tooltip").hidden = true;
         })
@@ -782,7 +813,7 @@ export function install(ctx) {
           // A pointer press alone must leave marks mounted until their click fires.
           // Rebuilding here would remove the click target before pointerup/click.
           if (gestureMoved) ctx.updateUI();
-          else svg.selectAll(".ternary-overview,.ternary-screen-callouts,.ternary-comparison").attr("visibility", null);
+          else svg.selectAll(".ternary-overview,.ternary-screen-callouts,.ternary-comparison,.ternary-histograms").attr("visibility", null);
         });
       svg
         .call(zoom)

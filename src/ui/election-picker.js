@@ -14,6 +14,22 @@ export function installElectionPicker(ctx, trigger, page) {
   const form = dialog.querySelector("form");
   const results = dialog.querySelector(".picker-results");
   const output = dialog.querySelector("output");
+  const timeline = document.createElement("section");
+  timeline.className = "picker-timeline";
+  timeline.setAttribute("aria-label","各年收錄筆數");
+  form.before(timeline);
+  timeline.onclick = event => {
+    const item = event.target.closest("button");
+    if (!item) return;
+    if (item.hasAttribute("data-clear")) {
+      for (const input of form.elements) input.value = "";
+    } else {
+      form.elements.year.value = form.elements.year.value === item.dataset.year ? "" : item.dataset.year;
+    }
+    limit = 75;
+    render();
+    results.scrollTop = 0;
+  };
   const norm = text => placeName(ctx.normalizeSearchText?.(text) || text).replaceAll("縣","县").replace(/[「」年·]/g,"").toLowerCase();
   const href = (id, region) => {
     const url = new URL("explore/", document.baseURI);
@@ -28,9 +44,26 @@ export function installElectionPicker(ctx, trigger, page) {
   function render() {
     const {type,year,region,query} = Object.fromEntries(new FormData(form));
     const aliases = locationAliases(region);
-    filtered = list.filter(item=>(!type || item.workbench.type===type) && item.date.startsWith(year) &&
+    const universe = list.filter(item=>(!type || item.workbench.type===type) &&
       (!region || item.workbench.areas.some(name=>aliases.includes(name))) &&
       norm(query.trim()).split(/\s+/).every(token=>norm(item.date + " " + item.workbench.type+" "+item.kind+" "+item.workbench.title + " " + item.name + " " + item.workbench.areas.join(" ")).includes(token)));
+    filtered = universe.filter(item=>item.date.startsWith(year));
+    const counts = new Map();
+    for (const entry of universe) {
+      const y = entry.date.slice(0,4);
+      counts.set(y,1+(counts.get(y)||0));
+    }
+    const peak = Math.max(1,...counts.values());
+    const recorded = [...form.elements.year.options].slice(1).map(o=>o.value).filter(y=>/^\d{4}$/.test(y)).sort();
+    const years = recorded.length ? Array.from({length:1+Number(recorded.at(-1))-Number(recorded[0])},(_,i)=>String(Number(recorded[0])+i)) : [];
+    timeline.innerHTML = '<header>各年收錄筆數 <button type="button" data-clear>清除條件</button></header><div>' +
+      years.map((y,i) => {
+        const count = counts.get(y)||0;
+        const label = y+" 年 · "+count+" 筆";
+        return '<button type="button" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(year===y)+'" data-year="'+y+'" '+
+          (!count && year!==y?"disabled":"")+'><i style="height:'+count*100/peak+'%"></i><span>'+
+          (i%4===0 && i<years.length-2 || i===years.length-1 ? y:"")+'</span></button>';
+      }).join("")+'</div>';
     output.textContent = filtered.length + " 筆";
     results.innerHTML = filtered.slice(0,limit).map(item=>{
       const id = item.workbench.election || catalogId(item.id);

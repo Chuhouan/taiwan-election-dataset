@@ -12,9 +12,8 @@ for (const width of [1280, 1440]) {
       await page.locator(".cover-enter").click();
       await expect(page.locator("#atlas-plate")).toBeVisible();
       for (const chart of ["hex", "bubble", "ternary", "small", "scatter"]) {
-        const tab = page.locator(
-          '.atlas-tabs button[data-chart="' + chart + '"]',
-        );
+        const tab = page.locator(chart === "scatter" ? ".distribution-menu>summary" :
+          '.atlas-tabs button[data-chart="' + chart + '"]');
         await tab.hover();
         await expect(page.locator(".atlas-preview svg").first()).toBeVisible();
         await expect(
@@ -127,12 +126,15 @@ test("the map opens geographic bubbles, with the user's later layout retained", 
     page.locator('.atlas-tabs button[data-chart="' + chart + '"]');
   await tab("bubble").click();
   await expect(page.locator(".bubble-unit")).toHaveCount(368);
-  await expect(page.locator("#bubble-layout")).toHaveValue("geo");
-  await page.locator("#bubble-layout").selectOption("bar");
+  await expect(page.locator("#bubble-layout")).toHaveValue("county");
+  await expect(page.locator(".county-bubble-map")).toBeVisible();
+  await page.locator("#bubble-layout").selectOption("pack");
+  await page.locator("#bubble-ranking").click();
+  await expect(page.locator("#bubble-ranking")).toHaveAttribute("aria-pressed","true");
   await tab("map").click();
   await expect(page.locator("#atlas-plate")).toBeVisible();
   await tab("bubble").click();
-  await expect(page.locator("#bubble-layout")).toHaveValue("bar");
+  await expect(page.locator("#bubble-layout")).toHaveValue("pack");
 });
 test("empty condition feedback clears without changing the chosen chart", async ({
   page,

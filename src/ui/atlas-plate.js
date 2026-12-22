@@ -29,6 +29,12 @@ export function installAtlasPlate(ctx) {
     );
   const numbers = $("#plate-numbers");
   numbers.addEventListener("click", (ev) => {
+    const select = ev.target.closest("[data-show-share]");
+    if (select) {
+      const card = [...ctx.$$("#national-scores [data-national]")].find(b => b.dataset.national === select.dataset.showShare);
+      card?.click();
+      return;
+    }
     if (ev.target.closest(".plate-rank")) rank.click();
     if (!ev.target.closest(".plate-all")) return;
     const datum = displayed || primary, party = ctx.partyBallot();
@@ -71,6 +77,7 @@ export function installAtlasPlate(ctx) {
   }
   function row(name, party, rate, number, person, votes, mark = "") {
     const mate=person && ctx.state.e.startsWith("president") && ballotPairs[ctx.CFG[ctx.state.e].year]?.[name];
+    const shortcut = ctx.hasSharedBallot() && ctx.canUseMetric("share") && votes != null;
     return (
       '<li style="--pigment:' +
       ctx.color(party) +
@@ -85,7 +92,7 @@ export function installAtlasPlate(ctx) {
       (votes == null ? "" : '<small class="plate-tally">' + fmt(votes) + ' 票</small>') +
       "<b>" +
       number +
-      "</b></li>"
+      "</b>" + (shortcut ? '<button class="plate-shortcut" data-show-share="'+esc(name)+'" title="查看'+esc(name)+'各地得票率" aria-label="查看'+esc(name)+'各地得票率"></button>' : "") + "</li>"
     );
   }
   function paint(r) {
@@ -125,7 +132,11 @@ export function installAtlasPlate(ctx) {
       const [a, b] = datum.candidates;
       const index = ranks.get(r);
       const metric = ctx.state.metric;
-      if (r && metric !== "winner" && ctx.markReadout) {
+      if (metric === "share" && ctx.hasSharedBallot()) {
+        const candidate = datum.candidates.find(c => c.name === ctx.state.candidate);
+        html += lead(candidate ? (candidate.votes * 100 / datum.total).toFixed(2) : "—", "%", ctx.state.candidate+" · 得票率",
+          '<button class="plate-reset" type="button">回到第一名</button>');
+      } else if (r && metric !== "winner" && ctx.markReadout) {
         const mark = ctx.markReadout(r);
         const value = Number.isFinite(mark.value)
           ? mark.unit === "票"
@@ -168,6 +179,12 @@ export function installAtlasPlate(ctx) {
       if (datum.candidates.length > 3) html += '<button class="plate-all" type="button">查看全部 ' + datum.candidates.length + (ctx.partyBallot()?" 個政黨":" 組候選人") + ' ↗</button>';
     }
     numbers.innerHTML = html;
+    const reset = numbers.querySelector(".plate-reset");
+    if (reset) reset.onclick = () => {
+      const metric = $("#metric-mode");
+      metric.value = "winner";
+      metric.dispatchEvent(new Event("change",{bubbles:true}));
+    };
     numbers.toggleAttribute("data-fixed", !!fixed && fixed === r);
   }
   ctx.refreshAtlasPlate = () => {

@@ -23,12 +23,13 @@ export function installAtlasPreviews(ctx) {
       (button.matches(".active") && ctx.atlasView !== "compare")
     )
       return;
+    if (button.closest(".distribution-choices") || button.parentElement.matches("details[open]")) return;
     const request = timer = setTimeout(async () => {
       const module = await import("./atlas-thumbnail.js").catch(()=>null);
       if(!module || request!==timer || !button.isConnected) return;
       const rows = ctx.scoped();
       if (!rows.length) return;
-      const key = button.dataset.chart;
+      const key = button.dataset.chart || "scatter";
       const sketch = module.draw(ctx, key, rows);
       if (!sketch) return;
       const caption = document.createElement("span");
@@ -40,7 +41,7 @@ export function installAtlasPreviews(ctx) {
       preview.hidden = false;
     }, 310);
   }
-  for (const tab of root.querySelectorAll("button")) {
+  for (const tab of root.querySelectorAll("button,.distribution-menu>summary")) {
     tab.addEventListener("pointerenter", () => start(tab));
     tab.addEventListener("pointerleave", close);
     tab.addEventListener("pointerdown", close);

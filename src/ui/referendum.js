@@ -108,6 +108,7 @@ function setup(dialog, data, ctx) {
     : data.findIndex((d) => d.kind === "general" && d.number === 17);
   let county = null,
     geography = route.get("rf-view") === "map",
+    difference = route.get("rf-view") === "gap",
     metric = Object.hasOwn(rates,route.get("rf-metric")) ? route.get("rf-metric") : "agree",
     sort = ["asc","source"].includes(route.get("rf-sort")) ? route.get("rf-sort") : "desc";
   if (data[current]?.kind==="local" && !route.has("rf-sort")) sort="source";
@@ -121,6 +122,7 @@ function setup(dialog, data, ctx) {
     const q = target.searchParams;
     q.set("ballot",id(item));
     if (geography && item.regions.length === 22) q.set("rf-view","map");
+    if (difference) q.set("rf-view","gap");
     if (county!==null) q.set("rf-county",item.regions[county].name);
     if (metric!=="agree") q.set("rf-metric",metric);
     if (sort!=="desc") q.set("rf-sort",sort);
@@ -210,6 +212,7 @@ function setup(dialog, data, ctx) {
       for(const k of ["rf-county","rf-view","rf-metric","rf-sort"])u.searchParams.delete(k);
       if(county!=null)u.searchParams.set("rf-county",proposal.regions[county].name);
       if(geography && proposal.regions.length===22)u.searchParams.set("rf-view","map");
+      if(difference)u.searchParams.set("rf-view","gap");
       if(metric!=="agree")u.searchParams.set("rf-metric",metric);
       if(sort!=="desc")u.searchParams.set("rf-sort",sort);
       history.replaceState(null,"",u);
@@ -250,6 +253,20 @@ function setup(dialog, data, ctx) {
     const mapped = canMap && geography;
     const baseline = field(proposal.total);
     const scope = proposal.area;
+    const delta = v => Number.isFinite(field(v)) && Number.isFinite(baseline) ? field(v) - baseline : NaN;
+    const gap = matchMedia("(min-width:1024px)").matches && difference && Number.isFinite(baseline) && rows.length > 1;
+    const extent = gap ? Math.max(.01, ...rows.map(delta).filter(Number.isFinite).map(Math.abs)) : 1;
+    function reading(v) {
+      const change = delta(v);
+      if (!gap || !Number.isFinite(change)) return pct(field(v));
+      return (change > 0 ? "+" : "") + (100 * change).toFixed(2);
+    }
+    function track(v) {
+      if (!Number.isFinite(field(v))) return "";
+      if (!gap) return '<i style="width:' + 100*field(v) + '%;' + (metric==="turnout"?"background:#567e9e":"") + '"></i>';
+      const x = 50 * delta(v) / extent;
+      return '<i style="margin-left:'+ (50+Math.min(0,x)) +'%;width:'+Math.abs(x)+'%;background:var('+(x<0?"--rf-no":"--rf-yes")+')"></i>';
+    }
     const sorted = rows
       .map((v, i) => ({ v, i }))
       .sort(({ v: a }, { v: b }) =>
@@ -283,10 +300,11 @@ function setup(dialog, data, ctx) {
       ${county === null ? "" : `<button type="button" data-rf-back>← 縣市</button><b>${esc(proposal.regions[county].name)}</b>`}
       <b>${rows.length} ${level}</b>
       ${
-        canMap
-          ? `<div class="rf-switch" role="group" aria-label="縣市檢視">
-        <button type="button" data-rf-view="table" aria-pressed="${!mapped}">列表</button>
-        <button type="button" data-rf-view="map" aria-pressed="${mapped}">地圖</button>
+        rows.length > 1
+          ? `<div class="rf-switch" role="group" aria-label="地區檢視">
+        <button type="button" data-rf-view="table" aria-pressed="${!mapped && !gap}">列表</button>
+        ${Number.isFinite(baseline)?'<button class="rf-difference" type="button" data-rf-view="gap" aria-pressed="'+gap+'">與整體差</button>':""}
+        ${canMap?'<button type="button" data-rf-view="map" aria-pressed="'+mapped+'">地圖</button>':""}
       </div>`
           : ""
       }
@@ -300,10 +318,10 @@ function setup(dialog, data, ctx) {
     </div>
     <div class="rf-columns">
       <span>${level}${rows[0].children ? " ›" : ""}</span>
-      <span><i></i>${scope} ${pct(baseline)}</span>
-      <span>${column}</span>${units.map((unit) => `<span>${unit}</span>`).join("")}
+      <span><i></i>${scope} ${pct(baseline)}${gap?" · 左低右高":""}</span>
+      <span>${gap?"百分點差":column}</span>${units.map((unit) => `<span>${unit}</span>`).join("")}
     </div>
-    <div class="rf-scroll" style="--rf-reference:${100 * baseline}%">
+    <div class="rf-scroll" style="--rf-reference:${gap?50:100 * baseline}%">
       ${sorted
         .map(({ v, i }) => {
           const element = v.children ? "button" : "div";
@@ -313,8 +331,8 @@ function setup(dialog, data, ctx) {
               : [v.yes, v.no, metric === "agree" ? num(v) : v.eligible];
           return `<${element} class="rf-row" data-rf-position="${i}"${v.children ? ` type="button" data-rf-county="${i}"` : ""}>
           <span>${esc(v.name)}${v.children ? " ›" : ""}</span>
-          <span class="rf-track" aria-hidden="true"><i style="width:${Number.isFinite(field(v))?100 * field(v):0}%;${metric==="turnout"?"background:#567e9e":""}"></i></span>
-          <b>${pct(field(v))}</b>${values.map((x) => `<span>${count(x)}</span>`).join("")}
+          <span class="rf-track" title="${column} ${pct(field(v))}" aria-hidden="true">${track(v)}</span>
+          <b>${reading(v)}</b>${values.map((x) => `<span>${count(x)}</span>`).join("")}
         </${element}>`;
         })
         .join("")}
@@ -372,7 +390,10 @@ function setup(dialog, data, ctx) {
       current = Number(key.rfId);
       sort=data[current].kind==="local"?"source":"desc";
       county = null;
-    } else if ("rfView" in key) geography = key.rfView === "map";
+    } else if ("rfView" in key) {
+      geography = key.rfView === "map";
+      difference = key.rfView === "gap";
+    }
     else if ("rfCounty" in key) county = Number(key.rfCounty);
     else if ("rfBack" in key) county = null;
     else if ("rfMethod" in key) {

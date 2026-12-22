@@ -1,3 +1,4 @@
+import "./styles/studio.css";
 const reading = import("./ui/reading-page.js");
 import { installStage } from "./ui/stage.js";
 import appManifest from "../package.json";

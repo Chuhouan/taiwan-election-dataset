@@ -1,0 +1,118 @@
+import { test, expect } from "@playwright/test";
+
+test.use({channel:"chrome",reducedMotion:"reduce"});
+test.afterEach(async ({page})=>{
+  if(!page.isClosed()) expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test("eight cover bars select their own results, then the catalogue filters by year", async ({page})=>{
+  await page.goto("/");
+  const years = page.locator(".cover-series button");
+  await expect(years).toHaveCount(8);
+  for (const [i,name] of ["李登輝","陳水扁","陳水扁","馬英九","馬英九","蔡英文","蔡英文","賴清德"].entries()){
+    await years.nth(i).click();
+    await expect(years.nth(i)).toHaveAttribute("aria-pressed","true");
+    await expect(page.locator("#cover-election")).toContainText(String(1996+i*4));
+    await expect(page.locator(".cover-name strong")).toHaveText(name);
+  }
+  await page.locator(".election-lookup").click();
+  const dates = page.locator(".picker-results time");
+  await expect(dates.first()).toBeVisible();
+  const total = await dates.count();
+  await page.locator('.picker-timeline [data-year="2024"]').click();
+  await expect(dates.first()).toBeVisible();
+  expect((await dates.allTextContents()).every(d=>d.startsWith("2024"))).toBe(true);
+  await page.locator(".picker-timeline [data-clear]").click();
+  await expect(dates).toHaveCount(total);
+});
+
+test("inspection and direct candidate comparison keep the county in place",async ({page})=>{
+  await page.goto("/explore/?e=president&l=county&chart=map");
+  const county=page.locator('#map .county-geometries .geo[data-key="10007/000"]');
+  await expect(county).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  const first=await county.boundingBox();
+  await county.click();
+  await page.mouse.move(3,3);
+  const plate=page.locator("#plate-numbers");
+  await expect(plate.locator("header strong")).toContainText("彰化");
+  await plate.locator('[data-show-share="柯文哲"]').click();
+  await expect(plate.locator(".plate-lead")).toContainText("柯文哲");
+  await plate.locator(".plate-reset").click();
+  await expect(plate.locator(".plate-reset")).toHaveCount(0);
+  await expect(plate.locator("header strong")).toContainText("彰化");
+  const after=await county.boundingBox();
+  for (const k of ["x","y","width","height"]) expect(Math.abs(first[k]-after[k])).toBeLessThan(1);
+});
+
+test("combined seats use all 113 members and reset without changing the chamber",async ({page})=>{
+  await page.goto("/explore/?e=legislator&chart=small");
+  const party = page.locator("#legend [data-seat-party]");
+  await party.filter({hasText:"國民黨"}).click();
+  const summary = page.locator(".seat-sum");
+  await expect(summary).toContainText("距過半 5 席");
+  await party.filter({hasText:"民眾黨"}).click();
+  await expect(summary).toContainText("試算 60 席 · 超出門檻 3 席");
+  await expect(page.locator(".seat-dot.seat-trial-off")).toHaveCount(53);
+  await expect(page.locator(".seat-dot.seat-muted")).toHaveCount(0);
+  await summary.locator("button").click();
+  await expect(page.locator(".seat-dot:not(.seat-trial-off)")).toHaveCount(113);
+});
+
+test("referendum gaps use unrounded valid votes and survive a reload",async({page,request})=>{
+  const all=await (await request.get("/referendum.json")).json();
+  const record=all.find(r=>r.kind==="general"&&r.number===22);
+  const rate=r=>r.yes/(r.yes+r.no);
+  await page.goto("/explore/?e=catalog-general-22");
+  await page.locator(".rf-difference").click();
+  const rows=page.locator(".rf-row");
+  await expect(rows).toHaveCount(record.regions.length);
+  for (const [i,v] of await rows.evaluateAll(els=>els.map(n=>[+n.dataset.rfPosition,Number(n.querySelector("b").textContent)]))){
+    expect(v).toBe(Number((100*(rate(record.regions[i])-rate(record.total))).toFixed(2)));
+  }
+  await expect(page).toHaveURL(/rf-view=gap/);
+  await page.reload();
+  await expect(page.locator(".rf-difference")).toHaveAttribute("aria-pressed","true");
+});
+
+test("each distribution counts the same 368 regions as the ternary plot",async({page})=>{
+  await page.goto("/explore/?e=president&l=town&chart=ternary");
+  for(const [width,height] of [[1440,900],[1280,720]]){
+    await page.setViewportSize({width,height});
+    const bars=page.locator(".ternary-histograms rect");
+    await expect(bars).toHaveCount(60);
+    await expect.poll(()=>bars.evaluateAll(nodes=>[0,1,2].map(i=>nodes.slice(i*20,i*20+20).reduce((n,b)=>n+b.__data__.length,0)))).toEqual([368,368,368]);
+  }
+});
+
+test("multi-member bars locate the corresponding candidate",async({page})=>{
+  await page.goto("/explore/?e=catalog-2026-T2&district=新竹市+·+第01選舉區");
+  const bar=page.locator(".field-bars button").last();
+  const name=(await bar.getAttribute("aria-label")).split(" · ")[0];
+  await bar.click();
+  await expect(page.locator(".poll-row.poll-focused")).toContainText(name);
+});
+
+test("county trend strip and year tag track the same year",async({page})=>{
+  await page.goto("/explore/?e=president&mode=history&history-region=matrix&history-county=10018&history-a=2020&history-b=2024");
+  await expect(page.locator(".matrix-trends>g")).toHaveCount(22);
+  const year=page.locator(".history-matrix-years .tick text.trace");
+  await expect(year).toHaveText("2024");
+  await page.locator(".matrix-trends>g").first().locator("rect").nth(6).hover();
+  await expect(year).toHaveText("2020");
+  await expect(page.locator("#county-history-readout")).toContainText("2020");
+  await page.mouse.move(3,3);
+  await expect(year).toHaveText("2024");
+});
+
+test("long archive lists scroll independently without pushing sources off screen",async({page})=>{
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/explore/?mode=history&archive=all&archive-year=all");
+  await expect(page.locator(".archive-entry")).toHaveCount(144);
+  await expect(page.locator("#archive-chart")).toBeVisible();
+  await page.locator(".archive-entry").last().scrollIntoViewIfNeeded();
+  await expect(page.locator(".archive-footer")).toBeInViewport();
+  expect(await page.locator("#archive-entries").evaluate(n=>n.scrollTop)).toBeGreaterThan(0);
+  expect(await page.locator("#archive-detail").evaluate(n=>n.scrollTop)).toBe(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(721);
+});

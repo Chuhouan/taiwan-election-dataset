@@ -642,12 +642,13 @@ export function install(ctx) {
               (years.at(-1).units[a].validVotes ?? -1)
             : ctx.COUNTY_ORDER.indexOf(a) - ctx.COUNTY_ORDER.indexOf(b),
     );
+    const trendWidth = ctx.atlasDesktop?.matches && metric !== "winner" && years.length >= 3 ? 128 : 0;
     const width = Math.max(1000, ctx.$("#county-history-chart").clientWidth),
       height = Math.max(500, ctx.$("#county-history-chart").clientHeight),
       x = ctx.d3
         .scaleBand()
         .domain(years.map((e) => e.year))
-        .range([120, width - 12])
+        .range([120, width - 12 - trendWidth])
         .padding(0.05),
       y = ctx.d3
         .scaleBand()
@@ -705,7 +706,7 @@ export function install(ctx) {
       .append("rect")
       .attr("width", x.bandwidth())
       .attr("height", y.bandwidth())
-      .attr("rx", 1.5)
+      .attr("rx", trendWidth ? 4 : 1.5)
       .attr("fill", (d) => ctx.countyHistoryColor(d.u))
       .attr("stroke", (d) =>
         d.code === ctx.countyHistory.county && d.year === ctx.countyHistory.b
@@ -730,6 +731,35 @@ export function install(ctx) {
             : ctx.countyHistoryValue(d.u).toFixed(1) +
               (metric === "margin" ? " pp" : "%"),
       );
+    // One common vertical scale; missing or incompatible pairs leave gaps.
+    if (trendWidth) {
+      const left = width - trendWidth;
+      const trends = svg.append("g").attr("class","matrix-trends");
+      const scale = ctx.d3.scaleLinear().domain([years[0].year,years.at(-1).year]).range([left,width-18]);
+      const vy = ctx.d3.scaleLinear().domain([0,100]).range([y.bandwidth()-1,1]);
+      const strips = trends.selectAll("g").data(codes).join("g")
+        .attr("transform",code=>"translate(0,"+y(code)+")");
+      strips.each(function(code) {
+        const group = ctx.d3.select(this);
+        const points = years.map(e=>({year:e.year,code,u:e.units[code],v:ctx.countyHistoryValue(e.units[code])}));
+        const commands = points.slice(1).map((p,i)=>{
+          const previous = points[i];
+          if (!Number.isFinite(p.v) || !Number.isFinite(previous.v) || !comparableCounties(previous.u,p.u)) return "";
+          return "M"+scale(previous.year)+","+vy(previous.v)+"L"+scale(p.year)+","+vy(p.v);
+        });
+        group.append("path").attr("d",commands.join("")).attr("fill","none").attr("stroke","var(--hot)").attr("stroke-width",1.65);
+        group.selectAll("circle").data(points.filter(p=>Number.isFinite(p.v))).join("circle")
+          .attr("cx",d=>scale(d.year)).attr("cy",d=>vy(d.v)).attr("r",2).attr("fill","var(--hot)");
+        group.selectAll("rect").data(points).join("rect")
+          .attr("x",(d,i)=>i?(scale(d.year)+scale(points[i-1].year))/2:left-7)
+          .attr("width",(d,i)=>((i+1<points.length?(scale(d.year)+scale(points[i+1].year))/2:width-10)-
+            (i?(scale(d.year)+scale(points[i-1].year))/2:left-7)))
+          .attr("height",y.bandwidth()).attr("fill","transparent")
+          .on("pointerenter",(_,d)=>{hoverCell=d;track(d);ctx.countyHistoryReadout(d.code,d.year);})
+          .on("click",(_,d)=>ctx.selectCountyHistory(d.code,d.year));
+      });
+      trends.on("pointerleave",()=>{hoverCell=null;track(fixed);ctx.countyHistoryReadout(fixed.code,fixed.year);});
+    }
     const countyHeader = svg.append("g").attr("class", "history-matrix-counties");
     countyHeader.append("rect").attr("width", 118).attr("height", height).attr("fill", "#f5f7f8");
     countyHeader.append("g")
@@ -739,15 +769,19 @@ export function install(ctx) {
       .call((g) => g.select(".domain").remove());
     const yearHeader = svg.append("g").attr("class", "history-matrix-years");
     yearHeader.append("rect").attr("width", width).attr("height", 45).attr("fill", "#f5f7f8");
+    if(trendWidth) yearHeader.append("text").attr("x",width-76).attr("y",31)
+      .attr("text-anchor","middle").attr("fill","var(--muted)").attr("font-size",12)
+      .text(metric==="margin"?"趨勢 · 0–100 pp":"趨勢 · 0–100%");
     yearHeader.append("g")
       .attr("class", "history-axis")
       .attr("transform", "translate(0,35)")
       .call(ctx.d3.axisTop(x).tickSize(0))
       .call((g) => g.select(".domain").remove());
     // Keep full cell colours intact; carry the eye to the corresponding axis labels.
-    const rowTag = countyHeader.insert("rect","g").attr("width",114).attr("height",y.bandwidth()).attr("rx",3);
-    const yearTag = yearHeader.insert("rect","g").attr("width",x.bandwidth()).attr("height",26).attr("y",12).attr("rx",3);
+    const rowTag = countyHeader.insert("rect","g").attr("class","matrix-axis-tag").attr("width",114).attr("height",y.bandwidth()).attr("rx",3);
+    const yearTag = yearHeader.insert("rect","g").attr("class","matrix-axis-tag").attr("width",x.bandwidth()).attr("height",26).attr("y",12).attr("rx",3);
     function track(d) {
+      svg.selectAll(".matrix-trends > g").classed("tracked",code=>code===d.code);
       rowTag.attr("y",y(d.code)).attr("fill","var(--ink)");
       yearTag.attr("x",x(d.year)).attr("fill","var(--ink)");
       countyHeader.selectAll(".tick text").classed("trace",code=>code===d.code);

@@ -25,6 +25,7 @@ export function install(ctx) {
   ctx.fullParliament = true;
   ctx.selectedMember = "";
   ctx.seatFocus = "all";
+  const trial = new Set();
   document.body.dataset.parliamentState = "idle";
   function loadParliamentData() {
     if (ctx.parliamentData) return Promise.resolve(ctx.parliamentData);
@@ -327,7 +328,7 @@ export function install(ctx) {
       .attr("class", "seat-majority-label")
       .attr("pointer-events", "none")
       .attr("x", cx)
-      .attr("y", topSeatEdge - 10)
+      .attr("y", desktop ? Math.max(15,cy-radius*1.098-9) : topSeatEdge - 10)
       .attr("text-anchor", "middle")
       .attr("font-size", 12)
       .attr("fill", "var(--accent)")
@@ -454,6 +455,39 @@ export function install(ctx) {
       const title = legend.querySelector(".legend-title");
       title.textContent = "當選時政黨";
       if (wide) title.insertAdjacentHTML("beforeend", "<small>橫條終點為過半門檻</small>");
+      if (wide && ctx.seatFocus === "all") {
+        const parties = legend.querySelectorAll("[data-seat-party]");
+        const line = document.createElement("div");
+        line.className = "seat-sum";
+        line.innerHTML = '<output aria-live="polite"></output><button type="button">清除</button>';
+        legend.append(line);
+        function calculate() {
+          legend.querySelector(".seat-hover-reading")?.remove();
+          svg.selectAll(".seat-dot").classed("seat-peer",false).classed("seat-muted",false);
+          const seats = nodes.filter(d => trial.has(d.party)).length;
+          for (const p of parties) p.setAttribute("aria-pressed", String(trial.has(p.dataset.seatParty)));
+          svg.selectAll(".seat-dot,.list-seat-rims circle")
+            .classed("seat-trial-off", d => trial.size > 0 && !trial.has(d.party));
+          line.querySelector("button").disabled = !trial.size;
+          line.querySelector("output").textContent = !trial.size
+            ? "點選政黨，試算合計席次"
+            : "試算 " + seats + " 席 · " + (seats < 57 ? "距過半 " + (57-seats) + " 席" : seats === 57 ? "達過半門檻" : "超出門檻 " + (seats-57) + " 席");
+        }
+        line.querySelector("button").onclick = () => { trial.clear(); calculate(); };
+        for (const p of parties) {
+          p.role = "button";
+          p.tabIndex = 0;
+          p.onclick = () => {
+            const key = p.dataset.seatParty;
+            if (trial.has(key)) trial.delete(key); else trial.add(key);
+            calculate();
+          };
+          p.onkeydown = e => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); p.click(); }
+          };
+        }
+        calculate();
+      } else trial.clear();
       legend.querySelectorAll("[data-seat-kind-key]").forEach(button => {
         button.role = "button";
         button.tabIndex = 0;

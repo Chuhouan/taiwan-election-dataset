@@ -78,6 +78,7 @@ export function renderResults(
     return;
   }
   const title = e.workbench.title;
+  page.dataset.presentation = type;
   const area = q.get("election-region");
   for (const row of rows) {
     if (
@@ -435,6 +436,27 @@ export function renderResults(
       : type === "mayors" && e.name !== "原住民區長"
         ? r.county || r.name
         : r.name;
+  // Compare actual outcomes, never infer a seat cut-off from vote rank.
+  function fieldPlot(candidates, elected, basis) {
+    const last = candidates.filter(c => c.elected).at(-1);
+    const next = candidates.find(c => !c.elected);
+    if (elected.length < 2 || !next || !last || candidates.length > 70 ||
+        !candidates.every(c => Number.isFinite(c.votes)) || !candidates[0].votes) return "";
+    const badge = (c, label) => '<div><small>'+label+'</small><b>'+esc(c.name)+'</b> '+num(c.votes)+' 票</div>';
+    return '<section class="field-plot" aria-label="個人得票排序">' +
+      '<header>'+badge(last,"當選者最低票")+'<div><small>相差票數</small><b>'+num(Math.abs(last.votes-next.votes))+'</b></div>'+
+      badge(next,"未當選者最高票")+'</header><div class="field-bars">'+candidates.map((c,i) => {
+        const text=esc(c.name+" · "+num(c.votes)+" 票 · "+pct(c.votes,basis)+" · "+(c.elected?"當選":"未當選"));
+        return '<button type="button" data-rank="'+i+'" aria-label="'+text+'" class="'+(c.elected?"won":"lost")+
+          (c===last||c===next?" boundary":"")+'"><i style="height:'+unit(c.votes,candidates[0].votes)+'"></i></button>';
+      }).join("")+'</div><div class="field-readout"><span>亮色為當選者</span><span role="status">點選直條定位候選人</span></div></section>';
+  }
+  function splitVote(candidates,basis) {
+    if (!candidates.every(c=>Number.isFinite(c.votes)) || candidates.reduce((sum,c)=>sum+c.votes,0)!==basis) return "";
+    return '<div class="poll-composition" aria-hidden="true">'+candidates.map(c=>
+      '<i style="width:'+unit(c.votes,basis)+';background:'+color(c.party)+'" title="'+esc(c.name)+' '+pct(c.votes,basis)+'"></i>'
+    ).join("")+'</div>';
+  }
   function sheet(r) {
     const basis = r.voteShareBasis === "cast" ? r.cast : r.valid;
     const share = !r.partial && !!basis;
@@ -502,6 +524,9 @@ export function renderResults(
           : "") +
       "</div>" +
       (r.repeat ? link(r.repeat, "重行選舉 · " + r.repeat.date) : "") +
+      (share && !allocation && !list && !r.issues?.length && type !== "indirect"
+        ? gap ? splitVote(candidates,basis) : fieldPlot(candidates,elected,basis)
+        : "") +
       '<div class="poll-table' +
       (withSeats ? " has-seats" : "") +
       '"><div class="poll-row poll-columns"><span>' +
@@ -564,6 +589,19 @@ export function renderResults(
     );
   }
   if (!rows.length) throw Error("Missing returns");
+  main.onpointerover = main.onfocusin = (event) => {
+    const bar = event.target.closest("[data-rank]");
+    if (bar) bar.closest(".field-plot").querySelector("[role=status]").textContent = bar.getAttribute("aria-label");
+  };
+  main.onclick = event => {
+    const bar = event.target.closest("[data-rank]");
+    if (!bar) return;
+    const panel = bar.closest(".poll-sheet");
+    for (const row of panel.querySelectorAll(".poll-focused")) row.classList.remove("poll-focused");
+    const target = panel.querySelectorAll(".poll-row[data-votes]")[Number(bar.dataset.rank)];
+    target.classList.add("poll-focused");
+    target.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"});
+  };
   if (type === "cities") {
     main.innerHTML =
       '<div class="poll-cities">' + rows.map(sheet).join("") + "</div>";
@@ -757,7 +795,10 @@ export function renderResults(
           esc(common && n === 0 ? (list ? "全臺" : "臺灣省") : placename(r)) +
           "</b><small>" +
           (one ? partyIcon(short(win[0].party), ctx.state.e) : "") +
-          summary +
+          (win.length>1 && !common
+            ? '<span class="poll-winner-text">'+summary+'</span><i class="poll-dots" aria-hidden="true">'+
+              win.map(c=>'<i style="background:'+color(c.party)+'" title="'+esc(c.name+" · "+short(c.party))+'"></i>').join("")+'</i>'
+            : summary) +
           "</small><span>" +
           (common
             ? ""
