@@ -16,6 +16,17 @@
     />
     <script>
       const path = location.pathname.replace(/\/$/, "");
+      if (path.endsWith("/elections")) {
+        const target = new URL(path.replace(/elections$/, "explore/"), location.origin);
+        const params = new URLSearchParams(location.search);
+        if (params.has("q")) params.set("election-query", params.get("q"));
+        if (!params.has("contest") && !params.has("source")) params.set("choose-election", "1");
+        if (params.get("show") === "spread") { params.set("chart", "scatter"); params.set("distribution", "histogram"); }
+        if (params.get("show") === "gap") params.set("m", "margin");
+        if (params.get("show") === "table") params.set("drawer", "table");
+        target.search = params;
+        location.replace(target);
+      }
       document.documentElement.dataset.page = path.endsWith("/about")
         ? "about" : path.endsWith("/explore")
           ? "explore" : location.hash.includes("=") || new URLSearchParams(location.search).get("qa") === "release"
@@ -50,21 +61,22 @@
           document.documentElement.dataset.bootLayout = "wide";
       } catch {}
     </script>
-    <script type="module" crossorigin src="./assets/index-CkXDqmjY.js"></script>
+    <script type="module" crossorigin src="./assets/index-CPSwmwlj.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/preload-helper-PPVm8Dsz.js">
     <link rel="modulepreload" crossorigin href="./assets/point-picking-EuzQGRgn.js">
-    <link rel="modulepreload" crossorigin href="./assets/scope-VrlNamRx.js">
+    <link rel="modulepreload" crossorigin href="./assets/scope-D2EFpnhn.js">
     <link rel="modulepreload" crossorigin href="./assets/party-symbols-DJS3L85_.js">
     <link rel="modulepreload" crossorigin href="./assets/party-emblems-tpRCoL6h.js">
-    <link rel="modulepreload" crossorigin href="./assets/product-route-BhsBIio1.js">
-    <link rel="modulepreload" crossorigin href="./assets/vendor-d3-BturnttK.js">
-    <link rel="modulepreload" crossorigin href="./assets/workspace-XDeHzWjt.js">
+    <link rel="modulepreload" crossorigin href="./assets/capabilities-MRayXP1N.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-d3-D2f8k_U4.js">
+    <link rel="modulepreload" crossorigin href="./assets/product-route-DjWbpNl9.js">
+    <link rel="modulepreload" crossorigin href="./assets/workspace-CqExRXKF.js">
     <link rel="modulepreload" crossorigin href="./assets/seat-layout-DSpU8jiI.js">
-    <link rel="modulepreload" crossorigin href="./assets/elected-mark-Dfx4mUui.js">
+    <link rel="modulepreload" crossorigin href="./assets/elected-mark-CX2KBAFS.js">
     <link rel="modulepreload" crossorigin href="./assets/candidate-portraits-CGmXTIuN.js">
     <link rel="modulepreload" crossorigin href="./assets/motion-BNq_LSdn.js">
     <link rel="modulepreload" crossorigin href="./assets/geography-evidence-B0B0xv6V.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BoEKZmtS.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-Dd0PpojR.css">
   </head>
   <body>
     <header class="app-header">
@@ -275,6 +287,7 @@
           ><select id="candidate-select"></select>
         </div>
         <div id="map-host" class="map-host">
+          <section id="catalog-result-sheet" class="catalog-result-sheet" aria-label="選舉結果" hidden></section>
           <svg
             id="map"
             role="group"
