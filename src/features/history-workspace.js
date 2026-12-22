@@ -1,3 +1,4 @@
+import { readRoute } from "../core/product-route.js";
 import "../styles/v6-history.css";
 /** One history workspace, three peer views; exploration state stays underneath. */
 export function install(ctx) {
@@ -15,10 +16,17 @@ export function install(ctx) {
     ],
     ["archive", "原始資料", "archive-dialog", () => ctx.openArchive()],
   ];
+  const host = document.createElement("section");
+  host.id = "atlas-history-workspace";
+  ctx.$(".app-header").after(host);
   ctx.showHistoryPage = dialog => {
-    if(dialog.open)return;
+    if (dialog.open) return;
     if (!ctx.goToProductMode) { dialog.showModal(); return; }
+    host.append(dialog);
     dialog.classList.add("atlas-history-page");
+    document.body.classList.add("has-history-workspace");
+    document.title = dialog.querySelector("h2").textContent + "｜臺灣選舉觀測";
+    window.scrollTo({top:0,behavior:"instant"});
     const scroll = window.scrollY;
     dialog.show();
     if (scroll !== window.scrollY) window.scrollTo({top:scroll,behavior:"instant"});
@@ -26,12 +34,14 @@ export function install(ctx) {
     // Opening a routed page should not move the explorer's scroll position.
     dialog.setAttribute("tabindex","-1");
     dialog.focus({preventScroll:true});
+    ctx.presentAtlasShell?.();
   };
   document.addEventListener("keydown",event=>{
     if (event.key!=="Escape" || event.defaultPrevented || document.querySelector("dialog:modal")) return;
     document.querySelector(".atlas-history-page[open] .return-exploration")?.click();
   });
   ctx.presentHistoryNavigation = (active) => {
+    if (active !== "referendum") ctx.$("#referendum-dialog.atlas-history-page[open]")?.close();
     for (const [name, , id] of entries) {
       const dialog = document.getElementById(id);
       if (!dialog) continue;
@@ -53,14 +63,18 @@ export function install(ctx) {
         ballot.type="button";
         ballot.className="history-referendum";
         ballot.textContent="公投與複決";
-        ballot.onclick=async()=>{try{(await import("../ui/referendum.js")).openReferendum()}catch{ctx.toast("公投資料載入失敗，請重試")}};
+        ballot.onclick=()=>ctx.openReferendumPage();
         nav.append(ballot);
+        const register = document.createElement("a");
+        register.className = "history-register";
+        register.href = new URL("about/?register=all", document.baseURI);
+        register.textContent = "歷屆總目錄";
+        nav.append(register);
         const back = document.createElement("button");
         back.className = "return-exploration";
         back.textContent = "← 返回地圖與圖表";
         back.onclick = () => {
-          for (const [, , target] of entries)
-            document.getElementById(target)?.close();
+          host.querySelector("dialog[open]")?.close();
           ctx.updateHash();
         };
         if (name === "county" || name === "national") {
@@ -85,10 +99,12 @@ export function install(ctx) {
         }
         nav.append(back);
         const header=dialog.querySelector("header");
-        if(ctx.atlasDesktop?.matches) header.append(nav);
+        if(matchMedia("(min-width:1024px)").matches) header.append(nav);
         else header.after(nav);
         dialog.addEventListener("close",()=>{
-          if (!document.querySelector(".atlas-history-page[open]")) {
+          if (!host.querySelector("dialog[open]")) {
+            document.body.classList.remove("has-history-workspace");
+            ctx.presentAtlasShell?.();
             if(ctx.syncAtlasTitle)ctx.syncAtlasTitle();
             else document.title = ctx.$("#view-title").textContent+"｜臺灣選舉觀測";
             ctx.scheduleCanvasReflow?.();
@@ -103,5 +119,36 @@ export function install(ctx) {
         else button.removeAttribute("aria-current");
       }
     }
+  };
+  ctx.serializeReferendumRoute = p => {
+      if (ctx.$("#referendum-dialog.atlas-history-page")?.open || ctx.openingReferendum) {
+        const previous = readRoute();
+        p.set("referendum", "1");
+        for (const key of ["ballot", "rf-view", "rf-metric", "rf-sort", "rf-county"])
+          if (previous.has(key)) p.set(key, previous.get(key));
+      }
+  };
+  ctx.restoreReferendumRoute = () => {
+    const route = readRoute();
+    if (route.has("referendum") || route.has("ballot")) return ctx.openReferendumPage();
+    ctx.$("#referendum-dialog.atlas-history-page[open]")?.close();
+  };
+  ctx.openReferendumPage = async () => {
+    try {
+      ctx.presentHistoryNavigation("referendum");
+      const {openReferendum} = await import("../ui/referendum.js");
+      await openReferendum(dialog => {
+        ctx.showHistoryPage(dialog);
+        dialog.onclose = () => {
+          if (!document.querySelector("#atlas-history-workspace dialog[open]")) {
+            document.body.classList.remove("has-history-workspace");
+            ctx.presentAtlasShell?.();
+            ctx.scheduleCanvasReflow?.();
+          }
+          ctx.updateHash();
+        };
+      });
+      ctx.updateHash();
+    } catch { ctx.toast("公投資料載入失敗，請重試"); }
   };
 }

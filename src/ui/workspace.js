@@ -178,15 +178,17 @@ export function installWorkspace(ctx) {
   $("#ternary-settings-open").textContent = "顯示設定";
   const metric = $("#metric-mode");
   const basic = document.createElement("optgroup");
-  basic.label = "選舉結果";
+  basic.label = "常用 · 勝負與得票";
+  const secondary = document.createElement("optgroup");
+  secondary.label = "比較 · 差值與規模";
   const advanced = document.createElement("optgroup");
   advanced.label = "進階研究";
   for (const option of [...metric.options])
     (["bivariate", "enp", "concentration"].includes(option.value)
       ? advanced
-      : basic
+      : ["winner","margin","share","turnout"].includes(option.value) ? basic : secondary
     ).append(option);
-  metric.append(basic, advanced);
+  metric.append(basic, secondary, advanced);
   const menu = $(".research-menu-items");
   for (const [label, ids] of [
     ["篩選與比較", ["conditions-open", "groups-open", "dual-view"]],

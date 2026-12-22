@@ -87,282 +87,285 @@ export function install(ctx) {
     ctx.transform = ctx.d3.zoomIdentity;
     const islandIds = ["09007", "09020", "10016"],
       fc = (features) => ({ type: "FeatureCollection", features });
+    const actualPosition = ctx.state.cartography.insets === "true-position";
     const main = ctx.counties.filter(
       (f) => !islandIds.includes(f.properties.COUNTYCODE),
     );
     const pr = ctx.d3.geoMercator().fitExtent(
       [
-        [ctx.w * (ctx.goToProductMode && singleMap ? 0.11 : 0.22), paneTop],
-        [ctx.w * 0.87, ctx.h - (atlasMap ? 10 : 18)],
+        [ctx.w * (actualPosition ? .05 : ctx.goToProductMode && singleMap ? 0.11 : 0.22), paneTop],
+        [ctx.w * (actualPosition ? .78 : .87), ctx.h - (atlasMap ? 5 : 18)],
       ],
-      fc(main),
+      fc(actualPosition ? ctx.counties : main),
     );
     const [[x0,y0],[,y1]]=ctx.d3.geoPath(pr).bounds(fc(main));
     ctx.islandFrame=[x0,y0,(y1-y0)/600];
     drawCoast(ctx, pr);
     ctx.mainProjection = pr;
     let paths = {};
-    for (const f of main) paths[f.properties.COUNTYCODE] = ctx.d3.geoPath(pr);
+    for (const f of actualPosition ? ctx.counties : main) paths[f.properties.COUNTYCODE] = ctx.d3.geoPath(pr);
     // Insets are separately projected, then participate in the same zoomable scene.
     // Frame size follows geographic complexity (island count × extent), not equal boxes.
-    const ix = ctx.dualMode ? 18 : Math.min(70,ctx.w*.04),
-      iyBase = ctx.dualMode ? paneTop + 15 : atlasMap ? ctx.state.metric==="bivariate"? Math.min(236,ctx.h*.39):Math.min(194,ctx.h*.32) : singleMap ? 24 : 180,
-      iwBase = Math.min(190, ctx.w * 0.22),
-      availH = ctx.dualMode ? Math.max(210,ctx.h-iyBase-64)
-        : atlasMap ? ctx.h-iyBase-62 : Math.max(246, ctx.h - (singleMap ? 90 : 210));
-    const insetMeta = islandIds.map((id) => {
-      const f = ctx.counties.find((x) => x.properties.COUNTYCODE === id),
-        bounds = ctx.d3.geoBounds(f),
-        polys =
+    if (!actualPosition) {
+      const ix = ctx.dualMode ? 18 : Math.min(70,ctx.w*.04),
+        iyBase = ctx.dualMode ? paneTop + 15 : atlasMap ? ctx.state.metric==="bivariate"? Math.min(236,ctx.h*.39):Math.min(194,ctx.h*.32) : singleMap ? 24 : 180,
+        iwBase = Math.min(190, ctx.w * 0.22),
+        availH = ctx.dualMode ? Math.max(210,ctx.h-iyBase-64)
+          : atlasMap ? ctx.h-iyBase-62 : Math.max(246, ctx.h - (singleMap ? 90 : 210));
+      const insetMeta = islandIds.map((id) => {
+        const f = ctx.counties.find((x) => x.properties.COUNTYCODE === id),
+          bounds = ctx.d3.geoBounds(f),
+          polys =
+            f.geometry.type === "MultiPolygon"
+              ? f.geometry.coordinates
+              : [f.geometry.coordinates],
+          wDeg = bounds[1][0] - bounds[0][0],
+          hDeg = bounds[1][1] - bounds[0][1];
+        return {
+          id,
+          f,
+          islands: polys.length,
+          weight: polys.length * Math.sqrt(wDeg * hDeg),
+          aspect: wDeg / Math.max(1e-6, hDeg),
+        };
+      });
+      const weightSum = ctx.d3.sum(insetMeta, (m) => m.weight) || 1;
+      const insetBox = {};
+      let iyCursor = iyBase;
+      for (const m of insetMeta) {
+        const minimum = ctx.dualMode ? Math.min(82,(availH-20)/3) : atlasMap ? Math.min(100,availH/3) : compactMap ? 64 : 90,
+          ih = atlasMap ? Math.min(176, minimum + (availH-3*minimum)*m.weight/weightSum) : ctx.dualMode ? minimum + Math.max(0,availH-20-minimum*3)*m.weight/weightSum : Math.max(
+            minimum,
+            Math.min(150, (availH * m.weight) / weightSum),
+          ),
+          iw = Math.max(
+            120,
+            Math.min(180, ctx.w * .17, iwBase * Math.max(0.85, Math.min(1.35, m.aspect / 1.1))),
+          );
+        insetBox[m.id] = { x: ix, y: iyCursor, w: iw, h: ih };
+        iyCursor += ih + 10;
+      }
+      islandIds.forEach((id) => {
+        const m = insetMeta.find((d) => d.id === id),
+          f = m.f,
+          box = insetBox[id],
+          y = box.y,
+          iw = box.w,
+          ih = box.h;
+        paths[id] = ctx.d3.geoPath(
+          ctx.d3.geoMercator().fitExtent(
+            [
+              [ix + 12, y + 27],
+              [ix + iw - 12, y + ih - 20],
+            ],
+            f,
+          ),
+        );
+        const group = ctx.world
+          .append("g")
+          .attr("class", "inset-scope")
+          .attr("data-county", id)
+          .attr("role", "button")
+          .attr("tabindex", 0)
+          .attr(
+            "aria-label",
+            f.properties.COUNTYNAME + "獨立分幅，點選檢視地區結果",
+          )
+          .on("pointermove.inset", (ev) => {
+            const key=insetKey(id);
+            if (ctx.isLeg() && ctx.valid(ctx.records[key])) ctx.chartTip(ev,ctx.records[key]);
+            else if (!ev.target.closest(".geo")) ctx.showTooltip(ev,ctx.records[key],key);
+          })
+          .on("pointerleave.inset", (ev) => {
+            if(!ev.relatedTarget?.closest?.(".geo,.district-geo,.inset-scope")) ctx.showLinkedReading(ctx.records[ctx.state.key]);
+            ctx.$("#map-tooltip").hidden = true;
+          })
+          .on("click", () => {
+            ctx.selectRegion(insetKey(id));
+          })
+          .on("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              ctx.selectRegion(insetKey(id));
+            }
+          });
+        group
+          .append("rect")
+          .attr("class", "inset-frame")
+          .attr("x", ix)
+          .attr("y", y)
+          .attr("width", iw)
+          .attr("height", ih)
+          .attr("fill", "transparent");
+        group
+          .append("line")
+          .attr("pointer-events","none")
+          .attr("x1", ix)
+          .attr("x2", ix + iw)
+          .attr("y1", y)
+          .attr("y2", y)
+          .attr("stroke", "#c9d4db")
+          .attr("stroke-width", 1);
+        group
+          .append("text")
+          .attr("class", "inset-title")
+          .attr("x", ix + 4)
+          .attr("y", y + 17)
+          .text(f.properties.COUNTYNAME);
+        group
+          .append("text")
+          .attr("class", "inset-summary")
+          .attr("data-county", id)
+          .attr("x", ix + 4)
+          .attr("y", y + ih - 5);
+      });
+      // 烏坵離金門本島較遠，獨立分幅避免全縣範圍令本島縮成幾個像素。
+      const kin = ctx.counties.find((f) => f.properties.COUNTYCODE === "09020"),
+        kinBox = insetBox["09020"],
+        ky = kinBox.y,
+        kw = kinBox.w,
+        kh = kinBox.h;
+      const splitKin = (f, remote) => {
+        const polys =
           f.geometry.type === "MultiPolygon"
             ? f.geometry.coordinates
-            : [f.geometry.coordinates],
-        wDeg = bounds[1][0] - bounds[0][0],
-        hDeg = bounds[1][1] - bounds[0][1];
-      return {
-        id,
-        f,
-        islands: polys.length,
-        weight: polys.length * Math.sqrt(wDeg * hDeg),
-        aspect: wDeg / Math.max(1e-6, hDeg),
+            : [f.geometry.coordinates];
+        return {
+          ...f,
+          geometry: {
+            type: "MultiPolygon",
+            coordinates: polys.filter((p) => p[0][0][0] > 119 === remote),
+          },
+        };
       };
-    });
-    const weightSum = ctx.d3.sum(insetMeta, (m) => m.weight) || 1;
-    const insetBox = {};
-    let iyCursor = iyBase;
-    for (const m of insetMeta) {
-      const minimum = ctx.dualMode ? Math.min(82,(availH-20)/3) : atlasMap ? Math.min(100,availH/3) : compactMap ? 64 : 90,
-        ih = atlasMap ? Math.min(176, minimum + (availH-3*minimum)*m.weight/weightSum) : ctx.dualMode ? minimum + Math.max(0,availH-20-minimum*3)*m.weight/weightSum : Math.max(
-          minimum,
-          Math.min(150, (availH * m.weight) / weightSum),
+      const kinMain = ctx.d3.geoPath(
+        ctx.d3.geoMercator().fitExtent(
+          [
+            [ix + 9, ky + 27],
+            [ix + kw * 0.72, ky + kh - 10],
+          ],
+          splitKin(kin, false),
         ),
-        iw = Math.max(
-          120,
-          Math.min(180, ctx.w * .17, iwBase * Math.max(0.85, Math.min(1.35, m.aspect / 1.1))),
+      );
+      const kinRemote = ctx.d3.geoPath(
+        ctx.d3.geoMercator().fitExtent(
+          [
+            [ix + kw * 0.8, ky + 32],
+            [ix + kw - 7, ky + kh - 24],
+          ],
+          splitKin(kin, true),
+        ),
+      );
+      const kinPath = (f) =>
+        f.properties.TOWNNAME === "烏坵鄉"
+          ? kinRemote(f)
+          : f.properties.TOWNNAME
+            ? kinMain(f)
+            : (kinMain(splitKin(f, false)) || "") +
+              (kinRemote(splitKin(f, true)) || "");
+      kinPath.bounds = (f) =>
+        f.properties.TOWNNAME === "烏坵鄉"
+          ? kinRemote.bounds(f)
+          : f.properties.TOWNNAME
+            ? kinMain.bounds(f)
+            : [
+                [ix + 8, ky + 25],
+                [ix + kw - 7, ky + kh - 10],
+              ];
+      kinPath.centroid = (f) =>
+        f.properties.TOWNNAME === "烏坵鄉"
+          ? kinRemote.centroid(f)
+          : kinMain.centroid(splitKin(f, false));
+      paths["09020"] = kinPath;
+      ctx.world
+        .append("text")
+        .attr("class", "inset-title inset-locality")
+        .attr("x", ix + kw * 0.77)
+        .attr("y", ky + 27)
+        .attr("font-size", 12)
+        .text("烏坵");
+      // 馬祖各鄉獨立放大，避免分散島群在全縣範圍縮成色點。
+      const matsu = ctx.towns.filter((f) => f.properties.COUNTYCODE === "09007"),
+        matsuBox = insetBox["09007"],
+        mp = {};
+      matsu.forEach((f, i) => {
+        const x = ix + 8 + (i * matsuBox.w) / 4,
+          y = matsuBox.y + 30;
+        mp[ctx.geoKey(f)] = ctx.d3.geoPath(
+          ctx.d3.geoMercator().fitExtent(
+            [
+              [x, y],
+              [x + matsuBox.w / 4 - 10, matsuBox.y + matsuBox.h - 27],
+            ],
+            f,
+          ),
         );
-      insetBox[m.id] = { x: ix, y: iyCursor, w: iw, h: ih };
-      iyCursor += ih + 10;
-    }
-    islandIds.forEach((id) => {
-      const m = insetMeta.find((d) => d.id === id),
-        f = m.f,
-        box = insetBox[id],
-        y = box.y,
-        iw = box.w,
-        ih = box.h;
-      paths[id] = ctx.d3.geoPath(
-        ctx.d3.geoMercator().fitExtent(
-          [
-            [ix + 12, y + 27],
-            [ix + iw - 12, y + ih - 20],
-          ],
-          f,
-        ),
-      );
-      const group = ctx.world
-        .append("g")
-        .attr("class", "inset-scope")
-        .attr("data-county", id)
-        .attr("role", "button")
-        .attr("tabindex", 0)
-        .attr(
-          "aria-label",
-          f.properties.COUNTYNAME + "獨立分幅，點選檢視地區結果",
-        )
-        .on("pointermove.inset", (ev) => {
-          const key=insetKey(id);
-          if (ctx.isLeg() && ctx.valid(ctx.records[key])) ctx.chartTip(ev,ctx.records[key]);
-          else if (!ev.target.closest(".geo")) ctx.showTooltip(ev,ctx.records[key],key);
-        })
-        .on("pointerleave.inset", (ev) => {
-          if(!ev.relatedTarget?.closest?.(".geo,.district-geo,.inset-scope")) ctx.showLinkedReading(ctx.records[ctx.state.key]);
-          ctx.$("#map-tooltip").hidden = true;
-        })
-        .on("click", () => {
-          ctx.selectRegion(insetKey(id));
-        })
-        .on("keydown", (ev) => {
-          if (ev.key === "Enter" || ev.key === " ") {
-            ev.preventDefault();
-            ctx.selectRegion(insetKey(id));
-          }
-        });
-      group
-        .append("rect")
-        .attr("class", "inset-frame")
-        .attr("x", ix)
-        .attr("y", y)
-        .attr("width", iw)
-        .attr("height", ih)
-        .attr("fill", "transparent");
-      group
-        .append("line")
-        .attr("pointer-events","none")
-        .attr("x1", ix)
-        .attr("x2", ix + iw)
-        .attr("y1", y)
-        .attr("y2", y)
-        .attr("stroke", "#c9d4db")
-        .attr("stroke-width", 1);
-      group
-        .append("text")
-        .attr("class", "inset-title")
-        .attr("x", ix + 4)
-        .attr("y", y + 17)
-        .text(f.properties.COUNTYNAME);
-      group
-        .append("text")
-        .attr("class", "inset-summary")
-        .attr("data-county", id)
-        .attr("x", ix + 4)
-        .attr("y", y + ih - 5);
-    });
-    // 烏坵離金門本島較遠，獨立分幅避免全縣範圍令本島縮成幾個像素。
-    const kin = ctx.counties.find((f) => f.properties.COUNTYCODE === "09020"),
-      kinBox = insetBox["09020"],
-      ky = kinBox.y,
-      kw = kinBox.w,
-      kh = kinBox.h;
-    const splitKin = (f, remote) => {
-      const polys =
-        f.geometry.type === "MultiPolygon"
-          ? f.geometry.coordinates
-          : [f.geometry.coordinates];
-      return {
-        ...f,
-        geometry: {
-          type: "MultiPolygon",
-          coordinates: polys.filter((p) => p[0][0][0] > 119 === remote),
-        },
-      };
-    };
-    const kinMain = ctx.d3.geoPath(
-      ctx.d3.geoMercator().fitExtent(
-        [
-          [ix + 9, ky + 27],
-          [ix + kw * 0.72, ky + kh - 10],
-        ],
-        splitKin(kin, false),
-      ),
-    );
-    const kinRemote = ctx.d3.geoPath(
-      ctx.d3.geoMercator().fitExtent(
-        [
-          [ix + kw * 0.8, ky + 32],
-          [ix + kw - 7, ky + kh - 24],
-        ],
-        splitKin(kin, true),
-      ),
-    );
-    const kinPath = (f) =>
-      f.properties.TOWNNAME === "烏坵鄉"
-        ? kinRemote(f)
-        : f.properties.TOWNNAME
-          ? kinMain(f)
-          : (kinMain(splitKin(f, false)) || "") +
-            (kinRemote(splitKin(f, true)) || "");
-    kinPath.bounds = (f) =>
-      f.properties.TOWNNAME === "烏坵鄉"
-        ? kinRemote.bounds(f)
-        : f.properties.TOWNNAME
-          ? kinMain.bounds(f)
+      });
+      const matsuPath = (f) =>
+        f.properties.TOWNCODE
+          ? mp[ctx.geoKey(f)](f)
+          : matsu.map((t) => mp[ctx.geoKey(t)](t)).join("");
+      matsuPath.bounds = (f) =>
+        f.properties.TOWNCODE
+          ? mp[ctx.geoKey(f)].bounds(f)
           : [
-              [ix + 8, ky + 25],
-              [ix + kw - 7, ky + kh - 10],
+              [ix, matsuBox.y],
+              [ix + matsuBox.w, matsuBox.y + matsuBox.h],
             ];
-    kinPath.centroid = (f) =>
-      f.properties.TOWNNAME === "烏坵鄉"
-        ? kinRemote.centroid(f)
-        : kinMain.centroid(splitKin(f, false));
-    paths["09020"] = kinPath;
-    ctx.world
-      .append("text")
-      .attr("class", "inset-title inset-locality")
-      .attr("x", ix + kw * 0.77)
-      .attr("y", ky + 27)
-      .attr("font-size", 12)
-      .text("烏坵");
-    // 馬祖各鄉獨立放大，避免分散島群在全縣範圍縮成色點。
-    const matsu = ctx.towns.filter((f) => f.properties.COUNTYCODE === "09007"),
-      matsuBox = insetBox["09007"],
-      mp = {};
-    matsu.forEach((f, i) => {
-      const x = ix + 8 + (i * matsuBox.w) / 4,
-        y = matsuBox.y + 30;
-      mp[ctx.geoKey(f)] = ctx.d3.geoPath(
-        ctx.d3.geoMercator().fitExtent(
-          [
-            [x, y],
-            [x + matsuBox.w / 4 - 10, matsuBox.y + matsuBox.h - 27],
-          ],
-          f,
+      matsuPath.centroid = (f) =>
+        f.properties.TOWNCODE
+          ? mp[ctx.geoKey(f)].centroid(f)
+          : [ix + matsuBox.w / 2, matsuBox.y + matsuBox.h / 2];
+      paths["09007"] = matsuPath;
+      const penghu = ctx.towns.filter((f) => f.properties.COUNTYCODE === "10016"),
+        penghuBox = insetBox["10016"],
+        py = penghuBox.y,
+        pw = penghuBox.w,
+        ph = penghuBox.h,
+        remoteNames = ["望安鄉", "七美鄉"],
+        penghuMain = penghu.filter(
+          (f) => !remoteNames.includes(f.properties.TOWNNAME),
+        );
+      const penghuProjection = ctx.d3.geoPath(
+          ctx.d3.geoMercator().fitExtent(
+            [
+              [ix + 9, py + 26],
+              [ix + pw * 0.7, py + ph - 20],
+            ],
+            fc(penghuMain),
+          ),
         ),
-      );
-    });
-    const matsuPath = (f) =>
-      f.properties.TOWNCODE
-        ? mp[ctx.geoKey(f)](f)
-        : matsu.map((t) => mp[ctx.geoKey(t)](t)).join("");
-    matsuPath.bounds = (f) =>
-      f.properties.TOWNCODE
-        ? mp[ctx.geoKey(f)].bounds(f)
-        : [
-            [ix, matsuBox.y],
-            [ix + matsuBox.w, matsuBox.y + matsuBox.h],
-          ];
-    matsuPath.centroid = (f) =>
-      f.properties.TOWNCODE
-        ? mp[ctx.geoKey(f)].centroid(f)
-        : [ix + matsuBox.w / 2, matsuBox.y + matsuBox.h / 2];
-    paths["09007"] = matsuPath;
-    const penghu = ctx.towns.filter((f) => f.properties.COUNTYCODE === "10016"),
-      penghuBox = insetBox["10016"],
-      py = penghuBox.y,
-      pw = penghuBox.w,
-      ph = penghuBox.h,
-      remoteNames = ["望安鄉", "七美鄉"],
-      penghuMain = penghu.filter(
-        (f) => !remoteNames.includes(f.properties.TOWNNAME),
-      );
-    const penghuProjection = ctx.d3.geoPath(
-        ctx.d3.geoMercator().fitExtent(
-          [
-            [ix + 9, py + 26],
-            [ix + pw * 0.7, py + ph - 20],
-          ],
-          fc(penghuMain),
-        ),
-      ),
-      penghuPaths = {};
-    for (const f of penghuMain) penghuPaths[ctx.geoKey(f)] = penghuProjection;
-    remoteNames.forEach((name, i) => {
-      const f = penghu.find((t) => t.properties.TOWNNAME === name);
-      penghuPaths[ctx.geoKey(f)] = ctx.d3.geoPath(
-        ctx.d3.geoMercator().fitExtent(
-          [
-            [ix + pw * 0.77, py + 26 + (i * (ph - 46)) / 2],
-            [ix + pw - 9, py + 26 + ((i + 1) * (ph - 46)) / 2 - 8],
-          ],
-          f,
-        ),
-      );
-    });
-    const penghuPath = (f) =>
-      f.properties.TOWNCODE
-        ? penghuPaths[ctx.geoKey(f)](f)
-        : penghu.map((t) => penghuPaths[ctx.geoKey(t)](t)).join("");
-    penghuPath.bounds = (f) =>
-      f.properties.TOWNCODE
-        ? penghuPaths[ctx.geoKey(f)].bounds(f)
-        : [
-            [ix, py],
-            [ix + pw, py + ph],
-          ];
-    penghuPath.centroid = (f) =>
-      f.properties.TOWNCODE
-        ? penghuPaths[ctx.geoKey(f)].centroid(f)
-        : [ix + pw / 2, py + ph / 2];
-    paths["10016"] = penghuPath;
+        penghuPaths = {};
+      for (const f of penghuMain) penghuPaths[ctx.geoKey(f)] = penghuProjection;
+      remoteNames.forEach((name, i) => {
+        const f = penghu.find((t) => t.properties.TOWNNAME === name);
+        penghuPaths[ctx.geoKey(f)] = ctx.d3.geoPath(
+          ctx.d3.geoMercator().fitExtent(
+            [
+              [ix + pw * 0.77, py + 26 + (i * (ph - 46)) / 2],
+              [ix + pw - 9, py + 26 + ((i + 1) * (ph - 46)) / 2 - 8],
+            ],
+            f,
+          ),
+        );
+      });
+      const penghuPath = (f) =>
+        f.properties.TOWNCODE
+          ? penghuPaths[ctx.geoKey(f)](f)
+          : penghu.map((t) => penghuPaths[ctx.geoKey(t)](t)).join("");
+      penghuPath.bounds = (f) =>
+        f.properties.TOWNCODE
+          ? penghuPaths[ctx.geoKey(f)].bounds(f)
+          : [
+              [ix, py],
+              [ix + pw, py + ph],
+            ];
+      penghuPath.centroid = (f) =>
+        f.properties.TOWNCODE
+          ? penghuPaths[ctx.geoKey(f)].centroid(f)
+          : [ix + pw / 2, py + ph / 2];
+      paths["10016"] = penghuPath;
+    }
     const townGroup = ctx.world.append("g").attr("class", "town-geometries"),
       countyGroup = ctx.world.append("g").attr("class", "county-geometries");
     function bind(group, features) {
@@ -425,7 +428,6 @@ export function install(ctx) {
       .join("path")
       .attr("class", "county-outline")
       .attr("d", (f) => paths[f.properties.COUNTYCODE](f));
-    ctx.mountRelief?.(pr);
     ctx.world.append("path").attr("class", "selected-outline");
     const lbl = ctx.world.append("g").attr("class", "map-labels");
     function positionLabels(selection) {
@@ -439,7 +441,7 @@ export function install(ctx) {
       .selectAll(".county-label")
       .data(
         ctx.counties.filter(
-          (f) => !islandIds.includes(f.properties.COUNTYCODE),
+          (f) => actualPosition || !islandIds.includes(f.properties.COUNTYCODE),
         ),
       )
       .join("text")
@@ -499,7 +501,6 @@ export function install(ctx) {
 
   function updateMap(refreshLabels = true) {
     if (!ctx.world) return;
-    ctx.syncRelief?.();
     ctx.world.selectAll(".inset-scope").classed("is-inspected", function () {
       return this.dataset.county === ctx.records[ctx.state.key]?.county;
     });

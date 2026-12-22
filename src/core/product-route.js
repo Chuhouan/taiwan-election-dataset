@@ -47,7 +47,7 @@ const defaults = {
   export: "range", camera: "1,0,0", "small-camera": "1,0,0", "ternary-camera": "1,0,0",
   "axis-x": "turnout", "axis-y": "margin", "axis-size": "votes", "axis-color": "party",
   "point-color": "party", "point-size": "fixed", "density-mode": "contour", "density-weight": "regions",
-  "bubble-layout": "bar", "hex-layout": "geo",
+  "bubble-layout": "county", "hex-layout": "geo",
   "ternary-references": "false", "ternary-extremes": "true", "reference-share": "40",
   "reference-candidate": "賴清德",
 };

@@ -1137,8 +1137,8 @@ export function install(ctx) {
       "bivariate",
     ].includes(ctx.state.metric);
     ctx.$("button[data-chart=map]").disabled = ctx.dualMode;
-    ctx.$("#dual-view").disabled = !ctx.canFilter();
-    ctx.$("#conditions-open").disabled = !ctx.canFilter();
+    ctx.$("#dual-view").hidden = ctx.$("#dual-view").disabled = !ctx.canFilter();
+    ctx.$("#conditions-open").hidden = ctx.$("#conditions-open").disabled = !ctx.canFilter();
     if (ctx.filterActive) {
       ctx.$("#scope-summary").textContent =
         "條件篩選 · " + ctx.state.brushed.length + " 個鄉鎮市區";

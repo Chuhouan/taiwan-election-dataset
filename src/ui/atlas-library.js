@@ -22,13 +22,8 @@ export function installAtlasLibrary(ctx) {
     '<svg width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="16" cy="16" r="13.7"/><path d="M16 2.3v27.4M16 16L6.4 25.6"/></svg>';
   const archive = '<a href="./explore/?mode=history&amp;archive=all&amp;archive-year=all">歷史資料室 ↗</a>';
   const register = '<a class="er-open" href="./about/?register=all">歷屆總目錄 ↗</a>';
-  const ballots = '<button type="button" data-referendum>公投與複決 ↗</button>';
-  const bindBallots = el => {
-    el.querySelector("[data-referendum]").onclick = async () => {
-      try { (await import("./referendum.js")).openReferendum(); }
-      catch { ctx.toast("公投資料載入失敗，請重試"); }
-    };
-  };
+  const ballots = '<a href="./explore/?referendum=1" data-referendum>公投與複決 ↗</a>';
+
   if (!page) {
     const host=ctx.$("#cover-index");
     if(!host)return;
@@ -53,7 +48,7 @@ export function installAtlasLibrary(ctx) {
     };
     current();
     election.addEventListener("change",current);
-    bindBallots(host);
+
     return;
   }
   const heading = page.querySelector("h1"),
@@ -116,9 +111,9 @@ export function installAtlasLibrary(ctx) {
       <div class="al-key"><span>${mark} 開啟該屆版圖</span><span><i></i> 此年無版圖</span><span id="al-preview"></span></div>
     </div>
   </div>`;
-  bindBallots(catalog);
-  if (matchMedia("(min-width:1024px)").matches && new URL(location.href).searchParams.has("ballot"))
-    catalog.querySelector("[data-referendum]").click();
+  if (matchMedia("(min-width:1024px)").matches && new URL(location.href).searchParams.has("ballot")) {
+    import("./referendum.js").then(({openReferendum})=>openReferendum());
+  }
   const media = matchMedia("(min-width:1024px)");
   if (media.matches && new URLSearchParams(location.search).has("register"))
     import("./register.js").then(m => m.openRegister(ctx)).catch(() => ctx.toast("目錄載入失敗，請重試"));

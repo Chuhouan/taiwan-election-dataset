@@ -155,12 +155,11 @@ export function install(ctx) {
     if (ctx.state.chart === "small")
       text = ctx.isLeg()
         ? "僅呈現73席區域立委；不含34席不分區與6席原住民，並非完整國會席次。"
-        : "各圖使用相同地理投影與 0–65% 得票率色階，可直接比較支持分布。";
+        : "各圖使用相同地理投影與 0–100% 得票率色階，可直接比較支持分布。";
     ctx.$("#finding").textContent = text;
   }
   function renderScopeSummary() {
     const scope = describeScope(ctx), host = ctx.$("#scope-summary");
-    ctx.$("#range-readout").hidden = scope.unit === "席次";
     host.replaceChildren();
     const add = (text, className, action) => {
       const el = document.createElement(action ? "button" : "span");
@@ -170,7 +169,7 @@ export function install(ctx) {
       host.append(el);
     };
     add(`${scope.area} · ${scope.unit}`, "scope-place");
-    if (ctx.state.e === "mayor_2022") add("收錄 21 縣市 · 不含嘉義市", "coverage-note");
+    if (ctx.state.e === "mayor_2022") add("嘉義市採 12.18 重行結果", "coverage-note");
     if (ctx.state.e === "partylist_2008") add("未提供投票人數與投票率", "coverage-note");
     if (ctx.CFG[ctx.state.e].history && ctx.state.chart === "map")
       add(ctx.CFG[ctx.state.e].year + " 結果 · 現行範圍定位", "coverage-note");
@@ -242,13 +241,6 @@ export function install(ctx) {
           "有效票 " +
           ctx.fmt(total);
         bar.title = "目前分析範圍的有效票合計";
-      }
-      if (scope.unit !== "席次") {
-        const lead = ctx.d3.sum(rs, (r) => r.candidates[0]?.votes || 0);
-        ctx.$("#range-lead-share").textContent = total > 0 ? ctx.pct(100 * lead / total) : "—";
-        ctx.$("#range-lead-method").textContent = total > 0
-          ? "目前範圍內各地第一名的票數合計（" + ctx.fmt(lead) + " 票）÷ 有效票合計（" + ctx.fmt(total) + " 票）。各地第一名可能是不同候選人。"
-          : "目前範圍沒有有效票，無法計算比例。";
       }
     }
     const strip = ctx.$("#ab-strip");
@@ -328,7 +320,7 @@ export function install(ctx) {
       if (!ctx.isLeg() && ctx.state.brushed.length && ctx.state.drawer !== "compare")
         items.push(["選取地區與全國比較", () => ctx.$("#compare-open").click()]);
       if (ctx.groupSelection.a.length && ctx.groupSelection.b.length)
-        items.push(["查看 A／B 分組讀數", () => { ctx.$("#analysis-state-more").open = true; }]);
+        items.push(["查看 A／B 分組讀數", () => { ctx.$("#groups-open").click(); }]);
       suggest.hidden = !items.length;
       suggest.replaceChildren();
       if (items.length) {
@@ -519,6 +511,9 @@ export function install(ctx) {
     document.body.classList.remove("list-open");
     ctx.$("#list-toggle").setAttribute("aria-expanded", "false");
   };
+  ctx.$("#detail-close").onclick = () => {
+    if (!document.body.classList.contains("detail-closed")) ctx.$("#detail-toggle").click();
+  };
   ctx.$("#detail-toggle").onclick = () => {
     if(ctx.atlasDesktop?.matches && document.body.classList.contains("list-open")){
       ctx.$("#regions-close").click();
@@ -704,7 +699,7 @@ export function install(ctx) {
           .$("#legend")
           .insertAdjacentHTML(
             "beforeend",
-            '<div class="legend-foot">平滑輪廓：' +
+            '<div class="legend-foot">輪廓表示相似得票組合的聚集程度。顏色越深，密度越高。權重為' +
               (ctx.chartOptions.densityWeight === "votes"
                 ? "有效票加權密度，非地區數量"
                 : "地區等權密度，非票數") +

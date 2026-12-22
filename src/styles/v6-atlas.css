@@ -58,7 +58,7 @@
         color: var(--v6-ink);
       }
       .atlas-nav [data-workspace="home"] {
-        display: none;
+        display: flex;
       }
       .atlas-nav a[aria-current]:after {
         background: var(--v6-accent);

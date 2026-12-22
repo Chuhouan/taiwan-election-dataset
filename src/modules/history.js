@@ -149,7 +149,8 @@ export function install(ctx) {
           ctx.pct(val(e)).replace("%","<small>%</small>")) +
         '</div><p>' + (margin?'前兩名票差 '+ctx.fmt(w.votes-e.candidates[1].votes)+' 票 ／ '+ctx.fmt(e.validVotes)+' 有效票':summary) + '</p>') + '<div class="history-change">' +
         (change === null ? (stacked ? "各候選人得票率" : "首屆總統直選") :
-          metric + "較 " + previous.year + " 年 " + (change > 0 ? "+" : "") + change.toFixed(2) + " 個百分點") +
+          (personal ? previous.year + " " + ctx.esc(previous.candidates[0].name) + "（" + ctx.esc(previous.candidates[0].party) + "） " + ctx.pct(val(previous)) + " → " + e.year + " " + ctx.esc(w.name) + "（" + ctx.esc(w.party) + "） " + ctx.pct(val(e)) + " · 兩屆當選得票率相差 " + Math.abs(change).toFixed(2) + " 個百分點" :
+          metric + "較 " + previous.year + " 年 " + (change > 0 ? "+" : "") + change.toFixed(2) + " 個百分點")) +
         '</div><div class="history-detail-stats"><div><small>' +
         (mode === "turnout" ? ctx.esc(w.name)+" 得票率" : "投票率") + '</small><b>' +
         ctx.pct(mode === "turnout" ? w.share : e.turnout) + '</b></div><div><small>' +
@@ -159,7 +160,7 @@ export function install(ctx) {
         e.candidates
           .map(
             (c,i) =>
-              '<div data-candidate="'+i+'" title="'+ctx.esc(c.party)+' · '+ctx.fmt(c.votes)+' 票"><span>' + partySwatch(c.party, ctx.historyPartyColor(c.party)) + ctx.esc(c.name) +
+              '<div data-candidate="'+i+'" title="'+ctx.esc(c.party)+' · '+ctx.fmt(c.votes)+' 票"><span>' + candidatePortrait(c.name, "president_" + e.year) + partySwatch(c.party, ctx.historyPartyColor(c.party)) + ctx.esc(c.name) +
               "</span><b>" +
               ctx.pct(c.share) +
               '</b></div><div class="history-track"><i style="width:' +

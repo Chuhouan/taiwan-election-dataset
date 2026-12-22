@@ -167,10 +167,10 @@ export function install(ctx) {
     ctx.$("#metric-other-label").hidden = ctx.state.metric !== "difference";
     ctx.$("#metric-other").value = ctx.state.otherCandidate || "侯友宜";
     for (const option of ctx.$("#metric-mode").options)
-      option.disabled = ctx.$(
-        'button[data-metric="' + option.value + '"]',
-      ).disabled;
-    for(const option of ctx.$("#pane-chart-type").options)option.disabled=!ctx.canShow(option.value);
+      option.hidden = option.disabled = ctx.$('button[data-metric="' + option.value + '"]').disabled;
+    for (const section of ctx.$$("#metric-mode optgroup"))
+      section.hidden = [...section.children].every(option => option.hidden);
+    for (const option of ctx.$("#pane-chart-type").options) option.hidden = option.disabled = !ctx.canShow(option.value);
     for(const button of ctx.$$("[data-map-mode]")) {
       const metric={support:"share",difference:"difference",bivariate:"bivariate",scale:"validVotes",territory:"winner"}[button.dataset.mapMode];
       button.disabled=!ctx.canUseMetric(metric);
@@ -183,6 +183,8 @@ export function install(ctx) {
     ctx.$("#scale-open").disabled = ctx.state.e !== "president";
     ctx.$("#vote-seat-open").disabled = !ctx.isLeg();
     ctx.$("#groups-open").disabled = !ctx.canFilter();
+    for (const button of ctx.$$(".research-menu-items button")) button.hidden = button.disabled;
+    for (const section of ctx.$$(".research-section")) section.hidden = !section.querySelector("button:not([hidden])");
     ctx.$("#village-open").hidden =
       ctx.CFG[ctx.state.e].history || !ctx.state.key || (ctx.isLeg() && ctx.rec()?.town !== "000");
     ctx.$("#contribution-open").title = ctx.isLeg()
@@ -292,7 +294,7 @@ export function install(ctx) {
     );
   document.body.insertAdjacentHTML(
     "beforeend",
-    '<dialog id="cartography-dialog" class="scatter-settings-dialog"><div class="filter-title"><h2>製圖設定</h2><button id="cartography-close" aria-label="關閉製圖設定">×</button></div><div class="cartography-options"><label>標籤密度<select id="cartography-labels"><option value="sparse">精簡 · 主要城市與東部</option><option value="standard">標準 · 圖內縣市名</option><option value="rich">密集 · 短地名與鄉鎮</option></select></label><label>行政邊界<select id="cartography-boundaries"><option value="county">縣市優先</option><option value="town">顯示鄉鎮界</option><option value="subtle">低對比邊界</option></select></label><label>離島分幅<select id="cartography-insets"><option value="expanded">展開</option><option value="compact">緊湊</option></select></label></div><p>標籤會避讓文字，選取及懸浮地區優先；關閉「地名」時僅保留目前檢視及懸浮標籤。離島各自投影，比例與本島不同。選區圖以官方村里歸屬合併，不是測量界線。</p><p>設定隨分析連結保存。各選舉的來源與圖資版本可在「資料與方法」查看。</p></dialog>',
+    '<dialog id="cartography-dialog" class="scatter-settings-dialog"><div class="filter-title"><h2>製圖設定</h2><button id="cartography-close" aria-label="關閉製圖設定">×</button></div><div class="cartography-options"><label>標籤密度<select id="cartography-labels"><option value="sparse">精簡 · 主要城市與東部</option><option value="standard">標準 · 圖內縣市名</option><option value="rich">密集 · 短地名與鄉鎮</option></select></label><label>行政邊界<select id="cartography-boundaries"><option value="county">縣市優先</option><option value="town">顯示鄉鎮界</option><option value="subtle">低對比邊界</option></select></label><label>離島配置<select id="cartography-insets"><option value="expanded">放大分幅</option><option value="compact">緊湊分幅</option><option value="true-position">真實位置 · 同比例</option></select></label></div><p>標籤會避讓文字，選取及懸浮地區優先；關閉「地名」時僅保留目前檢視及懸浮標籤。放大分幅各自投影。真實位置使用全臺同一投影與比例。選區圖以官方村里歸屬合併，不是測量界線。</p><p>設定隨分析連結保存。各選舉的來源與圖資版本可在「資料與方法」查看。</p></dialog>',
   );
   ctx.$("#cartography-open").onclick = () => {
     for (const key of Object.keys(ctx.state.cartography))

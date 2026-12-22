@@ -392,6 +392,10 @@ def early_returns():
         if 'recall' in data:
             assert entry['summary'].startswith('否決')
             recall(entry, data.pop('recall'), 'N')
+        if 'reportedTurnout' in data:
+            assert 0 <= data['reportedTurnout'] <= 100
+        if 'pollSummary' in data:
+            assert 0 < data['pollSummary']['cast'] <= data['pollSummary']['eligible']
         if 'districtData' in data:
             areas = data.pop('districtData')
             for a in data.get('winnersOnly', []):

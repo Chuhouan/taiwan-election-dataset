@@ -1,3 +1,4 @@
+import { candidatePortrait } from "./candidate-portraits.js";
 import { partyIcon } from "./party-emblems.js";
 
 export function showReturns(ctx,datum,party,place) {
@@ -18,7 +19,7 @@ export function showReturns(ctx,datum,party,place) {
     dialog.querySelectorAll("th").forEach((th,i)=>th.setAttribute("aria-sort",field===["rank","name","votes","share"][i]?dir===1?"ascending":"descending":"none"));
     tbody.innerHTML=datum.candidates.map((c,i)=>({...c,rank:i+1,name:party?c.party:c.name,share:100*c.votes/datum.total}))
       .sort((a,b)=>dir*(field==="name"?a.name.localeCompare(b.name,"zh-Hant"):a[field]-b[field]))
-      .map(c=>'<tr><td>'+c.rank+'</td><td>'+partyIcon(c.party,ctx.state.e)+esc(c.name)+'</td><td>'+fmt(c.votes)+'</td><td>'+c.share.toFixed(2)+'%</td></tr>').join("");
+      .map(c=>'<tr><td>'+c.rank+'</td><td class="returns-person">'+(party?"":candidatePortrait(c.name,ctx.state.e))+partyIcon(c.party,ctx.state.e)+esc(c.name)+'</td><td>'+fmt(c.votes)+'</td><td>'+c.share.toFixed(2)+'%</td></tr>').join("");
   }
   sort("rank",1);
   document.body.append(dialog);

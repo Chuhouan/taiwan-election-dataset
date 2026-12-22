@@ -1,6 +1,4 @@
 import { pointTarget } from "../charts/point-picking.js";
-import { partyIcon } from "./party-emblems.js";
-import { candidateMark } from "./elected-mark.js";
 export function installSelection(ctx) {
   const targetSelector =
     "#map .geo,#scatter [data-region-key],#scatter [data-region-keys],.bubble-rank-row,#map-notes [data-region-key],.region-row,.district-geo";
@@ -100,78 +98,5 @@ export function installSelection(ctx) {
     ctx.state.inspection = false;
     ctx.setRegionHover("");
     ctx.updateUI();
-  };
-  ctx.renderSelectionRibbon = () => {
-    const host = ctx.$("#inspection-readout"),
-      r = ctx.records?.[ctx.state.key];
-    host.hidden = !r || !ctx.state.inspection;
-    if (host.hidden) return false;
-    host.replaceChildren();
-    const title = document.createElement("div");
-    title.className = "selection-place";
-    const label = document.createElement("small");
-    label.textContent = "目前檢視";
-    const name = document.createElement("strong");
-    name.textContent = ctx.areaName(r, true);
-    title.append(label, name);
-    host.append(title);
-    const candidates = document.createElement("div");
-    candidates.className = "selection-candidates";
-    const reference = !ctx.hasSharedBallot()
-      ? r.candidates
-      : ctx.records["00000/000"].candidates;
-    for (const ref of reference.slice(0, 3)) {
-      const c = r.candidates.find((c) => c.name === ref.name);
-      if (!c) continue;
-      const item = document.createElement("span"),
-        dot = document.createElement("i"),
-        name = document.createElement("span"),
-        share = document.createElement("b");
-      dot.style.background = ctx.color(c.party);
-      name.textContent = c.name;
-      name.insertAdjacentHTML("beforeend", candidateMark(ctx, r, c));
-      share.textContent = ctx.pct((c.votes / r.total) * 100);
-      const emblem = partyIcon(c.party);
-      if (emblem) item.insertAdjacentHTML("beforeend", emblem);
-      else item.append(dot);
-      item.append(name, share);
-      candidates.append(item);
-    }
-    host.append(candidates);
-    const votes = document.createElement("span");
-    votes.className = "selection-votes";
-    votes.textContent = ctx.fmt(r.total) + " 有效票" + (r.candidates.length > 1
-      ? " · 領先 " + ctx.marginOf(r).toFixed(2) + " 個百分點"
-      : "");
-    host.append(votes);
-    const actions = document.createElement("div");
-    actions.className = "selection-actions";
-    for (const [label, action] of [
-      [
-        "詳情",
-        () => {
-          document.body.classList.remove("detail-closed");
-          ctx.$("#detail-toggle").setAttribute("aria-expanded", "true");
-          ctx.scheduleCanvasReflow();
-          ctx.updateHash();
-        },
-      ],
-      [
-        "縣市內比較",
-        () => {
-          ctx.selectRegion(ctx.state.key, true);
-          if (ctx.dualMode || ctx.state.chart === "map")
-            ctx.zoomToRegion(r.county + "/000");
-        },
-      ],
-    ]) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = label;
-      button.onclick = action;
-      actions.append(button);
-    }
-    host.append(actions);
-    return true;
   };
 }

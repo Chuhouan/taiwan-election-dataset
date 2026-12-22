@@ -38,13 +38,14 @@ test("scope detail emblems never collide with names and the national totals stay
       card.querySelector(".score-name").getBoundingClientRect().right + 4
   ))).toBe(true);
   await page.goto("/explore/?l=town&r=63000/010&detail=1");
-  await page.locator("#analysis-state-more summary").click();
-  const people = page.locator(".selection-candidates > span");
+  const people = page.locator(".detail-sidebar .result-candidate .result-name");
   await expect(people).toHaveCount(3);
   await expect(people.first()).toBeVisible();
-  const gaps = await people.evaluateAll(rows => rows.map(row =>
-    row.querySelector("span").getBoundingClientRect().left - row.querySelector(".party-emblem").getBoundingClientRect().right
-  ));
-  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4);
-  await expect(page.locator(".selection-candidates .elected-mark")).toBeVisible();
+  const overflow = await people.evaluateAll(rows =>
+    rows.some(row => row.scrollWidth > row.clientWidth + 1));
+  expect(overflow).toBe(false);
+  await expect(page.locator(".detail-sidebar .elected-mark")).toBeVisible();
+  await page.locator("#detail-close").click();
+  await expect(page.locator("#detail-close")).toBeHidden();
+  await expect(page.locator("#inspection-status-slot")).toContainText("正在查看");
 });

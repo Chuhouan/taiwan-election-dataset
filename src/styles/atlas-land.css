@@ -1,8 +1,4 @@
 @media (min-width:1024px) {
-  #map .atlas-relief { mix-blend-mode:soft-light; opacity:.33; }
-  #terrain-toggle {display:grid;place-items:center;border-bottom:1px solid var(--v6-rule)}
-  #terrain-toggle[hidden] {display:none}
-  #terrain-toggle[aria-pressed=true] {color:var(--v6-accent);background:color-mix(in srgb,var(--v6-accent) 8%,transparent)}
   html:root[data-page=explore] body #exploration #map-host #map {
     .geo-label,.district-label {
       font-family:var(--atlas-geo-font,var(--font-stack));
@@ -40,14 +36,8 @@
   html body .village-shape:is(.selected,.hovered,:hover,:focus-visible){
     filter:brightness(.92) saturate(1.25);
   }
-  #map .atlas-relief {pointer-events:none}
   @media (prefers-reduced-motion:no-preference) {
     .history-county-shape,.small-geo,.village-shape {transition:filter 125ms ease-out}
 
   }
-}
-
-@media(min-width:1024px) {
-  body[data-chart="map"]:not(.dual-view) #metric-formula.has-hillshade::after {content:"　·　明暗為地形"}
-  :lang(zh-Hans) body[data-chart="map"]:not(.dual-view) #metric-formula.has-hillshade::after {content:"　·　明暗为地形"}
 }

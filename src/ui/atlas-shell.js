@@ -8,6 +8,24 @@ export function installAtlasShell(ctx) {
   const { $ } = ctx,
     media = (ctx.atlasDesktop = matchMedia("(min-width:1024px)")),
     body = document.body;
+  const tabs = $(".atlas-tabs");
+  const info = $("#metric-info");
+  info.textContent = "ⓘ";
+  info.setAttribute("aria-label", "指標定義");
+  $(".map-toolbar").append(info, $("#metric-info-popover"));
+  const displayMenu = $(".workspace-more > div");
+  $("#source-badge").textContent = "資料來源與邊界";
+  displayMenu.prepend($("#download"), $("#image-export"));
+  displayMenu.append($("#source-badge"));
+  const charts = document.createElement("details");
+  charts.className = "stat-view-menu";
+  charts.innerHTML = '<summary>統計圖表</summary><div></div>';
+  for (const view of ["ternary","small","scatter"]) charts.lastElementChild.append(tabs.querySelector(`[data-chart="${view}"]`));
+  charts.addEventListener("click", event => { if (event.target.closest(".view-switch")) charts.open = false; });
+  document.addEventListener("pointerdown", event => {
+    if (charts.open && !charts.contains(event.target)) charts.open = false;
+  });
+  tabs.append(charts);
   const nav = (key) => $('[data-workspace="' + key + '"]');
   $(".stage-identity").insertAdjacentHTML(
     "afterbegin",
@@ -51,6 +69,7 @@ export function installAtlasShell(ctx) {
       )
         return;
       ev.preventDefault();
+      document.querySelector("#atlas-history-workspace dialog[open]")?.close();
       ctx.setAtlasView(key === "compare" ? "compare" : "plot", !!ctx.state.key);
       if (key === "explore" && ctx.dualMode) $("#dual-view").click();
       if (key === "explore" && ctx.state.chart !== "map")
@@ -89,10 +108,10 @@ export function installAtlasShell(ctx) {
         if (
           !ctx.isLeg() &&
           !ctx.state.county &&
-          ctx.chartOptions.bubbleLayout === "bar"
+          !ctx.chartOptions.bubbleParty
         ) {
-          ctx.chartOptions.bubbleLayout = "geo";
-          $("#bubble-layout").value = "geo";
+          ctx.chartOptions.bubbleLayout = "county";
+          $("#bubble-layout").value = "county";
         }
       }
       if (body.dataset.atlasView === "compare" && ev.target.closest("button"))
@@ -118,7 +137,17 @@ export function installAtlasShell(ctx) {
       empty.querySelector("p").textContent =
         $(".scope-dsl")?.textContent || "目前範圍沒有符合結果";
     }
+    const charts = $(".stat-view-menu");
+    if (charts) {
+      const available = [...charts.querySelectorAll(".view-switch")].filter(button => !button.disabled);
+      charts.hidden = available.length === 0;
+      const selected = available.find(button => button.dataset.chart === ctx.state.chart);
+      charts.querySelector("summary").textContent = selected ? selected.textContent.trim() : "統計圖表";
+      charts.classList.toggle("active", !!selected);
+    }
     const current =
+      document.querySelector("#referendum-dialog.atlas-history-page[open]") ? "referendum" :
+      document.querySelector(".atlas-history-page[open]") ? "history" :
       compare || ["scatter", "ternary"].includes(ctx.state.chart)
         ? "compare"
         : ctx.isLeg() && ctx.state.chart === "small"

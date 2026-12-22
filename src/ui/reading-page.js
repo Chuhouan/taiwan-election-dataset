@@ -28,29 +28,22 @@ export function installReadingPage(ctx) {
     <div class="analysis-state-line">
       <div class="analysis-state-summary"></div>
       <div class="analysis-state-tools">
-        <details id="analysis-state-more" hidden><summary aria-controls="analysis-state-readouts">範圍詳情</summary></details>
+
         <details class="chapter-menu"><summary>頁面章節</summary>
           <nav class="reading-nav" aria-label="頁面章節"><button data-section="exploration">01 地圖探索</button><button data-section="region-results">02 結果比較</button><button data-section="competition-section">03 競爭分布</button><button data-section="region-directory">04 地區索引</button></nav>
         </details>
       </div>
     </div>
-    <div id="analysis-state-readouts" class="analysis-state-readouts" hidden>
-      <div id="range-readout" class="range-readout" hidden>
-        <div><b>各地第一名票數合計占有效票</b> <strong id="range-lead-share"></strong></div>
-        <p id="range-lead-method"></p>
-      </div>
-      <div id="inspection-readout" hidden></div>
-    </div>
   </section>`);
   ctx.$(".analysis-state-summary").append(ctx.$("#scope-summary"), ctx.$("#selection-bar"));
-  const readouts = ctx.$(".analysis-state-readouts"), more = ctx.$("#analysis-state-more");
-  readouts.append(ctx.$("#ab-strip"));
-  more.ontoggle = () => { readouts.hidden = !more.open; };
+  ctx.$(".analysis-state").append(ctx.$("#ab-strip"));
+  const inspector = document.createElement("div");
+  inspector.id = "inspection-status-slot";
+  main.before(inspector);
   ctx.presentAnalysisState = () => {
-    const hasInspection = ctx.renderSelectionRibbon?.();
-    more.hidden = ctx.$("#range-readout").hidden && !hasInspection && ctx.$("#ab-strip").hidden;
-    if (more.hidden) more.open = false;
-    readouts.hidden = !more.open;
+    const pin = ctx.$("#scope-summary .scope-pin");
+    inspector.replaceChildren(...(pin ? [pin] : []));
+    inspector.hidden = !pin;
   };
   main.insertAdjacentHTML("afterend", `<div class="reading-page"><section id="region-results" class="reading-section"><header><span class="section-number">02 / RESULTS</span><div><h2 id="reading-result-title">結果比較</h2><p id="reading-result-note"></p></div></header><div id="reading-results"></div></section><section id="competition-section" class="reading-section"><header><span class="section-number">03 / COMPETITION</span><div><h2>勝負之間，差了多少？</h2><p id="reading-distribution-note"></p></div><div class="reading-modes"><button data-reading-metric="margin" class="active">領先百分點</button><button data-reading-metric="votes">領先票數</button><button data-reading-metric="share">第一名得票率</button></div></header><div id="reading-distribution-legend" class="reading-parties"></div><div id="reading-distribution"></div><p class="reading-method">每一柱為同一區間的地區數，依地區第一名政黨堆疊；地區等權，並非選票規模。點選區間只固定讀數，不改變分析範圍。</p><div id="reading-close-races"></div></section><section id="region-directory" class="reading-section"><header><span class="section-number">04 / REGIONS</span><div><h2>從一個地方開始</h2><p>選取縣市，查看轄內結果。圖形依各縣市輪廓繪製，比例各異。</p></div></header><div id="reading-counties"></div></section><footer class="reading-source">資料：中央選舉委員會 · <span id="source-election"></span>。比率依原始票數計算，地區統計不推論個別選民行為。<button id="reading-methods">資料與方法 ↗</button></footer></div>`);
   // Below the plot, keep one small reading index in reach, including the return path.
@@ -134,7 +127,7 @@ export function installReadingPage(ctx) {
         : "得票率以"+(party?"政黨":"候選人")+"票數除以有效票。";
     if (local && !selected && !ctx.state.county) {
       const list=Object.values(ctx.records).filter(row=>ctx.valid(row)&&row.town==="000");
-      ctx.$("#reading-result-note").textContent="分縣市列出當選人與當地得票率，已收錄 "+list.length+" 個縣市。"+(ctx.state.e==="mayor_2022"?"嘉義市重行選舉另列於歷史資料室。":"");
+      ctx.$("#reading-result-note").textContent="分縣市列出當選人與當地得票率，已收錄 "+list.length+" 個縣市。"+(ctx.state.e==="mayor_2022"?"嘉義市採 12 月 18 日重行結果。":"");
       ctx.$("#reading-results").innerHTML='<div class="mayor-list">'+list.map(c=>{
         const a=c.candidates[0];
         return '<button data-reading-region="'+ctx.keyOf(c)+'"><b>'+esc(ctx.areaName(c))+'</b><span>'+partyIcon(a.party, ctx.state.e)+esc(a.name)+' · '+esc(a.party)+'</span><strong>'+ctx.pct(a.votes/c.total*100)+'</strong></button>';

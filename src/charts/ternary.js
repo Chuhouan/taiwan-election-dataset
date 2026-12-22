@@ -8,7 +8,7 @@ import { partySymbolPath } from "./party-symbols.js";
 export function install(ctx) {
   Object.assign(ctx, { drawTernary, attachTernaryBrush });
   function drawTernary(target = null, dimensions = null, publication = false) {
-    if (!publication && ctx.chartOptions.ternaryAuto) ctx.chartOptions.ternaryFocus = ctx.state.level !== "county";
+    if (!publication && ctx.chartOptions.ternaryAuto) ctx.chartOptions.ternaryFocus = false;
     const host = dimensions || ctx.chartDimensions(),
       cw = host.width,
       ch = host.height,

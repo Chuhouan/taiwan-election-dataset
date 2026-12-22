@@ -21,6 +21,7 @@ import json
 import re
 import sys
 from collections import defaultdict
+from archive_supplements import read_batch, rows as supplemental_rows
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -438,6 +439,36 @@ def main():
             nat_invalid += ca['invalid']
             nat_cast += ca['cast']
             nat_eligible += ca['eligible']
+        if eid == 'mayor_2022':
+            folder = RAW.parent / '2022年_嘉義市長重行選舉'
+            archive = read_batch(folder)
+            contest = archive['contests'][0]
+            candidates = {str(c['ballot']): c for c in contest['candidates']}
+            winner = contest['officialResult']['elected_names'][0]
+            size = len(candidates)
+            town_counts = defaultdict(lambda: [0] * (size + 7))
+            for row in supplemental_rows(folder / 'prof.csv')[1:]:
+                values = [int(v.replace(',', '')) for v in row[3:size+10]]
+                town_counts[row[0]] = [a+b for a,b in zip(town_counts[row[0]],values)]
+            assert set(town_counts) == {'東區','西區'}
+            city_counts = [sum(v) for v in zip(*town_counts.values())]
+            for place, values in [*town_counts.items(), ('嘉義市',city_counts)]:
+                code = {'東區':'010','西區':'020','嘉義市':'000'}[place]
+                valid, invalid, cast, _, _, _, eligible = values[size:]
+                votes = {str(i+1): value for i,value in enumerate(values[:size])}
+                key = '10020/' + code
+                assert key not in final_table
+                row = finish_rec('10020',code,place,votes,valid,invalid,cast,eligible,candidates)
+                for candidate in row['candidates']:
+                    candidate['elected'] = candidate['name'] == winner
+                row.update(voteDate='2022-12-18',source=contest['officialResult']['source'])
+                final_table[key] = row
+            city = final_table['10020/000']
+            assert city['valid'] == contest['validVotes'] and city['cast'] == contest['cast']
+            nat_valid += city['valid']
+            nat_invalid += city['invalid']
+            nat_cast += city['cast']
+            nat_eligible += city['eligible']
         # national row: for national offices one register; for mayor races aggregate by name
         if is_national_office:
             nat_final = finish_rec('00000', '000', '全國', nat_votes, nat_valid,

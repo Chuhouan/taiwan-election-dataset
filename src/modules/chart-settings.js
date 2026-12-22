@@ -15,10 +15,11 @@ export function install(ctx) {
     ternarySize: "fixed",
     density: true,
     densityMode: "contour",
-    bubbleLayout: "bar",
+    bubbleLayout: "county",
+    bubbleParty: false,
     hexLayout: "geo",
     hexLabels: innerWidth>=1024 ? "standard" : "simple",
-    ternaryFocus: true,
+    ternaryFocus: false,
     densityWeight: "regions",
     ternaryReferences: false,
     ternaryExtremes: true,
@@ -29,7 +30,7 @@ export function install(ctx) {
     .$(".map-workspace")
     .insertAdjacentHTML(
       "beforeend",
-      '<div id="chart-options" class="chart-options" hidden><label id="ternary-color-label">顏色<select id="ternary-color"><option value="party">第一名政黨</option><option value="county">縣市</option></select></label><label id="ternary-size-label">點大小<select id="ternary-size"><option value="fixed">固定</option><option value="votes">有效票數</option></select></label><label id="density-label"><input id="density-toggle" type="checkbox" checked>地區密度</label><label id="bubble-layout-label">排列<select id="bubble-layout"><option value="county">縣市輪廓</option><option value="geo">近似地理</option><option value="rank">依票數排序</option><option value="pack">緊密氣泡</option><option value="bar">政黨分群＋完整排行</option></select></label></div>',
+      '<div id="chart-options" class="chart-options" hidden><label id="ternary-color-label">顏色<select id="ternary-color"><option value="party">第一名政黨</option><option value="county">縣市</option></select></label><label id="ternary-size-label">點大小<select id="ternary-size"><option value="fixed">固定</option><option value="votes">有效票數</option></select></label><label id="density-label"><input id="density-toggle" type="checkbox" checked>地區密度</label><label id="bubble-layout-label">排列<select id="bubble-layout"><option value="county">縣市輪廓</option><option value="geo">近似地理</option></select></label><span id="bubble-extra-controls" hidden><button type="button" id="bubble-party" aria-pressed="false">政黨分群</button><button type="button" id="bubble-ranking" aria-pressed="false">完整排行</button></span></div>',
     );
   for (const [id, key] of [
     ["ternary-color", "ternaryColor"],
@@ -40,6 +41,14 @@ export function install(ctx) {
       ctx.chartOptions[key] = ev.target.value;
       ctx.updateUI();
     };
+  ctx.$("#bubble-party").onclick = () => {
+    ctx.chartOptions.bubbleParty = !ctx.chartOptions.bubbleParty;
+    ctx.updateUI();
+  };
+  ctx.$("#bubble-ranking").onclick = () => {
+    ctx.chartOptions.bubbleCompactView = ctx.chartOptions.bubbleCompactView === "rank" ? "chart" : "rank";
+    ctx.updateUI();
+  };
   ctx.$("#density-toggle").onchange = (ev) => {
     ctx.chartOptions.density = ev.target.checked;
     ctx.updateUI();
@@ -131,6 +140,9 @@ export function install(ctx) {
     ])
       ctx.$("#" + id).hidden = !ternary;
     ctx.$("#bubble-layout-label").hidden = !bubble;
+    ctx.$("#bubble-extra-controls").hidden = !bubble;
+    ctx.$("#bubble-party").setAttribute("aria-pressed", String(ctx.chartOptions.bubbleParty));
+    ctx.$("#bubble-ranking").setAttribute("aria-pressed", String(ctx.chartOptions.bubbleCompactView === "rank"));
     ctx.$("#ternary-view").hidden = !ternary;
     ctx.$("#ternary-settings-open").hidden = !ternary;
   }
@@ -159,7 +171,7 @@ export function install(ctx) {
         .range([0, 13]),
       palette = ctx.countyColorScale();
     const densityColor =
-      ctx.chartOptions.densityWeight === "votes" ? "#ac661e" : "#39748e";
+      ctx.chartOptions.densityWeight === "votes" ? "#ac661e" : "#287e70";
     svg
       .selectAll(".density-layer path")
       .attr("fill", densityColor)
@@ -375,6 +387,7 @@ export function install(ctx) {
     p.set("point-size", ctx.chartOptions.ternarySize);
     p.set("density-mode", ctx.chartOptions.densityMode);
     p.set("bubble-layout", ctx.chartOptions.bubbleLayout);
+    if (ctx.chartOptions.bubbleParty) p.set("bubble-group", "party");
     if (ctx.chartOptions.bubbleCompactView === "rank")
       p.set("bubble-panel", "rank");
     p.set("hex-layout", ctx.chartOptions.hexLayout);
@@ -400,12 +413,9 @@ export function install(ctx) {
       ternarySize: p.get("point-size") === "votes" ? "votes" : "fixed",
       density: mode === "contour",
       densityMode: mode,
-      bubbleCompactView: p.get("bubble-panel") === "rank" ? "rank" : "chart",
-      bubbleLayout: ["county", "geo", "rank", "pack", "bar"].includes(
-        p.get("bubble-layout"),
-      )
-        ? p.get("bubble-layout")
-        : "bar",
+      bubbleCompactView: p.get("bubble-panel") === "rank" || p.get("bubble-layout") === "bar" ? "rank" : "chart",
+      bubbleParty: p.get("bubble-group") === "party" || p.get("bubble-layout") === "bar",
+      bubbleLayout: p.get("bubble-layout") === "geo" ? "geo" : "county",
       hexLayout: ["party", "margin", "votes"].includes(p.get("hex-layout"))
         ? p.get("hex-layout")
         : "geo",
@@ -413,7 +423,7 @@ export function install(ctx) {
         ? p.get("hex-labels")
         : innerWidth>=1024 ? "standard" : "simple",
       ternaryAuto: !p.has("ternary-focus"),
-      ternaryFocus: p.has("ternary-focus") ? p.get("ternary-focus") !== "0" : p.get("l") !== "county",
+      ternaryFocus: p.get("ternary-focus") === "1",
       densityWeight: p.get("density-weight") === "votes" ? "votes" : "regions",
       ternaryReferences: p.get("ternary-references") === "true",
       ternaryExtremes: p.get("ternary-extremes") !== "false",

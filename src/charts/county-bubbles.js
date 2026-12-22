@@ -166,12 +166,11 @@ export function countyBubbles(ctx, nodes, box) {
       if (!single)
         labels.push({ id, x: cx, y: cy - hh - 5, name: ctx.data.counties[id] });
     }
-    const rings = polygons(county).flatMap((p) =>
-      p.map((ring) =>
-        ring.map((pt) => project(pt).map((v) => Math.round(v * 1000) / 1000)),
-      ),
-    );
-    const path = rings.map((ring) => "M" + ring.join("L") + "Z").join("");
+    const projectRings = shape => polygons(shape).flatMap(p => p.map(ring =>
+      ring.map(pt => project(pt).map(v => Math.round(v * 1000) / 1000))));
+    const toPath = rings => rings.map(ring => "M" + ring.join("L") + "Z").join("");
+    const rings = projectRings(county);
+    const path = toPath(rings);
     areas.push({ id, path, empty: !subset.length });
     if (!subset.length) continue;
     const flat = rings.flat(),
@@ -184,6 +183,20 @@ export function countyBubbles(ctx, nodes, box) {
       h: Math.max(...ys) - Math.min(...ys),
     };
     areas.at(-1).bounds = bounds;
+    const localTowns = ctx.towns || [...ctx.lodFeatures[0].values()].filter(f => f.properties.TOWNCODE);
+    const townKeys = subset.map(d => ctx.lodFeatures[0].get(d.key));
+    const aligned = subset.every((d,i) => d.r.town !== "000" && townKeys[i]?.properties.TOWNCODE);
+    if (aligned) {
+      areas.at(-1).townPaths = localTowns.filter(f => code(f) === id).map(f => toPath(projectRings(f))).join("");
+      subset.forEach((node,i) => {
+        const town = townKeys[i], rings = projectRings(town), points = rings.flat();
+        const xs = points.map(p=>p[0]), ys=points.map(p=>p[1]);
+        const cells = cellsFor(rings, Math.max(...xs)-Math.min(...xs), Math.max(...ys)-Math.min(...ys));
+        const [ax,ay] = project(geoCentroid(town));
+        groups.push({items:[{...node,ax,ay,townPath:toPath(rings)}],cells});
+      });
+      continue;
+    }
     const cells = cellsFor(rings, bounds.w, bounds.h);
     const items = subset
       .map((d) => {
@@ -234,7 +247,7 @@ export function drawCountyFrame(svg, frame) {
     .lower();
   if (!frame) return;
   base
-    .selectAll("path")
+    .selectAll("path[data-county]")
     .data(frame.areas, (d) => d.id)
     .join("path")
     .attr("data-county", (d) => d.id)
@@ -242,6 +255,8 @@ export function drawCountyFrame(svg, frame) {
     .attr("d", (d) => d.path)
     .attr("stroke-linejoin", "round")
     .classed("empty", (d) => d.empty);
+  base.selectAll(".bubble-town-borders").data(frame.areas.filter(d=>d.townPaths),d=>d.id).join("path")
+    .attr("class","bubble-town-borders").attr("d",d=>d.townPaths);
   base
     .selectAll("text")
     .data(frame.labels, (d) => d.id)
@@ -289,9 +304,10 @@ export function countyDetail(ctx, svg, frame, w, h) {
     .append("path")
     .attr("class", "county-outline")
     .attr("fill-rule", "evenodd");
+  const townBorders = group.append("path").attr("class","bubble-town-borders");
   const caption = detail.append("text").attr("y", height + 39);
   let current;
-  const shapes = svg.selectAll(".county-bubble-map path");
+  const shapes = svg.selectAll(".county-bubble-map path[data-county]");
   return (row) => {
     const id = row.county;
     if (id !== current) {
@@ -327,6 +343,12 @@ export function countyDetail(ctx, svg, frame, w, h) {
       );
       caption.text("局部放大 ×" + k.toFixed(1) + "　·　點選氣泡固定查看");
       outline.attr("d", area.path);
+      townBorders.attr("d", area.townPaths || null);
+      group.selectAll("path.county-town-pick").data(nodes.filter(n=>n.townPath),d=>d.key).join("path")
+        .attr("class","county-town-pick").attr("d",d=>d.townPath).attr("fill","transparent")
+        .attr("pointer-events","fill")
+        .on("pointerenter",(_,d)=>{ctx.setRegionHover(d.key);ctx.showLinkedReading(d.r);})
+        .on("click",(e,d)=>{e.stopPropagation();ctx.selectRegion(d.key,false);});
       group
         .selectAll("circle")
         .data(nodes, (d) => d.key)

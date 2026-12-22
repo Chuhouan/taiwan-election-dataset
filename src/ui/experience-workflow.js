@@ -15,7 +15,7 @@ export function installExperienceWorkflow(ctx) {
   $(".workspace-actions").insertBefore($("#compare-open"), $(".workspace-more"));
   const baseline = document.createElement("details");
   baseline.id = "national-baseline";
-  baseline.innerHTML = '<summary><b>全國基準</b><span id="national-baseline-values"></span><small>展開結果</small></summary>';
+  baseline.innerHTML = '<summary><b>全臺得票結果</b><span id="national-baseline-values"></span><small>展開結果</small></summary>';
   $(".analysis-state-tools").prepend(baseline);
   baseline.append($(".scoreboard"));
   baseline.ontoggle = () => {

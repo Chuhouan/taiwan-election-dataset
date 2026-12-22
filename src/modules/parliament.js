@@ -143,12 +143,19 @@ export function install(ctx) {
   // left of the central threshold, with an aisle clear of all hit targets.
   function chamber(width, height, regional = false) {
     const counts = regional ? [10, 13, 15, 17, 18] : [15, 19, 23, 26, 30];
-    const left = regional ? [5, 7, 7, 9, 9] : [8, 9, 12, 13, 15];
+    const left = [8, 9, 12, 13, 15];
     const radius = Math.min(width / 2.32, (height - 74) / 1.11);
     const cx = width / 2, cy = (height + 1.11 * radius) / 2 + 8;
     const slots = [];
     counts.forEach((count, row) => {
       const r = radius * (.48 + row * .13);
+      if (regional) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.PI - (i + .5) * Math.PI / count;
+          slots.push({angle,x:cx + r*Math.cos(angle),y:cy - r*Math.sin(angle)});
+        }
+        return;
+      }
       [left[row], count - left[row]].forEach((n, wing) => {
         const gap = Math.asin(radius * .061 / r);
         for (let i = 0; i < n; i++) {

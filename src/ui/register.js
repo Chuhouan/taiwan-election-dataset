@@ -187,6 +187,7 @@ export async function openRegister(ctx) {
                 : `<p>${r.missing ? "公告索引未附得票檔案，待補票數。" : r.published ? "投票明細尚待核對，請查閱公告原件。" : "已核對投票事件，尚缺得票明細。"}</p>`
       }</div>
       ${r.note ? `<p>${esc(r.note)}</p>` : ""}
+      ${r.pollSummary ? `<p>選舉人數 ${count(r.pollSummary.eligible)} · 投票數 ${count(r.pollSummary.cast)} · 投票率 ${percent(r.pollSummary.cast, r.pollSummary.eligible)}</p>` : Number.isFinite(r.reportedTurnout) ? `<p>官方公布投票率 ${r.reportedTurnout.toFixed(2)}%</p>` : ""}
       ${r.poll ? `<p>選舉人數 ${count(r.poll[0])} · 投票數 ${count(r.poll[1])} · 無效票 ${count(r.poll[2])} · 投票率 ${percent(r.poll[1], r.poll[0])}</p>` : ""}
       <nav>${ext(r.source, r.mirror ? "政大典藏選舉資料" : r.local ? "中選會選舉目錄" : "中選會原件")} ${r.extra ? ext(r.extra, esc(r.extraLabel || "補充來源")) : ""} ${(r.references || []).map(([url, label]) => ext(url, esc(label))).join(" ")} ${r.file ? `<a href="./register/${r.file}" download>選區 JSON ↓</a>` : ""}</nav>`;
     if (r.votes || r.file) {

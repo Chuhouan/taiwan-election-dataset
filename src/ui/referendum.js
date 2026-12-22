@@ -110,7 +110,7 @@ function setup(dialog, data) {
   share.onclick = async () => {
     const item = data[current];
     if(!item)return;
-    const target = new URL("about/",document.baseURI);
+    const target = new URL("explore/?referendum=1",document.baseURI);
     const q = target.searchParams;
     q.set("ballot",id(item));
     if (geography && item.regions.length === 22) q.set("rf-view","map");
@@ -352,10 +352,10 @@ function setup(dialog, data) {
   list(true);
 }
 
-export function openReferendum() {
+export function openReferendum(show = dialog => dialog.showModal()) {
   let dialog = document.getElementById("referendum-dialog");
   if (dialog) {
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) show(dialog);
     return;
   }
   dialog = document.createElement("dialog");
@@ -370,7 +370,7 @@ export function openReferendum() {
     <div class="rf-body"><p role="status">讀取投票結果…</p></div>
     <dialog class="rf-method" aria-label="來源與分母"><form method="dialog"><button type="submit">關閉 ×</button></form><div class="rf-method-text"></div></dialog>`;
   document.body.append(dialog);
-  dialog.showModal();
+  show(dialog);
   const load = async () => {
     try {
       const response = await fetch(

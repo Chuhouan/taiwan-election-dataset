@@ -1,5 +1,6 @@
 """Independent county-series checks against source aggregates, never mean shares."""
 import csv,hashlib,json,sys
+from archive_supplements import SOURCE as SUPPLEMENT_SOURCE, rows as supplemental_rows
 from collections import defaultdict
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -58,6 +59,20 @@ for filename,years in [('history-mayors.json',[2014,2018,2022]),('history-party-
             assert 0<u['validVotes']<=u['cast']<=u['eligible']
             assert abs(u['turnout']-100*u['cast']/u['eligible'])<1e-10
             assert abs(u['margin']-100*(u['candidates'][0]['votes']-u['candidates'][1]['votes'])/u['validVotes'])<1e-10
+            if (filename, e['year'], u['code']) == ('history-mayors.json', 2022, '10020'):
+                folder = SUPPLEMENT_SOURCE / '2022年_嘉義市長重行選舉'
+                _, *candidates = supplemental_rows(folder / 'cand.csv')
+                _, *stations = supplemental_rows(folder / 'prof.csv')
+                columns = list(zip(*stations))
+                figures = lambda column: sum(int(x.replace(',', '')) for x in columns[column])
+                n = len(candidates)
+                assert [u[k] for k in ('validVotes','cast','eligible')] == [figures(n+3),figures(n+5),figures(n+9)]
+                assert {c['name']:c['votes'] for c in u['candidates']} == {row[1]:figures(i+3) for i,row in enumerate(candidates)}
+                assert u['voteDate'] == '2022-12-18' and u['candidates'][0]['votes'] == 59874
+                for source in e['supplementalSources']:
+                    for key,digest in source['sha256'].items():
+                        assert hashlib.sha256((folder/(key+'.csv')).read_bytes()).hexdigest() == digest
+                continue
             total=defaultdict(int);denominators=[0,0,0]
             for area in u['originalUnits']:
                 choices=[v for s,v in raw.items() if ''.join(s[:2])==area]
@@ -85,4 +100,4 @@ party=read(ROOT/'dist/history-party-list.json')['elections'][-1]['national']
 assert party['validVotes']==13776736
 assert {p:party['votes'][p] for p in ['民主進步黨','中國國民黨','台灣民眾黨']}=={'民主進步黨':4982062,'中國國民黨':4764576,'台灣民眾黨':3040615}
 (ROOT/'tests/fixtures/history-series-regression.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
-print('PASS: independent raw county vote/profile checks; mayor 65/66, party ballots 110/110; official 2024 national totals; NA and source hashes')
+print('PASS: independent raw county vote/profile checks; mayor 66/66, party ballots 110/110; official 2024 national totals; NA and source hashes')

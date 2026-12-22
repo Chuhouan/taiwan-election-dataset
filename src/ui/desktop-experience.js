@@ -20,7 +20,7 @@ const mapReading = {
   bivariate: "橫向為得票率、縱向為投票率，色塊對應兩個區間",
 };
 const arrangements = {
-  county: "縣市內避讓排列，離島另幅",
+  county: "鄉鎮細界與縣市輪廓",
   geo: "近似地理排列", party: "按各地第一名政黨排列",
   margin: "按領先差距排列", votes: "按有效票排列",
   rank: "按有效票排序", pack: "緊密排列，位置不表示地理",
@@ -324,10 +324,10 @@ export function installDesktopExperience(ctx) {
     const color = metric === "winner" ? "各地第一名政黨" : metric === "runner" ? "各地第二名政黨" :
       (["share", "advantage", "bivariate"].includes(metric) ? ctx.state.candidate + " " : "") + ctx.metricDefinition().title;
     if (chart === "hex") encoding = (ctx.chartOptions.hexLayout==="geo" && scope.unit!=="縣市"?"依縣市分組，非地理位置":arrangements[ctx.chartOptions.hexLayout]) + " · 顏色＝" + color;
-    if (chart === "bubble") encoding = "圓面積＝有效票 · " + arrangements[ctx.chartOptions.bubbleLayout] + " · 顏色＝" + color;
+    if (chart === "bubble") encoding = "圓面積＝有效票 · " + (ctx.chartOptions.bubbleParty ? "按各地第一名政黨分組" : arrangements[ctx.chartOptions.bubbleLayout]) + " · 顏色＝" + color;
     if (chart === "small" && !seats) encoding = (ctx.relativeMaps
       ? "共同色階 ±25 個百分點 · 地區得票率 − 圖首全國基準"
-      : "共同色階 0–65% · 圖首為範圍內得票率") + " · ▾ 地區讀數 · 離島分幅比例不同" +
+      : "共同色階 0–100% · 圖首為範圍內得票率") + " · ▾ 地區讀數 · 離島分幅比例不同" +
       (ctx.smallMaps.difference ? " · 差值圖為 " + ctx.smallMaps.a + " − " + ctx.smallMaps.b + "，零中心 ±50 個百分點" : "");
     if (chart === "scatter" && ctx.state.distribution !== "scatter")
       encoding = distributions[ctx.state.distribution] + " · 地區等權" +
@@ -384,7 +384,7 @@ export function installDesktopExperience(ctx) {
     presentNotes();
     $("#map-host").classList.toggle("seats-overview",seats && ctx.fullParliament);
     if(chart==="map" && ["winner","runner"].includes(metric) && ctx.mapEncoding==="area"){
-      $("#metric-formula").textContent = (metric==="winner" ? "顏色表示第一名政黨，與領先幅度無關" : "顏色表示第二名政黨") + "　·　離島分幅比例不同";
+      $("#metric-formula").textContent = (metric==="winner" ? "顏色表示第一名政黨，與領先幅度無關" : "顏色表示第二名政黨") + (ctx.state.cartography.insets === "true-position" ? "　·　同一比例顯示本島與離島" : "　·　離島分幅比例不同");
     }
     if (!$("#conditions").hidden) preview();
     if (!ctx.renderingUI || chart==="map" || !scope.count) ctx.syncChartReadout();

@@ -333,7 +333,7 @@ export function install(ctx) {
     return v == null
       ? "—"
       : ctx.countyHistory.metric === "margin"
-        ? v.toFixed(2) + " pp"
+        ? v.toFixed(2) + " 個百分點"
         : ctx.pct(v);
   }
   function countyHistoryLabel() {
@@ -379,6 +379,15 @@ export function install(ctx) {
       readings.className = "history-pair-readings";
       readings.textContent = comparison.a + " " + endpoint(aUnit,aValue) + " → " + comparison.b + " " + endpoint(bUnit,bValue);
       pair.append(heading," · ",readings);
+      const leaders = document.createElement("span");
+      leaders.className = "history-pair-leaders";
+      const leaderLabel = (year, unit) => {
+        const first = ctx.countyHistoryAvailable(unit) ? unit.candidates[0] : null;
+        return year + (first
+          ? "　" + first.name + " · " + ctx.fmt(first.votes) + " 票 · " + ctx.pct(first.share)
+          : "　缺資料");
+      };
+      leaders.textContent = leaderLabel(comparison.a, aUnit) + "　｜　" + leaderLabel(comparison.b, bUnit);
       const delta = document.createElement("span");
       delta.className = "history-delta";
       delta.textContent = (numeric ? " · " + comparison.b + " − " + comparison.a + " = " + ctx.sign(change) + " 個百分點" :
@@ -420,7 +429,7 @@ export function install(ctx) {
           node.previousElementSibling.textContent = label + (isNumber && (index === 2 || comparisonMetric === "margin") ? " · 個百分點" : "")+(index===2&&numeric?" · 原值計算":"");
         });
       }
-      ctx.$("#county-history-readout").prepend(pair);
+      ctx.$("#county-history-readout").prepend(pair, leaders);
       if (code === comparison.county && comparison.view === "swipe") animateMotion(delta, "history-delta", [{opacity:0},{opacity:1}], "data", {delay:160,fill:"backwards"});
     }
   }

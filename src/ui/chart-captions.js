@@ -17,7 +17,7 @@ function presentChartCaption(ctx) {
   const ternaryEncoding = densityMode === "hexbin" ? "分箱：" + ternaryWeight :
     pointEncoding + (densityMode === "contour" ? " · 密度：" + ternaryWeight : "");
   const bubbleOrder = {
-    county: "圓心經避讓調整，非精確地點",
+    county: "有對應圖資時按鄉鎮界排列",
     bar: "按第一名政黨分群，排行按有效票",
     geo: "按近似地理位置排列",
     rank: "按有效票排序",
@@ -26,7 +26,7 @@ function presentChartCaption(ctx) {
   const chartCaptions = {
     map: mapCaption,
     hex: "每格代表一個地區，面積相同。 " + mapFormula,
-    bubble: "圓面積代表有效票 · " + bubbleOrder[bubbleLayout] + " · 顏色依圖例",
+    bubble: "圓面積代表有效票 · " + (ctx.chartOptions.bubbleParty ? bubbleOrder.bar : bubbleOrder[bubbleLayout]) + " · 顏色依圖例",
     ternary: ternaryEncoding + "。每個地區三位候選人的有效票占比合計 100%。",
     small: ctx.isLeg()
       ? "弧線為席次組成示意，與實際座位無關。"

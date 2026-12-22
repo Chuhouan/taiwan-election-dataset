@@ -1,6 +1,6 @@
 """Additional comparable whole-county series; never merge local candidate races.
 
-Mayor: post-2014 county/city units only. Missing Chiayi 2022 stays explicitly NA.
+Mayor: post-2014 county/city units only. The 2022 Chiayi rerun uses its own returns.
 Party list: whole-county lineage pooling of raw party ballots, distinct from
 presidential or regional votes. No lower-level historical boundary claim.
 """
@@ -9,6 +9,7 @@ from collections import defaultdict
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
 from archive import SOURCE,rows,file_for,number,scope,zero
+from archive_supplements import read_batch
 
 ROOT=Path(__file__).resolve().parents[1]
 COUNTIES=json.loads((ROOT/'dist/data.json').read_text(encoding='utf-8'))['counties']
@@ -31,7 +32,7 @@ def base(kind,title):
 
 def mayor():
     result=base('mayor','縣市長選舉')
-    result['derived_method']='僅比較2014年後完整縣市單位；沿用各屆原始候選人與政黨、票數和分母，不合併不同地方選舉的候選人。2022年本批缺嘉義市重行選舉，明示無資料。未提名某政黨的地區不填作0%支持率。'
+    result['derived_method']='僅比較2014年後完整縣市單位；沿用各屆原始候選人與政黨、票數和分母，不合併不同地方選舉的候選人。嘉義市採2022年12月18日重行選舉，其餘地區採11月26日。未提名某政黨的地區不填作0%支持率。'
     catalog=json.loads((ROOT/'dist/archive-catalog.json').read_text(encoding='utf-8'))
     for year in [2014,2018,2022]:
         entries=[e for e in catalog['entries'] if e['year']==year and e['office'] in ['縣市長','直轄市長']]
@@ -51,9 +52,19 @@ def mayor():
                 election['units'][target]=finish(unit)
         missing=set(COUNTIES)-set(election['units'])
         assert missing==({'10020'} if year==2022 else set()),(year,missing)
-        for code in missing:
-            election['units'][code]={'code':code,'name':COUNTIES[code],'available':False,'validVotes':None,'cast':None,'eligible':None,'turnout':None,'margin':None,'candidates':[],'originalUnits':{},'missing_reason':'2022-12-18嘉義市長重行選舉不在本批CSV；未填為0票','source':'https://web.cec.gov.tw/central/article/36930'}
-        election['availableCount']=22-len(missing)
+        if missing:
+            folder = ROOT.parent / 'votedata/votedata/2022年_嘉義市長重行選舉'
+            batch = read_batch(folder)
+            c = batch['contests'][0]
+            notice = c['officialResult']
+            candidates = [{k:r[k] for k in ['name','party','votes','share']} |
+                          {'elected': r['name'] in notice['elected_names']} for r in c['candidates']]
+            election['units']['10020'] = finish(dict(
+                code='10020', name=COUNTIES['10020'], originalUnits={'10020':c['county']},
+                validVotes=c['validVotes'], cast=c['cast'], eligible=c['eligible'],
+                candidates=candidates, voteDate='2022-12-18', source=notice['source']))
+            election['supplementalSources'] = batch['sources']
+        election['availableCount']=len(election['units'])
         result['elections'].append(election)
     return result
 

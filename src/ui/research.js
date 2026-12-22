@@ -75,7 +75,7 @@ export function installResearch(ctx) {
     if (ctx.mapEncoding !== "area" && (ctx.dualMode || ctx.state.chart === "map") && !ctx.isLeg()) {
       const legend = ctx.dualMode ? $("#dual-map-legend") : $("#legend"), note = document.createElement("div");
       note.className = "map-overlay-key";
-      note.textContent = ctx.mapEncoding === "margin" ? "透明度：前兩名領先差距 0–35pp，越實越懸殊。" : "圓面積 ∝ 有效票數；底色為地區結果，圓的位置不表示地理覆蓋範圍。";
+      note.textContent = ctx.mapEncoding === "margin" ? "深淺代表前兩名領先差距，色階為 0 至 35 個百分點。" : "圓面積 ∝ 有效票數；底色為地區結果，圓的位置不表示地理覆蓋範圍。";
       legend.append(note);
     }
     if (!populated) {

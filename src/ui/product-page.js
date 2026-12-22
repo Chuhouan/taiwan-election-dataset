@@ -1,5 +1,6 @@
 import { productAddress, productMode, productQuery, readRoute } from "../core/product-route.js";
 import { capabilityNote, electionCapabilities, capabilitiesFor } from "../core/capabilities.js";
+import "../styles/recording-revision.css";
 import { installCover } from "./result-cover.js";
 
 const pageNames = { map: "地圖探索", chart: "圖表比較", history: "歷史與席次", filter: "條件與 A/B" };
@@ -28,7 +29,7 @@ export function installProductPage(ctx) {
     return url("explore/", productQuery(params, "explore", mode));
   };
   $(".brand").href = url("./");
-  $(".brand").removeAttribute("aria-label");
+  $(".brand").setAttribute("aria-label","返回首頁");
   $(".brand").title = "返回首頁";
   mainLink.href = page === "home" ? exploreURL("map") : url("./");
   if (page !== "home") mainLink.textContent = "返回首頁";
@@ -41,16 +42,23 @@ export function installProductPage(ctx) {
   nav.setAttribute("role","navigation");
   nav.setAttribute("aria-label","全站導覽");
   for (const [key,label,path] of [
-    ["home","全國結果","./"],["explore","選舉版圖","explore/"],
+    ["home","首頁","./"],["explore","選舉版圖","explore/"],
     ["compare","地區分析","explore/?view=compare&l=county"],
     ["history","歷屆比較","explore/?mode=history&national-history=2024"],
-    ["seats","國會席次","explore/?e=legislator&chart=small&detail=0"],["about","資料與方法","about/"],
+    ["seats","國會席次","explore/?e=legislator&chart=small&detail=0"],
+    ["referendum","公投與複決","explore/?referendum=1"],
+    ["about","資料與方法","about/"],
   ]) {
     const link = document.createElement("a");
     link.href = url(path);
     link.textContent = label;
     link.dataset.workspace=key;
     if (key === page) link.setAttribute("aria-current","page");
+    if (key === "referendum" && page === "explore") link.onclick = event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      ctx.openReferendumPage();
+    };
     if (key === "history" && page === "explore") {
       link.onclick = event => {
         if (event.metaKey || event.ctrlKey || !ctx.data) return;
@@ -143,13 +151,13 @@ export function installProductPage(ctx) {
         <div class="reference-origin"><p class="home-kicker">臺灣選舉觀測　／　讀圖指南</p>
         <h1>資料與方法</h1>
         <section><h2>資料來源</h2><p>選舉結果來自中央選舉委員會。行政區圖形用於結果定位，離島分幅比例不同。歷史縣市比較統一為現行 22 縣市統計範圍。舊屆不還原當年邊界，原行政區與原票數可在歷史資料室查看。</p>
-          <p>鄉鎮與縣市用 Taiwan Atlas 0.0.2。村里界為 2023 年版，區域選區按 2024 年村里歸屬合併。本島山影僅表示地形。<a href="${url("terrain.txt")}">Mapzen · USGS 地形來源 ↗</a></p>
+          <p>鄉鎮與縣市用 Taiwan Atlas 0.0.2。村里界為 2023 年版，區域選區按 2024 年村里歸屬合併。</p>
           <p><a href="${url("party-art/SOURCES.md")}">政黨標章與圈選章來源 ↗</a><a class="desktop-font-source" hidden href="${url("type/LICENSE.txt")}">桌面字型來源與授權 ↗</a></p>
           <details class="coverage-table"><summary>收錄範圍、欄位與統計例外</summary>
             <table><thead><tr><th>選舉</th><th>資料層級與限制</th></tr></thead><tbody>
             <tr><td>2004 總統</td><td>臺東縣 15 鄉鎮採鄉鎮原表，逐組與村里加總及投票概況核對。投開票所歸屬有差異，不用於這些地區的彙總。</td></tr>
             <tr><td>2008 政黨票</td><td>367 鄉鎮有得票資料。投票數、無效票及選舉人數未提供，投票率不計算，下載留空。</td></tr>
-            <tr><td>2022 縣市長</td><td>21 縣市、366 鄉鎮市區，<a href="${url("explore/?mode=history&archive=a2677522590ddf3&archive-year=2022")}">嘉義市重行選舉 ↗</a>另列。</td></tr>
+            <tr><td>2022 縣市長</td><td>22 縣市、368 鄉鎮市區，納入 <a href="${url("explore/?mode=history&archive=a2677522590ddf3&archive-year=2022")}">嘉義市 12 月 18 日重行選舉 ↗</a>。</td></tr>
             <tr><td>歷屆地圖</td><td>依名稱及改制沿革對應現行範圍，包括臺南市中區、西區合併。僅供定位，未核驗鄉鎮界不作跨屆差值。</td></tr>
             </tbody></table><a href="${url("elections-history.json")}">歷屆原值與核對記錄 JSON ↗</a></details>
           <div id="about-evidence" aria-live="polite">讀取資料版本…</div>

@@ -55,7 +55,7 @@ export function install(ctx) {
       boundaries: ["town", "subtle"].includes(p.get("boundary-style"))
         ? p.get("boundary-style")
         : "county",
-      insets: p.get("island-insets") === "compact" ? "compact" : "expanded",
+      insets: ["compact","true-position"].includes(p.get("island-insets")) ? p.get("island-insets") : "expanded",
     };
     ctx.state.chart = [
       "map",
@@ -239,6 +239,7 @@ export function install(ctx) {
     ctx.serializeParliamentHistoryRoute(p);
     ctx.serializeArchiveRoute(p);
     ctx.serializeNationalHistoryRoute(p);
+    ctx.serializeReferendumRoute?.(p);
     ctx.serializeAnalysisRoute(p);
     ctx.serializeSeatRoute(p);
     ctx.serializeMemberRoute(p);
@@ -309,6 +310,7 @@ export function install(ctx) {
     ctx.routeApplying = true;
     try {
       ctx.parseRoute();
+      await ctx.restoreReferendumRoute?.();
       const search = ctx.$("#search");
       if (document.activeElement === search && search.value) {
         search.oninput?.();

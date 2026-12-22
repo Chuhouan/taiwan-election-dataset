@@ -193,7 +193,7 @@ export function install(ctx) {
     const format=(r,p)=>{
       const v=value(r,p);
       if (v==null) return "無資料";
-      return p.difference||ctx.relativeMaps ? ctx.sign(v)+(wide ? " 個百分點" : " pp") : ctx.pct(v);
+      return p.difference||ctx.relativeMaps ? ctx.sign(v)+" 個百分點" : ctx.pct(v);
     };
     const regionSet=ctx.scoped(), layers=[], readouts=[];
     // Only geographic panes share a camera. Express the same Mercator zoom
@@ -302,7 +302,7 @@ export function install(ctx) {
           .attr("x",secondLine?titleX:endX).attr("y",header+(secondLine?37:wide?34:30))
           .attr("text-anchor",secondLine?"start":"end")
           .style("font-size",(secondLine?19:wide?30:25)+"px");
-        const suffix = totalValue.match(/( 個百分點| pp|%)$/)?.[0] || "";
+        const suffix = totalValue.match(/( 個百分點|%)$/)?.[0] || "";
         amount.append("tspan").text(totalValue.slice(0,totalValue.length-suffix.length));
         amount.append("tspan").attr("class","small-unit").text(suffix.trim());
         const room = secondLine ? endX-textX : endX-textX-amount.node().getComputedTextLength()-7;
@@ -330,7 +330,7 @@ export function install(ctx) {
       const rampId =
           (publication ? "publication-small-ramp-" : "small-ramp-") + i,
         signed = p.difference || ctx.relativeMaps,
-        limit = p.difference ? 50 : ctx.relativeMaps ? 25 : 65,
+        limit = p.difference ? 50 : ctx.relativeMaps ? 25 : 100,
         rampWidth = desktop ? Math.max(20,pw-2*inset-(signed?roomy?112:68:roomy?84:62)) : Math.min(100, pw * 0.3),
         rampY = header + (desktop ? wide ? 64 : 54 : 40),
         rampLeft = x + pw/2 - rampWidth/2,
@@ -355,12 +355,12 @@ export function install(ctx) {
       for (const [dx, text, anchor] of [
         [
           -rampWidth / 2 - 8,
-          p.difference ? "≤−50 pp" : ctx.relativeMaps ? "−25 pp" : "0%",
+          p.difference ? "≤−50 個百分點" : ctx.relativeMaps ? "−25 個百分點" : "0%",
           "end",
         ],
         [
           rampWidth / 2 + 8,
-          p.difference ? "≥+50 pp" : ctx.relativeMaps ? "+25 pp" : "65%+",
+          p.difference ? "≥+50 個百分點" : ctx.relativeMaps ? "+25 個百分點" : "100%",
           "start",
         ],
       ])
@@ -371,8 +371,8 @@ export function install(ctx) {
           .attr("fill", "#627581")
           .attr("text-anchor", anchor)
           .attr("class","small-range")
-          .text(desktop && !roomy ? text.replace(" pp","").replace(/[≤≥]/g,"") : text);
-      if ((p.difference || ctx.relativeMaps) && (roomy || !desktop))
+          .text(desktop && !roomy ? text.replace(" 個百分點","").replace(/[≤≥]/g,"") : text);
+      if (p.difference || ctx.relativeMaps)
         g.append("text")
           .attr("class", "small-zero-label")
           .attr("x", x + pw / 2)
@@ -380,7 +380,7 @@ export function install(ctx) {
           .attr("text-anchor", "middle")
           .attr("font-size", desktop?10:12)
           .attr("fill", "#536575")
-          .text("0");
+          .text(roomy || !desktop ? "0" : "個百分點");
       defs
         .append("clipPath")
         .attr("id", clipId)
@@ -437,7 +437,7 @@ export function install(ctx) {
               : ctx.d3.interpolateRgb(
                   "#e8eef4",
                   ctx.color(p.party),
-                )(Math.min(v / 65, 1));
+                )(Math.min(v / 100, 1));
         })
         .attr("opacity", (f) =>
           ctx.state.brushed.length && !ctx.state.brushed.includes(ctx.geoKey(f))
@@ -546,7 +546,7 @@ export function install(ctx) {
     ctx.$("#legend").innerHTML =
       (ctx.relativeMaps
         ? '<div class="legend-title">共同色階 · 地區 − 全國得票率 · ±25 個百分點</div>'
-        : '<div class="legend-title">共同色階 · 各地候選人得票率 · 0–65%+</div>') +
+        : '<div class="legend-title">共同色階 · 各地候選人得票率 · 0–100%</div>') +
       (ctx.smallMaps.difference
         ? '<div class="small-diff-ramp"><span>B 較高 ≤−50</span><i></i><span>≥+50 A 較高（百分點）</span></div>'
         : "");

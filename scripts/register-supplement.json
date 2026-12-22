@@ -22058,6 +22058,13 @@
           "中國國民黨",
           12356,
           "是"
+        ],
+        [
+          2,
+          "鄭玉昌",
+          "",
+          null,
+          "否"
         ]
       ]
     },
@@ -22069,12 +22076,15 @@
       [
         "https://twinfo.ncl.edu.tw/tiqry/hypage.cgi?HYPAGE=search/merge_pdf.hpg&type=g&dtd_id=12&sysid=D9604426",
         "國家圖書館 · 當選公告 D9604426"
+      ],
+      [
+        "https://web.cec.gov.tw/api/file/b60db394-4dc3-4631-b96f-9308612f87f9.pdf#page=2",
+        "中選會第225次會議 · 兩名候選人"
       ]
     ],
     "partial": true,
-    "winnersOnly": [
-      "臺灣省平地原住民南區"
-    ]
+    "ordinal": true,
+    "note": "中選會第225次會議確認兩位候選人；鄭玉昌的得票及推薦政黨尚無可核對清冊。"
   },
   "by-2004-07-17-0": {
     "districtData": {
@@ -22426,11 +22436,23 @@
       [
         "https://web.cec.gov.tw/api/file/7b93db32-575f-4f35-b279-566f25431321.pdf#page=11",
         "中選會 · 候選人審查名單 11–12 頁"
+      ],
+      [
+        "https://orgws.kcg.gov.tw/001/KcgOrgUploadFiles/412/relfile/74512/221667/158fe76d-9471-474b-926e-011b14c301f7.pdf#page=39",
+        "高雄市政府 · 選舉概況表16"
+      ],
+      [
+        "https://web.cec.gov.tw/api/file/615ae906-d300-48ad-b3fd-c3c8b456ba1a.pdf#page=11",
+        "中選會第335次會議 · 當選審定"
       ]
     ],
     "partial": true,
     "ordinal": true,
-    "note": "依中選會候選人審查名單列序，當選票數依行政院公報。其餘 29 人缺票數，未以零計。"
+    "note": "依中選會候選人審查名單列序，當選票數依行政院公報。其餘 29 人缺票數，未以零計。",
+    "pollSummary": {
+      "eligible": 980178,
+      "cast": 314318
+    }
   },
   "recall-0": {
     "recall": [
@@ -25351,7 +25373,8 @@
         "https://web.cec.gov.tw/api/file/36b35b04-49ac-47cb-80ca-f7fb1b5330fd.pdf#page=2",
         "中選會會議紀錄 · 名單備查（未附票表）"
       ]
-    ]
+    ],
+    "note": "臺灣省選舉委員會於1997年1月26日公告當選人，中選會第227次會議備查。公開會議本未附公告名單及得票清冊。"
   },
   "by-1999-04-17-0": {
     "references": [
@@ -25611,7 +25634,7 @@
     "references": [
       [
         "https://web.cec.gov.tw/chec/article/13399",
-        "彰化縣選委會 · 開票結果"
+        "彰化縣選委會 · 開票摘要"
       ],
       [
         "https://web.cec.gov.tw/chec/article/18614",
@@ -25622,7 +25645,7 @@
         "彰化縣議會 · 歷屆議員"
       ]
     ],
-    "note": "投票率 60.79%。依第 243 次會議列名，第 244 次會議只載陳榮妹 283 票當選。其餘四人得票待查。",
+    "note": "第243次會議列候選人。第244次會議載陳榮妹283票當選；完整清冊為該次會議提案附件，其餘四人票數待查。",
     "partial": true,
     "ordinal": true,
     "districtData": {
@@ -25663,7 +25686,8 @@
           "否"
         ]
       ]
-    }
+    },
+    "reportedTurnout": 60.79
   },
   "by-1995-09-23-0": {
     "note": "中選會大事紀記載投票日，尚缺選舉結果清冊。"

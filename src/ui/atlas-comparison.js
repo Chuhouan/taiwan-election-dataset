@@ -116,7 +116,7 @@ export function installAtlasComparison(ctx) {
             <input id="ac-query" maxlength="100" type="search" aria-label="在本表中尋找地區" placeholder="搜尋表內地區" autocomplete="off">
           </label>
           <button type="button" id="ac-contribution" hidden>票源與貢獻</button>
-          <button type="button" id="ac-reset">重設本表</button>
+          <button type="button" id="ac-csv">下載表格 CSV</button>
           <button type="button" id="ac-back">返回圖表 <span aria-hidden="true">↗</span></button>
         </div>
       </div>
@@ -142,7 +142,7 @@ export function installAtlasComparison(ctx) {
             </div>
             <div class="ac-line ac-note">
               <div class="ac-lens"><select id="ac-subject" aria-label="得票率對照對象" hidden></select><span id="ac-key"></span></div>
-              <button type="button" id="ac-locate">定位所選地區</button>
+              <div class="ac-line"><button type="button" id="ac-reset">重設</button><button type="button" id="ac-locate">定位所選地區</button></div>
             </div>
             <div id="ac-cols" class="ac-cols"></div>
           </div>
@@ -208,6 +208,14 @@ export function installAtlasComparison(ctx) {
         : key === "margin"
           ? v.toFixed(2)
           : pct(v);
+  $("#ac-csv").onclick = () => {
+    const columns = ["地區代碼", "地區", "第一名", "政黨", "第一名票數", "有效票", "得票率 (%)", "差距 (個百分點)", "領先票數", "投票率 (%)"];
+    const data = shown.map(d => [
+      d.key, d.name, d.r.candidates[0].name, d.r.candidates[0].party,
+      d.r.candidates[0].votes, d.valid, d.share, d.margin, d.votes, d.turnout,
+    ]);
+    ctx.csvTable(columns, data, ctx.state.e + "-地區對照.csv");
+  };
   const selected = () => rowMap.get(ctx.state.key);
   const current = () => rowMap.get(hot) || selected() || shown[0];
   const boundary = (n) =>
@@ -507,6 +515,7 @@ export function installAtlasComparison(ctx) {
       .sort(orderBy);
     $("#ac-total").textContent =
       "表內 " + shown.length + "／" + rows.length + " " + unit;
+    $("#ac-csv").disabled = !shown.length;
     reset.disabled =
       !query.value &&
       bucket === -1 &&
@@ -909,7 +918,7 @@ export function installAtlasComparison(ctx) {
       "資料來源　中央選舉委員會　·　前兩名票差除以當地有效票，再乘 100 為百分點差。點選區間與搜尋僅限制本表。" +
       (party ? "政黨票領先地區數與分配席次不同。" : "") +
       (e === "partylist_2008" ? "缺少選舉人數與投票數，投票率不計。" : "") +
-      (e === "mayor_2022" ? "嘉義市另行選舉，請查歷史資料室。" : "") +
+      (e === "mayor_2022" ? "嘉義市採 12 月 18 日重行選舉；其餘地區採 11 月 26 日。" : "") +
       (cfg.history ? "歷屆資料按現行地區對應，僅供同屆比較。" : "");
     prepareHistogram();
     if (pending?.has("ac-bin")) {

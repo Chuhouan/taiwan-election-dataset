@@ -83,6 +83,8 @@ export function installLazyFeatures(ctx) {
       })
       .catch(() => {});
   };
+  ctx.openReferendumPage = () =>
+    ctx.ensureFeature("history").then(() => ctx.openReferendumPage());
   ctx.openNationalHistory = (...args) =>
     ctx.ensureFeature("history").then(() => ctx.openNationalHistory(...args));
   ctx.parseNationalHistoryRoute = () => {};
@@ -180,7 +182,7 @@ export function installLazyFeatures(ctx) {
       p.has("national-history") ||
       p.has("history-region") ||
       (p.has("history-a") && p.has("history-b")) ||
-      p.has("archive")
+      p.has("archive") || p.has("referendum") || p.has("ballot")
     )
       wanted.push("history");
     if (p.has("village-county") || p.has("village-district"))

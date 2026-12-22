@@ -491,9 +491,11 @@ export function install(ctx) {
       b.classList.toggle("active", ctx.state.chart === b.dataset.chart);
       const views = capabilitiesFor(ctx.state.e).views || [];
       b.disabled = !views.includes(b.dataset.chart);
+      b.hidden = b.disabled;
     });
     ctx.$("#distribution-filter").hidden = ctx.state.chart !== "scatter";
     ctx.$("#distribution-style").value = ctx.state.distribution;
+    ctx.$("#labels-toggle").hidden = !["map","hex"].includes(ctx.state.chart);
     ctx.$("#labels-toggle").classList.toggle("active", ctx.state.labels);
     ctx.$("#labels-toggle").setAttribute("aria-pressed", ctx.state.labels);
     ctx.$("#candidate-filter").hidden =
@@ -787,7 +789,7 @@ export function install(ctx) {
 
     ctx.$("#detail-note").textContent = ctx.isLeg()
       ? "僅含區域立委 · 不含原住民、不分區"
-      : ctx.state.e === "mayor" && ctx.state.county === "10020"
+      : ctx.state.e === "mayor_2022" && r.county === "10020"
         ? "選舉日期 2022.12.18 · 重行選舉"
         : ctx.state.key
           ? "當選標記依整場選舉 · 地區得票非當選判定"
@@ -1479,6 +1481,7 @@ export function install(ctx) {
         : ctx.toast("請先選取地區");
   ctx.$("#clear-selection").onclick = ctx.resetSelection;
   ctx.$(".brand").onclick = (ev) => {
+    if (ctx.goToProductMode || document.documentElement.dataset.page !== "legacy") return;
     ev.preventDefault();
     ctx.resetSelection();
   };

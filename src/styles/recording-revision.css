@@ -1,0 +1,80 @@
+@media (min-width:1024px) {
+  html:root[data-page=explore] body .app-header .atlas-nav [data-workspace=home] { display:inline-flex; }
+  html:root[data-page=explore] body .app-header .atlas-nav { gap:clamp(9px,1.2vw,24px); }
+  html:root[data-page=explore] body .analysis-state-line { min-height:26px; padding-block:2px; }
+  html:root[data-page=explore] body .analysis-state-summary { font-size:12px; }
+  body[data-chart] .workspace-context [hidden] { display:none !important; }
+  .stat-view-menu { position:relative; z-index:30; }
+  .stat-view-menu summary {
+    list-style:none; cursor:pointer; padding:7px 10px;
+    color:var(--v6-ink); white-space:nowrap; font-weight:550;
+  }
+  .stat-view-menu summary::after { content:"⌄"; margin-inline-start:7px; }
+  .stat-view-menu.active summary { border-bottom:2px solid var(--v6-accent); }
+  .stat-view-menu > div {
+    position:absolute; top:100%; inset-inline-start:0; min-width:150px;
+    background:var(--v6-paper); border:1px solid var(--v6-rule);
+    padding:5px; box-shadow:0 8px 24px #14303a24;
+  }
+  .stat-view-menu > div .view-switch { width:100%; justify-content:start; }
+  #inspection-status-slot:not([hidden]) {
+    display:flex; justify-content:flex-end; padding:4px var(--v6-edge);
+    background:var(--v6-paper);
+  }
+  #inspection-status-slot button {
+    font-size:13px; line-height:1.45; padding:4px 10px;
+    background:color-mix(in srgb,var(--v6-accent) 11%,var(--v6-paper));
+    color:var(--v6-ink); border:1px solid var(--v6-accent); border-radius:4px;
+  }
+  #detail-close {
+    position:absolute; inset-inline-end:14px; top:8px; min-width:30px;
+    min-height:30px; border:0; background:none; font-size:22px; color:var(--ink);
+  }
+  .detail-sidebar .detail-heading { position:relative; padding-inline-end:45px; }
+  #bubble-extra-controls { display:inline-flex; gap:5px; white-space:nowrap; }
+  #bubble-extra-controls button { font-size:13px; min-height:32px; }
+  #bubble-extra-controls button[aria-pressed=true] { background:var(--v6-bar); color:#fff; }
+  #scatter .bubble-town-borders {
+    fill:none; stroke:var(--v6-quiet); stroke-width:.45; opacity:.43;
+    vector-effect:non-scaling-stroke; pointer-events:none;
+  }
+  #scatter .county-detail .bubble-town-borders { stroke-width:.7; opacity:.65; }
+  .returns-person img.candidate-portrait,
+  #history-detail .history-candidates img.candidate-portrait {
+    width:35px; height:35px; border-radius:50%; object-fit:cover;
+    margin-inline-end:7px; vertical-align:middle;
+  }
+  html:has(body.has-history-workspace) { overflow:auto; }
+  :root[data-page=explore] body.has-history-workspace { overflow:auto; }
+  body.has-history-workspace > :is(.workspace-context,.analysis-state,#inspection-status-slot,.analysis-layout,.reading-page,.chapter-rail,.atlas-compare) {
+    display:none !important;
+  }
+  #atlas-history-workspace:not(:has(dialog[open])) { display:none; }
+  body.has-history-workspace .app-header :is(.search-wrap,.election-select) { display:none !important; }
+  .history-workspace-nav .history-register { align-self:center; color:#fffaf1; font-size:14px; }
+  :root[data-page=explore] body #atlas-history-workspace > dialog.atlas-history-page[open] {
+    display:flex; flex-direction:column; position:relative; inset:auto; z-index:auto;
+    width:auto; max-width:100%; min-height:calc(100dvh - 62px); height:auto; max-height:none;
+    margin:0; border:0; border-radius:0; box-shadow:none;
+    --hist-ink:var(--v6-ink); --hist-faint:var(--v6-quiet); --hist-copper:var(--v6-accent);
+    --hist-paper:var(--v6-paper); --hist-stock:var(--v6-marine-light);
+    --hist-hair:var(--v6-rule); --hist-mast:var(--v6-bar);
+  }
+  #history-dialog #history-detail .history-candidates .candidate-portrait {
+    float:none; position:static; width:34px; height:34px;
+    margin:0 6px 0 0; object-fit:cover;
+  }
+  #history-dialog .history-candidates > div[data-candidate] > span {
+    display:flex; align-items:center; gap:4px;
+  }
+  #atlas-history-workspace .history-pair-leaders {
+    flex:1 0 100%; color:var(--v6-ink); font-size:13px; font-variant-numeric:tabular-nums;
+  }
+  :root[data-page=explore] body[data-chart] .map-bottom {
+    visibility:hidden;
+  }
+  :root[data-page=explore] .map-toolbar #metric-info-popover {
+    inset:auto 0 auto auto; top:100%; max-width:min(420px,80vw);
+  }
+  #atlas-history-workspace #referendum-dialog[open] .rf-body { min-height:640px; }
+}

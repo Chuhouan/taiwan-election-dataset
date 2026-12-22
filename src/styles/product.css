@@ -375,10 +375,14 @@
 @media (prefers-reduced-motion: reduce) {
   [data-page="home"] :is(.county-geometries, .town-geometries):not([display="none"]) { animation: none; }
 }
-[data-page="explore"] :is(#download, #image-export, #detail-export,
-  .archive-downloads > :is(#archive-csv, #archive-svg, #archive-png),
-  [id$="-svg"], [id$="-png"], [id$="-csv"], #village-export, #local-export,
-  #history-open, #methods-open, .filter-presets, .research-section:has(#saved-views-open)) { display: none !important; }
+[data-page="explore"] :is(#history-open, #methods-open, .filter-presets,
+  .research-section:has(#saved-views-open)) { display: none !important; }
+@media (max-width: 1023px) {
+  [data-page="explore"] :is(#download, #image-export, #detail-export,
+    [id$="-svg"], [id$="-png"], [id$="-csv"], #village-export, #local-export) {
+    display: none !important;
+  }
+}
 [data-page="about"] :is(.toolbar, .scoreboard, .analysis-state, .analysis-layout, .reading-page) { display: none !important; }
 [data-page="explore"] .detail-heading h2,
 [data-page="home"] .detail-heading h2 { font-family: var(--headline-font); }

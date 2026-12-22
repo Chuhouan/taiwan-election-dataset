@@ -9,7 +9,7 @@ import { installSearch } from "./ui/search.js";
 import { installOutliers } from "./ui/outliers.js";
 import { installDownloads } from "./ui/downloads.js";
 import { installTheme } from "./ui/theme.js";
-import { installProductPage } from "./ui/product-page.js";
+const productPage = import("./ui/product-page.js");
 import { installLanguage } from "./ui/language.js";
 import { install as service0 } from "./geography/map.js";
 import { install as service1 } from "./data/selectors.js";
@@ -101,7 +101,7 @@ installSearch(ctx);
 installOutliers(ctx);
 if (desktop) (await desktop)[3].installStudyPages(ctx);
 installDownloads(ctx);
-installProductPage(ctx);
+(await productPage).installProductPage(ctx);
 const language = installLanguage(ctx);
 if (__ATLAS_MAINLAND__) await language;
 if (document.documentElement.dataset.page !== "legacy")
@@ -124,7 +124,13 @@ if (document.documentElement.dataset.page !== "about") {
     installDesktopExperience(ctx);
     installAtlasShell(ctx);
   }
+  const route = new URLSearchParams(location.search);
+  ctx.openingReferendum = route.has("referendum") || route.has("ballot");
   await ctx.init();
+  if (ctx.openingReferendum) {
+    await ctx.restoreReferendumRoute?.();
+    ctx.openingReferendum = false;
+  }
   if (document.documentElement.dataset.mode === "filter" && ctx.data && ctx.canFilter() &&
       !ctx.state.drawer && ctx.$("#groups-panel").hidden)
     ctx.setConditionsOpen(true);

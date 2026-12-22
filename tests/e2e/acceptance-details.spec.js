@@ -18,23 +18,16 @@ test("inset frames size by geographic complexity and stay readable", async ({ pa
   expect(errors).toEqual([]);
 });
 
-test("scope details distinguish local winners' vote share from the national result", async ({ page }) => {
-  test.setTimeout(60000);
-  await page.goto("/#e=president&chart=map&detail=0");
-  await expect(page.locator("body")).not.toHaveClass(/loading/);
+test("a fixed inspection keeps the national and range totals separate", async ({ page }) => {
+  await page.goto("/explore/?e=president&chart=map&detail=0&l=town&r=63000/010");
   await expect(page.locator("#scope-summary")).toContainText("分析範圍 368／368");
   await expect(page.locator("#selection-bar")).toHaveText("有效票 13,947,506");
-  await expect(page.locator("#score-title")).toContainText("全國");
   await expect(page.locator("#national-scores")).toContainText("40.05");
-  await expect(page.locator("#range-lead-share")).toBeHidden();
-  await page.locator("#analysis-state-more summary").click();
-  await expect(page.locator("#range-readout")).toContainText("各地第一名票數合計占有效票");
-  await expect(page.locator("#range-lead-share")).toHaveText("42.73%");
-  await expect(page.locator("#range-lead-method")).toContainText("有效票合計（13,947,506 票）");
-  await page.goto("/#e=president&chart=map&detail=0&l=town&selection=63000/010");
-  await expect(page.locator("#selection-bar")).toContainText("1 地區");
-  await page.goto("/#e=president&chart=map&detail=0&f-share=100");
-  await expect(page.locator("#range-lead-share")).toHaveText("—");
+  const inspection = page.locator("#inspection-status-slot .scope-pin");
+  await expect(inspection).toContainText("正在查看");
+  await inspection.click();
+  await expect(inspection).toBeHidden();
+  await expect(page.locator("#scope-summary")).toContainText("368／368");
 });
 
 test("captions follow the active view and ternary modes report their visible population", async ({ page }) => {
@@ -46,6 +39,9 @@ test("captions follow the active view and ternary modes report their visible pop
   await expect(page.locator("#metric-info")).toBeHidden();
   const focus = page.locator('[data-ternary-view="focus"]');
   const full = page.locator('[data-ternary-view="full"]');
+  await expect(full).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#ternary-view-count")).toHaveText("顯示全部 368 地區");
+  await focus.click();
   await expect(focus).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#ternary-view-count")).toContainText("/ 368 地區");
   await full.click();
@@ -184,8 +180,7 @@ test("metric definition popover, boundary badge and A/B strip are reachable", as
   await expect(page.locator("#metric-info-popover")).toContainText("跨屆比較");
   await expect(page.locator("#boundary-badge")).toContainText("鄉鎮市區界");
   await page.goto("/#e=president&chart=map&detail=0&l=town&group-a=63000/010,63000/020&group-b=64000/010");
-  await page.locator("#analysis-state-more summary").click();
-  await expect(page.locator("#ab-strip")).toBeVisible();
+    await expect(page.locator("#ab-strip")).toBeVisible();
   await expect(page.locator("#ab-strip")).toContainText("A−B");
   await expect(page.locator("#ab-strip")).toContainText("有效票");
   expect(errors).toEqual([]);
