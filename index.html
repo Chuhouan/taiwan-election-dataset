@@ -18,7 +18,7 @@
     <script>
       const path = location.pathname.replace(/\/$/, "");
       document.documentElement.dataset.page = path.endsWith("/about")
-        ? "about" : path.endsWith("/explore")
+        ? "about" : path.endsWith("/elections") ? "elections" : path.endsWith("/explore")
           ? "explore" : location.hash.includes("=") || new URLSearchParams(location.search).get("qa") === "release"
             ? "legacy" : "home";
       // Preserve existing links into the interactive results and their camera.

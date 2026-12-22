@@ -105,9 +105,12 @@ installDownloads(ctx);
 (await productPage).installProductPage(ctx);
 const language = installLanguage(ctx);
 if (__ATLAS_MAINLAND__) await language;
-if (document.documentElement.dataset.page !== "legacy")
+if (!["legacy", "elections"].includes(document.documentElement.dataset.page))
   import("./ui/knowledge.js").then(({ installKnowledge }) => installKnowledge(ctx));
-if (document.documentElement.dataset.page !== "about") {
+if (document.documentElement.dataset.page === "elections") {
+  const { installElectionWorkbench } = await import("./ui/election-workbench.js");
+  await installElectionWorkbench(ctx);
+} else if (document.documentElement.dataset.page !== "about") {
   if (!publicHomepage) {
     const { install } = await import("./charts/units.js");
     install(ctx);

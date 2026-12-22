@@ -43,6 +43,7 @@ export function installProductPage(ctx) {
   nav.setAttribute("aria-label","全站導覽");
   for (const [key,label,path] of [
     ["home","首頁","./"],["explore","選舉版圖","explore/"],
+    ["elections","歷屆選舉","elections/"],
     ["compare","地區分析","explore/?view=compare&l=county"],
     ["history","歷屆比較","explore/?mode=history&national-history=2024"],
     ["seats","國會席次","explore/?e=legislator&chart=small&detail=0"],
@@ -72,6 +73,18 @@ export function installProductPage(ctx) {
     nav.append(link);
   }
   $(".brand").after(nav);
+  if (page === "elections") {
+    document.body.classList.remove("loading");
+    document.body.setAttribute("aria-busy", "false");
+    return;
+  }
+  const election = $("#election");
+  election.add(new Option("查找所有歷屆選舉…", "election-workbench"));
+  election.addEventListener("change", event => {
+    if (election.value !== "election-workbench") return;
+    event.stopImmediatePropagation();
+    location.assign(url("elections/"));
+  }, true);
   if (page !== "explore") import("../styles/v6-atlas.css");
   $("#theme-toggle").title = "切換日間與夜間配色";
   if (page !== "about") {

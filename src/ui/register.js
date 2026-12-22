@@ -3,7 +3,7 @@ import "../styles/register.css";
 
 const count = (n) => (n == null ? "—" : n.toLocaleString("en-US"));
 const percent = (v, n) => (n ? ((100 * v) / n).toFixed(2) + "%" : "—");
-const kinds = ["改選", "補選", "重行選舉", "公投", "修憲複決", "罷免"];
+const kinds = ["改選", "補選", "重行選舉", "公投", "修憲複決", "罷免", "間接選舉"];
 const cache = new Map();
 function load(file) {
   if (!cache.has(file))
@@ -54,7 +54,7 @@ export async function openRegister(ctx) {
     }
     history.replaceState(history.state, "", url);
   };
-  dialog.innerHTML = `<header><h2 id="er-title">歷屆選舉總目錄</h2><span>1987.07.15 起</span><a href="./explore/?mode=history&amp;archive=all&amp;archive-year=all">歷史資料室 ↗</a><button type="button" aria-label="關閉目錄" class="er-close">×</button></header>
+  dialog.innerHTML = `<header><h2 id="er-title">歷屆選舉總目錄</h2><span>解嚴以來，附前史</span><a href="./explore/?mode=history&amp;archive=all&amp;archive-year=all">歷史資料室 ↗</a><button type="button" aria-label="關閉目錄" class="er-close">×</button></header>
     <form class="er-tools">
       <input name="q" aria-label="搜尋目錄" type="search" placeholder="搜尋地名、職位、案名或年份">
       <select name="year" aria-label="年份"><option value="">全部年份</option></select>
@@ -174,6 +174,7 @@ export async function openRegister(ctx) {
     updateLink(r.id, area);
     panel.innerHTML = `<div class="er-meta">${r.date ? (r.date.length === 4 ? "投票年 " : "投票日 ") + r.date : "投票日待查"}　${r.published ? "公告 " + r.published : ""}　${r.kind}</div>
       <h3>${esc(r.name)}</h3>
+      <a class="archive-workbench-link" href="./elections/?contest=${encodeURIComponent(r.id)}">在分析台查看 ↗</a>
       <div class="er-data">${
         r.total
           ? ballot(r)

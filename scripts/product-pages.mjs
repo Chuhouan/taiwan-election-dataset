@@ -80,10 +80,11 @@ export async function writeProductPages(directory = "dist", mainland = false) {
     .replace('data-page="home"', 'data-page="' + page + '"')
     .replace("<head>", '<head>\n    <base href="../" />');
   const format = html => mainland ? mainlandPage(html) : html;
-  await Promise.all(["explore", "about"].map((page) => mkdir(output(page), { recursive: true })));
+  await Promise.all(["explore", "about", "elections"].map((page) => mkdir(output(page), { recursive: true })));
   await Promise.all([
     writeFile(output("index.html"), format(home)),
     writeFile(output("explore/index.html"), format(subpage("explore"))),
     writeFile(output("about/index.html"), format(subpage("about"))),
+    writeFile(output("elections/index.html"), format(subpage("elections"))),
   ]);
 }

@@ -23,8 +23,6 @@ export function installAtlasLibrary(ctx) {
   const archive = '<a href="./explore/?mode=history&amp;archive=all&amp;archive-year=all">歷史資料室 ↗</a>';
   const register = '<a class="er-open" href="./about/?register=all">歷屆總目錄 ↗</a>';
   const ballots = '<a href="./explore/?referendum=1" data-referendum>公投與複決 ↗</a>';
-  const archiveDistricts = '<a class="cover-archive" href="./explore/?mode=history&amp;archive=all&amp;archive-year=all&amp;archive-office=' +
-    encodeURIComponent("立法委員（區域）") + '">立委原表 ↗</a>';
 
   const host = !page && ctx.$("#cover-index");
   if (!page && (!host || host.querySelector("table"))) return;
@@ -73,7 +71,7 @@ export function installAtlasLibrary(ctx) {
     })
     .join("");
   if (host) {
-    host.innerHTML = `<header><strong>版圖收錄範圍</strong><nav>${archiveDistricts}${ballots}${register}</nav></header>
+    host.innerHTML = `<header><strong>版圖收錄範圍</strong><nav><a href="./elections/">查找歷屆選舉 ↗</a>${ballots}${register}</nav></header>
       <div class="cover-index-scroll"><table aria-label="版圖收錄範圍"><thead>
       <tr><th scope="col">選舉</th>${years.map(y=>`<th scope="col">${y}</th>`).join("")}</tr>
       </thead><tbody>${groups.map((group,i)=>`<tr><th scope="row">${titles[i]}</th>${years.map(y=>{

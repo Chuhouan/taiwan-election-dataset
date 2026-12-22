@@ -2,6 +2,7 @@ import {build} from 'vite';
 import {cp,mkdir,readFile,writeFile,readdir,unlink} from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
 import {writeProductPages} from './product-pages.mjs';
+import {writeElectionIndex} from './workbench-index.mjs';
 const mainland = process.argv.includes("--mainland");
 const verifyOriginal = process.argv.includes("--verify-original");
 if (verifyOriginal && mainland) throw new Error("Choose one edition");
@@ -26,4 +27,5 @@ const files=[];for(const item of outputs)if(item.fileName.endsWith('.js')){const
 const initialJS=files.filter(f=>f.initial).reduce((n,f)=>n+f.gzip,0);
 await writeFile(directory==="dist" ? 'docs/build-budget.json' : directory+'/build-budget.json',JSON.stringify({generatedAt:new Date().toISOString(),initialJSgzip:initialJS,budgetBytes:190*1024,withinBudget:initialJS<=190*1024,files},null,2));
 await writeProductPages(directory,mainland);
+await writeElectionIndex(directory);
 console.log('Initial JS gzip: '+(initialJS/1024).toFixed(1)+' KiB; research/QA chunks lazy');

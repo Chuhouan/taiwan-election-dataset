@@ -43,7 +43,9 @@ ts=[t for t in themes() if t['subject_id'] not in {'D2','R2','V0'}]
 offices={'P0':'總統副總統','P9':'臺灣省長','C1':'直轄市長','C2':'縣市長','T1':'直轄市議員','T2':'縣市議員','T9':'臺灣省議員','D2':'鄉鎮市長','D1':'原住民區長','R1':'原住民區民代表','R2':'鄉鎮市民代表','L0':'立法委員','N0':'國大代表','V0':'村里長'}
 rows=[]
 def add(id,d,kind,name,source,**kwargs):
-    if d: assert '1987-07-15'<=date.fromisoformat(d).isoformat()<='2026-12-17'
+    if d:
+        start = '1987-01-10' if kwargs.get('before_martial_law_end') else '1987-07-15'
+        assert start<=date.fromisoformat(d).isoformat()<='2026-12-17'
     entry=dict(id=id,date=d,kind=kind,name=name,source=source,**kwargs)
     rows.append(entry)
     return entry
@@ -203,6 +205,23 @@ def recent():
         if notes[code]:entry['note']='、'.join(notes[code])+'清冊中無姓名且得票為零的號次未計入人數。'
         print(code,entry['count'],len(districts),notes[code])
 
+
+def indirect():
+    study = 'https://jestw.nccu.edu.tw/uploads/paper/tw/選舉、制衡與公共支出配置-我國地方政府的實證分析.pdf#page=12'
+    add('indirect-control-1987','1987-01-10','間接選舉','第1屆第4次增額監察委員選舉',study,
+        before_martial_law_end=True,note='解嚴前史。由省市議會間接選舉；此條目尚未取得分區候選人開票表。',
+        references=[['https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/lib/7600800.pdf#page=42','立法院公報 · 選務與名額']])
+    source = article+'19170'
+    minutes = 'https://www.koryu.or.jp/Portals/0/images/publications/magazine/2019/%EF%BC%91%EF%BC%92/sotosenkyo.pdf#page=11'
+    for d,office,name,votes,cast in [
+        ('1990-03-21','總統','李登輝',641,668),
+        ('1990-03-22','副總統','李元簇',602,642),
+    ]:
+        entry=add('indirect-'+d,d,'間接選舉','第8任'+office+'選舉',source,
+            poll=[752,cast,cast-votes],
+            note='國民大會代表間接投票。得票占全部投票數（含無效票）'+f'{100*votes/cast:.2f}%。',
+            references=[[minutes,'日本台灣交流協會 · 引國民大會會議實錄第361–371頁']])
+        candidates(entry,{'國民大會':[[1,name,'中國國民黨',votes,'是']]})
 
 def old():
     def article_row(d,office,k,seats,extra=''):
@@ -438,6 +457,7 @@ linked()
 recent()
 referenda()
 old()
+indirect()
 notices()
 regional()
 early_returns()
