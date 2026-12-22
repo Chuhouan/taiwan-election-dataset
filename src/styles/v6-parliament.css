@@ -343,3 +343,28 @@
     }
   }
 }
+.parliament-member-heading {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.parliament-member-heading > span {
+  overflow-wrap:anywhere;
+  line-height:1.24;
+  font-size:clamp(19px,1.7vw,29px);
+}
+.detail-heading:has(.parliament-member-heading) { display:block; }
+.detail-heading:has(.parliament-member-heading) #pin:not(:disabled) { margin-top:8px; }
+.detail-heading:has(.parliament-member-heading) #pin:disabled { display:none; }
+#detail-title .parliament-member-heading > .candidate-portrait {
+  width:clamp(62px,5.5vw,94px);
+  height:clamp(75px,6.4vw,112px);
+  flex:none;
+  margin:0;
+  border-radius:4px;
+  object-fit:cover;
+  object-position:50% 24%;
+}
+#detail-title .parliament-member-heading .party-emblem {
+  margin-inline-end:7px;
+}

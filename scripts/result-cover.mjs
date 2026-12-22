@@ -42,22 +42,16 @@ export function coverRound(election, countyElection) {
   const winner = election.candidates.find(c => c.elected);
   if (!winner || !election.validVotes || countyElection.year !== election.year)
     throw Error("封面缺少可核驗的全國結果");
-  const leaders = {}, legend = [], counts = new Map();
+  const leaders = {};
   for (const [id, row] of Object.entries(countyElection.units)) {
     if (!row.validVotes || row.available === false || !row.candidates?.length) continue;
     const c = row.candidates.reduce((best,item)=>item.votes>best.votes ? item : best);
-    counts.set(c.name, (counts.get(c.name) || 0) + 1);
     leaders[id] = [series(c,election)[1], row.name + " · " + c.name + " " + (100*c.votes/row.validVotes).toFixed(2) + "%"];
   }
-  for (const candidate of election.candidates) {
-    const [short, color] = series(candidate,election);
-    legend.push(`<span><i style="background:${color}"></i>${partyIcon(individual(candidate)?"無黨籍":short)}${escape(short)} <b>${counts.get(candidate.name) || 0}</b></span>`);
-  }
-  if (Object.keys(leaders).length < 22) legend.push('<span>斜線　缺資料</span>');
   return {
     year:election.year, term:9 + (election.year-1996)/4, name:winner.name,
     tone:affiliation(winner.party)[2], photo:portraits[winner.name] || "",
-    rate:(100*winner.votes/election.validVotes).toFixed(2), leaders, legend:legend.join(""),
+    rate:(100*winner.votes/election.validVotes).toFixed(2), leaders,
     results:results(election),
     href:"./explore/?l=county" + (election.year === 2024 ? "" : "&e=president_"+election.year),
   };
@@ -92,12 +86,11 @@ function countyPlate(topology, round) {
   }).join("");
   const [tx,ty]=path.projection()([119.53125,25.799891182088317]);
   const [tr,tb]=path.projection()([122.34375,21.289374355860417]);
-  return `<svg class="cover-map" viewBox="0 0 500 620" aria-label="各縣市領先組別" role="group">
+  return `<svg class="cover-map" viewBox="0 0 500 620" aria-label="縣市選舉地圖" role="group">
     <defs><pattern id="cover-na" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="currentColor"/></pattern></defs>
     ${mainland.map(f=>link(f,`<path id="cover-county-${id(f)}" d="${path(f)}"/>`)).join("")}${insets}
     <clipPath id="cover-coast">${mainland.map(f=>`<use href="#cover-county-${id(f)}"/>`).join("")}</clipPath>
     <image class="cover-terrain" aria-hidden="true" href="./terrain.webp" x="${tx}" y="${ty}" width="${tr-tx}" height="${tb-ty}" preserveAspectRatio="none" clip-path="url(#cover-coast)"/>
-    <text x="388" y="572" class="cover-scale">離島獨立比例</text>
   </svg>`;
 }
 
@@ -115,21 +108,11 @@ export function resultCover(history, counties, topology, mainland = false) {
     </div>
     <div class="cover-geography">
       ${countyPlate(topology,d)}
-      <div class="cover-legend"><strong>各縣市領先組別</strong><div>${d.legend}</div></div>
     </div>
     <div class="cover-right">
       <section id="cover-index" aria-label="選舉索引"><a href="./about/">選舉索引 ↗</a></section>
       <section class="cover-results" aria-live="polite">${d.results}</section>
     </div>
     <script type="application/json" id="cover-rounds">${JSON.stringify(rounds).replaceAll("<","\\u003c")}</script>
-  </section>
-  <details class="cover-credit" hidden><summary>資料及影像來源</summary>
-    <div>
-    <p>中央選舉委員會 · 全國及各縣市得票率分別以全國及當地有效票為分母。依現行 22 縣市統計範圍彙整各屆第一名，離島獨立比例。山影為地形，非得票差距。<a href="./terrain.txt">Mapzen · USGS</a> · <a href="./about/">資料與方法</a> · <a href="./fonts-LICENSE.txt">Noto Serif TC 字體授權</a></p>
-    <p><a href="https://commons.wikimedia.org/wiki/File:Lee_Teng-hui_official_portrait.png">李登輝官方肖像</a> · 李登輝基金會 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。封面肖像經縮放、遮罩及調色。眼神跟隨滑鼠為網頁互動效果，原照為靜態照片。</p>
-    <p>總統府 · 政府網站資料開放宣告（各原圖附授權）<br>
-    <a href="https://commons.wikimedia.org/wiki/File:陳水扁總統.jpg">陳水扁</a>、<a href="https://commons.wikimedia.org/wiki/File:蔡英文官方元首肖像照.png">蔡英文</a>、<a href="https://commons.wikimedia.org/wiki/File:賴清德總統.jpg">賴清德（駐日代表處）</a>、<a href="https://commons.wikimedia.org/wiki/File:Ma_Ying-jeou_MOFA_Presidential_Portrait_2008.png">馬英九（外交部）</a>。</p>
-    <p><a href="https://commons.wikimedia.org/wiki/File:Presidential_office_building_(Taipei,_Taiwan_2017)_(38638559425).jpg">Presidential office building (Taipei, Taiwan 2017)</a> · Paul Arps · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>，裁切、灰階及網點處理。</p>
-    </div>
-  </details>`;
+  </section>`;
 }

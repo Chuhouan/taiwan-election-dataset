@@ -152,7 +152,13 @@ export function installProductPage(ctx) {
         <h1>資料與方法</h1>
         <section><h2>資料來源</h2><p>選舉結果來自中央選舉委員會。行政區圖形用於結果定位，離島分幅比例不同。歷史縣市比較統一為現行 22 縣市統計範圍。舊屆不還原當年邊界，原行政區與原票數可在歷史資料室查看。</p>
           <p>鄉鎮與縣市用 Taiwan Atlas 0.0.2。村里界為 2023 年版，區域選區按 2024 年村里歸屬合併。</p>
-          <p><a href="${url("party-art/SOURCES.md")}">政黨標章與圈選章來源 ↗</a><a class="desktop-font-source" hidden href="${url("type/LICENSE.txt")}">桌面字型來源與授權 ↗</a></p>
+          <p><a href="${url("party-art/SOURCES.md")}">政黨標章與圈選章來源 ↗</a><a href="${url("candidate-art/SOURCES.md")}">人物肖像來源 ↗</a><a class="desktop-font-source" hidden href="${url("type/LICENSE.txt")}">桌面字型來源與授權 ↗</a></p>
+          <details class="coverage-table"><summary>封面影像授權</summary>
+    <p><a href="https://commons.wikimedia.org/wiki/File:Lee_Teng-hui_official_portrait.png">李登輝官方肖像</a> · 李登輝基金會 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。封面肖像經縮放、遮罩及調色。眼神跟隨滑鼠為網頁互動效果，原照為靜態照片。</p>
+    <p>總統府 · 政府網站資料開放宣告（各原圖附授權）<br>
+    <a href="https://commons.wikimedia.org/wiki/File:陳水扁總統.jpg">陳水扁</a>、<a href="https://commons.wikimedia.org/wiki/File:蔡英文官方元首肖像照.png">蔡英文</a>、<a href="https://commons.wikimedia.org/wiki/File:賴清德總統.jpg">賴清德（駐日代表處）</a>、<a href="https://commons.wikimedia.org/wiki/File:Ma_Ying-jeou_MOFA_Presidential_Portrait_2008.png">馬英九（外交部）</a>。</p>
+    <p><a href="https://commons.wikimedia.org/wiki/File:Presidential_office_building_(Taipei,_Taiwan_2017)_(38638559425).jpg">Presidential office building (Taipei, Taiwan 2017)</a> · Paul Arps · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>，裁切、灰階及網點處理。</p>
+          </details>
           <details class="coverage-table"><summary>收錄範圍、欄位與統計例外</summary>
             <table><thead><tr><th>選舉</th><th>資料層級與限制</th></tr></thead><tbody>
             <tr><td>2004 總統</td><td>臺東縣 15 鄉鎮採鄉鎮原表，逐組與村里加總及投票概況核對。投開票所歸屬有差異，不用於這些地區的彙總。</td></tr>
@@ -290,8 +296,6 @@ export function installProductPage(ctx) {
     if (filtered && !legend.querySelector(".key-excluded"))
       legend.insertAdjacentHTML("beforeend", '<span class="key-excluded">已排除</span>');
     if (!filtered) legend.querySelector(".key-excluded")?.remove();
-    if (legend.querySelector(".atlas-legend-no-data,.legend-na")) return;
-    legend.insertAdjacentHTML("beforeend", '<div class="atlas-legend-no-data"><i aria-hidden="true"></i><button type="button" data-term="no_data">無資料</button></div>');
   }
   const closeDetails = () => {
     ctx.clearInspection();

@@ -32,6 +32,7 @@ test("the cover index separates maps, referendum records and original constituen
   await page.selectOption("#rf-year","2009");
   await expect(page.locator(".rf-summary")).toContainText("未列");
   await page.locator(".rf-head form button").click();
+  await page.locator('.atlas-nav [data-workspace="home"]').click();
   await index.locator(".cover-archive").first().click();
   await expect(page.locator(".archive-entry")).toHaveCount(9);
   await expect(page.locator("#archive-office")).toHaveValue("立法委員（區域）");

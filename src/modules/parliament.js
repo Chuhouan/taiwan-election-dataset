@@ -1,6 +1,7 @@
 import { arc as arcShape, rollups } from "d3";
 import "../styles/v6-parliament.css";
 import { partyIcon } from "../ui/party-emblems.js";
+import { candidatePortrait } from "../ui/candidate-portraits.js";
 import { placeTip } from "../ui/plot-tip.js";
 import { seatLayout } from "../charts/seat-layout.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
@@ -48,7 +49,7 @@ export function install(ctx) {
   }
   function renderElectedMember(member) {
     const list = member.kind === "不分區";
-    ctx.$("#detail-title").innerHTML = partyIcon(member.party) + ctx.esc(member.name);
+    renderMemberHeading(member.name, member.party);
     ctx.$("#detail-scope").textContent = "2024選舉當選 · " + member.kind;
     ctx.$("#detail-stats").innerHTML =
       '<div class="detail-stat"><small>政黨</small><strong>' +
@@ -94,6 +95,11 @@ export function install(ctx) {
     ctx.$("#detail-note").textContent =
       "2024.01.13選舉最終結果與名單；不是現任委員名單。";
     ctx.$("#export-scope").options[1].disabled = false;
+  }
+  function renderMemberHeading(name, party) {
+    ctx.$("#detail-title").innerHTML = '<span class="parliament-member-heading">' +
+      candidatePortrait(name, "legislator") + '<span>' +
+      partyIcon(party, "legislator") + ctx.esc(name) + '</span></span>';
   }
   ctx
     .$(".map-workspace")
@@ -608,6 +614,11 @@ export function install(ctx) {
       ? ctx.parliamentData.members.find((m) => m.id === ctx.selectedMember)
       : null;
     if (member) ctx.renderElectedMember(member);
+    else if (ctx.isLeg() && ctx.state.chart === "small" && ctx.state.key) {
+      const winner = ctx.records[ctx.state.key]?.candidates?.find(candidate => candidate.elected) ??
+        ctx.records[ctx.state.key]?.candidates?.[0];
+      if (winner) renderMemberHeading(winner.name, winner.party);
+    }
   }
 
   function download(onlySelection = false) {

@@ -176,8 +176,7 @@ export function install(ctx) {
                 (ctx.state.metric==="enp" ? (max+1)/2 : ["leadVotes","validVotes"].includes(ctx.state.metric) ? (max/2).toLocaleString("en-US") : Math.round(max * 50) / 100) + (metric.unit ? " " + metric.unit : ""),
                 String(Math.round(max * 100) / 100),
               ],
-        ) +
-        '<div class="legend-na"><i></i>無資料／NA · 不進入色階</div>';
+        );
     }
     return (
       '<div class="legend-title">' +

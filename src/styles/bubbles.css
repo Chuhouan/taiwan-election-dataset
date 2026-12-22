@@ -308,6 +308,16 @@ body[data-chart="bubble"] #chart-pane.bubble-list-only > #legend {
 }
 
 @media (min-width:1024px) {
+  html:root[data-page=explore] body[data-atlas-view=plot].town-bubble-fit:not(.has-history-workspace) {
+    height:100dvh;
+    min-height:0;
+    overflow:clip;
+    #exploration {
+      flex:1 1 0 !important;
+      height:auto !important;
+      min-height:0 !important;
+    }
+  }
   html:root[data-page=explore] body[data-atlas-view=plot].town-bubble-atlas:not(.has-history-workspace) {
     height:auto !important;
     min-height:100dvh !important;

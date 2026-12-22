@@ -17,7 +17,7 @@ function presentChartCaption(ctx) {
   const ternaryEncoding = densityMode === "hexbin" ? "分箱：" + ternaryWeight :
     pointEncoding + (densityMode === "contour" ? " · 密度：" + ternaryWeight : "");
   const bubbleOrder = {
-    county: "有對應圖資時按鄉鎮界排列",
+    county: "縣市界內排列",
     bar: "按第一名政黨分群，排行按有效票",
     geo: "按近似地理位置排列",
     rank: "按有效票排序",
@@ -35,8 +35,8 @@ function presentChartCaption(ctx) {
   };
   const mapVisible = chart === "map" || chart === "hex" || (ctx.dualMode && ctx.dualFocus !== "chart");
   const metricInfo = $("#metric-info");
-  metricInfo.hidden = !mapVisible;
-  if (!mapVisible) {
+  metricInfo.hidden = !mapVisible || !!ctx.flatChartTabs?.matches;
+  if (metricInfo.hidden) {
     $("#metric-info-popover").hidden = true;
     metricInfo.setAttribute("aria-expanded", "false");
   }

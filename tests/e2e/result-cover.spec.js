@@ -15,7 +15,7 @@ for (const [width,height] of [[1280,800],[1440,900]]) {
     await page.goto("/");
     await expect(page.locator(".cover-results li")).toHaveCount(3);
     await page.locator(".cover-results img").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
-    for (const selector of [".cover-name",".cover-enter",".cover-scale",".cover-legend",".cover-person",".cover-map"]) {
+    for (const selector of [".cover-name",".cover-enter","#cover-index",".cover-person",".cover-map"]) {
       await expect(page.locator(selector)).toBeInViewport({ratio:.99});
     }
     await expect(page.locator(".cover-map a:has(.cover-isles)")).toHaveCount(3);
@@ -63,11 +63,6 @@ test("all cover rounds use national winners and independent county winners",asyn
     })));
     expect(readings).toEqual(round.candidates.map(c=>[c.name,(100*c.votes/round.validVotes).toFixed(2)+"%",c.votes.toLocaleString("en-US"),100*c.votes/round.validVotes+"%",2]));
     await capture(page,round.year);
-    if(round.year===2000){
-      await expect(page.locator(".cover-legend")).toContainText("宋楚瑜 14");
-      await expect(page.locator(".cover-legend")).not.toContainText("連署");
-      await expect(page.locator(".cover-legend")).toContainText("許信良 0");
-    }
     const rows = county.find(e=>e.year===round.year).units;
     const actual = await page.locator(".cover-map a").evaluateAll(links=>Object.fromEntries(links.map(a=>[a.dataset.place,[a.getAttribute("fill"),a.getAttribute("aria-label")]])));
     expect(Object.keys(actual)).toHaveLength(22);
@@ -156,7 +151,7 @@ test("cover does not scroll or hide controls on shorter screens",async({page})=>
       await page.mouse.wheel(0,850);
       const state=await page.evaluate(()=>{
         const html=document.documentElement;
-        const visible=[".cover-enter",".cover-credit summary",".cover-results",".cover-legend",".cover-scale",".cover-name"].every(sel=>{
+        const visible=[".cover-enter","#cover-index",".cover-results",".cover-name"].every(sel=>{
           const r=document.querySelector(sel).getBoundingClientRect();
           return r.width && r.left>=0 && r.top>=0 && r.bottom<=innerHeight && r.right<=innerWidth;
         });

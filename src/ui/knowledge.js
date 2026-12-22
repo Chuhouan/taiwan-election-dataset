@@ -1,8 +1,8 @@
 import { knowledge, metricKnowledge } from "../data/knowledge.js";
-import { installShortReadout } from "./short-readout.js";
 
 export function installKnowledge(ctx) {
-  if (document.documentElement.dataset.page === "legacy") return;
+  const index = ctx.$("#knowledge-index");
+  if (!index || document.documentElement.dataset.page !== "about") return;
   const card = document.createElement("aside");
   card.className = "knowledge-popover";
   card.setAttribute("popover", "manual");
@@ -167,8 +167,7 @@ export function installKnowledge(ctx) {
   });
   window.addEventListener("resize", position, { passive: true });
   document.addEventListener("scroll", position, { capture: true, passive: true });
-  const index = ctx.$("#knowledge-index");
-  if (index) {
+  {
     index.insertAdjacentHTML("beforebegin", '<div class="knowledge-index-search"><label for="knowledge-index-query">搜尋術語</label><input id="knowledge-index-query" placeholder="得票率、有效票、選區…" type="search" autocomplete="off"><span id="knowledge-index-count" role="status"></span></div>');
     const buttons = new Map();
     const sections = [
@@ -204,5 +203,4 @@ export function installKnowledge(ctx) {
       count.textContent = matches ? matches + " 個相符術語" : "找不到相符的術語";
     });
   }
-  installShortReadout(ctx, (target) => !!find(target) || isOpen());
 }

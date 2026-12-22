@@ -56,14 +56,7 @@ test("knowledge navigation, language, and night theme survive the normal entry p
   await expect(page.locator("#map .county-geometries .geo[d]")).toHaveCount(22);
   await expect(page.locator("#chart-pane")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await page.locator(".home-how").hover();
-  const card = page.locator(".knowledge-popover:popover-open");
-  await expect(card.getByRole("heading")).toHaveText("第一名所屬政黨");
-  await card.locator('[data-knowledge-next="share"]').click();
-  await expect(card.getByRole("heading")).toHaveText("得票率");
-  await page.keyboard.press("Escape");
-  await expect(card.getByRole("heading")).toHaveText("第一名所屬政黨");
-  await page.keyboard.press("Escape");
-  await expect(card).toHaveCount(0);
+  await expect(page.locator(".knowledge-popover")).toHaveCount(0);
   await page.locator("#language-toggle").click();
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
   await expect(page.locator("#home-title")).toHaveText("2024 总统选举");
@@ -142,12 +135,12 @@ test("advanced parameters and the data table share a dock without moving the map
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1024);
 });
 
-test("legends and SVG ticks have short readouts, and 30 live labels follow the language switch", async ({ page }) => {
+test("axes stay labelled and live labels follow the language switch", async ({ page }) => {
   await page.goto("/explore/?mode=chart&chart=scatter&distribution=scatter");
   await expect(page.locator('.scatter-axis[data-axis="turnout"] .tick text').first()).toBeVisible();
   const tick = page.locator('.scatter-axis[data-axis="turnout"] .tick text').first();
   await tick.hover();
-  await expect(page.locator("#atlas-short-readout:popover-open")).toContainText("投票率");
+  await expect(page.locator("#atlas-short-readout")).toHaveCount(0);
   await page.locator("#search").fill("臺北");
   await expect(page.locator(".search-category").first()).toBeVisible();
   const probes = [
@@ -258,9 +251,12 @@ test("chart families preserve the selected level and expose parallel views", asy
   await expect(page.locator("#chart-guide-encoding")).toContainText("依縣市分組");
   await page.locator('[data-chart="bubble"]').click();
   await expect(page.locator(".bubble-unit")).toHaveCount(368);
+  await page.locator(".distribution-menu summary").click();
   await page.locator('[data-distribution-tab="box"]').click();
   await expect(page.locator("#stats-candidate")).toHaveValue("柯文哲");
-  await expect(page.locator("#chart-guide-extra")).toContainText("最小／最大值");
+  await expect(page.locator(".box-median")).toHaveCount(22);
+  await expect(page.locator("#chart-guide-extra")).toHaveCount(0);
+  await page.locator(".distribution-menu summary").click();
   await page.locator('[data-distribution-tab="ecdf"]').click();
   await expect(page.locator("#stats-candidate")).toHaveValue("柯文哲");
   await expect(page.locator("#scope-summary")).toContainText("368／368");
@@ -301,11 +297,8 @@ test("parliament readings compare verified party counts and keep the full majori
   await page.goto("/explore/?mode=history&e=legislator&chart=small&detail=0");
   await expect(page.locator(".seat-dot")).toHaveCount(113);
   await expect(page.locator("#chart-question")).toBeVisible();
-  await page.locator("#legend .legend-parties span").filter({ hasText: "國民黨" }).hover();
-  await expect(page.locator("#atlas-short-readout")).toContainText("本屆 52 席");
-  await expect(page.locator("#atlas-short-readout")).toContainText("上屆 38 席");
-  await expect(page.locator("#atlas-short-readout")).toContainText("增減 +14 席");
-  await expect(page.locator("#atlas-short-readout")).toContainText("距全院過半 5 席");
+  const party = page.locator("#legend .legend-parties span").filter({ hasText: "國民黨" });
+  await expect(party).toHaveAttribute("title", /本屆 52 席.*上屆 38 席.*增減 \+14 席.*距全院過半 5 席/);
   await page.locator("#seat-mode").selectOption("regional");
   await expect(page.locator(".seat-dot")).toHaveCount(73);
   await expect(page.locator("#chart-guide-encoding")).toContainText("區域類別 73 席");

@@ -23,45 +23,20 @@ export function installAtlasLibrary(ctx) {
   const archive = '<a href="./explore/?mode=history&amp;archive=all&amp;archive-year=all">歷史資料室 ↗</a>';
   const register = '<a class="er-open" href="./about/?register=all">歷屆總目錄 ↗</a>';
   const ballots = '<a href="./explore/?referendum=1" data-referendum>公投與複決 ↗</a>';
+  const archiveDistricts = '<a class="cover-archive" href="./explore/?mode=history&amp;archive=all&amp;archive-year=all&amp;archive-office=' +
+    encodeURIComponent("立法委員（區域）") + '">立委原表 ↗</a>';
 
-  if (!page) {
-    const host=ctx.$("#cover-index");
-    if(!host)return;
-    const names=__ATLAS_MAINLAND__ ? ["地區領導人","政黨票","區域民意代表","縣市長"] : ["總統","政黨票","區域立委","縣市長"];
-    const more = (office, label) => '<a class="cover-archive" href="./explore/?mode=history&amp;archive=all&amp;archive-year=all&amp;archive-office=' + encodeURIComponent(office) + '">' + label + ' ↗</a>';
-    const extra = ["", "", more("立法委員（區域）","歷屆原表")+more("立法委員（區域）補選","補選"), more("縣市長","歷屆原表")];
-    host.innerHTML = `<header><strong>選舉索引</strong>${ballots}${register}</header>
-      ${groups.map((g,i)=>`<div><span>${names[i]}</span><nav aria-label="${names[i]}">${g.sort((a,b)=>b[1].year-a[1].year).map(([id,c])=>
-        `<a data-id="${id}" href="${url(id)}" aria-label="${c.year} ${names[i]} · ${c.pres?"切換首頁":"開啟地圖"}">${c.year}</a>`).join("")}${extra[i]}</nav></div>`).join("")}`;
-    for(const a of host.querySelectorAll("a[data-id]")) a.title = ctx.CFG[a.dataset.id].pres ? "切換封面年份" : "進入該屆版圖";
-    const election=ctx.$("#election");
-    const current=()=>host.querySelectorAll("a[data-id]").forEach(a=>{
-      if(a.dataset.id===election.value)a.setAttribute("aria-current","true");
-      else a.removeAttribute("aria-current");
-    });
-    host.onclick=ev=>{
-      const a=ev.target.closest("a[data-id]");
-      if (!a || !ctx.CFG[a.dataset.id].pres || ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey) return;
-      ev.preventDefault();
-      election.value=a.dataset.id;
-      election.dispatchEvent(new Event("change",{bubbles:true}));
-    };
-    current();
-    election.addEventListener("change",current);
-
-    return;
-  }
-  const heading = page.querySelector("h1"),
-    home = heading.parentElement,
-    after = heading.nextElementSibling;
-  const catalog = document.createElement("div");
-  catalog.className = "al-catalog";
+  const host = !page && ctx.$("#cover-index");
+  if (!page && (!host || host.querySelector("table"))) return;
+  const titles = __ATLAS_MAINLAND__
+    ? ["地區領導人", "政黨票", "區域民意代表", "縣市長"]
+    : ["總統副總統", "立委政黨票", "區域立委", "縣市長"];
   const columns = years
     .map((y, i) => '<span data-yr="' + i + '">' + y + "</span>")
     .join("");
   const lanes = groups
-    .map((g) => {
-      const title = ctx.esc(g[0][1].title);
+    .map((g,i) => {
+      const title = titles[i];
       return (
         '<div class="al-rail"><b>' +
         title +
@@ -97,6 +72,38 @@ export function installAtlasLibrary(ctx) {
       );
     })
     .join("");
+  if (host) {
+    host.innerHTML = `<header><strong>版圖收錄範圍</strong><nav>${archiveDistricts}${ballots}${register}</nav></header>
+      <div class="cover-index-scroll"><table aria-label="版圖收錄範圍"><thead>
+      <tr><th scope="col">選舉</th>${years.map(y=>`<th scope="col">${y}</th>`).join("")}</tr>
+      </thead><tbody>${groups.map((group,i)=>`<tr><th scope="row">${titles[i]}</th>${years.map(y=>{
+        const entry=group.find(([, c])=>c.year===y);
+        if (!entry) return '<td class="cover-index-empty"><span aria-hidden="true">·</span></td>';
+        const [id,c]=entry;
+        const action=c.pres ? "切換封面年份" : "開啟該屆版圖";
+        return `<td><a data-id="${id}" href="${url(id)}" title="${y} ${titles[i]}" aria-label="${y} ${titles[i]} · ${action}">${mark}</a></td>`;
+      }).join("")}</tr>`).join("")}</tbody></table></div>`;
+    const election=ctx.$("#election");
+    const current=()=>host.querySelectorAll("a[data-id]").forEach(a=>{
+      if(a.dataset.id===election.value)a.setAttribute("aria-current","true");
+      else a.removeAttribute("aria-current");
+    });
+    host.onclick=ev=>{
+      const a=ev.target.closest("a[data-id]");
+      if (!a || !ctx.CFG[a.dataset.id].pres || ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey) return;
+      ev.preventDefault();
+      election.value=a.dataset.id;
+      election.dispatchEvent(new Event("change",{bubbles:true}));
+    };
+    current();
+    election.addEventListener("change",current);
+    return;
+  }
+  const heading = page.querySelector("h1"),
+    home = heading.parentElement,
+    after = heading.nextElementSibling;
+  const catalog = document.createElement("div");
+  catalog.className = "al-catalog";
   catalog.style.setProperty("--al-years", years.length);
   catalog.innerHTML = `
   <div class="al-shelf">

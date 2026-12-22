@@ -1,6 +1,10 @@
 export const distributionViews = [
-  ["swarm", "蜂群圖"], ["scatter", "散點圖"], ["histogram", "直方圖"],
-  ["ecdf", "累積分布"], ["box", "箱線圖"], ["dumbbell", "啞鈴圖"],
+  ["swarm", "蜂群圖", "M2 8h.1M5 6h.1M5 10h.1M8 4h.1M8 8h.1M8 12h.1M11 6h.1M11 10h.1M14 8h.1"],
+  ["scatter", "散點圖", "M2 2v12h12M5 11h.1M7 7h.1M10 9h.1M12 5h.1M13 3h.1"],
+  ["histogram", "直方圖", "M2 13h12M3 12V8h3v4m0 0V4h3v8m0 0V6h3v6"],
+  ["ecdf", "累積分布", "M2 2v12h12M3 12h3V9h3V6h2V3h3"],
+  ["box", "箱線圖", "M2 6v4m0-2h3m0-4h6v8H5zm3 0v8m3-4h3m0-2v4"],
+  ["dumbbell", "啞鈴圖", "M4 8h8M4 8a1.8 1.8 0 1 1-3.6 0A1.8 1.8 0 0 1 4 8Zm11.6 0a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0Z"],
 ];
 
 export function canShowDistribution(ctx, mode) {

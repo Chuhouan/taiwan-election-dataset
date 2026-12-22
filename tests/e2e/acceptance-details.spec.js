@@ -128,7 +128,7 @@ test("legend explains scale, NA and bivariate cells highlight without filtering"
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/#e=president&chart=map&detail=0&m=validVotes");
   await expect(page.locator("body")).not.toHaveClass(/loading/);
-  await expect(page.locator(".legend-na")).toContainText("無資料");
+  await expect(page.locator(".legend-na")).toHaveCount(0);
   const ticks = await page.locator(".legend-ticks span").allTextContents();
   expect(ticks.length).toBe(3);
   expect(+ticks[1].replace(/[^\d.]/g, "")).toBeCloseTo(+ticks[2].replace(/[^\d.]/g, "") / 2, 1);

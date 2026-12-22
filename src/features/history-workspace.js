@@ -36,10 +36,6 @@ export function install(ctx) {
     dialog.focus({preventScroll:true});
     ctx.presentAtlasShell?.();
   };
-  document.addEventListener("keydown",event=>{
-    if (event.key!=="Escape" || event.defaultPrevented || document.querySelector("dialog:modal")) return;
-    document.querySelector(".atlas-history-page[open] .return-exploration")?.click();
-  });
   ctx.presentHistoryNavigation = (active) => {
     if (active !== "referendum") ctx.$("#referendum-dialog.atlas-history-page[open]")?.close();
     for (const [name, , id] of entries) {
@@ -70,13 +66,6 @@ export function install(ctx) {
         register.href = new URL("about/?register=all", document.baseURI);
         register.textContent = "歷屆總目錄";
         nav.append(register);
-        const back = document.createElement("button");
-        back.className = "return-exploration";
-        back.textContent = "← 返回地圖與圖表";
-        back.onclick = () => {
-          host.querySelector("dialog[open]")?.close();
-          ctx.updateHash();
-        };
         if (name === "county" || name === "national") {
           const copy = document.createElement("button");
           copy.className = "history-copy";
@@ -97,7 +86,6 @@ export function install(ctx) {
           };
           nav.append(copy);
         }
-        nav.append(back);
         const header=dialog.querySelector("header");
         if(matchMedia("(min-width:1024px)").matches) header.append(nav);
         else header.after(nav);

@@ -16,6 +16,7 @@ export function install(ctx) {
     density: true,
     densityMode: "contour",
     bubbleLayout: "county",
+    bubbleCanvas: "tall",
     bubbleParty: false,
     hexLayout: "geo",
     hexLabels: innerWidth>=1024 ? "standard" : "simple",
@@ -32,10 +33,13 @@ export function install(ctx) {
       "beforeend",
       '<div id="chart-options" class="chart-options" hidden><label id="ternary-color-label">顏色<select id="ternary-color"><option value="party">第一名政黨</option><option value="county">縣市</option></select></label><label id="ternary-size-label">點大小<select id="ternary-size"><option value="fixed">固定</option><option value="votes">有效票數</option></select></label><label id="density-label"><input id="density-toggle" type="checkbox" checked>地區密度</label><label id="bubble-layout-label">排列<select id="bubble-layout"><option value="county">縣市輪廓</option><option value="geo">近似地理</option></select></label><span id="bubble-extra-controls" hidden><button type="button" id="bubble-party" aria-pressed="false">政黨分群</button><button type="button" id="bubble-ranking" aria-pressed="false">完整排行</button></span></div>',
     );
+  ctx.$("#bubble-layout-label").insertAdjacentHTML("afterend",
+    '<label id="bubble-canvas-label" hidden>畫布<select id="bubble-canvas"><option value="tall">長幅</option><option value="fit">一屏</option></select></label>');
   for (const [id, key] of [
     ["ternary-color", "ternaryColor"],
     ["ternary-size", "ternarySize"],
     ["bubble-layout", "bubbleLayout"],
+    ["bubble-canvas", "bubbleCanvas"],
   ])
     ctx.$("#" + id).onchange = (ev) => {
       ctx.chartOptions[key] = ev.target.value;
@@ -140,6 +144,9 @@ export function install(ctx) {
     ])
       ctx.$("#" + id).hidden = !ternary;
     ctx.$("#bubble-layout-label").hidden = !bubble;
+    ctx.$("#bubble-canvas-label").hidden = !bubble || !ctx.flatChartTabs?.matches || ctx.dualMode ||
+      ctx.state.level !== "town" || !!ctx.state.county || ctx.chartOptions.bubbleLayout !== "county" ||
+      ctx.chartOptions.bubbleParty || ctx.chartOptions.bubbleCompactView === "rank";
     ctx.$("#bubble-extra-controls").hidden = !bubble;
     ctx.$("#bubble-party").setAttribute("aria-pressed", String(ctx.chartOptions.bubbleParty));
     ctx.$("#bubble-ranking").setAttribute("aria-pressed", String(ctx.chartOptions.bubbleCompactView === "rank"));
@@ -387,6 +394,7 @@ export function install(ctx) {
     p.set("point-size", ctx.chartOptions.ternarySize);
     p.set("density-mode", ctx.chartOptions.densityMode);
     p.set("bubble-layout", ctx.chartOptions.bubbleLayout);
+    if (ctx.chartOptions.bubbleCanvas === "fit") p.set("bubble-canvas", "fit");
     if (ctx.chartOptions.bubbleParty) p.set("bubble-group", "party");
     if (ctx.chartOptions.bubbleCompactView === "rank")
       p.set("bubble-panel", "rank");
@@ -416,6 +424,7 @@ export function install(ctx) {
       bubbleCompactView: p.get("bubble-panel") === "rank" || p.get("bubble-layout") === "bar" ? "rank" : "chart",
       bubbleParty: p.get("bubble-group") === "party" || p.get("bubble-layout") === "bar",
       bubbleLayout: p.get("bubble-layout") === "geo" ? "geo" : "county",
+      bubbleCanvas: p.get("bubble-canvas") === "fit" ? "fit" : "tall",
       hexLayout: ["party", "margin", "votes"].includes(p.get("hex-layout"))
         ? p.get("hex-layout")
         : "geo",
@@ -440,6 +449,7 @@ export function install(ctx) {
     ctx.$("#ternary-color").value = ctx.chartOptions.ternaryColor;
     ctx.$("#ternary-size").value = ctx.chartOptions.ternarySize;
     ctx.$("#bubble-layout").value = ctx.chartOptions.bubbleLayout;
+    ctx.$("#bubble-canvas").value = ctx.chartOptions.bubbleCanvas;
     ctx.$("#density-mode").value = mode;
     ctx.$("#hex-layout").value = ctx.chartOptions.hexLayout;
     ctx.$("#hex-labels").value = ctx.chartOptions.hexLabels;

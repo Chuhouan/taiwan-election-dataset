@@ -79,7 +79,7 @@
       display: none !important;
     }
     --atlas-compare-top: 0px;
-    &[data-atlas-view="plot"] {
+    &[data-atlas-view="plot"]:not(:where(.has-history-workspace)) {
       display: flex !important;
       flex-direction: column;
       height: 100dvh !important;

@@ -11,25 +11,42 @@ export function installAtlasShell(ctx) {
     body = document.body;
   const tabs = $(".atlas-tabs");
   ctx.flatChartTabs = media;
-  const info = $("#metric-info");
-  info.textContent = "ⓘ";
-  info.setAttribute("aria-label", "指標定義");
-  $(".map-toolbar").append(info, $("#metric-info-popover"));
+  const distributionMenu = document.createElement("details");
+  distributionMenu.className = "distribution-menu";
+  distributionMenu.hidden = true;
+  const distributionSummary = document.createElement("summary");
+  const distributionChoices = document.createElement("div");
+  distributionChoices.className = "distribution-choices";
+  distributionMenu.append(distributionSummary, distributionChoices);
   const displayMenu = $(".workspace-more > div");
   $("#source-badge").textContent = "資料來源與邊界";
   displayMenu.prepend($("#download"), $("#image-export"));
   displayMenu.append($("#source-badge"));
-  const distributionTabs = distributionViews.map(([mode, label]) => {
+  const distributionTabs = distributionViews.map(([mode, label, path]) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "view-switch distribution-tab";
     button.dataset.distributionTab = mode;
-    button.textContent = label;
+    button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${path}"/></svg><span>${label}</span>`;
     button.hidden = true;
-    button.onclick = () => ctx.selectChart("scatter", button, mode);
+    button.onclick = () => {
+      distributionMenu.open = false;
+      distributionSummary.focus({ preventScroll: true });
+      ctx.selectChart("scatter", button, mode);
+    };
     return button;
   });
-  tabs.append(...distributionTabs);
+  distributionChoices.append(...distributionTabs);
+  tabs.append(distributionMenu);
+  document.addEventListener("pointerdown", (event) => {
+    if (distributionMenu.open && !distributionMenu.contains(event.target)) distributionMenu.open = false;
+  });
+  distributionMenu.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !distributionMenu.open) return;
+    distributionMenu.open = false;
+    distributionSummary.focus({ preventScroll: true });
+  });
+  let summaryMode;
   const nav = (key) => $('[data-workspace="' + key + '"]');
   $(".stage-identity").insertAdjacentHTML(
     "afterbegin",
@@ -140,6 +157,17 @@ export function installAtlasShell(ctx) {
       revise.hidden = body.classList.contains("conditions-open");
       empty.querySelector("p").textContent =
         $(".scope-dsl")?.textContent || "目前範圍沒有符合結果";
+    }
+    distributionMenu.hidden = !media.matches || !ctx.canShow("scatter");
+    if (distributionMenu.hidden) distributionMenu.open = false;
+    const selected = ctx.state.chart === "scatter" ? ctx.state.distribution : "";
+    if (summaryMode !== selected) {
+      summaryMode = selected;
+      const [, label, icon] = distributionViews.find(([mode]) => mode === selected) ??
+        ["", "分布圖", "M1.5 2V14h13M4 11V8h2v3m1-1V5h2v5m1-2V3h2v5"];
+      distributionSummary.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${icon}"/></svg><span>${label}</span>`;
+      distributionSummary.classList.toggle("active", !!selected);
+      distributionSummary.title = "切換分布圖";
     }
     for (const button of distributionTabs) {
       const mode = button.dataset.distributionTab;

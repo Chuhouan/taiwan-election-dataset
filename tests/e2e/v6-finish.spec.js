@@ -98,15 +98,18 @@ test("long township canvas fits readable and proportional disks within counties"
   await expect(disks).toHaveCount(368);
 });
 
-test("desktop chart strip switches straight between statistical views", async ({ page }) => {
+test("desktop chart menu switches directly between icon-labelled statistical views", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/explore/?chart=bubble&bubble-layout=county");
   const tabs = page.locator(".atlas-tabs");
+  const menu = tabs.locator(".distribution-menu > summary");
   await expect(tabs.locator('[data-chart="bubble"]')).toHaveAttribute("aria-pressed", "true");
   await expect(tabs.locator('[data-chart="ternary"]')).toBeVisible();
   for (const mode of ["swarm", "scatter", "histogram", "ecdf", "box", "dumbbell"]) {
     const tab = tabs.locator('[data-distribution-tab="' + mode + '"]');
+    await menu.click();
     await expect(tab).toBeVisible();
+    await expect(tab.locator("svg")).toBeVisible();
     await tab.click();
     await expect(tab).toHaveAttribute("aria-pressed", "true");
     await expect.poll(() => {
@@ -125,8 +128,51 @@ test("desktop chart strip switches straight between statistical views", async ({
   await expect(page.locator("#axes-control")).toBeVisible();
   await expect(page.locator("#distribution-filter")).toBeHidden();
   await page.goto("/explore/?e=legislator&chart=scatter");
+  await menu.click();
   await expect(tabs.locator('[data-distribution-tab="swarm"]')).toBeVisible();
   await expect(tabs.locator('[data-distribution-tab="box"]')).toBeHidden();
+});
+
+test("bubble fit mode displays all circles on one screen and restores the long page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/explore/?l=town&chart=bubble&bubble-canvas=fit");
+  const canvas = page.locator("#bubble-canvas");
+  await expect(canvas).toHaveValue("fit");
+  await expect(page.locator(".bubble-unit")).toHaveCount(368);
+  const fit = await page.locator("#scatter").evaluate(el => el.getBoundingClientRect().bottom);
+  expect(fit).toBeLessThanOrEqual(721);
+  await page.reload();
+  await expect(canvas).toHaveValue("fit");
+  await canvas.selectOption("tall");
+  await expect.poll(() => page.evaluate(() => document.scrollingElement.scrollHeight)).toBeGreaterThan(1400);
+});
+
+test("cover index is a calendar and the referendum uses page scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  await expect(page.locator("#cover-index tbody tr")).toHaveCount(4);
+  await expect(page.locator(".cover-credit,.cover-scale,.cover-legend strong")).toHaveCount(0);
+  await page.locator('#cover-index a[data-id="president_2020"]').click();
+  await expect(page.locator("#cover-election > span")).toHaveText("2020");
+  await page.locator(".atlas-nav [data-workspace=referendum]").click();
+  await expect(page.locator(".rf-sheet")).toBeVisible();
+  await page.mouse.move(1000,500);
+  await page.mouse.wheel(0,560);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+});
+
+test("parliament shows a colour portrait for each seat category", async ({ page }) => {
+  await page.goto("/explore/?e=legislator&chart=small");
+  const seats = page.locator(".seat-dot[data-member-id]");
+  await expect(seats).toHaveCount(113);
+  for (const kind of ["區域", "不分區", "平地原住民", "山地原住民"]) {
+    const seat = page.locator(`.seat-dot[data-member-id^="${kind}:"]`).first();
+    await seat.click();
+    const face = page.locator("#detail-title .candidate-portrait");
+    await expect(face).toBeVisible();
+    await expect.poll(() => face.evaluate(img => img.complete && img.naturalWidth > 0)).toBeTruthy();
+    await expect(face).not.toHaveAttribute("src", /default\.svg/);
+  }
 });
 
 test("dumbbell order preserves the selected cohort across a reload",async({page})=>{

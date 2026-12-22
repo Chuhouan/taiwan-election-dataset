@@ -10,8 +10,6 @@
     .cover-votes b{font-size:clamp(18px,1.55cqw,28px);letter-spacing:-.018em}
     .cover-results h2{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-bottom:12px}
     .cover-results li{--bar:clamp(3px,.27cqw,5px)}
-    .cover-legend div{row-gap:6px}
-    .cover-legend span{flex-wrap:nowrap}
     .cover-enter{border-radius:4px;transition:background .18s, filter .18s}
   }
   /* Reserve the permanent control row while the explorer modules are loading. */

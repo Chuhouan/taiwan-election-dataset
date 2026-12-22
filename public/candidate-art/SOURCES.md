@@ -256,3 +256,54 @@
 - 黃捷（高雄市）：[立法院；Attribution；原圖及授權](https://commons.wikimedia.org/wiki/File:%E9%BB%83%E6%8D%B7%E5%A7%94%E5%93%A1_1.jpg)
 
 - 林靜儀（臺中市第 2 選區）：[衛生福利部；Attribution；Commons 原圖及授權](https://commons.wikimedia.org/wiki/File:%E6%9E%97%E9%9D%9C%E5%84%80%E6%94%BF%E5%8B%99%E6%AC%A1%E9%95%B7.jpg)。
+
+
+## 第 11 屆立法委員補充肖像
+
+立法院資訊處 [歷屆委員資料](https://data.ly.gov.tw/getds.action?id=16) 與 [立法院網站資料開放宣告](https://www.ly.gov.tw/Pages/List.aspx?nodeid=10772)。依 2024 年中選會當選名單核對姓名、屆次及選區／席次類別。以下圖檔為原始彩色肖像等比例縮圖。
+
+| 委員 | 原圖 |
+|---|---|
+| 馬文君 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110050.jpg) |
+| 吳思瑤 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110014.jpg) |
+| 陳俊宇 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110066.jpg) |
+| 羅明才 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110109.jpg) |
+| 陳超明 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110073.jpg) |
+| 呂玉玲 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110017.jpg) |
+| 魯明哲 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110098.jpg) |
+| 吳琪銘 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110016.jpg) |
+| 徐富癸 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110047.jpg) |
+| 王世堅 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110003.jpg) |
+| 陳瑩 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110074.jpg) |
+| 黃仁 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110079.jpg) |
+| 鄭天財 Sra‧Kacaw | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110096.jpg) |
+| 盧縣一 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110099.jpg) |
+| 高金素梅 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110051.jpg) |
+| 伍麗華 Saidhai．Tahovecahe | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110008.jpg) |
+| 葛如鈞 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110090.jpg) |
+| 翁曉玲 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110049.jpg) |
+| 陳菁徽 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110072.jpg) |
+| 吳宗憲 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110012.jpg) |
+| 林倩綺 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110030.jpg) |
+| 陳永康 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110062.jpg) |
+| 許宇甄 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110058.jpg) |
+| 張嘉郡 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110056.jpg) |
+| 林月琴 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110024.jpg) |
+| 沈伯洋 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110022.jpg) |
+| 張雅琳 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110055.jpg) |
+| 洪申翰 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110042.jpg) |
+| 羅美玲 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110110.jpg) |
+| 范雲 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110044.jpg) |
+| 柯建銘 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110041.jpg) |
+| 沈發惠 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110023.jpg) |
+| 莊瑞雄 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110057.jpg) |
+| 林楚茵 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110033.jpg) |
+| 郭昱晴 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110060.jpg) |
+| 陳培瑜 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110070.jpg) |
+| 黃國昌 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110084.jpg) |
+| 陳昭姿 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110068.jpg) |
+| 吳春城 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110015.jpg) |
+| 麥玉珍 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110075.jpg) |
+| 林國成 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110031.jpg) |
+| 林憶君 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110035.jpg) |
+| 張啓楷 | [立法院原圖](https://www.ly.gov.tw/Images/Legislators/110053.jpg) |

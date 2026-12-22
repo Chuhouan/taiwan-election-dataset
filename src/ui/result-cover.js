@@ -66,16 +66,9 @@ export function installCover(ctx, desktop) {
   if (!root || !document.documentElement.dataset.cover) return;
   const gaze = installDepth(root, desktop);
   const loadIndex = () => {
-    if (desktop.matches && !$("#cover-index nav"))
+    if (desktop.matches && !$("#cover-index table"))
       import("./atlas-library.js").then(m=>m.installAtlasLibrary(ctx));
   };
-  const credit = document.querySelector(".cover-credit");
-  document.addEventListener("pointerdown",event=>{
-    if (credit.open && !credit.contains(event.target)) credit.open=false;
-  });
-  document.addEventListener("keydown",event=>{
-    if (event.key==="Escape") credit.open=false;
-  });
   const $ = selector => root.querySelector(selector);
   loadIndex();
   desktop.addEventListener("change",loadIndex);
@@ -104,7 +97,6 @@ export function installCover(ctx, desktop) {
     const compare = document.querySelector('[data-workspace="compare"]');
     if (compare) compare.href = "./explore/?view=compare&l=county&e=" + encodeURIComponent(id);
     explore.href = historical() ? round.href : "./explore/";
-    $(".cover-legend div").innerHTML = round.legend;
     for (const a of root.querySelectorAll("[data-place]")) {
       const code = a.dataset.place, leader = round.leaders[code];
       const label = leader?.[1] || "缺資料";
