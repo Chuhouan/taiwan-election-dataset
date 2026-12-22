@@ -47,7 +47,7 @@ function headline(item) {
       <span>${esc(item.date.replaceAll("-", " / "))}</span>　${rowName(item)} · 第 ${item.number} 案
       <strong>${item.passed ? "通過" : "未通過"}</strong>
     </div>
-    <h3>${esc(item.title)}</h3>
+    <h3>${esc(ballotTitle(item))}</h3>
     <div class="rf-ballots">
       <div><span>同意</span><b>${pct(agree(row))}</b><span>${count(row.yes)} 票</span></div>
       <span>有效票 ${count(total)}</span>
@@ -164,7 +164,7 @@ function setup(dialog, data) {
           group = year(d);
           return `${heading}<button type="button" data-rf-id="${i}" aria-pressed="${i === current}">
         <span>${d.kind === "general" ? "第 " + d.number + " 案" : rowName(d)}</span>
-        <strong>${esc(d.title)}</strong>
+        <strong>${esc(ballotTitle(d))}</strong>
         <span class="rf-mini" title="同意票占有效票 ${pct(agree(d.total))}" aria-hidden="true"><i style="width:${100 * agree(d.total)}%"></i></span></button>`;
         })
         .join("") ||
@@ -393,4 +393,9 @@ export function openReferendum(show = dialog => dialog.showModal()) {
     }
   };
   return load();
+}
+function ballotTitle(item) {
+  if (__ATLAS_MAINLAND__ && item.date === "2008-03-22" && [5, 6].includes(item.number))
+    return "2008 年全台公投第 " + item.number + " 案";
+  return item.title;
 }

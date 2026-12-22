@@ -36,6 +36,7 @@ import "./styles/atlas.css";
 import "./styles/result-cover.css";
 import "./styles/desktop-type.css";
 import "./styles/desktop-polish.css";
+if (__ATLAS_MAINLAND__) import("./styles/mainland-mobile.css");
 import { installWorkspace } from "./ui/workspace.js";
 import { install as install0 } from "./modules/views.js";
 import { install as install1 } from "./modules/app.js";

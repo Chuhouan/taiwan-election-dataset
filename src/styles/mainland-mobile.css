@@ -1,0 +1,122 @@
+@media (max-width: 1023px) {
+  html:root[data-edition=mainland]:not([data-page=legacy]) {
+    --gutter:16px;
+    overflow-x:clip;
+    overflow-y:auto;
+    height:auto;
+
+    body { min-width:0; height:auto; min-height:100dvh; overflow:visible; }
+    body .app-header {
+      height:auto; display:flex; flex-wrap:wrap; column-gap:8px; row-gap:4px;
+      padding:8px 16px 0;
+    }
+    .app-header .brand { flex:1; }
+    .app-header .atlas-nav {
+      order:2; flex:0 0 100%; margin:0; gap:20px;
+      overflow-x:auto; scrollbar-width:thin; height:44px;
+    }
+    .atlas-nav a { flex:none; }
+    body .app-header .atlas-nav a[data-workspace=seats] { display:flex; }
+    .app-header .election-select { order:3; flex:1 1 100%; min-width:0; }
+    .app-header #election { max-width:100%; }
+    body .app-header .search-wrap { order:4; width:100%; flex:0 0 100%; margin-bottom:8px; }
+    .app-header #search-results { min-width:0; max-width:100%; }
+    .desktop-note { display:none !important; }
+    body .analysis-layout {
+      display:flex !important; flex-direction:column;
+      height:auto; min-height:0; overflow:visible;
+    }
+    .analysis-layout > *, .app-header > *, .atlas-about > * { min-width:0; }
+    .analysis-layout .map-workspace { width:100%; min-height:0; }
+    #map-host { min-height:0; height:clamp(410px, 68dvh, 690px); flex:none; }
+    body.full-parliament #map-host { height:390px; }
+    #map { touch-action:pan-y; }
+    .map-toolbar, .workspace-heading, .context-bar, .toolbar-actions {
+      flex-wrap:wrap; gap:6px;
+    }
+    .map-toolbar .segmented { flex-wrap:wrap; max-width:100%; }
+    .map-toolbar .segmented button { min-height:40px; }
+    body .workspace-context { display:block; padding:3px 16px 6px; }
+    body .workspace-context :is(.atlas-tabs,.workspace-actions) {
+      display:flex; flex-wrap:wrap; justify-content:flex-start; height:auto; margin:0;
+    }
+    body .workspace-context .workspace-actions > * { min-height:37px; }
+    body .workspace-context .atlas-tabs { min-height:0; }
+    .workspace-context .atlas-tabs .view-switch { min-height:40px; }
+    .map-workspace :is(select,input) { max-width:100%; }
+    #chart-pane, #scatter { min-width:0; }
+    body #legend { max-width:calc(100% - 28px); }
+    .legend-parties { flex-wrap:wrap; }
+    .regions-sidebar { order:3; max-height:420px; width:100%; }
+    .detail-sidebar { width:100%; position:static; max-height:none; }
+    body.detail-closed .detail-sidebar { display:none; }
+    .detail-sidebar #detail-close { display:none; }
+    .analysis-state, .scoreboard, .reading-page { display:none !important; }
+    &[data-page=about] body .analysis-layout,
+    body.has-history-workspace :is(.analysis-layout,.workspace-context,.chapter-rail,.atlas-compare) {
+      display:none !important;
+    }
+    .atlas-about { display:block; padding:24px 16px; overflow-wrap:anywhere; }
+    .atlas-about table { width:100%; }
+    dialog {
+      box-sizing:border-box;
+      max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px);
+    }
+    dialog :is(.history-header,.archive-header,.history-topline,.county-history-toolbar,.archive-controls) {
+      flex-wrap:wrap;
+    }
+    body #history-dialog .history-grid,
+    body dialog :is(.county-history-body,.archive-layout) {
+      display:grid; grid-template-columns:minmax(0,1fr); gap:16px; min-width:0;
+    }
+    #history-dialog .history-chart-panel { min-width:0; }
+    #history-dialog #history-chart { width:100%; height:auto; min-height:185px; }
+    :is(#history-dialog,#county-history-dialog,#archive-dialog).atlas-history-page[open] {
+      position:static; width:100%; margin:0; max-width:none; max-height:none; height:auto; min-height:0;
+    }
+    .history-workspace-nav { overflow-x:auto; white-space:nowrap; }
+    #referendum-dialog {
+      width:calc(100vw - 16px); min-width:0; height:auto;
+      padding:14px; background:var(--paper); color:var(--ink);
+      .rf-head,.rf-filters,.rf-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+      .rf-head h2 { margin:0; font-size:24px; }
+      .rf-head form { margin-inline-start:auto; }
+      .rf-filters { margin-block:12px; }
+      .rf-results { max-height:180px; overflow:auto; }
+      .rf-results button { width:100%; min-height:42px; text-align:start; border-bottom:1px solid var(--line); }
+      .rf-sheet { min-width:0; }
+      .rf-summary h3 { margin:9px 0; font-size:22px; }
+      .rf-ballots { display:grid; grid-template-columns:1fr 1fr; gap:5px 12px; align-items:end; }
+      .rf-ballots > div { display:flex; flex-direction:column; }
+      .rf-ballots > div:last-child { text-align:end; }
+      .rf-ballots > span { grid-row:2; grid-column:1/-1; color:var(--muted); }
+      .rf-ballots b { font-size:26px; color:var(--ink); }
+      .rf-scale { background:#b16a3e; height:5px; margin:8px 0; }
+      .rf-scale i { display:block; height:100%; background:#166965; }
+      .rf-stats { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:10px 0; font-size:13px; }
+      .rf-scroll { overflow-x:auto; }
+      .rf-row,.rf-columns {
+        display:grid; grid-template-columns:minmax(51px,1.1fr) .72fr repeat(3,minmax(52px,1fr));
+        gap:4px; width:100%; align-items:center; min-height:40px; padding:5px 0;
+        text-align:start; font-variant-numeric:tabular-nums; font-size:11px;
+        border-bottom:1px solid var(--line);
+      }
+      :is(.rf-row,.rf-columns) > :nth-child(2) { display:none; }
+      :is(.rf-row,.rf-columns) > :nth-child(n+3) { text-align:end; }
+      .rf-map { display:block; max-width:100%; }
+    }
+  }
+  html:root[data-edition=mainland][data-page=home] #home-summary { padding:22px 16px; }
+  html:root[data-edition=mainland][data-page=home] #home-title {
+    font-size:clamp(24px,6.6vw,36px); letter-spacing:0; margin-top:0;
+  }
+  html:root[data-edition=mainland][data-page=home] #home-summary .home-kicker > span { display:none; }
+  html:root[data-edition=mainland][data-page=home] #home-summary .home-results tbody { gap:12px; }
+  html:root[data-edition=mainland][data-page=home] .home-actions { gap:10px; flex-wrap:wrap; }
+  html:root[data-edition=mainland][data-page=home] .home-map-label {
+    inset-inline:12px; top:10px; display:flex; flex-wrap:wrap;
+  }
+  html:root[data-edition=mainland][data-page=explore] body > .toolbar {
+    display:flex !important; min-width:0; height:auto; padding:6px 12px;
+  }
+}
