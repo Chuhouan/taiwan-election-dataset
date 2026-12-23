@@ -84,12 +84,12 @@ function countyPlate(topology, round) {
     },x,x+60)+remote.map((n,j)=>draw(group.find(t=>t.properties.TOWNNAME===n),x+67,x+85,28+j*25,47+j*25)).join("");
     return link(f,`<path class="cover-rule" d="M${x} ${y}h86"/><text x="${x}" y="${y+17}">${f.properties.COUNTYNAME}</text>${shapes}`);
   }).join("");
-  const [tx,ty]=path.projection()([119.53125,25.799891182088317]);
-  const [tr,tb]=path.projection()([122.34375,21.289374355860417]);
+  const [ox,oy]=path.projection().translate(), tile=2*Math.PI*path.projection().scale()/512;
+  const tx=ox+170*tile,ty=oy-38*tile,tr=tx+tile*4,tb=ty+tile*7;
   return `<svg class="cover-map" viewBox="0 0 500 620" aria-label="縣市選舉地圖" role="group">
     <defs><pattern id="cover-na" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="currentColor"/></pattern></defs>
     ${mainland.map(f=>link(f,`<path id="cover-county-${id(f)}" d="${path(f)}"/>`)).join("")}${insets}
-    <clipPath id="cover-coast">${mainland.map(f=>`<use href="#cover-county-${id(f)}"/>`).join("")}</clipPath>
+    <clipPath id="cover-coast"><path d="${mainland.map(f=>path(f)).join("")}" stroke="none"/></clipPath>
     <image class="cover-terrain" aria-hidden="true" href="./terrain.webp" x="${tx}" y="${ty}" width="${tr-tx}" height="${tb-ty}" preserveAspectRatio="none" clip-path="url(#cover-coast)"/>
   </svg>`;
 }

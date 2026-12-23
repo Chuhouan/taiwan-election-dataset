@@ -1,3 +1,4 @@
+import { artColor, renderArt } from "../geography/finishes.js";
 import { partyIcon } from "../ui/party-emblems.js";
 import { prepareTip, placeTip } from "../ui/plot-tip.js";
 import {drawCoast} from "./plate.js";
@@ -39,7 +40,6 @@ export function install(ctx) {
       ? 0.28
       : 1;
     if (ctx.isLeg()) return base;
-    if (ctx.mapEncoding === "margin") return base * (.22 + .78 * Math.min(1, (ctx.marginOf(ctx.records[ctx.geoKey(f)]) || 0) / 35));
     return ctx.mapEncoding === "symbols" ? base * .3 : base;
   }
 
@@ -591,7 +591,7 @@ export function install(ctx) {
         const key = ctx.geoKey(f);
         if (ctx.catalogGeography && !ctx.records[key] && ctx.catalogGeography.known.some(r=>r.county === f.properties.COUNTYCODE))
           return "var(--surface-hover)";
-        return ctx.fill(ctx.records[key], key);
+        return artColor(ctx,ctx.records[key],key);
       })
       .attr("fill-opacity", ctx.geoOpacity)
       .classed(
@@ -628,6 +628,7 @@ export function install(ctx) {
         .on("pointerleave", () => { ctx.$("#map-tooltip").hidden = true; })
         .on("click", (_, d) => ctx.selectRegion(d.key));
     }
+    renderArt(ctx);
     if (refreshLabels) ctx.updateLabels();
   }
 

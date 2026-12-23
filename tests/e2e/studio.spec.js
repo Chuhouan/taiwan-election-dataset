@@ -50,9 +50,9 @@ test("combined seats use all 113 members and reset without changing the chamber"
   const party = page.locator("#legend [data-seat-party]");
   await party.filter({hasText:"國民黨"}).click();
   const summary = page.locator(".seat-sum");
-  await expect(summary).toContainText("距過半 5 席");
+  await expect(summary).toContainText("試算 52 / 113 席");
   await party.filter({hasText:"民眾黨"}).click();
-  await expect(summary).toContainText("試算 60 席 · 超出門檻 3 席");
+  await expect(summary).toContainText("試算 60 / 113 席");
   await expect(page.locator(".seat-dot.seat-trial-off")).toHaveCount(53);
   await expect(page.locator(".seat-dot.seat-muted")).toHaveCount(0);
   await summary.locator("button").click();
@@ -115,4 +115,35 @@ test("long archive lists scroll independently without pushing sources off screen
   expect(await page.locator("#archive-entries").evaluate(n=>n.scrollTop)).toBeGreaterThan(0);
   expect(await page.locator("#archive-detail").evaluate(n=>n.scrollTop)).toBe(0);
   expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(721);
+});
+
+test("map marks restore from the link, change modes and do not intercept clicks",async ({page})=>{
+  await page.goto("/explore/?e=president&l=town&chart=map");
+  await expect(page.locator("#map .atlas-relief")).toHaveCount(1);
+  const metric=page.locator("#metric-mode");
+  await metric.selectOption("art-margin");
+  await expect(page.locator("#map")).toHaveAttribute("data-art","margin");
+  await metric.selectOption("art-dots");
+  const image=page.locator("#map .art-marks image");
+  await expect(image).toHaveAttribute("data-count",/^[1-9]\d{4}$/);
+  const dots=await image.getAttribute("data-count");
+  await page.reload();
+  await expect(image).toHaveAttribute("data-count",dots);
+  await metric.selectOption("art-peaks");
+  await expect(page.locator("#map .art-marks > *").first()).toBeAttached();
+  await expect(page.locator("#map .art-marks")).toHaveCSS("pointer-events","none");
+  await metric.selectOption("winner");
+  await expect(page.locator("#map .art-marks")).toHaveCount(0);
+});
+
+test("the 113-seat majority line clears each representative",async({page})=>{
+  await page.goto("/explore/?e=legislator&chart=small&detail=0");
+  await expect(page.locator(".seat-dot")).toHaveCount(113);
+  const split=await page.locator(".majority-rule").evaluate(rule=>{
+    const x=+rule.getAttribute("x1"),dots=[...document.querySelectorAll(".seat-dot")];
+    return [dots.filter(c=>+c.getAttribute("cx")<x).length,
+      dots.every(c=>Math.abs(x-c.getAttribute("cx"))>+c.getAttribute("r")+1)];
+  });
+  expect(split).toEqual([57,true]);
+  await expect(page.locator("body")).not.toContainText("無單一政黨過半");
 });

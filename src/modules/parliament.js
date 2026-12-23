@@ -323,16 +323,10 @@ export function install(ctx) {
           {duration:420,easing:"cubic-bezier(.2,.7,.16,1)"});
     }
     svg.attr("data-chamber-order",String(byKind));
-    const topSeatEdge = ctx.d3.min(nodes, d => d.y) - Number(circles.attr("r")) - 1.5;
-    svg.append("text")
-      .attr("class", "seat-majority-label")
-      .attr("pointer-events", "none")
-      .attr("x", cx)
-      .attr("y", desktop ? Math.max(15,cy-radius*1.098-9) : topSeatEdge - 10)
-      .attr("text-anchor", "middle")
-      .attr("font-size", 12)
-      .attr("fill", "var(--accent)")
-      .text("過半門檻 57 席");
+    svg.append("line").attr("class","majority-rule").attr("pointer-events","none")
+      .attr("x1",cx).attr("x2",cx).attr("y1",cy-radius*1.105).attr("y2",cy-radius*.38)
+      .attr("stroke","var(--accent)").attr("stroke-width",1.7).attr("stroke-dasharray","6 3")
+      .append("title").text("過半門檻 57 席");
     svg
       .insert("g", ".seat-dot")
       .selectAll("circle")
@@ -386,14 +380,13 @@ export function install(ctx) {
           ctx.esc(d.party) +
           " · " +
           ctx.esc(d.kind) +
-          "</div><div>本屆 " + total + " 席 · " + change + "</div><div>" +
-          (total >= 57 ? "達全院過半門檻" : "距全院過半 " + (57 - total) + " 席") + "</div>";
+          "</div><div>本屆 " + total + " 席 · " + change + "</div>";
         placeTip(tip,ev,d);
       })
       .on("pointerleave", () => (ctx.$("#map-tooltip").hidden = true));
     const chosen = nodes.find(isSelected);
     const selection = svg.append("g").attr("pointer-events", "none");
-    const centerName = chosen ? chosen.name : ctx.seatFocus === "all" ? "無單一政黨過半" :
+    const centerName = chosen ? chosen.name : ctx.seatFocus === "all" ? "" :
       ctx.seatFocus + " " + nodes.filter(ctx.seatInFocus).length + " 席";
     if (desktop) selection.append("text").attr("class","chamber-count")
       .attr("x",cx).attr("y",cy - radius*.221).attr("text-anchor","middle")
@@ -405,7 +398,7 @@ export function install(ctx) {
       .attr("x", cx)
       .attr("y", cy - radius*.092)
       .attr("text-anchor", "middle")
-      .attr("font-size", Math.min(27,radius*.073,radius*.64/centerName.length))
+      .attr("font-size", Math.min(27,radius*.073,radius*.64/Math.max(1,centerName.length)))
       .attr("font-weight", 600)
       .attr("fill", "#263f50")
       .text(centerName);
@@ -441,20 +434,20 @@ export function install(ctx) {
           const delta = seats - prior;
           const reading = "本屆 " + seats + " 席 · " + (ctx.previousParliament
             ? "上屆 " + prior + " 席，增減 " + (delta > 0 ? "+" : "") + delta + " 席"
-            : "無可比數據") + " · " + (seats >= 57 ? "達全院過半" : "距全院過半 " + (57 - seats) + " 席");
+            : "無可比數據");
           return '<span data-seat-party="' + ctx.esc(p) + '" title="' + ctx.esc(reading) + '"><i style="background:' +
             ctx.color(p) +
             '"></i>' +
             '<em class="seat-party-name">' + partyIcon(p) + ctx.esc(p) + "</em><b>" + seats + " <small>席</small></b>" +
-            (wide ? '<small class="chamber-gap">差 ' + (57-seats) + ' 席過半</small><i class="chamber-scale" style="--share:' + seats / 57 * 100 + '%;--party:' + ctx.color(p) + '"></i>' : "") + "</span>";
+            (wide ? '<small class="chamber-gap">' + (100*seats/113).toFixed(1) + '%</small><i class="chamber-scale" style="--share:' + seats / 113 * 100 + '%;--party:' + ctx.color(p) + '"></i>' : "") + "</span>";
         })
         .join("") +
-      '</div><div class="seat-types-key"><span data-seat-kind-key="區域"><i class="seat-kind-regional"></i>區域73</span><span data-seat-kind-key="不分區"><i class="seat-kind-list"></i>不分區34</span><span data-seat-kind-key="原住民"><i class="seat-kind-indigenous"></i>原住民6</span></div><div class="legend-foot">每點一名2024當選人，非實際座次；57席為完整113席的過半門檻。</div>';
+      '</div><div class="seat-types-key"><span data-seat-kind-key="區域"><i class="seat-kind-regional"></i>區域73</span><span data-seat-kind-key="不分區"><i class="seat-kind-list"></i>不分區34</span><span data-seat-kind-key="原住民"><i class="seat-kind-indigenous"></i>原住民6</span></div><div class="legend-foot">每點一名2024當選人，非實際座次。</div>';
     if (desktop) {
       const legend = ctx.$("#legend");
       const title = legend.querySelector(".legend-title");
       title.textContent = "當選時政黨";
-      if (wide) title.insertAdjacentHTML("beforeend", "<small>橫條終點為過半門檻</small>");
+
       if (wide && ctx.seatFocus === "all") {
         const parties = legend.querySelectorAll("[data-seat-party]");
         const line = document.createElement("div");
@@ -471,7 +464,7 @@ export function install(ctx) {
           line.querySelector("button").disabled = !trial.size;
           line.querySelector("output").textContent = !trial.size
             ? "點選政黨，試算合計席次"
-            : "試算 " + seats + " 席 · " + (seats < 57 ? "距過半 " + (57-seats) + " 席" : seats === 57 ? "達過半門檻" : "超出門檻 " + (seats-57) + " 席");
+            : "試算 " + seats + " / 113 席";
         }
         line.querySelector("button").onclick = () => { trial.clear(); calculate(); };
         for (const p of parties) {
@@ -509,12 +502,12 @@ export function install(ctx) {
     ctx.$("#finding").classList.remove("selection-active");
     ctx.$("#finding").textContent =
       ctx.seatFocus === "all"
-        ? "國民黨52席、民進黨51席、民眾黨8席、無黨籍2席；各黨均未單獨達到57席。"
+        ? "國民黨52席、民進黨51席、民眾黨8席、無黨籍2席"
         : "聚焦" +
           ctx.seatFocus +
           " " +
           ctx.parliamentData.members.filter(ctx.seatInFocus).length +
-          "席；灰色為其他類型。國會摘要和57席過半門檻仍以113席為分母。";
+          "席 · 灰色為其他類別";
     ctx.$("#view-description").textContent =
       "完整113席 · 點選查看當選人與席次類別";
   }
@@ -573,8 +566,8 @@ export function install(ctx) {
             "<em>席</em></strong></span></div>",
         )
         .join("");
-      ctx.$("#national-turnout").textContent = "57 / 113";
-      ctx.$(".national-turnout small").textContent = "過半門檻 / 全部席次";
+      ctx.$("#national-turnout").textContent = "113";
+      ctx.$(".national-turnout small").textContent = "全部席次";
     } else ctx.$(".national-turnout small").textContent = "全國投票率";
   }
   function serializeSeatRoute(p) {
@@ -604,7 +597,7 @@ export function install(ctx) {
       ctx.$("#detail-scope").textContent = "2024.01.13 · 完整國會當選";
       ctx.$("#detail-title").textContent = "113席";
       ctx.$("#detail-stats").innerHTML =
-        '<div class="detail-stat"><small>過半門檻</small><strong>57 席</strong></div><div class="detail-stat"><small>席次類別</small><strong>73 / 34 / 6</strong></div>';
+        '<div class="detail-stat"><small>席次類別</small><strong>73 / 34 / 6</strong></div>';
       const candidates = Object.entries(ctx.parliamentData.counts)
         .sort((a, b) => b[1] - a[1])
         .map(([party, votes]) => ({
@@ -633,7 +626,7 @@ export function install(ctx) {
         ctx.seatFocus +
         " " +
         n +
-        "席；灰色為其他類型。全國摘要與57席過半門檻仍以完整113席為分母。";
+        "席 · 灰色為其他類別";
     }
     const member = active
       ? ctx.parliamentData.members.find((m) => m.id === ctx.selectedMember)

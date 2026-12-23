@@ -1,3 +1,4 @@
+import { drawShore } from "../geography/shore.js";
 import { candidatePortrait } from "../ui/candidate-portraits.js";
 import { partyEmblemURL } from "../ui/party-emblems.js";
 import { animateMotion } from "../core/motion.js";
@@ -411,7 +412,10 @@ export function install(ctx) {
       main.forEach(
         (f) => (paths[f.properties.COUNTYCODE] = ctx.d3.geoPath(projection)),
       );
-      if (!ctx.state.county) ctx.drawSmallIslands(layer, paths, pw, ph);
+      if (!ctx.state.county) {
+        drawShore(ctx, layer, ctx.d3.geoPath(projection));
+        ctx.drawSmallIslands(layer, paths, pw, ph);
+      }
       layer
         .selectAll(".small-geo")
         .data(features)

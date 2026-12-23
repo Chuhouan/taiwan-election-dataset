@@ -1,3 +1,4 @@
+import { normalizeArt } from "../geography/finishes.js";
 import { candidateMark } from "../ui/elected-mark.js";
 import { partyIcon, partySwatch } from "../ui/party-emblems.js";
 import { candidatePortrait } from "../ui/candidate-portraits.js";
@@ -365,6 +366,7 @@ export function install(ctx) {
       }
       ctx.hydrateRoute();
       ctx.normalizeWorkbenchState();
+      normalizeArt(ctx);
       const hasResults = ctx.prepareAnalysisState();
       // Measure and draw in the requested layout, before any chart reads its canvas.
       document.body.dataset.chart=ctx.state.chart;
@@ -641,7 +643,7 @@ export function install(ctx) {
           ' title="' +
           (shared ? "查看" + ctx.esc(c.name) + "各地得票率" : "當選"+unit) +
           '"><span class="score-top"><span class="score-name">' +
-          (shared && !ctx.partyBallot() ? candidatePortrait(c.name, ctx.state.e) : "") +
+          (shared && !ctx.partyBallot() ? candidatePortrait(c.name, ctx.state.e, c.party) : "") +
           (partyIcon(c.party, ctx.state.e) || "<i></i>") + ctx.esc(c.name) + candidateMark(ctx, r, c) +
           "</span><small>" +
           ctx.esc(shared ? (c.party===c.name?"":c.party) : "當選") +
@@ -692,7 +694,7 @@ export function install(ctx) {
             (c.number
               ? '<small class="ballot-number">' + c.number + "</small>"
               : "") +
-            (seat || ctx.partyBallot() ? "" : candidatePortrait(c.name, ctx.state.e)) +
+            (seat || ctx.partyBallot() ? "" : candidatePortrait(c.name, ctx.state.e, c.party)) +
             partyIcon(c.party, ctx.state.e) + ctx.esc(c.name) + candidateMark(ctx, r, c) +
             '</span><span class="result-share">' +
             (seat ? c.votes : Number.isFinite(c.share) ? c.share.toFixed(2) : "—") +

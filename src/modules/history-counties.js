@@ -1,3 +1,4 @@
+import { drawShore } from "../geography/shore.js";
 import { pointer } from "d3";
 import { partyIcon } from "../ui/party-emblems.js";
 // Choose the higher contrast ink against the actual cell colour, including missing cells.
@@ -938,6 +939,7 @@ export function install(ctx) {
       ),
       paths = {};
     main.forEach((f) => (paths[f.properties.COUNTYCODE] = p));
+    drawShore(ctx, layer, p);
     ctx.countyHistoryInsets(layer, paths, height);
     return paths;
   }

@@ -89,7 +89,7 @@ export function install(ctx) {
   function publicationGraphic(panel, width, height) {
     if (
       !(
-        panel.map &&
+        panel.map && ctx.mapEncoding==="area" &&
         !ctx.isLeg() &&
         !ctx.state.county &&
         !ctx.state.key &&

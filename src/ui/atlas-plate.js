@@ -84,7 +84,7 @@ export function installAtlasPlate(ctx) {
       ";--share:" +
       rate +
       '%">' +
-      (person ? candidatePortrait(name, ctx.state.e) : "") +
+      (person ? candidatePortrait(name, ctx.state.e, party) : "") +
       "<span>" +
       partyIcon(party, ctx.state.e) +
       (mate ? '<span class="plate-ticket"><span>'+esc(name)+mark+'</span><small>'+esc(mate)+'</small></span>' : esc(name) + mark) +

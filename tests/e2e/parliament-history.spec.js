@@ -65,8 +65,8 @@ test("workbench shows metric formulas, condition DSL and the 57-seat gate", asyn
   await expect(page.locator("#scope-summary")).not.toContainText("≥ 40%");
   await page.goto("/#e=legislator&chart=small");
   await expect(page.locator(".seat-dot").first()).toBeVisible();
-  await expect(page.locator(".seat-majority-gate line")).toHaveCount(1);
-  await expect(page.locator(".seat-majority-gate text")).toHaveText("過半 57");
+  await expect(page.locator(".majority-rule")).toHaveCount(1);
+  await expect(page.locator(".majority-rule title")).toHaveText("過半門檻 57 席");
   expect(errors).toEqual([]);
 });
 

@@ -107,7 +107,7 @@ test('AB starts with steps, shows one group then complete weighted results, and 
 test('party and seat-type hover highlight real seats without changing the chamber',async({page})=>{
   await page.goto('/explore/?e=legislator&chart=small&detail=0'); await ready(page);
   await expect(page.locator('.seat-dot')).toHaveCount(113);
-  const label = await page.locator('.seat-majority-gate text').boundingBox();
+  const label = await page.locator('.majority-rule').boundingBox();
   const canvas = await page.locator('#scatter').boundingBox();
   expect(label.y).toBeGreaterThanOrEqual(canvas.y);
   await page.locator('[data-seat-party="國民黨"]').hover();

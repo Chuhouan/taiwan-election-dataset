@@ -3,7 +3,7 @@ import {test,expect} from "@playwright/test";
 test.use({channel:"chrome",reducedMotion:"no-preference"});
 const map = "/explore/?e=president&l=county";
 
-test("pointer changes the reflection without moving the reading or rebuilding its lens", async ({page})=>{
+test("pointer keeps a fixed reflection without moving the reading or rebuilding its lens", async ({page})=>{
   await page.goto(map);
   const pane=page.locator("#atlas-plate");
   await expect(pane).toHaveCSS("backdrop-filter",/atlas-lens/);
@@ -16,15 +16,15 @@ test("pointer changes the reflection without moving the reading or rebuilding it
   });
   const box=await pane.boundingBox();
   await page.mouse.move(box.x+15,box.y+20);
-  await expect.poll(()=>pane.evaluate(el=>el.style.getPropertyValue("--azimuth"))).not.toBe("");
+  await expect.poll(()=>pane.evaluate(el=>el.style.getPropertyValue("--azimuth"))).toBe("");
   const {light,rim,shadow,...before}=await measure();
   await page.mouse.move(box.x+box.width-18,box.y+box.height-16,{steps:10});
-  await expect.poll(()=>pane.evaluate(n=>parseInt(n.style.getPropertyValue("--light-y")))).toBeGreaterThan(70);
+  await page.waitForTimeout(80);
   const {light:l,rim:r,shadow:s,...after}=await measure();
   expect(after).toEqual(before);
-  expect(l).not.toEqual(light);
-  expect(r).not.toEqual(rim);
-  expect(s).not.toEqual(shadow);
+  expect(l).toEqual(light);
+  expect(r).toEqual(rim);
+  expect(s).toEqual(shadow);
   await page.emulateMedia({reducedMotion:"reduce"});
   await expect.poll(()=>pane.evaluate(el=>el.style.getPropertyValue("--azimuth"))).toBe("");
   const fixed=await measure();
@@ -118,11 +118,11 @@ test("reading panel can be dragged over geography and restored without changing 
   const before=await pane.boundingBox(), url=page.url();
   const start=await grip.boundingBox(), x=start.x+start.width/2,y=start.y+7;
   await page.mouse.move(x,y);
-  const light=()=>pane.evaluate(n=>parseInt(n.style.getPropertyValue("--light-x")));
-  await expect.poll(light).toBeGreaterThan(57);
+  const light=()=>pane.evaluate(n=>n.style.getPropertyValue("--light-x"));
+  expect(await light()).toBe("");
   await page.mouse.down();
   await page.mouse.move(x-165,y+16,{steps:7});
-  await expect.poll(light).toBeLessThanOrEqual(55);
+  expect(await light()).toBe("");
   await page.mouse.move(x-370,y+30,{steps:12});
   await page.mouse.up();
   expect((await pane.boundingBox()).x).toBeCloseTo(before.x-370,0);

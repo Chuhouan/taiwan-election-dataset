@@ -1,3 +1,4 @@
+import { mapStyles, available } from "../geography/finishes.js";
 import { canShowDistribution } from "./workspace.js";
 
 /** Explicit module installer; dependencies are supplied by the application context. */
@@ -112,7 +113,9 @@ export function install(ctx) {
     if (ev.target.closest("button")) ctx.researchMenu.open = false;
   });
   ctx.$("#metric-mode").onchange = (ev) => {
-    ctx.mapEncoding="area"; ctx.state.metric = ev.target.value;
+    const art=ev.target.value.startsWith("art-");
+    ctx.mapEncoding=art ? ev.target.value.slice(4) : "area";
+    ctx.state.metric = art ? "winner" : ev.target.value;
     ctx.state.sort = "metric";
     ctx.updateUI();
   };
@@ -154,7 +157,7 @@ export function install(ctx) {
       ])
         ctx.$("#" + id).hidden = true;
     }
-    ctx.$("#metric-mode").value = ctx.state.metric;
+    ctx.$("#metric-mode").value = ctx.state.chart==="map" && mapStyles[ctx.mapEncoding] ? "art-"+ctx.mapEncoding : ctx.state.metric;
     if (!ctx.modesMigrated) {
       ctx.modesMigrated = true;
       const pop = ctx.$("#metric-popover");
@@ -169,7 +172,7 @@ export function install(ctx) {
     ctx.$("#metric-other-label").hidden = ctx.state.metric !== "difference";
     ctx.$("#metric-other").value = ctx.state.otherCandidate || "侯友宜";
     for (const option of ctx.$("#metric-mode").options)
-      option.hidden = option.disabled = ctx.$('button[data-metric="' + option.value + '"]').disabled;
+      option.hidden = option.disabled = option.value.startsWith("art-") ? ctx.state.chart!=="map" || !available(ctx,option.value.slice(4)) : ctx.$('button[data-metric="' + option.value + '"]').disabled;
     for (const section of ctx.$$("#metric-mode optgroup"))
       section.hidden = [...section.children].every(option => option.hidden);
     const flat = !!ctx.flatChartTabs?.matches;

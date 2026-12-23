@@ -1,3 +1,4 @@
+import {candidatePortrait} from "./candidate-portraits.js";
 import { partyIcon } from "./party-emblems.js";
 import { electedMark } from "./elected-mark.js";
 import { locationAliases } from "../data/election-workbench.js";
@@ -553,7 +554,7 @@ export function renderResults(
             '"><span><b>' +
             (list || allocation
               ? party(p)
-              : esc(c.name) +
+              : candidatePortrait(c.name,"catalog-"+e.id,p) + esc(c.name) +
                 (c.elected ? electedMark : "") +
                 (c.tied ? " · 同票" : "")) +
             "</b>" +

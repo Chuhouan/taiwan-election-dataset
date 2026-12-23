@@ -298,9 +298,9 @@ test("parliament readings compare verified party counts and keep the full majori
   await expect(page.locator(".seat-dot")).toHaveCount(113);
   await expect(page.locator("#chart-question")).toBeVisible();
   const party = page.locator("#legend .legend-parties span").filter({ hasText: "國民黨" });
-  await expect(party).toHaveAttribute("title", /本屆 52 席.*上屆 38 席.*增減 \+14 席.*距全院過半 5 席/);
+  await expect(party).toHaveAttribute("title", /本屆 52 席.*上屆 38 席.*增減 \+14 席/);
   await page.locator("#seat-mode").selectOption("regional");
   await expect(page.locator(".seat-dot")).toHaveCount(73);
   await expect(page.locator("#chart-guide-encoding")).toContainText("區域類別 73 席");
-  await expect(page.locator("#chart-guide-encoding")).toContainText("57 席");
+  await expect(page.locator("#chart-guide-encoding")).toContainText("全院 113 席");
 });

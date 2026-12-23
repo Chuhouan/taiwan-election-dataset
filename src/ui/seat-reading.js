@@ -19,7 +19,7 @@ export function installSeatReading(ctx) {
     }
     let reading = legend.querySelector(".seat-hover-reading");
     if (!reading) { reading = document.createElement("p"); reading.className = "seat-hover-reading"; legend.append(reading); }
-    reading.textContent = (party || kind) + " " + count + " / " + seats.length + " 席 · 完整國會過半門檻 57 席";
+    reading.textContent = (party || kind) + " " + count + " / " + seats.length + " 席";
   });
   legend.addEventListener("pointerout", (event) => {
     const target = event.target.closest("[data-seat-party],[data-seat-kind-key]");

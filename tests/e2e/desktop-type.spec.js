@@ -31,7 +31,7 @@ for (const [width, height] of [[1280, 720], [1440, 900]]) {
       const fonts = await actualFaces(page);
       const sans = lang === "zh-Hant" ? "Atlas Taipei" : "Atlas Simplified";
       expect(await fonts("#chart-question")).toEqual([sans]);
-      expect(await fonts(".brand b")).toEqual([sans]);
+      expect(await fonts(".brand b")).toEqual([lang === "zh-Hant" ? "Atlas Kai" : "Atlas Simplified Kai"]);
       expect(await fonts("#plate-numbers header strong")).toEqual([sans]);
       expect(await fonts(".plate-lead b")).toContain("Atlas Figures");
       const layout = await plate.evaluate((el) => {

@@ -179,6 +179,7 @@ export function installAtlasShell(ctx) {
       button.setAttribute("aria-pressed", String(active));
     }
     const current =
+      ctx.openingReferendum ? "referendum" :
       document.querySelector("#referendum-dialog.atlas-history-page[open]") ? "referendum" :
       document.querySelector(".atlas-history-page[open]") ? "history" :
       compare

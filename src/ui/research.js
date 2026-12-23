@@ -1,3 +1,4 @@
+import { mapStyles, available, captions, bands } from "../geography/finishes.js";
 import { describeScope } from "../data/scope.js";
 import { applyPartySymbols } from "../charts/party-symbols.js";
 
@@ -12,8 +13,8 @@ export function installResearch(ctx) {
   $(".research-menu-items").insertAdjacentHTML("beforeend", '<div class="research-section"><strong>結果資料</strong><button id="workspace-table-open">目前分析資料表</button></div>');
   $("#workspace-table-open").onclick = () => { ctx.state.drawer = "table"; ctx.updateUI(); };
   $("#metric-popover").insertAdjacentHTML("beforeend", '<div class="map-encoding-switch" role="group" aria-label="地圖表達"><button data-map-encoding="area">版圖</button><button data-map-encoding="margin">勝差</button><button data-map-encoding="symbols">票量</button></div>');
-  $("#left-pane-tools").insertAdjacentHTML("beforeend", '<label id="dual-encoding-label">表達<select id="dual-map-encoding"><option value="area">版圖</option><option value="margin">勝差透明度</option><option value="symbols">票量圓</option></select></label>');
-  const setEncoding = (encoding) => { ctx.mapEncoding = encoding; ctx.updateUI(); };
+  $("#left-pane-tools").insertAdjacentHTML("beforeend", '<label id="dual-encoding-label">表達<select id="dual-map-encoding"><option value="area">版圖</option><option value="margin">領先政黨與勝差</option><option value="dots">選票點密度</option><option value="peaks">淨領先票柱</option><option value="symbols">票量圓</option></select></label>');
+  const setEncoding = (encoding) => { ctx.mapEncoding = encoding; if(mapStyles[encoding]) ctx.state.metric="winner"; ctx.updateUI(); };
   for (const button of ctx.$$('[data-map-encoding]')) button.onclick = () => setEncoding(button.dataset.mapEncoding);
   $("#dual-map-encoding").onchange = (event) => setEncoding(event.target.value);
   $("#cartography-dialog .cartography-options").insertAdjacentHTML("beforeend", '<label>政黨配色<select id="color-mode"><option value="standard">標準政黨色</option><option value="accessible">高辨識替代色</option></select></label>');
@@ -50,7 +51,7 @@ export function installResearch(ctx) {
   };
   ctx.parseResearchRoute = (p) => {
     ctx.contextCounty = ctx.data.counties[p.get("context-county")] ? p.get("context-county") : "";
-    ctx.mapEncoding = ["area", "margin", "symbols"].includes(p.get("map-encoding")) ? p.get("map-encoding") : "area";
+    ctx.mapEncoding = ["area", "margin", "symbols","dots","peaks"].includes(p.get("map-encoding")) ? p.get("map-encoding") : "area";
     ctx.colorMode = p.get("color-mode") === "accessible" ? "accessible" : "standard";
     $("#color-mode").value = ctx.colorMode;
     ctx.groupNames = { a: p.get("group-name-a") || "A 組", b: p.get("group-name-b") || "B 組" };
@@ -69,13 +70,38 @@ export function installResearch(ctx) {
   ctx.presentResearchWorkspace = () => {
     if (!ctx.data) return;
     document.body.dataset.colorMode = ctx.colorMode;
+    for(const option of $("#dual-map-encoding").options)
+      option.hidden=option.disabled=!available(ctx,option.value);
     $("#dual-map-encoding").value = ctx.mapEncoding;
     for (const button of ctx.$$('[data-map-encoding]')) button.classList.toggle("active", button.dataset.mapEncoding === ctx.mapEncoding);
     for (const node of ctx.$$(".map-overlay-key")) node.remove();
     if (ctx.mapEncoding !== "area" && (ctx.dualMode || ctx.state.chart === "map") && !ctx.isLeg()) {
       const legend = ctx.dualMode ? $("#dual-map-legend") : $("#legend"), note = document.createElement("div");
       note.className = "map-overlay-key";
-      note.textContent = ctx.mapEncoding === "margin" ? "深淺代表前兩名領先差距，色階為 0 至 35 個百分點。" : "圓面積 ∝ 有效票數；底色為地區結果，圓的位置不表示地理覆蓋範圍。";
+      note.textContent = captions[ctx.mapEncoding] || "圓面積 ∝ 有效票數";
+      if(ctx.mapEncoding==="margin"){
+        note.innerHTML='<span>勝差（百分點）</span>';
+        const colors=[...new Set(ctx.scoped().map(r=>r.candidates[0]?.party).filter(Boolean))].slice(0,5);
+        for(const [i,label] of ["0–<3","3–<8","8–<15","≥15"].entries()){
+          const cell=document.createElement("span");
+          for(const party of colors){
+            const chip=document.createElement("i");
+            chip.style.background=ctx.d3.interpolateRgb("#f2f6fc",ctx.color(party))(bands[i]);
+            cell.append(chip);
+          }
+          cell.append(label);note.append(cell);
+        }
+      }
+      if(ctx.mapEncoding==="peaks" && ctx.peakMax) note.textContent+=" · 最高 "+ctx.fmt(ctx.peakMax)+" 票";
+      if(ctx.mapEncoding==="dots" && ctx.scoped().length){
+        const set=new Map();
+        for(const r of ctx.scoped()) for(const c of r.candidates) set.set(c.party,c.name);
+        legend.replaceChildren();
+        for(const [party,name] of set){
+          const item=document.createElement("span"),dot=document.createElement("i");
+          dot.style.background=ctx.d3.interpolateRgb(ctx.color(party),"#efffff")(.32);item.className="dot-party";item.append(dot,name);legend.append(item);
+        }
+      }
       legend.append(note);
     }
     if (!populated) {

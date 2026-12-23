@@ -111,9 +111,7 @@ export function install(ctx) {
       t.term +
       '屆</div><p class="parliament-history-election">' +
       t.election +
-      " 選舉 · 113席 · 過半 " +
-      t.majority +
-      '席</p><div class="parliament-history-parties">' +
+      ' 選舉 · 113席</p><div class="parliament-history-parties">' +
       t.parties
         .map((p) => {
           const delta = previousDelta(t, p.party);
@@ -159,12 +157,12 @@ export function install(ctx) {
     svg.selectAll(".parliament-flow").remove();
     const desktop=ctx.atlasDesktop?.matches;
     const seats = seatsOf(t),
-      { slots, cx, cy } = seatLayout(width, height, 0, [15, 19, 23, 26, 30]);
+      { slots, cx, cy, radius } = seatLayout(width, height, 0, [15, 19, 23, 26, 30]);
     const nodes = seats.map((s, i) => ({ ...s, ...slots[i], index: i }));
     svg.selectAll(".historic-gate").remove();
     if(desktop){
       const gate=svg.insert("g",":first-child").attr("class","historic-gate").attr("pointer-events","none");
-      gate.append("path").attr("d","M"+cx+",14V"+(cy-144)).attr("stroke","#b27b4b").attr("stroke-dasharray","3,5");
+      gate.append("path").attr("d","M"+cx+","+(cy-radius*1.1)+"V"+(cy-radius*.38)).attr("stroke","var(--hot)").attr("stroke-width",1.7).attr("stroke-dasharray","3,5");
     }
     svg
       .selectAll(".parliament-seat")
@@ -204,8 +202,7 @@ export function install(ctx) {
         const delta = previousDelta(t, d.party);
         return t.year + " 第" + t.term + "屆 · " + d.party + " · " + d.kind +
           " · 本屆 " + party.seats + " 席 · " +
-          (delta === null ? "無可比數據" : "上屆 " + (party.seats - delta) + " 席，增減 " + (delta > 0 ? "+" : "") + delta + " 席") +
-          " · " + (party.seats >= 57 ? "已達全院過半" : "距全院過半 " + (57 - party.seats) + " 席");
+          (delta === null ? "無可比數據" : "上屆 " + (party.seats - delta) + " 席，增減 " + (delta > 0 ? "+" : "") + delta + " 席");
       });
     let majority = svg.select(".parliament-majority");
     if (majority.empty())
@@ -218,7 +215,7 @@ export function install(ctx) {
     majority
       .attr("x", cx)
       .attr("y", desktop ? cy - 50 : cy - 12)
-      .text(desktop ? "113 席" : t.year + " 第" + t.term + "屆 · 113席 · 過半57席");
+      .text(desktop ? "113 席" : t.year + " 第" + t.term + "屆 · 113席");
     let caption = svg.select(".parliament-caption");
     if (caption.empty())
       caption = svg
@@ -231,12 +228,13 @@ export function install(ctx) {
       .attr("x", cx)
       .attr("y", desktop ? cy - 12 : cy + 22)
       .text(
-        desktop ? "過半 57 席" : t.parties.map((p) => p.party + " " + p.seats).join("　"),
+        desktop ? "" : t.parties.map((p) => p.party + " " + p.seats).join("　"),
       );
     svg.attr("data-ready", "true").attr("data-year", t.year);
   }
 
   function drawFlow() {
+    ctx.d3.select("#parliament-history-chart").selectAll(".historic-gate").remove();
     const svg = ctx.d3.select("#parliament-history-chart"),
       width = 1260,
       height = 400,

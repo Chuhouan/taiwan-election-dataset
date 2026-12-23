@@ -1,7 +1,9 @@
 import { geoMercator, geoPath, interpolateRgb } from "../vendor-d3.js";
 import { feature } from "topojson-client";
 
-let shapes;
+import { mainlandOutline } from "../geography/shore.js";
+
+let shapes, coast;
 const islands = ["連江縣", "金門縣", "澎湖縣"];
 const places = ["臺中市","南投縣","宜蘭縣","花蓮縣","臺南市","臺東縣"];
 
@@ -9,6 +11,7 @@ async function load() {
   const res = await fetch(new URL("home-counties.json", document.baseURI));
   if (!res.ok) throw Error("counties");
   const topology = await res.json();
+  coast = mainlandOutline(topology);
   return feature(topology, topology.objects.counties).features;
 }
 
@@ -44,6 +47,7 @@ export async function draw(
   const color = (r) => !Number.isFinite(field(r)) ? "#a49f99" : ramp(uniform ? .5 : (100 * field(r) - lo) / (hi - lo));
   const map = plane.querySelector(".rf-map");
   map.innerHTML = `<svg viewBox="0 0 342 330" role="group" aria-label="縣市分布 · ${label}">
+    <path class="atlas-coast" aria-hidden="true" pointer-events="none" fill="none" d="${mainPath(coast)}"/>
     ${features
       .map((f, i) => {
         const island = islands.indexOf(rows[i].name),

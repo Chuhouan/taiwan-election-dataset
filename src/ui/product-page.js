@@ -41,6 +41,10 @@ export function installProductPage(ctx) {
   nav.className = "atlas-nav";
   nav.setAttribute("role","navigation");
   nav.setAttribute("aria-label","全站導覽");
+  const q=new URLSearchParams(readRoute());
+  const activePage=page!=="explore" ? page : q.has("referendum") ? "referendum" :
+    q.get("mode")==="history" ? "history" : q.get("view")==="compare" ? "compare" :
+    q.get("e")==="legislator" && q.get("chart")==="small" ? "seats" : page;
   for (const [key,label,path] of [
     ["home","首頁","./"],["explore","選舉版圖","explore/"],
     ["compare","地區分析","explore/?view=compare&l=county"],
@@ -53,7 +57,7 @@ export function installProductPage(ctx) {
     link.href = url(path);
     link.textContent = label;
     link.dataset.workspace=key;
-    if (key === page) link.setAttribute("aria-current","page");
+    if (key === activePage) link.setAttribute("aria-current","page");
     if (key === "referendum" && page === "explore") link.onclick = event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || ctx.resultPage) return;
       event.preventDefault();

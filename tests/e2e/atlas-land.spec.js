@@ -69,7 +69,7 @@ test("map labels clear overlays, exclude decorative overlays and preserve the st
       return labels.some((a,i)=>labels.slice(i+1).concat(fixed).some(b=>a.y<b.bottom&&a.bottom>b.y&&a.x<b.right&&a.right>b.x));
     })).toBe(false);
   }
-  await expect(page.locator(".atlas-relief, #terrain-toggle")).toHaveCount(0);
+  await expect(page.locator(".atlas-relief")).toBeVisible();
   await page.goto("/explore/?l=town&m=turnout");
   await expect(page.locator("#plate-numbers")).toBeVisible();
   await expect(page.locator("#terrain-toggle")).toBeHidden();

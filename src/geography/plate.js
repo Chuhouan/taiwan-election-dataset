@@ -1,13 +1,9 @@
 // The coast follows the mainland projection. Offshore insets use their own scales.
-const outlines = new WeakMap();
+import { mainlandOutline } from "./shore.js";
 export function drawCoast(ctx, projection) {
   if (!["home","explore"].includes(document.documentElement.dataset.page)) return;
   const {topology,world,d3,w}=ctx;
-  if(!outlines.has(topology)){
-    const parts=topology.objects.counties.geometries.filter(g=>!["09007","09020","10016"].includes(g.properties.COUNTYCODE));
-    outlines.set(topology,ctx.topojson.merge(topology,parts));
-  }
-  const path=d3.geoPath(projection)(outlines.get(topology));
+  const path=d3.geoPath(projection)(mainlandOutline(topology));
   const plate=world.append("g").attr("class","cartographic-plate").attr("pointer-events","none").attr("aria-hidden","true");
   for(const size of [7,2]){
     plate.append("path").attr("class","coastal-wash").attr("d",path)

@@ -1,3 +1,4 @@
+import { captions } from "../geography/finishes.js";
 export function installChartCaptions(ctx) {
   ctx.presentChartCaption = () => presentChartCaption(ctx);
 }
@@ -7,7 +8,8 @@ function presentChartCaption(ctx) {
   const { chart, metric } = ctx.state;
   const mapFormula = ctx.metricFormula();
   let mapCaption = mapFormula;
-  if (ctx.mapEncoding === "symbols") mapCaption = "圓面積代表有效票。 " + mapFormula;
+  if(captions[ctx.mapEncoding]) mapCaption=captions[ctx.mapEncoding];
+  else if (ctx.mapEncoding === "symbols") mapCaption = "圓面積代表有效票。 " + mapFormula;
   else if (metric === "winner" || metric === "runner")
     mapCaption = "顏色代表各地" + (metric === "winner" ? "第一名" : "第二名") + "的政黨。 " + mapFormula;
   const { densityMode, densityWeight, ternaryColor, ternarySize } = ctx.chartOptions;

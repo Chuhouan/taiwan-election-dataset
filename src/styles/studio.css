@@ -39,7 +39,7 @@
       background:var(--nav)!important; border-bottom:1px solid #ffffff1a!important;
       column-gap:clamp(9px,1.15vw,26px)!important;
       .brand b {font:700 clamp(17px,1.38vw,23px)/1.3 var(--font-stack)!important;letter-spacing:.025em!important}
-      .atlas-sign {color:#b0befd!important;stroke:currentColor!important;width:26px!important}
+      .atlas-sign {color:#ff786d!important;stroke:currentColor!important;width:26px!important}
       .atlas-nav {gap:clamp(12px,1.44vw,38px)!important;margin-left:1vw!important}
       .atlas-nav a {color:#bccbe1!important;font:500 clamp(13px,1.02vw,17px)/1.4 var(--font-stack)!important;letter-spacing:0!important}
       .atlas-nav a:is(:hover,[aria-current]) {color:white!important}
@@ -84,7 +84,7 @@
     .cover-enter svg {transition:translate .2s}
     .cover-enter:hover svg {translate:4px 0}
     .cover-geography {inset:2% 33.6% 3% 35%!important}
-    .cover-map {filter:drop-shadow(0 16px 16px #0816284a);max-height:46cqw!important}
+    .cover-map {filter:none;isolation:isolate;max-height:46cqw!important}
     .cover-map text {fill:#d9e7fa!important;letter-spacing:.015em!important}
     .cover-map path:not(.cover-rule) {stroke:#c1daf8ae!important;stroke-width:.75px!important}
     .cover-map a {transition:opacity .16s}

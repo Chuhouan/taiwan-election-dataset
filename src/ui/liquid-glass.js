@@ -124,19 +124,16 @@ function installRail(rail) {
     if(lens.hidden) lens.hidden=false;
     lens.style.left=dx+"px";
     lens.style.width=width+"px";
-    if (motion.matches && Number.isFinite(old) && old!==dx) {
+    if (motion.matches && !nav && Number.isFinite(old) && old!==dx) {
       const x=start.left-track.left-dx;
       const ratio=start.width/width;
       const from=lens.getAnimations().find(a=>a.effect?.getKeyframes().some(k=>k.transform));
       if (!start.width) return;
       from?.cancel();
-      const stretch=Math.min(.28,Math.abs(x)/410);
       lens.animate([
         {transform:"translateX("+(x+(start.width-width)/2)+"px) scaleX("+ratio+")",offset:0},
-        {transform:"translateX("+(x*.4)+"px) scale("+(1+stretch)+","+(1-stretch*.38)+")",offset:.36},
-        {transform:"translateX(0) scale(.978,1.04)",offset:.79},
         {transform:"none"}
-      ],{duration:335,easing:"cubic-bezier(.25,.5,.25,1)"});
+      ],{duration:145,easing:"cubic-bezier(.25,.5,.25,1)"});
     }
   }
   function schedule(){if(!frame) frame=requestAnimationFrame(place)}
@@ -146,7 +143,7 @@ function installRail(rail) {
     hovered=next;
     schedule();
   }
-  function reset(){hovered=null;schedule()}
+  function reset(event){hovered=nav ? event.target.closest(selector) : null; schedule()}
   const resize=new ResizeObserver(schedule);
   resize.observe(rail);
   rail.querySelectorAll(selector).forEach(n=>resize.observe(n));
@@ -230,10 +227,9 @@ function mount() {
   host.style.cssText="position:absolute;overflow:hidden;pointer-events:none";
   document.body.append(host);
   const active=new Map(), fields=new Map();
-  const lighting=["--light-x","--light-y","--azimuth","--shade-x","--shade-y"];
   const canBend = !!window.SVGFEDisplacementMapElement && CSS.supports("backdrop-filter","url(#lens)") &&
     /(?:Chrome|Chromium)\//.test(navigator.userAgent);
-  let next=0, frame=0, pointer=null, last=null;
+  let next=0;
   function release(node) {
     const entry=active.get(node);
     if (!entry) return;
@@ -241,7 +237,7 @@ function mount() {
     active.delete(node);
     node.removeAttribute("data-optic");
     node.removeAttribute("data-refracts");
-    for (const key of ["--refraction",...lighting]) node.style.removeProperty(key);
+    node.style.removeProperty("--refraction");
   }
 
   // Only create a field on first show or a genuine size change. Hidden
@@ -265,7 +261,7 @@ function mount() {
       entry={w,h,radius};
       active.set(node,entry);
       node.dataset.optic = strip ? "bar" : "glass";
-      if (!strip && canBend && w*h<1800000) {
+      if (!strip && !node.matches(".travelling-lens") && canBend && w*h<1800000) {
         try {
           const id="atlas-lens-"+(++next);
           entry.filter=refractor(id,w,h,radius,fields,blur,overlay ? "menu" : readout ? "readout" : null);
@@ -274,40 +270,13 @@ function mount() {
           node.style.setProperty("--refraction","url(#"+id+") saturate(116%)");
         } catch { /* The default CSS blur remains available. */ }
       }
-      if (pointer) request();
+
     }
   });
   function watch(root) {
     if (root.matches(targets)) observer.observe(root);
     if(root.childElementCount) root.querySelectorAll(targets).forEach(n=>observer.observe(n));
   }
-  // Change optical thickness under pressure without scaling text or
-  // regenerating a texture. Only the pressed surface pays for these frames.
-  let pulse=0, pressed=null;
-  function relax(){
-    cancelAnimationFrame(pulse);
-    if(pressed) pressed.map.setAttribute("scale",pressed.base);
-    pressed=null;
-  }
-  function press(event) {
-    if(!motion.matches || event.button!==0 || event.pointerType!=="mouse") return;
-    const node=event.target.closest(".cover-enter,.map-controls,#atlas-plate,.search-wrap,.election-select");
-    const map=active.get(node)?.filter?.querySelector("feDisplacementMap");
-    if(!map) return;
-    relax();
-    const base=Number(map.getAttribute("scale"));
-    pressed={map,base};
-    const start=performance.now();
-    function bend(time){
-      if(!motion.matches || !map.isConnected || time-start>=425) { relax(); return; }
-      const t=Math.max(0,(time-start)/425);
-      const wave=.52*Math.sin(t*2*Math.PI)*(1-t)**2;
-      map.setAttribute("scale",(base*(1-wave)).toFixed(2));
-      pulse=requestAnimationFrame(bend);
-    }
-    pulse=requestAnimationFrame(bend);
-  }
-  document.addEventListener("pointerdown",press,{capture:true,passive:true});
   const dispose=[...document.querySelectorAll(".atlas-nav,.atlas-tabs")].map(installRail);
   const plate=document.getElementById("atlas-plate");
   if(plate) dispose.push(installGrip(plate));
@@ -327,81 +296,9 @@ function mount() {
   });
   changes.observe(document.body,{childList:true,subtree:true});
 
-  // Read all bounds before writing. No mouse listeners on the map paths
-  // and no displacement textures, layout or zoom changes during a move.
-  function request() { if(!frame) frame=requestAnimationFrame(draw); }
-  function draw() {
-    frame=0;
-    const px=pointer?.x ?? innerWidth*.23, py=pointer?.y ?? innerHeight*.1;
-    const k=last ? .33 : 1;
-    const x=last ? last.x+(px-last.x)*k : px;
-    const y=last ? last.y+(py-last.y)*k : py;
-    last={x,y};
-    const writes=[];
-    for(const [node,entry] of active) {
-      if (node.closest("details:not([open])")) continue;
-      const box=node.getBoundingClientRect();
-      if (!box.width || box.bottom<0 || box.top>innerHeight) continue;
-      if (node.dataset.optic==="bar" && !node.matches(".app-header,.workspace-context,.analysis-state") &&
-          (x<box.left-90 || x>box.right+90 || y<box.top-90 || y>box.bottom+90)) continue;
-      const u=(x-box.left)/box.width, v=(y-box.top)/box.height;
-      const clamp=t=>Math.max(.01,Math.min(.99,t));
-      const X=Math.round(100*clamp(.74*u+.26*x/innerWidth));
-      const Y=Math.round(100*clamp(.74*v+.26*y/innerHeight));
-      const desired=Math.hypot(u-.5,v-.5)<.09 ? (entry.angle ?? -44) :
-        Math.round(Math.atan2(v-.5,u-.5)*180/Math.PI)+90;
-      const delta=((desired-(entry.angle??desired))%360+540)%360-180;
-      const angle=entry.angle===undefined ? desired : (entry.angle+Math.sign(delta)*Math.min(14,Math.abs(delta))+360)%360;
-      if(Math.abs(delta)>14) request();
-      if(entry.x===X && entry.y===Y && entry.angle===angle) continue;
-      writes.push(()=>{
-        node.style.setProperty("--light-x",X+"%");
-        node.style.setProperty("--light-y",Y+"%");
-        node.style.setProperty("--azimuth",angle+"deg");
-        if(entry.h>90) {
-          node.style.setProperty("--shade-x",Math.round((50-X)*.16)+"px");
-          node.style.setProperty("--shade-y",Math.round(9-Y*.12)+"px");
-        }
-        Object.assign(entry,{x:X,y:Y,angle});
-      });
-    }
-    for (const write of writes) write();
-    if(Math.abs(px-x)+Math.abs(py-y)>.9) request();
-  }
-  function move(event) {
-    if (event.pointerType!=="mouse" || (event.buttons && !plate?.hasAttribute("data-drag"))) return;
-    pointer={x:event.clientX,y:event.clientY};
-    request();
-  }
-  function leave(){pointer=null;request()}
-  function tracking() {
-    document.removeEventListener("pointermove",move,true);
-    document.documentElement.removeEventListener("pointerleave",leave);
-    window.removeEventListener("blur",leave);
-    cancelAnimationFrame(frame);frame=0;pointer=last=null;
-    if(motion.matches) {
-      document.addEventListener("pointermove",move,{passive:true,capture:true});
-      document.documentElement.addEventListener("pointerleave",leave);
-      window.addEventListener("blur",leave);
-    } else {
-      for(const [n,e] of active) {
-        for (const name of lighting) n.style.removeProperty(name);
-        e.x=null;
-      }
-    }
-  }
-  tracking();
-  motion.addEventListener("change",tracking);
   return ()=>{
     theme.disconnect();changes.disconnect();observer.disconnect();
-    motion.removeEventListener("change",tracking);
-    document.removeEventListener("pointermove",move,true);
-    document.documentElement.removeEventListener("pointerleave",leave);
-    window.removeEventListener("blur",leave);
-    cancelAnimationFrame(frame);
     for (const n of active.keys()) release(n);
-    document.removeEventListener("pointerdown",press,true);
-    relax();
     dispose.forEach(stop=>stop());
     host.remove();
   };

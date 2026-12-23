@@ -17,7 +17,7 @@ export const routeEnums = {
   "axis-x": ["turnout", "margin", "share", "votes"], "axis-y": ["turnout", "margin", "share", "votes"],
   "axis-color": ["party", "county"], "axis-size": ["fixed", "votes"],
   "plot-xScale": ["linear", "log"], "plot-yScale": ["linear", "log"],
-  "map-encoding": ["area", "margin", "symbols"], "color-mode": ["standard", "accessible"],
+  "map-encoding": ["area", "margin", "symbols", "dots", "peaks"], "color-mode": ["standard", "accessible"],
   "label-density": ["sparse", "standard", "rich"], "boundary-style": ["county", "town", "subtle"],
   "island-insets": ["compact", "expanded", "true-position"], seats: ["full", "regional"], "seat-focus": ["all", "區域", "不分區", "原住民"],
   view: ["plot","compare"], "seat-order": ["party","kind"],
