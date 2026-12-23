@@ -3,7 +3,7 @@ import {test,expect} from "@playwright/test";
 test.use({channel:"chrome",reducedMotion:"no-preference"});
 const map = "/explore/?e=president&l=county";
 
-test("pointer keeps a fixed reflection without moving the reading or rebuilding its lens", async ({page})=>{
+test("pointer moves only the hovered glass highlight without moving or rebuilding the lens", async ({page})=>{
   await page.goto(map);
   const pane=page.locator("#atlas-plate");
   await expect(pane).toHaveCSS("backdrop-filter",/atlas-lens/);
@@ -22,7 +22,7 @@ test("pointer keeps a fixed reflection without moving the reading or rebuilding 
   await page.waitForTimeout(80);
   const {light:l,rim:r,shadow:s,...after}=await measure();
   expect(after).toEqual(before);
-  expect(l).toEqual(light);
+  expect(l).not.toEqual(light);
   expect(r).toEqual(rim);
   expect(s).toEqual(shadow);
   await page.emulateMedia({reducedMotion:"reduce"});

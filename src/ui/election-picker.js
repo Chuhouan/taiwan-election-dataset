@@ -7,7 +7,7 @@ export function installElectionPicker(ctx, trigger, page) {
   dialog.className = "election-picker";
   dialog.setAttribute("aria-labelledby", "election-picker-title");
   dialog.innerHTML = `<header><h2 id="election-picker-title">切換選舉</h2><button class="picker-close" type="button" aria-label="關閉">×</button></header>
-    <form><label>類型<select name="type"></select></label><label>年份<select name="year"></select></label>
+    <div class="picker-categories" aria-label="選舉分類"></div><form><label>類型<select name="type"></select></label><label>年份<select name="year"></select></label>
     <label>地區<select name="region"></select></label><label>搜尋<input name="query" type="search" placeholder="選舉名稱或選區"></label></form>
     <output aria-live="polite"></output><div class="picker-results"></div>`;
   document.body.append(dialog);
@@ -48,6 +48,9 @@ export function installElectionPicker(ctx, trigger, page) {
       (!region || item.workbench.areas.some(name=>aliases.includes(name))) &&
       norm(query.trim()).split(/\s+/).every(token=>norm(item.date + " " + item.workbench.type+" "+item.kind+" "+item.workbench.title + " " + item.name + " " + item.workbench.areas.join(" ")).includes(token)));
     filtered = universe.filter(item=>item.date.startsWith(year));
+    for (const tab of dialog.querySelectorAll("[data-picker-type]"))
+      tab.setAttribute("aria-pressed",String(tab.dataset.pickerType===type));
+
     const counts = new Map();
     for (const entry of universe) {
       const y = entry.date.slice(0,4);
@@ -78,6 +81,20 @@ export function installElectionPicker(ctx, trigger, page) {
       if (!list) {
         list = await ctx.electionIndex();
         populate("type","全部類型",[...new Set(list.map(item=>item.workbench.type))]);
+        const categories = dialog.querySelector(".picker-categories");
+        categories.replaceChildren(...[...form.elements.type.options].map(option => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = option.textContent;
+          b.dataset.pickerType = option.value;
+          b.onclick = () => {
+            form.elements.type.value = option.value;
+            limit = 75;
+            render();
+            results.scrollTop = 0;
+          };
+          return b;
+        }));
         populate("year","全部年份",[...new Set(list.map(item=>item.date.slice(0,4)))].filter(Boolean));
         populate("region","全部地區",[...new Set(list.flatMap(item=>item.workbench.areas))].sort());
         for (const [name, key] of [["type","type"],["year","year"],["region","county"],["query","election-query"]]) {

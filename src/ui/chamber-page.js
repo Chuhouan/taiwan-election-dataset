@@ -63,12 +63,16 @@ const institution = (family, area) =>
 const arc = (r) =>
   "M" + (450 - r) + " 450a" + r + " " + r + " 0 0 1 " + 2 * r + " 0";
 
-export async function renderChamber(ctx, page, { entry, index, rows, q }) {
+export async function renderChamber(
+  ctx,
+  page,
+  { entry, index, rows, q, inline = false },
+) {
   const esc = (s) => ctx.esc(String(s ?? ""));
   const $ = (s) => page.querySelector(s);
   const cached = new Map([[entry.id, rows]]);
   const terms = index.filter(chamberFamily);
-  page.dataset.presentation = "chamber";
+  if (!inline) page.dataset.presentation = "chamber";
   let serial = 0;
   async function change(source, requested, initial = false) {
     const ticket = ++serial;
@@ -105,22 +109,25 @@ export async function renderChamber(ctx, page, { entry, index, rows, q }) {
     const dates = [...new Set(series.map((e) => e.date))].sort().reverse();
     const title = institution(family, area);
     const year = active.date.slice(0, 4);
-    ctx.state.e = id;
-    const picker = ctx.$("#election");
-    picker.querySelector("[data-integrated]")?.remove();
-    const summary = new Option(
-      year + " · " + title + "（改選）",
-      "",
-      false,
-      true,
-    );
-    summary.disabled = true;
-    summary.hidden = true;
-    summary.dataset.integrated = "";
-    picker.prepend(summary);
-    summary.selected = true;
-    document.body.dataset.election = id;
-    document.title = year + " " + title + " · 議席分布｜臺灣選舉觀測";
+    if (!inline) {
+      ctx.state.e = id;
+      const picker = ctx.$("#election");
+      picker.querySelector("[data-integrated]")?.remove();
+      const summary = new Option(
+        year + " · " + title + "（改選）",
+        "",
+        false,
+        true,
+      );
+      summary.disabled = true;
+      summary.hidden = true;
+      summary.dataset.integrated = "";
+      picker.prepend(summary);
+      summary.selected = true;
+      ctx.refreshElectionLabel?.();
+      document.body.dataset.election = id;
+      document.title = year + " " + title + " · 議席分布｜臺灣選舉觀測";
+    }
     const options = (items, value) =>
       items
         .map(
@@ -155,12 +162,16 @@ export async function renderChamber(ctx, page, { entry, index, rows, q }) {
       ...(area ? { "election-region": seats[0].r.county } : {}),
       ...(family === "district" ? { district: seats[0].r.id } : {}),
     });
-    page.innerHTML = `
+    page.innerHTML =
+      (inline
+        ? ""
+        : `
       <header class="poll-mast"><div><time>${esc(active.date.replaceAll("-", " / "))}　·　${sparse ? "增額選出" : "改選結果"}</time>
         <h1>${esc(title)} · 議席分布</h1></div><nav>
         <a href="${esc(back)}">選舉結果 ↗</a>
         ${family === "ly" && year === "2024" ? '<a href="explore/?e=legislator&chart=small&detail=0">席次試算 ↗</a>' : ""}
-        <button id="poll-copy">複製連結</button></nav></header>
+        <button id="poll-copy">複製連結</button></nav></header>`) +
+      `
       <div class="hem-tools">
         <select id="hem-family" aria-label="議會類別">${options(Object.entries(institutions), family)}</select>
         <select id="hem-term" aria-label="改選日期">${options(
@@ -232,13 +243,11 @@ export async function renderChamber(ctx, page, { entry, index, rows, q }) {
       change(e, a).catch((err) => {
         if (ticket + 1 !== serial) return;
         page.removeAttribute("aria-busy");
-        page
-          .querySelector(".hem-tools")
-          .replaceWith(
-            Object.assign(document.createElement("p"), {
-              textContent: "切換失敗，仍顯示原屆結果。請重新整理。",
-            }),
-          );
+        page.querySelector(".hem-tools").replaceWith(
+          Object.assign(document.createElement("p"), {
+            textContent: "切換失敗，仍顯示原屆結果。請重新整理。",
+          }),
+        );
         console.error(err);
       });
     $("#hem-family").onchange = (ev) =>
@@ -249,15 +258,17 @@ export async function renderChamber(ctx, page, { entry, index, rows, q }) {
         area,
       );
     if (area) $("#hem-area").onchange = (ev) => go(active, ev.target.value);
-    $("#poll-copy").onclick = async (ev) => {
-      const btn = ev.currentTarget;
-      try {
-        await navigator.clipboard.writeText(location.href);
-        btn.textContent = "已複製";
-      } catch {
-        window.prompt("複製連結", location.href);
-      }
-    };
+    const copyButton = $("#poll-copy");
+    if (copyButton)
+      copyButton.onclick = async (ev) => {
+        const btn = ev.currentTarget;
+        try {
+          await navigator.clipboard.writeText(location.href);
+          btn.textContent = "已複製";
+        } catch {
+          window.prompt("複製連結", location.href);
+        }
+      };
     const order = $("#hem-order"),
       search = $("#hem-search"),
       read = $(".hem-read");
@@ -286,6 +297,7 @@ export async function renderChamber(ctx, page, { entry, index, rows, q }) {
       if (!coalition.size && !filter) search.value = q.get("seat-search") || "";
     }
     function sync() {
+      if (inline) return;
       history.replaceState(
         null,
         "",

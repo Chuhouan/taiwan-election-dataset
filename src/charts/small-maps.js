@@ -508,7 +508,7 @@ export function install(ctx) {
       }
       const zoomer = ctx.d3
         .zoom()
-        .filter(ev=>!ev.button && (ev.type!=="wheel" || ev.ctrlKey))
+        .filter(ev=>ev.type==="wheel" && ev.ctrlKey)
         .scaleExtent([1, linked ? 28 : 12])
         .extent([
           [0, 0],

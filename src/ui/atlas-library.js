@@ -113,7 +113,7 @@ export function installAtlasLibrary(ctx) {
     <div class="al-mast">
       <div class="al-bound"><span>${years[0]}</span><i></i><span>${years.at(-1)}</span></div>
       <p><strong>${groups.length}</strong> 類選舉　<strong>${records.length}</strong> 組捷徑</p><small>總目錄按票種及案件收錄，自 1987 年起。資料室按原始檔案分組。</small>
-      <nav class="al-more">${register}${ballots}${archive}</nav><nav aria-label="本頁索引"><a href="${ctx.esc(location.pathname + location.search)}#al-sources">資料來源 ↓</a><a href="${ctx.esc(location.pathname + location.search)}#al-terms">術語索引 ↓</a></nav>
+      <nav class="al-more">${register}${ballots}${archive}</nav><nav aria-label="本頁索引"><a href="${ctx.esc(location.pathname + location.search)}#al-sources">原始資料 ↓</a><a href="${ctx.esc(location.pathname + location.search)}#al-terms">統計口徑 ↓</a></nav>
     </div>
     <div class="al-sheet">
       <div class="al-years"><b>常用選舉</b>${columns}</div>

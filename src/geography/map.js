@@ -490,7 +490,7 @@ export function install(ctx) {
       .text((f) => f.properties.TOWNNAME);
     ctx.zoom = ctx.d3
       .zoom()
-      .filter((ev) => (!ev.button) && (ev.type !== "wheel" || ev.ctrlKey))
+      .filter((ev) => ev.type === "wheel" && ev.ctrlKey)
       .scaleExtent([1, 28])
       .extent([
         [0, 0],

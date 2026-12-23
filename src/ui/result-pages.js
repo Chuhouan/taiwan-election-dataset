@@ -134,7 +134,7 @@ export function renderResults(
     "</time><h1>" +
     esc(title) +
     "</h1></div><nav>" +
-    (family ? '<a class="chamber-link" href="'+esc(pollURL(e,{results:1,chamber:1}))+'">議席分布圖 ↗</a>' :
+    (family ? '<a class="chamber-link" aria-expanded="false" href="'+esc(pollURL(e,{results:1,chamber:1}))+'">議席分布圖</a>' :
       chamberFamily(previous) ? link(previous,"原屆改選席次圖",{results:1,chamber:1,council:e.workbench.areas[0]||""}):"") +
     baseLink +
     (parent
@@ -214,6 +214,36 @@ export function renderResults(
     }
   };
   const main = $("#poll-visual");
+  if (family) {
+    const control = $(".chamber-link");
+    const panel = document.createElement("section");
+    panel.className = "poll-inline-chamber";
+    panel.dataset.presentation = "chamber";
+    panel.hidden = true;
+    main.before(panel);
+    let displayed;
+    control.onclick = async event => {
+      if (event?.metaKey || event?.ctrlKey || event?.shiftKey || event?.altKey) return;
+      event?.preventDefault();
+      panel.hidden = !panel.hidden;
+      control.setAttribute("aria-expanded", String(!panel.hidden));
+      control.textContent = panel.hidden ? "議席分布圖" : "收起議席圖";
+      if (panel.hidden) return;
+      const link = new URL(control.href);
+      if (displayed !== link.href) {
+        panel.textContent = "載入議席…";
+        displayed = link.href;
+        try {
+          const { renderChamber } = await import("./chamber-page.js");
+          await renderChamber(ctx, panel, { entry: e, index, rows, q: link.searchParams, inline: true });
+        } catch {
+          panel.textContent = "載入議席失敗，請重新開啟。";
+          displayed = null;
+        }
+      }
+    };
+    if (q.get("show-chamber")==="1") queueMicrotask(()=>control.click());
+  }
   const csv = document.createElement("button");
   csv.textContent = "下載本項 CSV";
   const display = (s) => ctx.editionText?.(s) || s;
@@ -857,7 +887,7 @@ export function renderResults(
           row.scrollIntoView({ block: "nearest" });
         }
       };
-      $("output").append(grid);
+      $("output").after(grid);
       highlightSeat();
     }
     const chosen = menu.querySelector('[aria-pressed="true"]');

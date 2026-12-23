@@ -27,11 +27,6 @@ const esc = (s) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-const link = (url, text) =>
-  /^https:\/\/web\.cec\.gov\.tw\//.test(url)
-    ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text} ↗</a>`
-    : "";
-
 function criterion(item) {
   if (item.kind === "local") return "地方公投按各案公告記載結果。";
   if (item.kind === "amendment") return "同意票須超過選舉人總數的 50%。";
@@ -53,49 +48,23 @@ function headline(item) {
       <strong>${item.passed ? "通過" : "未通過"}</strong>
     </div>
     <h3>${esc(ballotTitle(item))}</h3>
+    <div class="rf-result-grid"><div class="rf-votes">
     <div class="rf-ballots">
       <div><span>同意</span><b>${pct(agree(row))}</b><span>${count(row.yes)} 票</span></div>
       <span>有效票 ${count(total)}</span>
       <div><span>${count(row.no)} 票</span><b>${pct(1 - agree(row))}</b><span>不同意</span></div>
     </div>
-    <div class="rf-scale" aria-hidden="true"><i style="width:${100 * agree(row)}%"></i></div>
+    <div class="rf-scale" aria-hidden="true"><i style="width:${100 * agree(row)}%"></i></div></div>
+    <div class="rf-law">
     ${measure}
+    <p class="rf-criterion">${criterion(item)}</p>
     <div class="rf-stats">
       ${legacy?"":'<span>投票率 <b>'+pct(turnout(row))+'</b></span>'}
       ${legacy||item.kind==="local"?'<span>同意票占'+eligible+' <b>'+pct(electorate(row))+'</b></span>':""}
       <span>${eligible} <b>${count(row.eligible)}</b> 人</span>
       <span>無效票 <b>${row.invalid == null ? "未列" : count(row.invalid)}</b></span>
     </div>
-    <p class="rf-note">${criterion(item)}${row.invalid == null ? " 此表僅列投票率，未推算無效票。" : ""}</p>`;
-}
-
-function sources(item) {
-  return `<div class="rf-foot">
-      <span>案名為議題簡稱 · ${item.source ? "原始計票表" : "公告彙整"} · ${item.kind === "local" ? "地方" : "全臺"}結果</span>
-      ${link(item.report, "中選會結果表")}
-      ${item.regionReport ? link(item.regionReport, item.regionReport.endsWith(".zip") ? "縣市明細 ZIP" : "縣市明細") : ""}
-      <button type="button" data-rf-method>來源與分母</button>
-    </div>`;
-}
-
-function methodology(item) {
-  return `<h4>統計口徑</h4>
-    <p>同意率與不同意率以有效票為分母。投票率以投票數（含無效票）除以投票權人數，複決採選舉人數。同意票占全體的比例包含未投票者在內。各地結果只描述當地票數，不另判定通過。</p>
-    <p>依投票當年行政區和原表列名呈現，未作跨年地理對應。地方公投僅收錄原表與可核對的彙整表，未收錄不代表未舉行。</p>
-    <h4>${item.source ? "原始檔案 · SHA-256" : "彙整資料"}</h4>
-    ${
-      item.source
-        ? `<p translate="no">${esc(item.source)}</p>${Object.entries(
-            item.sha256,
-          )
-            .map(
-              ([key, hash]) =>
-                `<p class="rf-hash">${esc(key)} <code>${esc(hash)}</code></p>`,
-            )
-            .join("")}`
-        : "<p>本案採用中選會公開結果表，僅列出已核對的地區層級。</p>"
-    }
-    <p>${link(item.report, "投票結果表")}　${item.regionReport ? link(item.regionReport, "地區原表") : ""}</p>`;
+    ${row.invalid == null ? '<p class="rf-note">原表未列無效票。</p>' : ""}</div></div>`;
 }
 
 function setup(dialog, data, ctx) {
@@ -137,8 +106,8 @@ function setup(dialog, data, ctx) {
   };
   const years = [...new Set(data.map(year))];
   $(".rf-body").innerHTML = `
-    <div class="rf-list">
-      <div class="rf-filters">
+    <div class="rf-list" hidden>
+      <div class="rf-filters"><h3>投票案總覽</h3>
         <select aria-label="公投年份" id="rf-year"><option value="">全部年份</option>${years.map((y) => `<option value="${y}">${y} 年</option>`).join("")}</select>
         <select aria-label="投票類別" id="rf-kind"><option value="">全部類別</option>${Object.entries(
           labels,
@@ -146,13 +115,24 @@ function setup(dialog, data, ctx) {
           .map(([k, v]) => `<option value="${k}">${v}</option>`)
           .join("")}</select>
       </div>
+      <div class="rf-index-head" aria-hidden="true"><span>投票日</span><span>議題</span><span>公告結果</span><span>同意率</span><span>投票率</span></div>
       <div class="rf-results" aria-label="查閱各案"></div>
     </div>
     <section class="rf-sheet" aria-label="投票結果">
+      <nav class="rf-dossier-nav"><button type="button" data-rf-catalog>投票案總覽</button>
+      <button type="button" data-rf-step="-1" aria-label="前一案">‹ 前一案</button>
+      <button type="button" data-rf-step="1" aria-label="後一案">後一案 ›</button>
+      </nav>
       <div class="rf-summary"></div>
       <div class="rf-regions"></div>
-      <div class="rf-source"></div>
+
     </section>`;
+  function showCatalog(open) {
+    $(".rf-list").hidden = !open;
+    $(".rf-sheet").hidden = open;
+    dialog.classList.toggle("rf-catalog-open",open);
+    $(".rf-body").scrollTop = 0;
+  }
   const index = $("#rf-year"),
     type = $("#rf-kind"),
     results = $(".rf-results");
@@ -173,14 +153,17 @@ function setup(dialog, data, ctx) {
           group = year(d);
           return `${heading}<button type="button" data-rf-id="${i}" aria-pressed="${i === current}">
         <span>${d.kind === "general" ? "第 " + d.number + " 案" : rowName(d)}</span>
+        <time>${esc(d.date)}</time>
         <strong>${esc(ballotTitle(d))}</strong>
-        <span class="rf-mini" title="同意票占有效票 ${pct(agree(d.total))}" aria-hidden="true"><i style="width:${100 * agree(d.total)}%"></i></span></button>`;
+        <span class="rf-index-status" data-passed="${d.passed}">${d.passed?"通過":"未通過"}</span>
+        <span class="rf-index-rate">${pct(agree(d.total))}<i class="rf-mini" aria-hidden="true"><i style="width:${100 * agree(d.total)}%"></i></i></span>
+        <span class="rf-index-turnout">${pct(turnout(d.total))}</span></button>`;
         })
         .join("") ||
       '<p>該年份未收錄此類投票</p><button type="button" data-rf-reset>顯示全部</button>';
     results.scrollTop = 0;
     const selected = results.querySelector("[aria-pressed=true]");
-    if (selected) selected.scrollIntoView({ block: "nearest" });
+    if (selected && dialog.classList.contains("rf-catalog-open") && index.value) selected.scrollIntoView({ block: "nearest" });
     county = null;
     if(initial && requested && current>=0){
       const row=data[current].regions.findIndex(d=>d.children && d.name===route.get("rf-county"));
@@ -192,16 +175,16 @@ function setup(dialog, data, ctx) {
   function render() {
     const proposal = data[current],
       summary = $(".rf-summary"),
-      source = $(".rf-source"),
       regions = $(".rf-regions");
     share.hidden = !proposal;
+    for (const step of dialog.querySelectorAll("[data-rf-step]"))
+      step.disabled = !data[current+Number(step.dataset.rfStep)];
     feedback.textContent="";
     if (!proposal) {
       dialog.querySelector("#rf-download")?.remove();
       delete summary.dataset.ballot;
       summary.innerHTML = results.querySelector("[data-rf-id]") ?
         "<h3>未收錄此案，請從左側選擇投票案</h3>" : "<h3>無符合條件的投票案</h3>";
-      source.replaceChildren();
       regions.replaceChildren();
       return;
     }
@@ -233,7 +216,6 @@ function setup(dialog, data, ctx) {
     }
     summary.dataset.ballot=id(proposal);
     summary.innerHTML = headline(proposal);
-    source.innerHTML = sources(proposal);
     if (!proposal.regions.length) {
       regions.innerHTML =
         '<p class="rf-note">本案目前只收錄整體結果，尚無分區明細。</p>';
@@ -382,7 +364,24 @@ function setup(dialog, data, ctx) {
       list();
       return;
     }
+    if ("rfCatalog" in key) {
+      showCatalog(true);
+      $("#rf-year").focus({preventScroll:true});
+      return;
+    }
+    if ("rfStep" in key) {
+      const next = current + Number(key.rfStep);
+      const proposal = data[next];
+      if(!proposal) return;
+      current = next;
+      index.value = type.value = "";
+      sort = proposal.kind==="local" ? "source" : "desc";
+      list();
+      return;
+    }
     if ("rfId" in key) {
+      showCatalog(false);
+      $(".rf-body").scrollTop = 0;
       results
         .querySelector("[aria-pressed=true]")
         ?.setAttribute("aria-pressed", "false");
@@ -396,16 +395,10 @@ function setup(dialog, data, ctx) {
     }
     else if ("rfCounty" in key) county = Number(key.rfCounty);
     else if ("rfBack" in key) county = null;
-    else if ("rfMethod" in key) {
-      const detail = $(".rf-method");
-      detail.querySelector(".rf-method-text").innerHTML = methodology(
-        data[current],
-      );
-      detail.showModal();
-      return;
-    } else return;
+    else return;
     render();
   });
+  showCatalog(false);
   list(true);
 }
 
@@ -424,8 +417,7 @@ export function openReferendum(show = dialog => dialog.showModal(),ctx) {
     <span id="rf-message" role="status"></span><button type="button" id="rf-link" hidden>複製本案連結</button>
     <form method="dialog"><button type="submit" aria-label="關閉公投與複決">關閉 ×</button></form>
     </div>
-    <div class="rf-body"><p role="status">讀取投票結果…</p></div>
-    <dialog class="rf-method" aria-label="來源與分母"><form method="dialog"><button type="submit">關閉 ×</button></form><div class="rf-method-text"></div></dialog>`;
+    <div class="rf-body"><p role="status">讀取投票結果…</p></div>`;
   document.body.append(dialog);
   show(dialog);
   const load = async () => {

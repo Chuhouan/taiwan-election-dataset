@@ -1,7 +1,6 @@
 import {presentationAttributes as translatedAttributes} from "./presentation-attributes.js";
 const hasHan = /\p{Script=Han}/u;
 const preserved = "script, style, [contenteditable], [translate=no]";
-const geography = ".geo-label, .district-label, .village-label, .inset-title, .cover-map text:not(.cover-scale), [data-place-name]";
 
 export function installLanguage(ctx) {
   const button = ctx.$("#language-toggle");
@@ -20,7 +19,7 @@ export function installLanguage(ctx) {
 
   function replaceText(node) {
     const parent = node.parentElement;
-    if (!parent || parent.closest(preserved) || (__ATLAS_MAINLAND__ && parent.closest(geography))) return;
+    if (!parent || parent.closest(preserved)) return;
     const text = node.nodeValue;
     if (!hasHan.test(text)) return;
     const existing = originalText.get(node);
@@ -37,17 +36,12 @@ export function installLanguage(ctx) {
     }
   }
   function replaceAttributes(element) {
-    if (element.closest(preserved) || (__ATLAS_MAINLAND__ && element.closest(geography))) return;
-    // Keep geographical labels in the same script as their visible map text.
-    const place = __ATLAS_MAINLAND__ && element.matches(".inset-scope,.cover-map [data-place]")
-      && element.querySelector(".inset-title,text")?.textContent;
+    if (element.closest(preserved)) return;
     let saved = originalAttributes.get(element);
     for (const name of translatedAttributes) {
       const value = element.getAttribute(name);
       if (!value || !hasHan.test(value) || saved?.get(name)?.translated === value) continue;
-      const translated = place && name==="aria-label" && value.startsWith(place)
-        ? place + localize(value.slice(place.length))
-        : localize(value);
+      const translated = localize(value);
       if (translated === value) continue;
       if (!saved) { saved = new Map(); originalAttributes.set(element, saved); }
       saved.set(name, { value, translated });

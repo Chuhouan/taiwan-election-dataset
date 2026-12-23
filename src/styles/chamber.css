@@ -1,4 +1,4 @@
-#poll-page[data-presentation="chamber"] {
+[data-presentation="chamber"] {
   --plate: var(--panel, var(--v6-paper));
   .hem-tools,
   .hem-types,

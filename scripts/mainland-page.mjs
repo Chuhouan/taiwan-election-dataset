@@ -6,12 +6,10 @@ const simplify = Converter({from:"tw",to:"cn"});
 
 export function mainlandPage(html) {
   const document = parse(html);
-  function visit(node, preserveGeography = false) {
+  function visit(node) {
     if (["script","style"].includes(node.tagName) || node.attrs?.some(a=>a.name==="translate" && a.value==="no"))
       return;
-    const classes = node.attrs?.find(a=>a.name==="class")?.value.split(/\s+/) || [];
-    preserveGeography ||= classes.includes("cover-map");
-    if (node.nodeName === "#text" && !preserveGeography) node.value = simplify(mainlandCopy(node.value));
+    if (node.nodeName === "#text") node.value = simplify(mainlandCopy(node.value));
     const attrs = node.attrs || [];
     if (node.tagName === "html") {
       attrs.find(a=>a.name==="lang").value="zh-Hans";
@@ -23,12 +21,10 @@ export function mainlandPage(html) {
     }
     const description = node.tagName==="meta" && attrs.some(a=>a.name==="name" && a.value==="description");
     for (const attr of attrs) {
-      // Inset names are reproduced verbatim on the map and in the accessible link.
-      if (preserveGeography && node.tagName==="a" && attr.name==="aria-label") continue;
       if (presentationAttributes.includes(attr.name) || (description && attr.name==="content"))
         attr.value=simplify(mainlandCopy(attr.value));
     }
-    for (const child of node.childNodes || []) visit(child,preserveGeography);
+    for (const child of node.childNodes || []) visit(child);
   }
   visit(document);
   return serialize(document);

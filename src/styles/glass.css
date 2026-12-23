@@ -415,7 +415,7 @@
     }
     :is(.workspace-context,.analysis-state,.chart-stage-caption,.pane-head,.history-header,.archive-header,
         .county-history-header,.rf-head,.rf-filters,.poll-tools,.archive-controls,
-        .history-workspace-nav,.county-history-toolbar,.ac-stick,.dual-toolbar,.dual-legend,
+        .history-workspace-nav,.county-history-toolbar,.dual-toolbar,.dual-legend,
         .linked-reading-band,.drawer-header,.publication-toolbar,.er-tools,.village-toolbar) {
       --glass-fill:linear-gradient(145deg,var(--bar-core),transparent),var(--bar-core);
       background:var(--bar-face,var(--glass-fill))!important;

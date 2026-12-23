@@ -1,0 +1,591 @@
+/* Scoped desktop refinements. Native controls remain available on smaller screens. */
+html[data-page] body #referendum-dialog :is(.rf-list, .rf-sheet)[hidden],
+#poll-page .poll-inline-chamber[hidden] {
+  display: none !important;
+}
+
+@media (min-width: 1024px) {
+  .app-header .atlas-nav a::before {
+    inset-inline: 0 !important;
+  }
+  .app-header[data-optic] .atlas-nav:has(.travelling-lens)::before {
+    inset-inline: 0;
+  }
+  .app-header .election-select {
+    min-width: 0;
+  }
+  .app-header .election-select:has(.election-current) > #election {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .app-header .election-select:has(.election-current) #election {
+    visibility: hidden;
+  }
+  .app-header .election-current {
+    position: relative;
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    padding: 8px 30px 8px 14px;
+    height: 38px;
+    border: 0;
+    border-radius: 20px;
+    background: transparent;
+    color: #ecf2ff;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: left;
+  }
+  .app-header .election-current::after {
+    content: "⌄";
+    position: absolute;
+    inset-inline-end: 11px;
+    top: 8px;
+  }
+  :root[data-page] [data-optic="glass"][data-lit] {
+    --light-x: var(--local-x, 17%);
+    --light-y: var(--local-y, 5%);
+  }
+  :root[data-page] .app-header .atlas-nav a[data-lit] {
+    background: radial-gradient(
+        33px 28px at var(--local-x) var(--local-y),
+        #e6f5ff40,
+        transparent
+      )
+      center/100% 34px no-repeat;
+    border-radius: 20px;
+  }
+  :root[data-page="explore"] .workspace-actions > button,
+  :root[data-page="explore"] .workspace-actions > details > summary {
+    box-sizing: border-box;
+    border: 1px solid transparent !important;
+    border-radius: 18px !important;
+    padding-inline: 8px !important;
+    white-space: nowrap;
+  }
+  :root[data-page="explore"]
+    .workspace-actions
+    > button:is(:hover, [aria-pressed="true"]),
+  :root[data-page="explore"] .workspace-actions > details > summary:hover,
+  :root[data-page="explore"] .workspace-actions > details[open] > summary {
+    --control-light: color-mix(in srgb, #bcd9ff 38%, transparent);
+    color: var(--v6-ink) !important;
+    background:
+      radial-gradient(
+        34px 23px at var(--local-x, 50%) var(--local-y, 0%),
+        var(--control-light),
+        transparent
+      ),
+      color-mix(in srgb, var(--panel) 63%, transparent) !important;
+    box-shadow:
+      inset 0 1px #fff9,
+      inset 0 -1px #b6d4ff55,
+      0 1px 4px #172d5320 !important;
+  }
+  .election-picker .picker-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+  }
+  .election-picker .picker-categories button {
+    padding: 5px 11px;
+    border-radius: 16px;
+    border: 1px solid var(--v6-rule);
+    background: var(--lens-control, var(--panel));
+    color: var(--v6-ink);
+  }
+  .election-picker .picker-categories button[aria-pressed="true"] {
+    background: var(--tint);
+    color: var(--v6-accent);
+    border-color: currentColor;
+  }
+  .election-picker :is(.picker-categories button, .picker-results a):hover {
+    background:
+      radial-gradient(
+        36px 20px at var(--local-x, 50%) var(--local-y, 0),
+        #bcd9ff62,
+        transparent
+      ),
+      var(--lens-hover, var(--tint));
+  }
+  #poll-page .poll-mast nav :is(button, a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 7px 13px !important;
+    border-radius: 18px !important;
+    box-sizing: border-box;
+    line-height: 1.4;
+    white-space: normal;
+    text-align: center;
+  }
+  #poll-page .poll-inline-chamber {
+    padding: 16px 22px 2px;
+    margin: 0 0 24px;
+    border-radius: 16px;
+    border: 1px solid var(--v6-rule);
+    background: var(--panel);
+  }
+  #poll-page .poll-inline-chamber .hem-house svg {
+    max-height: 420px;
+  }
+  #poll-page .poll-inline-chamber .hem-plot {
+    position: static;
+  }
+  #poll-page .poll-work aside {
+    min-width: 0;
+  }
+  #poll-page .poll-work output {
+    overflow: visible;
+    max-height: none;
+  }
+  #poll-page .district-seats {
+    flex: none;
+    width: 100%;
+    box-sizing: border-box;
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+    gap: 5px;
+    margin: 3px 0 10px;
+    overflow: visible;
+  }
+  #poll-page .district-seats button {
+    width: min(100%, 18px);
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    padding: 0;
+  }
+  #map .town-geometries .geo {
+    stroke: var(--town-line, #f2f8ff);
+    stroke-opacity: 0.75 !important;
+    stroke-width: 0.62px !important;
+    vector-effect: non-scaling-stroke;
+  }
+  #map .town-geometries .geo:hover {
+    stroke-width: 1px !important;
+  }
+  #map {
+    cursor: default;
+    touch-action: pan-y !important;
+  }
+  #map .scale-bar {
+    display: none;
+  }
+  #exploration + .analysis-state {
+    position: relative !important;
+    inset: auto !important;
+    z-index: auto;
+  }
+  #exploration + .analysis-state .analysis-state-line {
+    min-height: 32px;
+  }
+  #atlas-comparison .ac-ledger {
+    background: var(--panel) !important;
+  }
+  #atlas-comparison .ac-stick {
+    z-index: 12 !important;
+    isolation: isolate;
+    background: var(--panel) !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 1px var(--rule);
+  }
+  #atlas-comparison #ac-rows {
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+  }
+  #legend .hist-reset {
+    margin-inline-start: 8px;
+    padding: 4px 9px;
+    border-radius: 12px;
+    background: var(--tint);
+    color: var(--v6-accent);
+    font-weight: 650;
+  }
+  #history-dialog {
+    scrollbar-gutter: stable;
+  }
+  #history-dialog .history-body {
+    min-width: 0;
+    scrollbar-gutter: stable;
+  }
+  #history-dialog #history-years {
+    display: grid !important;
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  }
+  #history-dialog #history-years button {
+    min-width: 0 !important;
+    transform: none !important;
+    scale: none !important;
+  }
+  #history-dialog #history-detail {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #history-dialog .history-half-portrait {
+    position: absolute;
+    inset: 15px -6px auto auto;
+    width: min(45%, 175px);
+    height: 175px;
+    object-fit: contain;
+    object-position: right top;
+    z-index: -1;
+    pointer-events: none;
+    filter: saturate(0.6);
+    opacity: 0.78;
+    mask-image: linear-gradient(to bottom, black 68%, transparent 99%);
+  }
+  #history-dialog #history-detail[data-subject="winner"] :is(h3, .history-big) {
+    max-width: 70%;
+  }
+  #history-dialog #history-detail .history-detail-year {
+    position: relative;
+  }
+  .atlas-about:has(.reference-formulas) .al-shelf {
+    gap: clamp(22px, 4vw, 70px);
+    padding: 26px 0 34px;
+    border-block-end: 1px solid var(--v6-rule);
+  }
+  .atlas-about:has(.reference-formulas)
+    :is(.reference-origin, .reference-index) {
+    min-width: 0;
+    padding: clamp(18px, 2vw, 32px) !important;
+    background: var(--panel);
+    border-radius: 15px;
+    margin-top: 18px;
+  }
+  .reference-formulas details {
+    border-top: 1px solid var(--v6-rule);
+    padding: 11px 0;
+  }
+  .reference-formulas summary {
+    cursor: pointer;
+    color: var(--v6-ink);
+    font-weight: 640;
+  }
+  .reference-formulas :is(p, dd) {
+    margin: 7px 0 12px;
+    color: var(--v6-quiet);
+    line-height: 1.65;
+  }
+  .reference-formulas dt {
+    font-weight: 620;
+  }
+}
+
+/* Referendum directory and dossier share the page without shrinking the results. */
+html[data-page] body #referendum-dialog .rf-body {
+  display: block;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+html[data-page] body #referendum-dialog :is(.rf-list, .rf-sheet) {
+  min-height: 100%;
+  overflow: visible;
+}
+html[data-page] body #referendum-dialog .rf-dossier-nav {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 0;
+  flex-wrap: wrap;
+}
+html[data-page] body #referendum-dialog .rf-dossier-nav button {
+  padding: 6px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--v6-rule);
+  color: var(--v6-ink);
+  background: var(--panel);
+}
+html[data-page] body #referendum-dialog .rf-dossier-nav button:first-child {
+  margin-right: auto;
+  color: var(--v6-accent);
+  background: var(--tint);
+}
+html[data-page] body #referendum-dialog .rf-dossier-nav button:disabled {
+  opacity: 0.4;
+}
+html[data-page] body #referendum-dialog .rf-sheet .rf-summary {
+  max-width: none;
+  margin: 0;
+  padding: clamp(18px, 3vw, 36px) !important;
+  border-radius: 16px;
+}
+html[data-page] body #referendum-dialog .rf-regions {
+  margin-top: 15px;
+  overflow: visible;
+}
+html[data-page] body #referendum-dialog .rf-scroll {
+  max-height: none;
+  overflow: visible;
+}
+html[data-page] body #referendum-dialog .rf-list {
+  max-width: 1350px;
+  margin: auto;
+  padding: clamp(14px, 3vw, 42px);
+  border: 0;
+}
+html[data-page] body #referendum-dialog .rf-filters {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 5px 0 18px;
+  flex-wrap: wrap;
+}
+html[data-page] body #referendum-dialog .rf-filters h3 {
+  font-size: 23px;
+  margin: 0 auto 0 0;
+}
+html[data-page] body #referendum-dialog .rf-filters select {
+  flex: 0 1 155px;
+}
+html[data-page]
+  body
+  #referendum-dialog
+  :is(.rf-index-head, .rf-results [data-rf-id]) {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 82px 96px 80px;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+}
+html[data-page] body #referendum-dialog .rf-results [data-rf-id] {
+  border-bottom: 1px solid var(--v6-rule);
+}
+html[data-page]
+  body
+  #referendum-dialog
+  .rf-results
+  [data-rf-id]
+  > span:first-child {
+  display: none;
+}
+html[data-page] body #referendum-dialog .rf-results {
+  overflow: visible;
+}
+html[data-page] body #referendum-dialog .rf-index-head {
+  border-block: 1px solid var(--v6-rule);
+  font-size: 13px;
+  color: var(--v6-quiet);
+}
+html[data-page] body #referendum-dialog .rf-index-status {
+  font-weight: 620;
+  color: var(--rf-no);
+}
+html[data-page] body #referendum-dialog .rf-index-status[data-passed="true"] {
+  color: var(--rf-yes);
+}
+html[data-page] body #referendum-dialog .rf-index-rate .rf-mini {
+  display: block;
+  margin: 3px 0 0;
+}
+html[data-page] body #referendum-dialog .rf-criterion {
+  font-size: 13px;
+  margin: 10px 0;
+  color: var(--v6-quiet);
+}
+html[data-page]
+  body
+  #referendum-dialog.rf-catalog-open
+  :is(#rf-download, #rf-link) {
+  display: none;
+}
+@media (max-width: 720px) {
+  html[data-page]
+    body
+    #referendum-dialog
+    :is(.rf-index-head, .rf-results [data-rf-id]) {
+    grid-template-columns: 75px minmax(0, 1fr) 61px 58px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  html[data-page]
+    body
+    #referendum-dialog
+    :is(.rf-index-head span:last-child, .rf-index-turnout) {
+    display: none;
+  }
+}
+
+#legend .hist-reset {
+  pointer-events: auto;
+}
+
+@media (min-width: 1024px) {
+  :root[data-page="about"] .atlas-about:has(.reference-formulas) {
+    row-gap: 20px;
+  }
+  :root[data-page="about"] .atlas-about .reference-index {
+    display: block;
+  }
+  :root[data-page="about"] .atlas-about .reference-origin section {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  :root[data-page="about"]
+    .atlas-about
+    :is(.reference-origin, .reference-index)
+    h2 {
+    margin: 0 0 14px;
+  }
+  #poll-page .district-seats button {
+    justify-self: center;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    aspect-ratio: 1;
+  }
+  #history-dialog #history-detail[data-subject="winner"] {
+    min-height: 430px;
+  }
+  #scatter:has(.histogram-bin[aria-pressed="true"])
+    .histogram-bin[aria-pressed="false"] {
+    opacity: 0.34;
+  }
+  .election-picker .picker-timeline button span {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1024px) {
+  html[data-page] body #referendum-dialog {
+    .rf-body {
+      display: block !important;
+      grid-template-columns: none !important;
+      min-height: 0;
+      background: var(--v6-paper);
+    }
+    :is(.rf-list, .rf-sheet) {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .rf-list,
+    .rf-sheet {
+      background: transparent !important;
+    }
+    .rf-sheet .rf-summary {
+      padding: clamp(20px, 2.4vw, 34px) !important;
+    }
+    .rf-result-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+      gap: clamp(23px, 3.1vw, 52px);
+      margin-top: 14px;
+      align-items: center;
+    }
+    .rf-law {
+      border-left: 1px solid #d2e4ff45;
+      padding-left: clamp(14px, 1.8vw, 25px);
+    }
+    .rf-law .rf-stats {
+      display: flex;
+      gap: 8px 16px;
+      flex-wrap: wrap;
+    }
+    .rf-law .rf-threshold {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 14px;
+    }
+    .rf-law .rf-threshold div {
+      grid-area: 2/1/3/3;
+      width: 100%;
+    }
+    .rf-law .rf-criterion {
+      margin: 9px 0;
+    }
+    .rf-votes .rf-ballots {
+      margin: 0 0 8px;
+      align-items: end;
+      gap: 8px;
+    }
+    .rf-votes .rf-ballots > div {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 4px 8px;
+      align-items: baseline;
+    }
+    .rf-votes .rf-ballots > div:first-child > span:last-child {
+      grid-column: 1/-1;
+    }
+    .rf-votes .rf-ballots > div:last-child {
+      justify-content: end;
+    }
+    .rf-votes .rf-ballots > div:last-child > span:first-child {
+      grid-area: 2/1/3/3;
+      text-align: right;
+    }
+    .rf-votes .rf-ballots > span {
+      text-align: center;
+      align-self: end;
+    }
+    .rf-votes .rf-ballots > div b {
+      line-height: 1.07;
+    }
+    .rf-dossier-nav button {
+      background: var(--panel);
+      border: 1px solid var(--v6-rule);
+    }
+    .rf-dossier-nav button:first-child {
+      background: var(--tint);
+    }
+    .rf-regions {
+      padding: 0 0 22px;
+    }
+    .rf-results button[data-rf-id] {
+      grid-template-columns: 110px minmax(0, 1fr) 82px 96px 80px !important;
+    }
+    .rf-results button[data-rf-id] > * {
+      grid-area: auto;
+    }
+  }
+}
+#referendum-dialog .rf-law .rf-stats span {
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  #history-dialog .history-half-portrait {
+    height: auto;
+    aspect-ratio: 604/750;
+    mask-image: linear-gradient(black 60%, transparent 98%);
+  }
+  #history-dialog .history-half-portrait img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    mask: var(--head-cut) center/100% 100% no-repeat;
+  }
+  .history-half-portrait[data-photo="lai"] {
+    --head-cut: url("./cover-lai.svg");
+  }
+  .history-half-portrait[data-photo="ma"] {
+    --head-cut: url("./cover-ma.svg");
+  }
+  .history-half-portrait[data-photo="lee"] {
+    --head-cut: url("./cover-lee.svg");
+  }
+  .history-half-portrait[data-photo="chen"] {
+    --head-cut: url("./cover-chen.svg");
+  }
+  .history-half-portrait[data-photo="tsai"] {
+    --head-cut: url("./cover-tsai.svg");
+  }
+  html[data-page] body #referendum-dialog .rf-filters select {
+    flex: 0 1 155px;
+  }
+  #atlas-comparison .ac-title {
+    z-index: 13;
+  }
+}

@@ -714,47 +714,6 @@ export function install(ctx) {
         Object.keys(ctx.geoByKey).length;
     if (tier > 0 && !ctx.lodFeatures[tier])
       ctx.ensureMapLOD(tier).catch(() => {});
-    const projection = ctx.geoByKey["63000/000"]?.path.projection?.();
-    if (projection && ctx.mapSvg) {
-      const scaleX = ctx.dualMode
-          ? ctx.$(".map-workspace").classList.contains("map-compact")
-            ? ctx.w - 140
-            : 24
-          : ctx.w - 170,
-        a = projection.invert(ctx.transform.invert([scaleX, ctx.h - 34])),
-        b = projection.invert(ctx.transform.invert([scaleX + 100, ctx.h - 34])),
-        distance = ctx.d3.geoDistance(a, b) * 6371;
-      if (Number.isFinite(distance) && distance > 0) {
-        const magnitude = 10 ** Math.floor(Math.log10(distance)),
-          nice =
-            [5, 2, 1].map((n) => n * magnitude).find((n) => n <= distance) ||
-            magnitude / 2,
-          length = (100 * nice) / distance;
-        const scale = ctx.mapSvg
-          .selectAll(".scale-bar")
-          .data([0])
-          .join("g")
-          .attr("class", "scale-bar")
-          .attr("transform", `translate(${scaleX},${ctx.h - (ctx.dualMode?31:24)})`)
-          .attr("pointer-events", "none");
-        scale
-          .selectAll("path")
-          .data([0])
-          .join("path")
-          .attr("d", `M0,-5V0H${length}V-5`)
-          .attr("fill", "none")
-          .attr("stroke", "#465666");
-        scale
-          .selectAll("text")
-          .data([0])
-          .join("text")
-          .attr("x", 0)
-          .attr("y", -10)
-          .attr("font-size", 12)
-          .attr("fill", "#465666")
-          .text("本島 " + nice + " km");
-      }
-    }
     if (signature === ctx.appliedLod) return;
     ctx.appliedLod = signature;
     if (basePathsReady && tier === 0) return;

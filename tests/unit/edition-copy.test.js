@@ -55,6 +55,6 @@ test("static page localizes visible copy without changing routes, raw data or ma
   expect(html).toContain('href="/explore/?e=president&amp;l=county"');
   expect(html).toContain('<option value="總統副總統">台湾地区领导人选举</option>');
   expect(html).toContain('{"title":"總統選舉"}');
-  expect(html).toContain('<text>連江縣</text><path d="M0 0h20">');
+  expect(html).toContain('<text>连江县</text><path d="M0 0h20">');
   expect(html).toContain('<p translate="no">總統選舉</p>');
 });

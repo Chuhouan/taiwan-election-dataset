@@ -10,8 +10,8 @@ test("covers, history and analysis use edition wording with unchanged routes",as
   await expect(page.locator("#cover-election")).toHaveText("2024年台湾地区领导人选举");
   await expect(page.locator("#cover-index tbody tr")).toHaveCount(4);
   await expect(page.locator(".cover-legend")).toHaveCount(0);
-  await expect(page.locator(".cover-map text").first()).toHaveText("連江縣");
-  for (const name of ["連江縣","金門縣","澎湖縣"])
+  await expect(page.locator(".cover-map text").first()).toHaveText("连江县");
+  for (const name of ["连江县","金门县","澎湖县"])
     await expect(page.locator(".cover-map a:has(text)").filter({hasText:name})).toHaveAccessibleName(new RegExp("^"+name));
   await expect(page.locator(".cover-results h2")).toContainText("13,947,506");
   const coverMark=page.locator(".cover-name .elected-mark");
@@ -21,7 +21,7 @@ test("covers, history and analysis use edition wording with unchanged routes",as
   await page.evaluate(()=>document.fonts.ready);
   expect(await page.locator(".cover-name strong").evaluate(el=>getComputedStyle(el).fontFamily)).toContain("Atlas Simplified");
   expect(await page.locator(".cover-results").evaluate(el=>getComputedStyle(el).fontFamily.split(",")[0])).toBe('"Atlas Simplified"');
-  await page.selectOption("#election","president_2000");
+  await page.locator("#cover-index [data-id=president_2000]").click();
   await expect(page.locator("#cover-election")).toHaveText("2000年台湾地区领导人选举");
   await page.click("#language-toggle");
   await expect(page.locator("#cover-election")).toHaveText("2000年臺灣地區領導人選舉");

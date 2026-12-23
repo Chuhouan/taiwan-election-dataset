@@ -117,10 +117,8 @@
   }
   :root[data-page=explore] body #atlas-history-workspace > #referendum-dialog.atlas-history-page[open] {
     overflow:visible;
-    .rf-body { min-height:640px; flex:none; align-items:start; }
     .rf-head { flex-wrap:wrap; }
     .rf-sheet, .rf-scroll { overflow:visible; }
     .rf-scroll { overscroll-behavior:auto; }
-    .rf-list .rf-results { max-height:calc(100dvh - 170px); overflow:auto; overscroll-behavior:auto; }
   }
 }

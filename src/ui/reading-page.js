@@ -47,6 +47,10 @@ export function installReadingPage(ctx) {
   dockInspection();
   desktop.addEventListener("change", dockInspection);
   ctx.presentAnalysisState = () => {
+    const state = ctx.$(".analysis-state");
+    if (desktop.matches && ctx.state.chart === "map" && !ctx.dualMode) {
+      if (main.nextElementSibling !== state) main.after(state);
+    } else if (state.nextElementSibling !== main) main.before(state);
     const pin = ctx.$("#scope-summary .scope-pin");
     inspector.replaceChildren(...(pin ? [pin] : []));
     inspector.hidden = !pin;

@@ -1,4 +1,4 @@
-import { candidatePortrait } from "../ui/candidate-portraits.js";
+const historyPortraits = { 李登輝:"lee", 陳水扁:"chen", 馬英九:"ma", 蔡英文:"tsai", 賴清德:"lai" };
 import { electedMark } from "../ui/elected-mark.js";
 import { partyIcon, partySwatch } from "../ui/party-emblems.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
@@ -127,9 +127,8 @@ export function install(ctx) {
         }),
     );
     function detail(e, preview) {
-      const w = e.candidates[0], previous = years[years.indexOf(e)-1];
+      const w = e.candidates[0];
       const mode = ctx.historyMetric, margin = mode === "margin";
-      const change = previous && !stacked ? val(e) - val(previous) : null;
       const summary = mode === "turnout" ? ctx.fmt(e.cast) + " 人投票 ／ " + ctx.fmt(e.eligible) + " 選舉人"
         : margin ? ctx.esc(w.name) + " − " + ctx.esc(e.candidates[1].name) + "　／　有效票"
         : ctx.fmt(w.votes) + " 票　／　" + ctx.fmt(e.validVotes) + " 有效票";
@@ -141,17 +140,14 @@ export function install(ctx) {
       const subject = personal ? partyIcon(w.party) + ctx.esc(w.name) + electedMark :
         margin ? ctx.esc(w.name)+" − "+ctx.esc(e.candidates[1].name) : stacked ? "各組得票率" : "全臺投票率";
       panel.innerHTML =
-        (personal ? candidatePortrait(w.name, "president_" + e.year) : "") +
+        (personal && historyPortraits[w.name] ? '<span class="history-half-portrait" data-photo="'+historyPortraits[w.name]+'" aria-hidden="true"><img alt="" src="./cover/'+historyPortraits[w.name]+'.webp"></span>' : "") +
         '<div class="history-detail-year">' + e.year + '<small>' + (preview ? "預覽 · 點選固定" : "已選年份") +
         '</small></div><h3>' + subject + '</h3>' + (personal?'<p>'+ctx.esc(w.party)+'</p>':"") +
         (stacked ? '<p>有效票 '+ctx.fmt(e.validVotes)+' 票</p>' : '<div class="history-big">' +
         (margin ? val(e).toFixed(2) + '<small class="history-pp"> 個百分點</small>' :
           ctx.pct(val(e)).replace("%","<small>%</small>")) +
-        '</div><p>' + (margin?'前兩名票差 '+ctx.fmt(w.votes-e.candidates[1].votes)+' 票 ／ '+ctx.fmt(e.validVotes)+' 有效票':summary) + '</p>') + '<div class="history-change">' +
-        (change === null ? (stacked ? "各候選人得票率" : "首屆總統直選") :
-          (personal ? previous.year + " " + ctx.esc(previous.candidates[0].name) + "（" + ctx.esc(previous.candidates[0].party) + "） " + ctx.pct(val(previous)) + " → " + e.year + " " + ctx.esc(w.name) + "（" + ctx.esc(w.party) + "） " + ctx.pct(val(e)) + " · 兩屆當選得票率相差 " + Math.abs(change).toFixed(2) + " 個百分點" :
-          metric + "較 " + previous.year + " 年 " + (change > 0 ? "+" : "") + change.toFixed(2) + " 個百分點")) +
-        '</div><div class="history-detail-stats"><div><small>' +
+        '</div><p>' + (margin?'前兩名票差 '+ctx.fmt(w.votes-e.candidates[1].votes)+' 票 ／ '+ctx.fmt(e.validVotes)+' 有效票':summary) + '</p>') +
+        '<div class="history-detail-stats"><div><small>' +
         (mode === "turnout" ? ctx.esc(w.name)+" 得票率" : "投票率") + '</small><b>' +
         ctx.pct(mode === "turnout" ? w.share : e.turnout) + '</b></div><div><small>' +
         (margin ? ctx.esc(w.name)+" 得票率" : "前兩名差距") + '</small><b>' +
@@ -160,7 +156,7 @@ export function install(ctx) {
         e.candidates
           .map(
             (c,i) =>
-              '<div data-candidate="'+i+'" title="'+ctx.esc(c.party)+' · '+ctx.fmt(c.votes)+' 票"><span>' + candidatePortrait(c.name, "president_" + e.year) + partySwatch(c.party, ctx.historyPartyColor(c.party)) + ctx.esc(c.name) +
+              '<div data-candidate="'+i+'" title="'+ctx.esc(c.party)+' · '+ctx.fmt(c.votes)+' 票"><span>' + partySwatch(c.party, ctx.historyPartyColor(c.party)) + ctx.esc(c.name) +
               "</span><b>" +
               ctx.pct(c.share) +
               '</b></div><div class="history-track"><i style="width:' +

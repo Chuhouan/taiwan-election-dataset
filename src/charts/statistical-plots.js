@@ -180,7 +180,9 @@ export function install(ctx) {
         ' · 累積分布</div><div class="legend-foot">點色為各地第一名政黨，階梯保留同票率地區。</div>';
     } else if (mode === "histogram") {
       const bins = ctx.d3.bin().domain([0,100]).thresholds(ctx.d3.range(5,100,5))
-        .value(valueOf)(rs);
+        .value(valueOf)(ctx.scoped(true).filter(r => Number.isFinite(valueOf(r))));
+      const selected = new Set(ctx.state.brushed);
+      const selectedCount = bin => bin.filter(r => selected.has(ctx.keyOf(r))).length;
       const peak=ctx.d3.max(bins,b=>b.length)||1;
       const last = ctx.d3.max(bins.filter(b=>b.length),b=>b.x1)||100;
       const end=Math.min(100,Math.ceil((last+5)/10)*10);
@@ -203,23 +205,25 @@ export function install(ctx) {
       if (modal.length) ctx.statFinding={text:subject+"最集中的區間　"+valueText(modal[0])+(modal.length>1?"（共 "+modal.length+" 個區間並列）":"")};
       function selectBin(b) {
         if(!b.length)return;
-        ctx.selectSubrange(b.map(ctx.keyOf));
+        if (selected.size === b.length && selectedCount(b) === b.length)
+          ctx.$("#clear-brush").click();
+        else ctx.selectSubrange(b.map(ctx.keyOf));
       }
       const bars=svg.selectAll(".histogram-bin").data(active).join("rect")
         .attr("class","histogram-bin").attr("data-count",b=>b.length)
         .attr("x",b=>x(b.x0)+pad/2).attr("width",Math.max(1,width-pad))
         .attr("y",b=>y(b.length)).attr("height",b=>bottom-y(b.length))
         .attr("fill",b=>b.length===peak?plotColor:"url(#share-wash)")
+        .attr("opacity",b => selected.size && !selectedCount(b) ? .28 : 1)
+        .attr("stroke",b => selectedCount(b) ? "var(--ink)" : "none").attr("stroke-width",1.5)
+        .attr("aria-pressed",b=>String(!!b.length && selectedCount(b)===b.length))
         .attr("role","button").attr("tabindex",b=>b.length?0:-1).attr("aria-label",valueText)
         .on("click",(_,b)=>selectBin(b))
         .on("keydown",(ev,b)=>{if(["Enter"," "].includes(ev.key)){ev.preventDefault();selectBin(b);}});
       const readout=svg.append("text").attr("class","scatter-label bin-readout")
         .attr("text-anchor","end").attr("x",right).attr("y",top-16);
-      const inspect = (_,b) => readout.text(valueText(b)+" · 占 "+ctx.pct(b.length*100/rs.length));
+      const inspect = (_,b) => readout.text(valueText(b));
       bars.on("pointerenter focus",inspect).on("pointerleave blur",()=>readout.text(""));
-      svg.append("path").attr("class","bin-profile").attr("pointer-events","none")
-        .attr("fill","none").attr("stroke",plotColor).attr("stroke-width",1.6)
-        .attr("d","M"+left+","+bottom+active.map(b=>"V"+y(b.length)+"H"+x(b.x1)).join("")+"V"+bottom);
       const values=svg.append("g").attr("class","bin-totals").attr("pointer-events","none");
       for(const bin of active.filter(b=>b.length)){
         values.append("text").attr("text-anchor","middle").attr("class",bin.length===peak?"bin-peak":null)
@@ -228,7 +232,11 @@ export function install(ctx) {
       ctx.$("#legend").innerHTML =
         '<div class="legend-title">' +
         ctx.esc(subject) +
-        ' · 地區分布</div><div class="legend-foot">選取柱形可縮小範圍 · 各區間含下界，末箱含上界。</div>';
+        ' · 地區分布</div><div class="legend-foot">' +
+        (selected.size ? '目前選取 '+ selected.size +' 個地區，切換圖表會保留。 <button type="button" class="hist-reset">清除區間篩選</button>' :
+          '選取柱形以篩選地區。切換圖表可查看這些地區。') + '</div>';
+      const reset=ctx.$("#legend .hist-reset");
+      if(reset) reset.onclick=()=>ctx.$("#clear-brush").click();
     } else if (mode === "box") {
       const groups = Array.from(
           ctx.d3.group(rs, (r) => r.county),

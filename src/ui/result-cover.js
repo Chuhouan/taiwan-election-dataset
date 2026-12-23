@@ -85,6 +85,7 @@ export function installCover(ctx, desktop) {
     const year = event.target.closest("button")?.dataset.round;
     if (!year || !desktop.matches) return;
     election.value = year === "2024" ? "president" : "president_" + year;
+    ctx.refreshElectionLabel?.();
     election.dispatchEvent(new Event("change",{bubbles:true}));
   };
   markYear(2024);

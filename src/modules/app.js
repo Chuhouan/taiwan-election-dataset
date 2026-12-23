@@ -202,6 +202,7 @@ export function install(ctx) {
       try { await ctx.ensureCatalogElection(e); }
       catch (error) {
         ctx.$("#election").value = ctx.state.e;
+        ctx.refreshElectionLabel?.();
         ctx.toast(error.message);
         return;
       }
@@ -470,6 +471,7 @@ export function install(ctx) {
   }
   function renderPrimaryUI(deferMap = false) {
     ctx.$("#election").value = ctx.state.e;
+    ctx.refreshElectionLabel?.();
     ctx.$("#county-filter").value = ctx.state.county;
     ctx.$("#sort").value = ctx.state.sort;
     ctx.$("#breadcrumb").innerHTML =

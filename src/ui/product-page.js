@@ -1,6 +1,7 @@
 import { productAddress, productMode, productQuery, readRoute } from "../core/product-route.js";
 import { capabilityNote, electionCapabilities, capabilitiesFor, catalogId } from "../core/capabilities.js";
 import "../styles/recording-revision.css";
+import "../styles/desktop-feedback.css";
 import { installCover } from "./result-cover.js";
 
 const pageNames = { map: "地圖探索", chart: "圖表比較", history: "歷史與席次", filter: "條件與 A/B" };
@@ -80,9 +81,25 @@ export function installProductPage(ctx) {
   const lookup = document.createElement("button");
   lookup.type = "button";
   lookup.className = "election-lookup";
-  lookup.textContent = "找選舉";
+  lookup.textContent = "切換選舉";
   lookup.setAttribute("aria-label", "按類型、年份或地區查找所有選舉");
   election.after(lookup);
+  lookup.classList.add("election-current");
+  lookup.setAttribute("aria-haspopup","dialog");
+  const currentElection = lookup;
+  let electionLabel;
+  function refreshElectionLabel() {
+    const label = election.selectedOptions[0]?.textContent || "選擇選舉";
+    if (label === electionLabel) return;
+    electionLabel = label;
+    currentElection.textContent = label;
+    currentElection.title = label;
+  }
+  const labelObserver = new MutationObserver(refreshElectionLabel);
+  labelObserver.observe(election, {subtree:true,childList:true,characterData:true});
+  election.addEventListener("change",refreshElectionLabel);
+  ctx.refreshElectionLabel = refreshElectionLabel;
+  refreshElectionLabel();
   import("./election-picker.js").then(({installElectionPicker}) => installElectionPicker(ctx, lookup, page));
   ctx.directoryReady = ctx.electionIndex().then(index => {
     const current=election.value;
@@ -95,6 +112,7 @@ export function installProductPage(ctx) {
       if (group.children.length) election.append(group);
     }
     election.value = page==="explore" ? ctx.state.e : current;
+    refreshElectionLabel();
   }).catch(() => {});
   if (page !== "explore") import("../styles/v6-atlas.css");
   $("#theme-toggle").title = "切換日間與夜間配色";
@@ -172,10 +190,9 @@ export function installProductPage(ctx) {
     document.body.setAttribute("aria-busy", "false");
     $(".app-header").insertAdjacentHTML("afterend", `
       <main class="atlas-about">
-        <div class="reference-origin"><p class="home-kicker">臺灣選舉觀測　／　讀圖指南</p>
+        <div class="reference-origin">
         <h1>資料與方法</h1>
-        <section><h2>資料來源</h2><p>選舉結果來自中央選舉委員會。行政區圖形用於結果定位，離島分幅比例不同。歷史縣市比較統一為現行 22 縣市統計範圍。舊屆不還原當年邊界，原行政區與原票數可在歷史資料室查看。</p>
-          <p>鄉鎮與縣市用 Taiwan Atlas 0.0.2。村里界為 2023 年版，區域選區按 2024 年村里歸屬合併。</p>
+        <section><h2>原始資料與授權</h2>
           <p><a href="${url("party-art/SOURCES.md")}">政黨標章與圈選章來源 ↗</a><a href="${url("candidate-art/SOURCES.md")}">人物肖像來源 ↗</a><a class="desktop-font-source" hidden href="${url("type/LICENSE.txt")}">桌面字型來源與授權 ↗</a></p>
           <details class="coverage-table"><summary>封面影像授權</summary>
     <p><a href="https://commons.wikimedia.org/wiki/File:Lee_Teng-hui_official_portrait.png">李登輝官方肖像</a> · 李登輝基金會 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。封面肖像經縮放、遮罩及調色。眼神跟隨滑鼠為網頁互動效果，原照為靜態照片。</p>
@@ -194,7 +211,15 @@ export function installProductPage(ctx) {
           <p><a href="https://db.cec.gov.tw/" target="_blank" rel="noopener">中央選舉委員會選舉資料庫 ↗</a><a href="https://github.com/Chuhouan/taiwan-election-dataset" target="_blank" rel="noopener">原始資料與程式 ↗</a></p>
         </section>
         </div>
-        <section class="reference-index"><h2>術語索引</h2><div id="knowledge-index"></div></section>
+        <section class="reference-index"><h2>統計口徑</h2>
+          <div class="reference-formulas">
+          <details open><summary>得票率與投票率</summary><dl><dt>候選人得票率</dt><dd>候選人得票數 ÷ 該項投票的有效票。政黨票另有自己的有效票總數。</dd><dt>投票率</dt><dd>投票數（有效票加無效票）÷ 選舉人數。缺任一數值則留空。</dd></dl></details>
+          <details><summary>票數差與百分點</summary><p>40% 與 35% 相差 5 個百分點。票數差另以兩方原始票數相減。兩個地區合計得票率時，先加總各地票數與有效票，再相除。</p></details>
+          <details><summary>當選、領先與席位</summary><p>地圖的領先者是該地票數最高者。圈選章依公告當選名單標示。議席圖的一點代表一席，依改選當日結果排列。席次占比的分母是該圖所列席次。</p></details>
+          <details><summary>跨屆地區比較</summary><p>比較表標明使用的行政區範圍。只有可對應的地區才計算差值。未提名和缺少原始表的情況分開標記。</p></details>
+          <details><summary>公投同意率與法定門檻</summary><p>同意率＝同意票 ÷ 有效票。門檻如採投票權人數，分母含未投票者。各縣市只顯示本地票數，通過與否以全案公告為準。</p></details>
+          <details><summary>分析範圍與固定查看</summary><p>分析範圍會改變合計和統計圖。固定查看只顯示指定地區的詳情。條件高亮保留原範圍。</p></details>
+          </div></section>
       </main>`);
     import("./atlas-library.js").then(({installAtlasLibrary})=>installAtlasLibrary(ctx));
     ctx.loadJSON("metadata.json").then((metadata) => {

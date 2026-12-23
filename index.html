@@ -2,6 +2,15 @@
 <html lang="zh-Hant" data-page="home" data-cover="front">
   <head>
     <meta charset="utf-8" />
+    <script>
+      try {
+        const root = document.documentElement;
+        const mainland = root.dataset.edition === "mainland";
+        const preferred = localStorage.getItem(mainland ? "atlas-mainland-language" : "atlas-language") || root.lang;
+        if (preferred !== root.lang) root.dataset.languageLoading = "";
+      } catch {}
+    </script>
+    <style>html[data-language-loading] body { visibility: hidden }</style>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="application-name" content="Taiwan Election Data Atlas" />
     <link rel="icon" href="./vote-stamp.svg" type="image/svg+xml" />
@@ -263,7 +272,7 @@
             TAIWAN · EPSG:4326
           </div>
           <div class="zoom-readout">
-            <span id="zoom-value">1.0×</span><span>Ctrl＋滾輪縮放 · 拖曳平移</span>
+            <span id="zoom-value">1.0×</span><span>Ctrl＋滾輪縮放</span>
           </div>
           <div id="map-context" class="map-context"></div>
           <div class="legend-card" id="legend"></div>

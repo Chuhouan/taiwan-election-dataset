@@ -24,9 +24,9 @@ export function install(ctx) {
   ctx.canFilter = () => capabilitiesFor(ctx.state.e).conditions;
   ctx.canUseMetric = metric => metricAllowed(ctx.state.e,metric);
   ctx.defaultChart = () => chartDefault(ctx.state.e);
-  ctx.catalogScope = () => {
+  ctx.catalogScope = (ignoreSelection = false) => {
     const {known} = ctx.catalogElection();
-    if (ctx.filterActive || ctx.state.brushed.length) return ctx.state.brushed.map(k=>ctx.records[k]).filter(valid);
+    if (!ignoreSelection && (ctx.filterActive || ctx.state.brushed.length)) return ctx.state.brushed.map(k=>ctx.records[k]).filter(valid);
     return known.filter(r => (!ctx.state.county || r.county === ctx.state.county) &&
       (ctx.state.level === "county" ? r.town === "000" : r.town !== "000"));
   };
@@ -90,10 +90,10 @@ export function install(ctx) {
     return c && r.total ? (c.votes / r.total) * 100 : null;
   }
 
-  function scoped() {
-    if (ctx.catalogElection()) return ctx.catalogScope();
-    if (ctx.filterActive && !ctx.state.brushed.length) return [];
-    if (ctx.state.brushed.length)
+  function scoped(ignoreSelection = false) {
+    if (ctx.catalogElection()) return ctx.catalogScope(ignoreSelection);
+    if (!ignoreSelection && ctx.filterActive && !ctx.state.brushed.length) return [];
+    if (!ignoreSelection && ctx.state.brushed.length)
       return ctx.state.brushed.map((k) => ctx.records[k]).filter(ctx.valid);
     if (ctx.state.chart === "hex" || ctx.state.chart === "bubble")
       return ctx.overviewRecords();

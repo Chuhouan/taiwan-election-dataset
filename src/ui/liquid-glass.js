@@ -117,8 +117,9 @@ function installRail(rail) {
     if(!item?.offsetWidth) { if(!lens.hidden) lens.hidden=true; return; }
     const rect=item.getBoundingClientRect(), track=rail.getBoundingClientRect();
     const pad=nav ? Math.min(9,parseFloat(getComputedStyle(rail).columnGap)*.46) : 0;
-    const dx=rect.left-track.left-pad;
-    const width=rect.width+pad*2;
+    const center=rect.left-track.left+rect.width/2;
+    const halfWidth=Math.max(0,Math.min(rect.width/2+pad,center-1,track.width-center-1));
+    const dx=center-halfWidth, width=2*halfWidth;
     const old=parseFloat(lens.style.left);
     const start=lens.getBoundingClientRect();
     if(lens.hidden) lens.hidden=false;
@@ -286,6 +287,35 @@ function mount() {
   });
   theme.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   watch(document.body);
+  const localControls = ".atlas-nav a,.workspace-actions > button,.workspace-actions > details > summary,.election-lookup,.picker-categories button,.picker-results a,[data-optic=glass]:not(.travelling-lens)";
+  let lit, point, frame = 0;
+  function clearLight() {
+    if (!lit) return;
+    lit.style.removeProperty("--local-x");
+    lit.style.removeProperty("--local-y");
+    lit.removeAttribute("data-lit");
+    lit = null;
+  }
+  function light(event) {
+    if (!motion.matches || event.pointerType!=="mouse") return;
+    point = {target:event.target,x:event.clientX,y:event.clientY};
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const target = point.target.closest?.(localControls);
+      if (target!==lit) clearLight();
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      lit = target;
+      lit.dataset.lit = "";
+      lit.style.setProperty("--local-x", (point.x-rect.left)+"px");
+      lit.style.setProperty("--local-y", (point.y-rect.top)+"px");
+    });
+  }
+  document.addEventListener("pointermove", light, {passive:true});
+  const leaveLight = () => { cancelAnimationFrame(frame); frame=0; clearLight(); };
+  motion.addEventListener("change", leaveLight);
+  document.documentElement.addEventListener("pointerleave", leaveLight);
   const changes=new MutationObserver(records=>{
     for(const record of records) {
       for(const node of record.addedNodes) {
@@ -298,6 +328,10 @@ function mount() {
 
   return ()=>{
     theme.disconnect();changes.disconnect();observer.disconnect();
+    document.removeEventListener("pointermove", light);
+    motion.removeEventListener("change", leaveLight);
+    document.documentElement.removeEventListener("pointerleave", leaveLight);
+    leaveLight();
     for (const n of active.keys()) release(n);
     dispose.forEach(stop=>stop());
     host.remove();

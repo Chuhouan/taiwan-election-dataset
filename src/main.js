@@ -106,7 +106,8 @@ if (desktop) (await desktop)[3].installStudyPages(ctx);
 installDownloads(ctx);
 (await productPage).installProductPage(ctx);
 const language = installLanguage(ctx);
-if (__ATLAS_MAINLAND__) await language;
+await language;
+delete document.documentElement.dataset.languageLoading;
 if (document.documentElement.dataset.page !== "legacy")
   import("./ui/knowledge.js").then(({ installKnowledge }) => installKnowledge(ctx));
 if (document.documentElement.dataset.page !== "about") {

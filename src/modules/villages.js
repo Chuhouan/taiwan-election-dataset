@@ -537,6 +537,7 @@ export function install(ctx) {
     };
     ctx.villageZoom = ctx.d3
       .zoom()
+      .filter(ev => ev.type === "wheel" && ev.ctrlKey)
       .scaleExtent([1, 12])
       .on("zoom", (ev) => {
         layer.attr("transform", ev.transform);

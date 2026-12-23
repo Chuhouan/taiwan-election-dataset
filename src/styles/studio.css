@@ -138,10 +138,6 @@
   .atlas-tabs>.view-switch:is(.active,:hover),.distribution-menu:is([open],:has(.active))>summary{
     color:var(--hot)!important;background:var(--tint)!important;box-shadow:inset 0 -3px var(--hot)!important
   }
-  .workspace-actions>:is(button,details>summary),.workspace-actions>details>summary {border-radius:7px!important}
-  .workspace-actions>button:is(:hover,[aria-pressed=true]),.workspace-actions>details:is(:hover,[open])>summary{
-    background:var(--tint)!important;color:var(--hot)!important
-  }
   .analysis-state {background:var(--sea)!important;box-shadow:inset 0 -1px var(--rule)!important}
   .analysis-state-line {
     gap:12px!important;justify-content:flex-start!important;

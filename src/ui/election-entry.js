@@ -110,8 +110,8 @@ export async function showElectionEntry(ctx) {
     ctx.resultsAnchor = anchor;
     if(type==="districts"||type==="party"){
       ctx.chamberAnchor=anchor.cloneNode();
-      ctx.chamberAnchor.href=pollURL(entry,{results:1,chamber:1});
-      ctx.chamberAnchor.textContent="各級席次圖";
+      ctx.chamberAnchor.href=pollURL(entry,{results:1,"show-chamber":1});
+      ctx.chamberAnchor.textContent="議席分布圖";
     }
     return false;
   }
@@ -119,6 +119,7 @@ export async function showElectionEntry(ctx) {
   ctx.resultPage = true;
   ctx.state.e = canonical;
   ctx.$("#election").value = canonical;
+  ctx.refreshElectionLabel?.();
   const body = document.body;
   body.classList.add("result-page");
   body.dataset.chart = type;

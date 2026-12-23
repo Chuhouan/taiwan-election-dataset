@@ -12,7 +12,9 @@ test("the cover index separates maps, referendum records and original constituen
   await expect(page.locator(".cover-results .elected-mark")).toHaveCount(1);
   await index.locator("[data-referendum]").click();
   await expect(page.locator("[data-rf-id]")).toHaveCount(29);
+  await page.locator("[data-rf-catalog]").click();
   await page.selectOption("#rf-year", "2018");
+  await page.locator("[data-rf-id]:visible").first().click();
   await expect(page.locator("[data-rf-id]")).toHaveCount(10);
   await expect(page.locator("[data-rf-county]")).toHaveCount(22);
   await page.locator("[data-rf-view=map]").click();
@@ -23,13 +25,15 @@ test("the cover index separates maps, referendum records and original constituen
   await expect(page.locator(".rf-inspect")).toContainText(/金[門门]/);
   await island.click();
   await expect(page.locator("[data-rf-back]")).toBeVisible();
-  await page.locator("[data-rf-method]").click();
-  await expect(page.locator(".rf-method")).toContainText("rftckt.csv");
-  await page.locator(".rf-method button").click();
+  await expect(page.locator("[data-rf-method]")).toHaveCount(0);
+  await page.locator("[data-rf-catalog]").click();
   await page.selectOption("#rf-year","2004");
+  await page.locator("[data-rf-id]:visible").first().click();
   await expect(page.locator(".rf-row")).toHaveCount(25);
   await expect(page.locator("[data-rf-view=map]")).toHaveCount(0);
+  await page.locator("[data-rf-catalog]").click();
   await page.selectOption("#rf-year","2009");
+  await page.locator("[data-rf-id]:visible").first().click();
   await expect(page.locator(".rf-summary")).toContainText("未列");
   await page.locator(".rf-head form button").click();
   await page.locator('.atlas-nav [data-workspace="home"]').click();

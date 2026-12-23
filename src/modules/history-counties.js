@@ -1082,6 +1082,7 @@ export function install(ctx) {
     ctx.countyHistoryZoomPanels = panels;
     ctx.countyHistoryZoom = ctx.d3
       .zoom()
+      .filter(ev => ev.type === "wheel" && ev.ctrlKey)
       .extent([
         [0, 35],
         [width, height],
