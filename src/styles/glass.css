@@ -1,0 +1,236 @@
+/* Desktop material layer. Backdrop sampling is reserved for floating surfaces.
+   Layout and all solid fallbacks also work with transparency disabled. */
+@layer glass {
+@media screen and (min-width:1024px) {
+  :root[data-page]:not([data-page=legacy]) {
+    --lens-base: #f8fbff;
+    --lens-tint: #c7dafa;
+    --lens-wash: #abc4ed;
+    --lens-reflection: #ffffff8f;
+    --lens-edge: #ffffffed;
+    --lens-rim: #ffffff8a;
+    --lens-stroke: #52689929;
+    --lens-shadow: 0 15px 38px -17px #142c6138, 0 3px 8px -4px #25477619;
+    --lens-control: #ffffffaa;
+    --lens-hover: #ffffffed;
+    --lens-divider: #354d791f;
+    --lens-focus: #3046b7;
+    --lens-text: #40536e;
+    --top-base: #10203c;
+    --top-gleam: #6aa2d833;
+    --top-light: #ffffff10;
+    --lens-blur: none;
+    --glass-fill: linear-gradient(128deg,var(--lens-reflection),transparent 51%),color-mix(in srgb,var(--lens-base) var(--lens-opacity),transparent);
+    --lens-opacity: 100%;
+    --cover-opacity: 100%;
+    --top-opacity: 100%;
+    --lens-glaze: linear-gradient(132deg,var(--lens-reflection),transparent 38%,transparent 75%,var(--lens-rim));
+    --lens-bevel: inset 0 1px 0 var(--lens-edge),inset 1px 0 0 var(--lens-rim),
+      inset -1px -1px 0 var(--lens-rim),0 0 0 1px var(--lens-stroke);
+    &[data-theme=night] {
+      --lens-base:#152540;
+      --lens-tint:#1e324c;
+      --lens-wash:#375986;
+      --lens-reflection:#c1dfff1c;
+      --lens-edge:#d7e8ff52;
+      --lens-rim:#c0dcff1a;
+      --lens-stroke:#030d214a;
+      --lens-shadow:0 18px 38px -14px #010b1f80,0 4px 9px -4px #010b1f42;
+      --lens-control:#d6e5ff11;
+      --lens-hover:#b9d3ff21;
+      --lens-divider:#c6ddff29;
+      --lens-focus:#bdd3ff;
+      --lens-text:#c5d4eb;
+      --top-base:#081329;
+      --top-gleam:#4773a82e;
+    }
+  }
+
+  /* Keep type and electoral colours opaque. Only the surface behind them blurs. */
+  @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
+    @media not (prefers-reduced-transparency:reduce) {
+      :root[data-page]:not([data-page=legacy]) {
+        --lens-blur:blur(24px) saturate(145%);
+        --lens-opacity:76%;
+        --cover-opacity:84%;
+        --top-opacity:94%;
+        &[data-theme=night] {--lens-opacity:82%;--cover-opacity:74%}
+      }
+    }
+  }
+  @media (prefers-contrast:more),(forced-colors:active) {
+    :root[data-page]:not([data-page=legacy]) {
+      --lens-blur:none;--lens-opacity:100%;--cover-opacity:100%;--top-opacity:100%;
+      --lens-stroke:currentColor;--lens-shadow:none;--lens-glaze:none;
+    }
+  }
+
+  /* The top bar is continuous so that its menus still anchor to the viewport. */
+  .app-header {
+    background:radial-gradient(ellipse 36% 240% at 23% 0%,var(--top-gleam),transparent),
+      linear-gradient(172deg,var(--top-light),transparent 57%),
+      color-mix(in srgb,var(--top-base) var(--top-opacity),transparent)!important;
+    box-shadow:inset 0 1px #ffffff18,inset 0 -1px #dbeeff22!important;
+    border-bottom-color:transparent!important;
+    .atlas-nav a {color:#d5e2f6!important;position:relative;isolation:isolate}
+    .atlas-nav a::after {display:none!important}
+    .atlas-nav a::before{
+      content:"";position:absolute;inset:calc(50% - 17px) -8px;border-radius:24px;
+      background:linear-gradient(167deg,#fff3,#d2e6ff12);
+      box-shadow:inset 0 1px #fff5,inset 0 -1px #ffffff17,0 2px 6px #050f2412;
+      pointer-events:none;z-index:-1;opacity:0
+    }
+    .atlas-nav a[aria-current]::before {opacity:1}
+    .atlas-nav a:not([aria-current]):hover::before {opacity:.56}
+    :is(.election-select,.search-wrap) {
+      background:linear-gradient(175deg,#f2f7ff14,#e9f4ff0d)!important;
+      border-color:#e2eeff28!important;border-radius:22px!important;
+      box-shadow:inset 0 1px #f8fcff1a,inset 0 2px 6px #0002
+    }
+    .election-select:focus-within,.search-wrap:focus-within {border-color:#c4dcffae!important}
+    #search,#election {border-radius:20px!important}
+    #election {padding-left:14px!important}
+    .election-lookup {border-radius:18px!important;background:#ffffff0e!important;margin-right:3px}
+    #theme-toggle,#language-toggle {border-radius:50%!important}
+    #theme-toggle:hover,#language-toggle:hover,.election-lookup:hover{background:#ffffff24!important}
+  }
+  @media(max-width:1200px){.app-header .atlas-nav a::before{inset-inline:-5px}}
+  @media(prefers-reduced-motion:no-preference) {
+    .app-header .atlas-nav a::before {transition:opacity .16s}
+  }
+
+  /* One refracting pane over the cover, rather than a stack of separate cards. */
+  #result-cover {
+    background:
+      radial-gradient(ellipse 31% 66% at 29% 44%,var(--halo),transparent 100%),
+      radial-gradient(ellipse 43% 95% at 96% 12%,#98bce9ab,transparent 82%),
+      radial-gradient(ellipse 32% 57% at 70% 112%,#6285b780,transparent),
+      linear-gradient(113deg,#081731,#203758 56%,#0d203c 88%)!important;
+    .cover-right {
+      --pane-edge:clamp(14px,1.6cqw,36px);
+      --faint:var(--lens-text);--hot:var(--lens-focus);--rule:var(--lens-divider);
+      inset:clamp(16px,6cqh,88px) var(--pane-edge) clamp(16px,6cqh,88px) auto!important;
+      width:calc(33.5cqw - var(--pane-edge))!important;
+      padding:clamp(13px,3cqh,42px) clamp(14px,1.55cqw,36px)!important;
+      border-radius:clamp(24px,2.32cqw,48px)!important;
+      background:var(--lens-glaze),linear-gradient(151deg,transparent 29%,#a2caff0d 48%,transparent 64%),
+        color-mix(in srgb,var(--lens-base) var(--cover-opacity),transparent)!important;
+      box-shadow:var(--lens-bevel),0 25px 58px -18px #010e2557!important;
+      -webkit-backdrop-filter:var(--lens-blur);backdrop-filter:var(--lens-blur);
+      scrollbar-width:thin;
+    }
+    #cover-index td a[aria-current] {box-shadow:inset 0 1px #fff6,0 3px 8px #1c349f25;border-radius:9px!important}
+    #cover-index td a:not([aria-current]):hover {background:var(--lens-hover)!important}
+    .cover-enter {
+      background:linear-gradient(161deg,#ffffffde,#d1e7ff85 55%,#eff9ffb5),
+        color-mix(in srgb,#a7c8f0 var(--cover-opacity),transparent)!important;
+      box-shadow:inset 0 1px 0 #ffffffcf,inset 1px 0 #e6f5ff66,inset 0 -1px #d5eaff57,
+        0 6px 20px -5px #05183357!important;color:#0e2642!important;
+      outline-offset:4px; border:0!important;
+    }
+    .cover-enter:hover {background:#fff!important;color:#102d59!important}
+    .cover-reading{border-radius:18px;box-shadow:inset 0 1px #ffffff4d,0 3px 12px #0002}
+  }
+  [data-theme=night] #result-cover {
+    background:radial-gradient(ellipse 31% 65% at 30% 44%,color-mix(in srgb,var(--halo) 65%,#081224),transparent),
+      radial-gradient(ellipse 30% 64% at 97% 14%,#406293,transparent),
+      radial-gradient(ellipse 26% 56% at 74% 93%,#2d4670,transparent),#0b162c!important
+  }
+  @media(max-height:770px){
+    #result-cover .cover-right {inset-block:2.6cqh!important;gap:2.5cqh!important;padding-block:2.4cqh!important}
+  }
+  @media(max-width:1150px),(max-height:620px) {
+    #result-cover .cover-right {--pane-edge:10px;padding-inline:12px!important;inset-block:10px!important}
+  }
+
+  /* Preserve the unblurred map SVG and its hit geometry. */
+  body:not(.dual-view)[data-chart=map] #exploration .map-workspace {
+    background:radial-gradient(ellipse 34% 53% at 93% 35%,color-mix(in srgb,var(--lens-wash) 74%,transparent),transparent),
+      radial-gradient(ellipse 28% 62% at 72% 93%,var(--lens-tint),transparent),
+      linear-gradient(124deg,var(--sea) 2%,var(--sea-light) 49%,var(--sea) 92%)!important
+  }
+  :is(#atlas-plate:not([hidden]),.bubble-reading:not([hidden]),#map-host.seats-overview #legend,
+      .map-controls,#ternary-navigation,.atlas-preview:not([hidden]),
+      .election-picker,.scoreboard,.distribution-choices,.workspace-more>div,
+      .research-menu-items,.search-results,#search-results,#metric-popover,
+      #conditions,.detail-sidebar,.list-sidebar,#election-register) {
+    --rule:var(--lens-divider);--faint:var(--lens-text);--hot:var(--lens-focus);
+    background:var(--lens-glaze),color-mix(in srgb,var(--lens-base) var(--lens-opacity),transparent)!important;
+    box-shadow:var(--lens-bevel),var(--lens-shadow)!important;
+    -webkit-backdrop-filter:var(--lens-blur);backdrop-filter:var(--lens-blur);
+  }
+  /* Preserve the original text measures while including the rim in the box. */
+  #atlas-plate:not([hidden]) {
+    border-radius:25px!important;
+    nav button {border-radius:15px!important;background:var(--lens-control)!important;box-shadow:var(--lens-bevel)}
+    nav button:last-child {background:var(--tint)!important}
+    nav button:hover {background:var(--lens-hover)!important;color:var(--hot)!important}
+    header small {border-radius:13px!important;background:var(--lens-control)!important}
+    li:has(.plate-shortcut):hover {background:var(--lens-control)!important}
+  }
+  @container map (height >= 600px) {
+    #atlas-plate:not([hidden]) {
+      box-sizing:content-box!important;padding:18px 17px!important;
+      right:calc(max(72px,6.15cqw) - 17px)!important
+    }
+  }
+  #map-host.seats-overview #legend,.bubble-reading:not([hidden]),.election-picker,#election-register {border-radius:23px!important}
+  :is(#ternary-navigation,.map-controls) {border-radius:24px!important}
+  :is(.distribution-choices,.workspace-more>div,.research-menu-items,.scoreboard,.search-results,#search-results,#metric-popover) {
+    border-radius:16px!important;border-color:transparent!important
+  }
+  .workspace-context {
+    background:linear-gradient(112deg,var(--lens-base),var(--sea-light) 53%,var(--sea))!important;
+    border-color:var(--lens-divider)!important;box-shadow:inset 0 1px var(--lens-edge)
+  }
+  .analysis-state {background:linear-gradient(104deg,var(--sea),var(--canvas) 65%,var(--sea))!important}
+  .atlas-tabs>.view-switch,.atlas-tabs .distribution-menu>summary {
+    border-radius:22px!important;border-bottom:0!important;
+    margin-block:5px!important;height:33px!important;min-height:33px!important;
+    align-self:center
+  }
+  .atlas-tabs>.view-switch:is(.active,:hover),.distribution-menu:is([open],:has(.active))>summary {
+    background:var(--lens-control)!important;color:var(--lens-focus)!important;
+    box-shadow:var(--lens-bevel),0 2px 7px #1028581a!important
+  }
+  .map-toolbar :is(select,.segmented.small,#labels-toggle),#primary-chart-controls select,.rf-tools .rf-switch {
+    border-radius:21px!important;box-shadow:var(--lens-bevel),0 3px 8px #1028580c!important;
+    border-color:transparent!important;background-color:var(--lens-control)!important
+  }
+  :is(.map-toolbar,.rf-tools,.county-history-toolbar) :is(.segmented,.rf-switch) button{border-radius:20px!important}
+  .map-toolbar #labels-toggle:hover {background:var(--lens-hover)!important;color:var(--lens-focus)!important}
+  .map-toolbar #labels-toggle[aria-pressed=false] {background:var(--canvas)!important;color:var(--lens-text)!important}
+  /* Solid data layers, softer framing. These in-flow sheets have nothing
+     scrolling underneath, so use a low-cost optical edge without a filter. */
+  #atlas-history-workspace .atlas-history-page :is(.history-header,.archive-header,.county-history-toolbar,.archive-controls),
+  #referendum-dialog .rf-head,.chart-stage-caption {
+    background:var(--glass-fill)!important;
+    border-color:var(--lens-divider)!important;box-shadow:inset 0 1px var(--lens-edge)!important
+  }
+  #atlas-history-workspace .atlas-history-page :is(.history-detail,#archive-detail,#county-history-readout),
+  #atlas-comparison :is(.ac-ledger,#ac-current),#poll-page :is(.poll-work aside,.poll-sheet,.recall-board>section,.poll-notice) {
+    background:var(--glass-fill)!important;
+    border-radius:20px!important;box-shadow:var(--lens-bevel),var(--lens-shadow)!important
+  }
+  #atlas-history-workspace .history-workspace-nav {background:transparent!important}
+  #atlas-history-workspace .history-workspace-nav button.history-copy,
+  #poll-page .poll-mast nav :is(button,a),#referendum-dialog .rf-context strong {
+    border-radius:22px!important;box-shadow:var(--lens-bevel)!important
+  }
+  #atlas-history-workspace .atlas-history-page .history-years button {
+    border-radius:18px!important;box-shadow:inset 0 1px var(--lens-edge),0 1px 4px #10285810!important
+  }
+  #atlas-history-workspace .atlas-history-page .history-years button:not([aria-pressed=true]):not(:hover){
+    background:var(--lens-control)!important
+  }
+  #referendum-dialog .rf-summary,#poll-page .field-plot,.atlas-about .al-sheet {
+    box-shadow:inset 0 1px #ffffff42,inset 0 -1px #ffffff18,0 10px 30px -22px #0518395c!important;
+    background:radial-gradient(ellipse 62% 205% at 0 0,#b6d8ff26,transparent),
+      linear-gradient(124deg,#102039,#233e67)!important
+  }
+  @media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
+    :root[data-page]:not([data-page=legacy]) {--lens-control:var(--panel);--lens-hover:var(--tint);--glass-fill:var(--panel)}
+    dialog::backdrop {backdrop-filter:none!important}
+  }
+}
+}
