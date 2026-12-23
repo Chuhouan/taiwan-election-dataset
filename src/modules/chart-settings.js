@@ -84,7 +84,7 @@ export function install(ctx) {
     .$("#chart-options")
     .insertAdjacentHTML(
       "beforeend",
-      '<label id="hex-layout-label" hidden>排列<select id="hex-layout"><option value="geo">近似地理</option><option value="party">依第一名政黨</option><option value="margin">依競爭差距</option><option value="votes">依票數規模</option></select></label><label id="hex-labels-label" hidden>標示<select id="hex-labels"><option value="simple" selected>地名</option><option value="standard">地名與指標</option><option value="detail">完整結果</option></select></label>',
+      '<label id="hex-layout-label" hidden>排列<select id="hex-layout"><option value="geo">相對地理位置</option><option value="group">依縣市分組</option><option value="party">依第一名政黨</option><option value="margin">依競爭差距</option><option value="votes">依票數規模</option></select></label><label id="hex-labels-label" hidden>標示<select id="hex-labels"><option value="simple" selected>地名</option><option value="standard">地名與指標</option><option value="detail">完整結果</option></select></label>',
     );
   for (const key of ["Layout", "Labels"])
     ctx.$("#hex-" + key.toLowerCase()).onchange = (ev) => {
@@ -425,7 +425,7 @@ export function install(ctx) {
       bubbleParty: p.get("bubble-group") === "party" || p.get("bubble-layout") === "bar",
       bubbleLayout: ["pack","geo"].includes(p.get("bubble-layout")) ? p.get("bubble-layout") : "county",
       bubbleCanvas: p.get("bubble-canvas") === "fit" ? "fit" : "tall",
-      hexLayout: ["party", "margin", "votes"].includes(p.get("hex-layout"))
+      hexLayout: ["group", "party", "margin", "votes"].includes(p.get("hex-layout"))
         ? p.get("hex-layout")
         : "geo",
       hexLabels: ["simple", "standard", "detail"].includes(p.get("hex-labels"))

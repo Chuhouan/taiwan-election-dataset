@@ -3,48 +3,68 @@
     display: inline-flex;
     flex: none;
   }
-  [data-page="explore"] .map-toolbar:has(.view-scope-tools) {
-    gap: 8px;
+  /* Keep the range and the map styles in document flow above the map stage.
+     The stage header can overlay the map at wide desktop sizes. */
+  :root[data-page="explore"] .analysis-state:has(.view-scope-tools:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    align-items: center;
+    padding: 4px var(--gutter) 6px;
   }
-  .view-scope-tools:not([hidden]) {
+  .analysis-state:has(.view-scope-tools:not([hidden])) .analysis-state-line {
+    padding-inline: 0;
+  }
+  .analysis-state > .view-scope-tools:not([hidden]) {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 7px;
+    gap: 8px;
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .analysis-state > .map-appearance { order: 3; }
+  .analysis-state > :is(.map-appearance, #ab-strip) {
+    grid-column: 1 / -1;
   }
   .view-scope-tools label {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     color: var(--v6-quiet);
     font-size: 13px;
   }
   .view-scope-tools #chart-region {
-    max-width: 115px;
+    max-width: 135px;
   }
-  #take-view-scope {
+  #take-view-scope, .map-style-options button {
     border: 1px solid var(--v6-rule);
-    border-radius: 16px;
-    padding: 5px 9px;
-    color: var(--v6-accent);
+    border-radius: 18px;
+    padding: 5px 10px;
+    color: var(--v6-ink);
     background: var(--panel);
-    font-size: 12px;
+    font-size: 13px;
     white-space: nowrap;
   }
-  .map-toolbar .map-appearance:not([hidden]) {
-    display: inline-flex;
+  .analysis-state .map-appearance:not([hidden]),
+  .map-style-options {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    color: var(--v6-ink);
-    font-size: 13px;
-    font-weight: 650;
-    white-space: nowrap;
-    padding: 2px 4px 2px 10px;
-    border-radius: 22px;
-    background: var(--tint);
-    border: 1px solid var(--v6-rule);
   }
-  .map-toolbar .map-appearance select {
-    max-width: 150px !important;
+  .map-appearance > span {
+    margin-right: 4px;
+    color: var(--v6-quiet);
+    font-size: 13px;
+  }
+  .map-style-options button[aria-pressed="true"] {
+    background: var(--action);
+    color: var(--on-action);
+    border-color: transparent;
+  }
+  .map-style-options button:disabled {
+    opacity: .45;
+    cursor: default;
   }
 }

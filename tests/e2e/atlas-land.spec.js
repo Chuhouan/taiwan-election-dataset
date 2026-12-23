@@ -108,16 +108,13 @@ test("historical panels mark a county without recolouring it or widening boundar
 });
 
 test("shared referendum links restore the proposal, metric, county and list order", async ({page,context})=>{
-  await context.grantPermissions(["clipboard-read","clipboard-write"]);
   await page.goto("/about/?ballot=general-7&rf-view=map&rf-metric=turnout&rf-sort=asc");
   const places=page.locator("[data-rf-place]");
   await expect(places).toHaveCount(22);
   await places.filter({hasText:/金[門门]/}).click();
   await expect(page.locator("[data-rf-back]")).toBeVisible();
-  // Isolate clipboard writes while exercising the actual copy control.
-  await page.evaluate(()=>Object.defineProperty(navigator.clipboard,"writeText",{value:async text=>window.testLink=text}));
-  await page.click("#rf-link");
-  const copied=await page.evaluate(()=>window.testLink);
+  const copied = page.url();
+  await expect(page.locator("#rf-link")).toHaveCount(0);
   expect(new URL(copied).searchParams.get("rf-county")).toBe("金門縣");
   const second = await context.newPage();
   await second.goto(copied);

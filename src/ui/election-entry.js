@@ -108,11 +108,6 @@ export async function showElectionEntry(ctx) {
           ? "候選人得票"
           : "當選名單";
     ctx.resultsAnchor = anchor;
-    if(type==="districts"||type==="party"){
-      ctx.chamberAnchor=anchor.cloneNode();
-      ctx.chamberAnchor.href=pollURL(entry,{results:1,"show-chamber":1});
-      ctx.chamberAnchor.textContent="議席分布圖";
-    }
     return false;
   }
   await ctx.directoryReady;

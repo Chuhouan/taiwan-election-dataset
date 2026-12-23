@@ -116,7 +116,7 @@ export function installAtlasComparison(ctx) {
             <input id="ac-query" maxlength="100" type="search" aria-label="在本表中尋找地區" placeholder="搜尋表內地區" autocomplete="off">
           </label>
           <button type="button" id="ac-contribution" hidden>票源與貢獻</button>
-          <button type="button" id="ac-csv">下載表格 CSV</button>
+
           <button type="button" id="ac-back">返回圖表 <span aria-hidden="true">↗</span></button>
         </div>
       </div>
@@ -208,14 +208,7 @@ export function installAtlasComparison(ctx) {
         : key === "margin"
           ? v.toFixed(2)
           : pct(v);
-  $("#ac-csv").onclick = () => {
-    const columns = ["地區代碼", "地區", "第一名", "政黨", "第一名票數", "有效票", "得票率 (%)", "差距 (個百分點)", "領先票數", "投票率 (%)"];
-    const data = shown.map(d => [
-      d.key, d.name, d.r.candidates[0].name, d.r.candidates[0].party,
-      d.r.candidates[0].votes, d.valid, d.share, d.margin, d.votes, d.turnout,
-    ]);
-    ctx.csvTable(columns, data, ctx.state.e + "-地區對照.csv");
-  };
+
   const selected = () => rowMap.get(ctx.state.key);
   const current = () => rowMap.get(hot) || selected() || shown[0];
   const boundary = (n) =>
@@ -515,7 +508,6 @@ export function installAtlasComparison(ctx) {
       .sort(orderBy);
     $("#ac-total").textContent =
       "表內 " + shown.length + "／" + rows.length + " " + unit;
-    $("#ac-csv").disabled = !shown.length;
     reset.disabled =
       !query.value &&
       bucket === -1 &&

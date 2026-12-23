@@ -31,9 +31,8 @@ test("navigation, list members, party sums, seat shares and permanent links", as
   await expect(read).toContainText(cn ? "韩国瑜" : "韓國瑜");
   await expect(page.locator(".hem-dots [aria-pressed=true]")).toHaveCount(1);
   await read.locator("a").click();
-  await expect(page.locator(".chamber-link")).toBeVisible();
-  await page.locator(".chamber-link").click();
-  await expect(dots).toHaveCount(113);
+  await expect(page.locator(".chamber-link")).toHaveCount(0);
+  await expect(page.locator(".poll-seat-arc circle")).toHaveCount(34);
 });
 test("all available assemblies and councils render, including every historical county", async ({
   page,
@@ -105,15 +104,17 @@ test("district returns open the same council, special elections point back to th
     all.find((e) => e.date === "2022-11-26" && e.name === "直轄市議員（區域）"),
   );
   await page.selectOption("#poll-region", "臺中市");
-  await page.locator(".chamber-link").click();
-  await expect(page.locator("#hem-area")).toHaveValue("臺中市");
-  await expect(page.locator(".hem-total")).toHaveText("65");
+  await expect(page.locator(".chamber-link")).toHaveCount(0);
+  const arc = page.locator(".poll-seat-arc");
+  await expect(arc).toBeVisible();
+  expect(await arc.locator("circle").count()).toBeGreaterThan(0);
+  await arc.locator("circle").first().click();
+  await expect(page.locator("#poll-detail")).toContainText(cn ? "台中市" : "臺中市");
   await go(
     all.find((e) => e.kind === "補選" && e.name.startsWith("新竹縣議會第20")),
   );
-  await page.locator(".poll-mast a[href*='chamber=1']").click();
-  await expect(page.locator("#hem-area")).toHaveValue("新竹縣");
-  await expect(page.locator("#hem-term")).toHaveValue("2022-11-26");
+  await expect(page.locator(".poll-mast a[href*='chamber=1']")).toHaveCount(0);
+  await expect(page.locator(".poll-related a").first()).toHaveAttribute("href", /results=1/);
   await go(all.find((e) => e.date === "1987-08-15"));
   await expect(page.locator("#poll-page h1")).toBeVisible();
   await expect(page.locator(".poll-mast a[href*='chamber=1']")).toHaveCount(0);

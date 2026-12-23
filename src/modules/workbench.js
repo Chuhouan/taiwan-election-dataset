@@ -12,7 +12,7 @@ export function install(ctx) {
     renderFinding,
     renderScopeSummary,
     renderBaseFinding,
-    downloadRegionResults,
+
     decorateDetailPresentation,
     decorateWorkbenchChart,
   });
@@ -109,7 +109,6 @@ export function install(ctx) {
         "aria-expanded",
         !document.body.classList.contains("detail-closed"),
       );
-    ctx.$("#export-scope").options[1].disabled = !ctx.state.key;
     ctx.renderScopeSummary();
     ctx.renderFinding();
   }
@@ -349,145 +348,9 @@ export function install(ctx) {
   }
 
   // Explicit export scope: selecting a region must never silently narrow a range export.
-  function downloadRegionResults(onlySelection = false) {
-    const geometry = geographyEvidence(ctx.isLeg() ? "district" : "administrative", ctx.siteMetadata);
-    const mode = onlySelection ? "selected" : ctx.$("#export-scope").value;
-    const rs =
-      mode === "selected"
-        ? ctx.state.key
-          ? [ctx.rec()]
-          : []
-        : mode === "all"
-          ? Object.values(ctx.records).filter(
-              (r) =>
-                ctx.valid(r) &&
-                (ctx.isLeg()
-                  ? r.town === "000"
-                  : ctx.state.level === "town"
-                    ? r.town !== "000"
-                    : r.town === "000"),
-            )
-          : ctx.scoped();
-    if (!rs.length) {
-      ctx.toast("目前範圍沒有可匯出資料");
-      return;
-    }
-    const header = [
-      "年份",
-      "選舉",
-      "地區ID",
-      "縣市",
-      "地區",
-      "號次",
-      ctx.partyBallot() ? "政黨名稱" : "候選人",
-      "副總統",
-      "政黨",
-      "票數",
-      "得票率",
-      "投票數",
-      "選舉人數",
-      "投票率",
-      "有效票",
-      "前兩名差距(百分點)",
-      "本區第一名",
-      "整場選舉當選",
-      "地圖指標設定",
-      "指標值",
-      "指標單位",
-      "比較候選人A",
-      "比較候選人B",
-      "資料版本",
-      "election_id",
-      "source_version",
-      "boundary_version",
-      "derived_method",
-      "export_scope",
-      "source_type",
-      "official_boundary",
-      "derived_geometry",
-      "geometry_vintage",
-    ];
-    const lines = [
-      header,
-      ...rs.flatMap((r) =>
-        r.candidates.map((c, i) => [
-          ctx.CFG[ctx.state.e].year,
-          ctx.CFG[ctx.state.e].title,
-          ctx.keyOf(r),
-          ctx.data.counties[r.county] || "全臺",
-          ctx.areaName(r, true),
-          c.number,
-          c.name,
-          c.runningMate || "",
-          c.party,
-          c.votes,
-          (c.votes / r.total) * 100,
-          r.cast,
-          r.eligible,
-          ctx.turnoutOf(r),
-          r.total,
-          ctx.marginOf(r),
-          i === 0 ? "是" : "否",
-          c.elected ? "是" : "否",
-          ctx.EXTRA_METRICS[ctx.state.metric]?.title || ctx.state.metric,
-          ctx.EXTRA_METRICS[ctx.state.metric]
-            ? ctx.extraMetricValue(r)
-            : ctx.state.metric === "share"
-              ? ctx.shareOf(r, ctx.state.candidate)
-              : ctx.state.metric === "margin"
-                ? ctx.marginOf(r)
-                : ctx.state.metric === "turnout"
-                  ? ctx.turnoutOf(r)
-                  : r.candidates[ctx.state.metric === "runner" ? 1 : 0]?.name ||
-                    "",
-          ctx.EXTRA_METRICS[ctx.state.metric]?.unit ??
-            (["share", "turnout"].includes(ctx.state.metric)
-              ? "%"
-              : ctx.state.metric === "margin"
-                ? "個百分點"
-                : ""),
-          ctx.state.candidate,
-          ctx.state.otherCandidate || "",
-          ctx.dataVersionLabel(),
-          ctx.state.e + ":" + ctx.CFG[ctx.state.e].year,
-          ctx.siteMetadata?.source_version || "CEC final results",
-          ctx.siteMetadata?.boundary_version?.[ctx.isLeg() ? "district" : "administrative"] || "依資料與方法面板標示",
-          ctx.isLeg() ? ctx.siteMetadata?.derived_method || "依2024官方村里歸屬合併選區" : "原始行政區票數；未推估歷史下級邊界",
-          mode,
-          geometry.source_type,
-          geometry.official_boundary,
-          true,
-          geometry.vintage ?? "未核驗日期",
-        ]),
-      ),
-    ];
-    if (__ATLAS_MAINLAND__) lines[0] = lines[0].map(ctx.editionText);
-    const cell = (v) => {
-      let s = String(v ?? "");
-      if (typeof v === "string" && /^[=+@\-]/.test(s)) s = "'" + s;
-      return '"' + s.replaceAll('"', '""') + '"';
-    };
-    const blob = new Blob(
-        ["\ufeff" + lines.map((r) => r.map(cell).join(",")).join("\r\n")],
-        { type: "text/csv;charset=utf-8" },
-      ),
-      a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    const filename = "臺灣選舉-" + ctx.state.e + "-" + mode + "-" + rs.length + "地區.csv";
-    a.download = __ATLAS_MAINLAND__ ? ctx.editionText(filename) : filename;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    ctx.toast("已匯出 " + rs.length + " 個地區的完整候選人結果");
-  }
 
   // The drawer overlays the canvas; it does not resize the map or reset its camera.
 
-  ctx
-    .$(".toolbar-actions")
-    .insertAdjacentHTML(
-      "afterbegin",
-      '<select id="export-scope" aria-label="匯出範圍"><option value="range">目前分析範圍</option><option value="selected">單一選取地區</option><option value="all">全臺目前層級</option></select>',
-    );
   ctx
     .$(".map-toolbar")
     .insertAdjacentHTML(

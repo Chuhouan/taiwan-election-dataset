@@ -13,7 +13,6 @@ export function installAtlasShell(ctx) {
     body = document.body;
   installViewScope(ctx);
   const tabs = $(".atlas-tabs");
-  if(ctx.chamberAnchor) tabs.prepend(ctx.chamberAnchor);
   if(ctx.resultsAnchor) tabs.prepend(ctx.resultsAnchor);
   ctx.flatChartTabs = media;
   const distributionMenu = document.createElement("details");
@@ -25,7 +24,6 @@ export function installAtlasShell(ctx) {
   distributionMenu.append(distributionSummary, distributionChoices);
   const displayMenu = $(".workspace-more > div");
   $("#source-badge").textContent = "資料來源與邊界";
-  displayMenu.prepend($("#download"), $("#image-export"));
   displayMenu.append($("#source-badge"));
   const distributionTabs = distributionViews.map(([mode, label, path]) => {
     const button = document.createElement("button");
@@ -76,6 +74,8 @@ export function installAtlasShell(ctx) {
     if (ctx.atlasView !== next) ctx.pushChartRoute = true;
     ctx.atlasView = next;
     ctx.presentAtlasShell();
+    ctx.presentViewScope?.();
+    ctx.presentResearchWorkspace();
     window.scrollTo({ top: 0, behavior: "instant" });
     ctx.updateHash();
     if (next === "compare" && locate) ctx.locateAtlasComparison(locate);

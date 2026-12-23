@@ -17,13 +17,28 @@ export function installResearch(ctx) {
   const setEncoding = (encoding) => { ctx.mapEncoding = encoding; if(mapStyles[encoding]) ctx.state.metric="winner"; ctx.updateUI(); };
   for (const button of ctx.$$('[data-map-encoding]')) button.onclick = () => setEncoding(button.dataset.mapEncoding);
   $("#dual-map-encoding").onchange = (event) => setEncoding(event.target.value);
-  const appearance = document.createElement("label");
+  const appearance = document.createElement("div");
   appearance.hidden = true;
   appearance.className = "map-appearance";
-  appearance.innerHTML = '地圖樣式 <select id="map-appearance" aria-label="地圖樣式"><option value="area">地形版圖</option><option value="margin">領先政黨與勝差</option><option value="dots">選票點密度</option><option value="peaks">淨領先票柱</option><option value="symbols">有效票比例圓</option></select>';
-  $(".map-toolbar").append(appearance);
-  const mapAppearance = appearance.querySelector("select");
-  mapAppearance.onchange = (event) => setEncoding(event.target.value);
+  appearance.setAttribute("role", "group");
+  appearance.setAttribute("aria-label", "地圖樣式");
+  appearance.innerHTML = '<span>地圖樣式</span><div class="map-style-options"></div>';
+  const mapButtons = Object.entries({
+    area: "地形版圖",
+    margin: "領先政黨與勝差",
+    dots: "選票點密度",
+    peaks: "淨領先票柱",
+    symbols: "有效票比例圓",
+  }).map(([encoding, label]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.mapStyle = encoding;
+    button.textContent = label;
+    button.onclick = () => setEncoding(encoding);
+    return button;
+  });
+  appearance.lastElementChild.append(...mapButtons);
+  $(".analysis-state").append(appearance);
   $("#cartography-dialog .cartography-options").insertAdjacentHTML("beforeend", '<label>政黨配色<select id="color-mode"><option value="standard">標準政黨色</option><option value="accessible">高辨識替代色</option></select></label>');
   $("#color-mode").onchange = (event) => {
     ctx.colorMode = event.target.value; ctx.lastNational = ""; ctx.lastDetail = ""; ctx.updateUI();
@@ -39,15 +54,6 @@ export function installResearch(ctx) {
   for (const group of ["a", "b"]) $("#group-name-" + group).onchange = (event) => {
     ctx.groupNames[group] = event.target.value.trim().slice(0, 24) || group.toUpperCase() + " 組";
     ctx.updateUI();
-  };
-  $("#groups-panel .group-actions:last-child").insertAdjacentHTML("beforeend", '<button id="groups-members-csv">群組地區明細 CSV</button>');
-  $("#groups-members-csv").onclick = () => {
-    const rows = ["a", "b"].flatMap((group) => ctx.groupSelection[group].filter((key) => ctx.valid(ctx.records[key])).flatMap((key) => {
-      const r = ctx.records[key];
-      return r.candidates.map((c) => [group.toUpperCase(), ctx.groupNames[group], key, ctx.areaName(r, true), c.name, c.party,
-        c.votes, r.total, r.cast, r.eligible, 100 * c.votes / r.total, ctx.turnoutOf(r) ?? "", ctx.dataVersionLabel()]);
-    }));
-    ctx.csvTable(["組別", "組名", "地區ID", "地區", "候選人", "政黨", "票數", "有效票", "投票數", "選舉人數", "得票率", "投票率", "資料版本"], rows, "臺灣選舉-群組地區明細.csv");
   };
   $(".workspace-actions").insertAdjacentHTML("beforeend", '<button id="focus-mode" aria-pressed="false">專注圖表</button>');
   $("#focus-mode").onclick = () => {
@@ -81,17 +87,17 @@ export function installResearch(ctx) {
       option.hidden=option.disabled=!available(ctx,option.value);
     $("#dual-map-encoding").value = ctx.mapEncoding;
     appearance.hidden = !ctx.atlasDesktop?.matches || ctx.dualMode || ctx.state.chart!=="map" ||
-      ctx.isLeg() || (ctx.catalogElection() && !ctx.catalogElection().geo);
-    for (const option of mapAppearance.options) {
-      option.disabled = option.value === "symbols" ? ctx.isLeg() : !available(ctx,option.value);
+      ctx.isLeg() || ctx.atlasView === "compare" || (ctx.catalogElection() && !ctx.catalogElection().geo);
+    for (const button of mapButtons) {
+      const encoding = button.dataset.mapStyle;
+      button.disabled = !available(ctx, encoding);
+      button.setAttribute("aria-pressed", String(encoding === ctx.mapEncoding));
     }
-    mapAppearance.value=ctx.mapEncoding;
-    const ordinary = mapAppearance.options[0];
     const label = ["winner","runner"].includes(ctx.state.metric) && !ctx.state.county &&
       !ctx.filterActive && !ctx.state.brushed.length ? "地形版圖" : "區域著色";
-    if (ordinary.dataset.label!==label) {
-      ordinary.dataset.label=label;
-      ordinary.textContent=label;
+    if (mapButtons[0].dataset.label !== label) {
+      mapButtons[0].dataset.label = label;
+      mapButtons[0].textContent = label;
     }
     for (const button of ctx.$$('[data-map-encoding]')) button.classList.toggle("active", button.dataset.mapEncoding === ctx.mapEncoding);
     for (const node of ctx.$$(".map-overlay-key")) node.remove();

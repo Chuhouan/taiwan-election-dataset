@@ -35,14 +35,14 @@ export function install(ctx) {
   ctx.villageLabelUpdater = null;
   ctx.villageRequest = 0;
   ctx
-    .$("#detail-export")
+    .$("#detail-note")
     .insertAdjacentHTML(
       "beforebegin",
       '<button id="village-open" hidden>村里細查 ↗</button>',
     );
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<dialog id="village-dialog" aria-labelledby="village-title"><header class="village-header"><div><span id="village-election-title">2024 總統副總統選舉 · 村里層級</span><h2 id="village-title">村里細查</h2></div><button id="village-close" aria-label="關閉村里細查">×</button></header><div class="village-toolbar"><label>鄉鎮市區<select id="village-town"></select></label><label>地圖指標<select id="village-metric"><option value="winner">第一名</option><option value="share">候選人得票率</option><option value="margin">前兩名差距</option><option value="turnout">投票率</option><option value="enp">有效候選人數 ENP</option><option value="hhi">得票集中度 HHI</option></select></label><select id="village-candidate" aria-label="候選人" hidden><option>賴清德</option><option>侯友宜</option><option>柯文哲</option></select><label id="village-range-label" hidden>色階<select id="village-range"><option value="focus">本鄉鎮資料範圍</option><option value="full">完整理論範圍</option></select></label><input id="village-search" aria-label="搜尋村里" placeholder="搜尋本縣市村里"><select id="village-export-scope" aria-label="村里匯出範圍"><option value="town">目前鄉鎮村里</option><option value="county">全縣市村里</option></select><button id="village-export">匯出 CSV</button></div><div class="village-layout"><aside class="village-list-pane"><div class="village-pane-title"><b>村里結果</b><span id="village-count"></span></div><div id="village-list" class="village-list"></div></aside><section class="village-map-pane"><svg id="village-map" viewBox="0 0 900 570" role="group" aria-label="可縮放的村里選舉地圖"></svg><div id="village-tip" class="village-tip" hidden></div><div class="village-map-controls"><button id="village-zoom-in" aria-label="放大村里地圖">＋</button><button id="village-zoom-out" aria-label="縮小村里地圖">−</button><button id="village-reset" aria-label="重設村里地圖">⌂</button></div><div id="village-legend" class="village-legend"></div></section><aside id="village-detail" class="village-detail"></aside></div><footer class="village-footer">中選會2024村里統計 × 內政部1120928歷史村里圖資（含附補圖）；幾何經簡化，非測量界線。特殊或合併統計單位僅列清單，不推估地理範圍。<a href="https://data.gov.tw/dataset/130549" target="_blank" rel="noopener">圖資與授權 ↗</a></footer></dialog>`,
+    `<dialog id="village-dialog" aria-labelledby="village-title"><header class="village-header"><div><span id="village-election-title">2024 總統副總統選舉 · 村里層級</span><h2 id="village-title">村里細查</h2></div><button id="village-close" aria-label="關閉村里細查">×</button></header><div class="village-toolbar"><label>鄉鎮市區<select id="village-town"></select></label><label>地圖指標<select id="village-metric"><option value="winner">第一名</option><option value="share">候選人得票率</option><option value="margin">前兩名差距</option><option value="turnout">投票率</option><option value="enp">有效候選人數 ENP</option><option value="hhi">得票集中度 HHI</option></select></label><select id="village-candidate" aria-label="候選人" hidden><option>賴清德</option><option>侯友宜</option><option>柯文哲</option></select><label id="village-range-label" hidden>色階<select id="village-range"><option value="focus">本鄉鎮資料範圍</option><option value="full">完整理論範圍</option></select></label><input id="village-search" aria-label="搜尋村里" placeholder="搜尋本縣市村里"></div><div class="village-layout"><aside class="village-list-pane"><div class="village-pane-title"><b>村里結果</b><span id="village-count"></span></div><div id="village-list" class="village-list"></div></aside><section class="village-map-pane"><svg id="village-map" viewBox="0 0 900 570" role="group" aria-label="可縮放的村里選舉地圖"></svg><div id="village-tip" class="village-tip" hidden></div><div class="village-map-controls"><button id="village-zoom-in" aria-label="放大村里地圖">＋</button><button id="village-zoom-out" aria-label="縮小村里地圖">−</button><button id="village-reset" aria-label="重設村里地圖">⌂</button></div><div id="village-legend" class="village-legend"></div></section><aside id="village-detail" class="village-detail"></aside></div><footer class="village-footer">中選會2024村里統計 × 內政部1120928歷史村里圖資（含附補圖）；幾何經簡化，非測量界線。特殊或合併統計單位僅列清單，不推估地理範圍。<a href="https://data.gov.tw/dataset/130549" target="_blank" rel="noopener">圖資與授權 ↗</a></footer></dialog>`,
   );
   function villageAll() {
     return ctx.villagePayload
@@ -669,9 +669,6 @@ export function install(ctx) {
       .join("");
     ctx.$("#village-candidate").hidden = ctx.villageMetric !== "share";
     ctx.$("#village-candidate").value = ctx.villageCandidate;
-    ctx.$("#village-export-scope option[value=county]").textContent = leg
-      ? "整個選區村里"
-      : "全縣市村里";
     ctx.villageList();
     ctx.villageDetail();
     ctx.renderVillageMap();
@@ -858,72 +855,6 @@ export function install(ctx) {
         .transition()
         .duration(ctx.duration() / 2)
         .call(ctx.villageZoom.transform, ctx.d3.zoomIdentity);
-  };
-  ctx.$("#village-export").onclick = () => {
-    if (!ctx.villagePayload) return;
-    const countyScope = ctx.$("#village-export-scope").value === "county",
-      rs = ctx
-        .villageAll()
-        .filter((r) => countyScope || r.town === ctx.villageTown),
-      leg = ctx.villagePayload.metadata.election_id === "legislator:2024";
-    ctx.csvTable(
-      [
-        "選舉",
-        "縣市",
-        "選區",
-        "鄉鎮",
-        "統計單位ID",
-        "統計單位",
-        "類型",
-        "候選人",
-        "號次",
-        "政黨",
-        "票數",
-        "得票率",
-        "有效票",
-        "投票數",
-        "選舉人數",
-        "投票率",
-        "選舉ID",
-        "資料版本",
-        "邊界版本",
-        "有效候選人數 ENP",
-        "得票集中度 HHI",
-      ],
-      rs.flatMap((r) =>
-        ctx
-          .villageResults(r)
-          .map((c) => [
-            leg ? "區域立委" : "總統",
-            ctx.villagePayload.metadata.countyName,
-            leg ? ctx.villagePayload.metadata.scopeName : "",
-            r.townName,
-            r.id,
-            r.name,
-            r.synthetic ? "特殊統計組" : "常規村里",
-            c.name,
-            c.number,
-            c.party,
-            c.votes,
-            c.share ?? "",
-            r.valid,
-            r.cast,
-            r.eligible,
-            r.eligible ? (r.cast / r.eligible) * 100 : "",
-            ctx.villagePayload.metadata.election_id,
-            ctx.dataVersionLabel(),
-            "VILLAGE_NLSC_1120928 + Village_Sanhe",
-            ctx.villageCompetitionValue(r, "enp") ?? "",
-            ctx.villageCompetitionValue(r, "hhi") ?? "",
-          ]),
-      ),
-      "臺灣2024-" +
-        (countyScope
-          ? ctx.villagePayload.metadata.scopeName
-          : (leg ? ctx.villagePayload.metadata.scopeName + "-" : "") +
-            ctx.villageTownRecord().name) +
-        "-村里.csv",
-    );
   };
 
   function villageLabelFontSize() {

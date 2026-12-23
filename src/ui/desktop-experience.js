@@ -288,7 +288,7 @@ export function installDesktopExperience(ctx) {
         (["share", "advantage", "bivariate"].includes(metric) ? ctx.state.candidate + " · " : "") + (mapReading[metric] || ctx.metricDefinition().title));
     const color = metric === "winner" ? "各地第一名政黨" : metric === "runner" ? "各地第二名政黨" :
       (["share", "advantage", "bivariate"].includes(metric) ? ctx.state.candidate + " " : "") + ctx.metricDefinition().title;
-    if (chart === "hex") encoding = (ctx.chartOptions.hexLayout==="geo" && scope.unit!=="縣市"?"依縣市分組，非地理位置":arrangements[ctx.chartOptions.hexLayout]) + " · 顏色＝" + color;
+    if (chart === "hex") encoding = (ctx.chartOptions.hexLayout==="group" || (ctx.chartOptions.hexLayout==="geo" && ctx.isLeg()) ? "依縣市分組" : arrangements[ctx.chartOptions.hexLayout]) + " · 顏色＝" + color;
     if (chart === "bubble") encoding = "圓面積＝有效票 · " + (ctx.chartOptions.bubbleParty ? "按各地第一名政黨分組" : arrangements[$("#scatter").dataset.bubbleFallback || ctx.chartOptions.bubbleLayout]) + " · 顏色＝" + color;
     if (chart === "small" && !seats) encoding = (ctx.relativeMaps
       ? "共同色階 ±25 個百分點 · 地區得票率 − 圖首全國基準"

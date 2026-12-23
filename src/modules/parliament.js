@@ -16,7 +16,7 @@ export function install(ctx) {
     serializeSeatRoute,
     parseSeatRoute,
     presentParliamentDetail,
-    download,
+
     serializeMemberRoute,
     parseMemberRoute,
   });
@@ -96,7 +96,6 @@ export function install(ctx) {
     ctx.$("#detail-chart").innerHTML = "";
     ctx.$("#detail-note").textContent =
       "2024.01.13選舉最終結果與名單；不是現任委員名單。";
-    ctx.$("#export-scope").options[1].disabled = false;
   }
   function renderMemberHeading(name, party) {
     ctx.$("#detail-title").innerHTML = '<span class="parliament-member-heading">' +
@@ -517,7 +516,6 @@ export function install(ctx) {
       ctx.state.chart === "small" &&
       ctx.fullParliament &&
       !ctx.parliamentData;
-    ctx.$("#download").disabled = awaiting;
     if (awaiting) {
       ctx.$("#scope-summary").textContent = "完整113席 · 載入中";
       ctx.$("#finding").classList.remove("selection-active");
@@ -639,110 +637,6 @@ export function install(ctx) {
     }
   }
 
-  function download(onlySelection = false) {
-    const member =
-      ctx.isLeg() &&
-      ctx.parliamentData?.members.find((m) => m.id === ctx.selectedMember);
-    if (
-      member &&
-      (onlySelection || ctx.$("#export-scope").value === "selected")
-    ) {
-      ctx.csvTable(
-        [
-          "姓名",
-          "政黨",
-          "席次類別",
-          "原始名單順位",
-          "候選人票數",
-          "候選人得票率",
-          "政黨票數",
-          "政黨票得票率",
-          "資料來源",
-        ],
-        [
-          [
-            member.name,
-            member.party,
-            member.kind,
-            member.rank || "",
-            member.votes ?? "",
-            member.voteShare ?? "",
-            member.partyVotes ?? "",
-            member.partyVoteShare ?? "",
-            "CEC 2024 final",
-          ],
-        ],
-        "臺灣2024-當選人-" + member.name + ".csv",
-      );
-      return;
-    }
-    if (
-      !(
-        ctx.isLeg() &&
-        ctx.state.chart === "small" &&
-        ctx.fullParliament &&
-        ctx.parliamentData
-      ) ||
-      onlySelection ||
-      ctx.$("#export-scope").value === "selected"
-    ) {
-      ctx.downloadRegionResults(onlySelection);
-      return;
-    }
-    const rows = [
-      [
-        "選舉日期",
-        "當選人ID",
-        "姓名",
-        "當選時政黨",
-        "席次類別",
-        "名單順位",
-        "縣市代碼",
-        "選區",
-        "候選人票數",
-        "候選人得票率",
-        "政黨票數",
-        "政黨票得票率",
-        "資料來源",
-      ],
-      ...ctx.parliamentData.members
-        .filter(
-          (m) => ctx.$("#export-scope").value === "all" || ctx.seatInFocus(m),
-        )
-        .map((m) => [
-          "2024-01-13",
-          m.id,
-          m.name,
-          m.party,
-          m.kind,
-          m.rank || "",
-          m.county || "",
-          m.district || "",
-          m.votes ?? "",
-          m.voteShare ?? "",
-          m.partyVotes ?? "",
-          m.partyVoteShare ?? "",
-          "CEC 2024 final",
-        ]),
-    ];
-    if (__ATLAS_MAINLAND__) rows[0] = rows[0].map(ctx.editionText);
-    const csv =
-      "\ufeff" +
-      rows
-        .map((r) =>
-          r.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(","),
-        )
-        .join("\r\n");
-    ctx.saveBlob(
-      new Blob([csv], { type: "text/csv;charset=utf-8" }),
-      "臺灣2024-" +
-        (ctx.$("#export-scope").value === "all" || ctx.seatFocus === "all"
-          ? "完整113席"
-          : ctx.seatFocus) +
-        "當選名單.csv",
-    );
-    ctx.toast("已匯出目前範圍的當選名單");
-  }
   function serializeMemberRoute(p) {
     if (ctx.isLeg() && ctx.fullParliament && ctx.selectedMember)
       p.set("member", ctx.selectedMember);

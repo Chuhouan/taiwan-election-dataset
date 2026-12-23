@@ -67,7 +67,7 @@ function headline(item) {
     ${row.invalid == null ? '<p class="rf-note">原表未列無效票。</p>' : ""}</div></div>`;
 }
 
-function setup(dialog, data, ctx) {
+function setup(dialog, data) {
   const $ = (selector) => dialog.querySelector(selector);
   // Use official numbers and local jurisdiction/year, never array offsets.
   const id = item => item.kind === "local" ? "local-" + year(item) + "-" + item.area + "-" + item.number : item.kind + "-" + item.number;
@@ -81,29 +81,6 @@ function setup(dialog, data, ctx) {
     metric = Object.hasOwn(rates,route.get("rf-metric")) ? route.get("rf-metric") : "agree",
     sort = ["asc","source"].includes(route.get("rf-sort")) ? route.get("rf-sort") : "desc";
   if (data[current]?.kind==="local" && !route.has("rf-sort")) sort="source";
-  const share = $("#rf-link");
-  const feedback = $("#rf-message");
-  let messageTimer;
-  share.onclick = async () => {
-    const item = data[current];
-    if(!item)return;
-    const target = new URL("explore/?referendum=1",document.baseURI);
-    const q = target.searchParams;
-    q.set("ballot",id(item));
-    if (geography && item.regions.length === 22) q.set("rf-view","map");
-    if (difference) q.set("rf-view","gap");
-    if (county!==null) q.set("rf-county",item.regions[county].name);
-    if (metric!=="agree") q.set("rf-metric",metric);
-    if (sort!=="desc") q.set("rf-sort",sort);
-    try {
-      await navigator.clipboard.writeText(target.href);
-      feedback.textContent="已複製";
-      clearTimeout(messageTimer);
-      messageTimer=setTimeout(()=>feedback.textContent="",2200);
-    } catch {
-      window.prompt("複製本案連結",target.href);
-    }
-  };
   const years = [...new Set(data.map(year))];
   $(".rf-body").innerHTML = `
     <div class="rf-list" hidden>
@@ -176,12 +153,9 @@ function setup(dialog, data, ctx) {
     const proposal = data[current],
       summary = $(".rf-summary"),
       regions = $(".rf-regions");
-    share.hidden = !proposal;
     for (const step of dialog.querySelectorAll("[data-rf-step]"))
       step.disabled = !data[current+Number(step.dataset.rfStep)];
-    feedback.textContent="";
     if (!proposal) {
-      dialog.querySelector("#rf-download")?.remove();
       delete summary.dataset.ballot;
       summary.innerHTML = results.querySelector("[data-rf-id]") ?
         "<h3>未收錄此案，請從左側選擇投票案</h3>" : "<h3>無符合條件的投票案</h3>";
@@ -199,20 +173,6 @@ function setup(dialog, data, ctx) {
       if(metric!=="agree")u.searchParams.set("rf-metric",metric);
       if(sort!=="desc")u.searchParams.set("rf-sort",sort);
       history.replaceState(null,"",u);
-    }
-    if(ctx){
-      const download=dialog.querySelector("#rf-download")||document.createElement("button");
-      download.id="rf-download";
-      download.textContent="本案 CSV";
-      download.onclick=()=>{
-        const data=county===null?[{...proposal.total,name:rowName(proposal)},...proposal.regions]:proposal.regions[county].children;
-        const title=ballotTitle(proposal);
-        const voter = proposal.kind==="amendment" ? "選舉人" : "投票權人";
-        const rate = n=>Number.isFinite(n)?n*100:null;
-        ctx.csvTable(["日期","案別","範圍","同意","不同意","有效票","無效票",voter+"數","投票率 (%)","同意占有效票 (%)","同意占"+voter+" (%)","整案結果","來源"],
-          data.map(r=>[proposal.date,ctx.editionText?.(title)||title,r.name,r.yes,r.no,num(r),r.invalid,r.eligible,rate(turnout(r)),rate(agree(r)),rate(electorate(r)),proposal.passed?"通過":"未通過",proposal.report]),id(proposal)+".csv");
-      };
-      share.before(download);
     }
     summary.dataset.ballot=id(proposal);
     summary.innerHTML = headline(proposal);
@@ -414,7 +374,6 @@ export function openReferendum(show = dialog => dialog.showModal(),ctx) {
   dialog.innerHTML = `<div class="rf-head">
     <h2 id="rf-heading">公投與複決</h2>
     <span id="rf-coverage"></span>
-    <span id="rf-message" role="status"></span><button type="button" id="rf-link" hidden>複製本案連結</button>
     <form method="dialog"><button type="submit" aria-label="關閉公投與複決">關閉 ×</button></form>
     </div>
     <div class="rf-body"><p role="status">讀取投票結果…</p></div>`;
@@ -439,7 +398,7 @@ export function openReferendum(show = dialog => dialog.showModal(),ctx) {
           item.date = dates.get("local-"+item.date+"-"+item.area+"-"+item.number) || item.date;
         }
       }
-      setup(dialog, data, ctx);
+      setup(dialog, data);
     } catch {
       const body = dialog.querySelector(".rf-body");
       body.innerHTML =

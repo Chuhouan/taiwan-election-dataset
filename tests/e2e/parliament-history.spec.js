@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test";
-import { readFile } from "node:fs/promises";
 test.use({ channel: "chrome" });
 
 test("parliament history renders verified seats and plays cross-term animation", async ({ page }) => {
@@ -70,25 +69,11 @@ test("workbench shows metric formulas, condition DSL and the 57-seat gate", asyn
   expect(errors).toEqual([]);
 });
 
-test("parliament history exports CSV and SVG and restores its route", async ({ page }) => {
+test("parliament history restores its route without export controls", async ({ page }) => {
   test.setTimeout(60000);
   await page.goto("/#parliament-history=2012&parliament-view=chamber");
   await expect(page.locator("#parliament-history-chart")).toHaveAttribute("data-ready", "true");
-  const csvPromise = page.waitForEvent("download");
-  await page.locator("#parliament-history-csv").click();
-  const csv = await csvPromise;
-  const text = await readFile(await csv.path(), "utf8");
-  for (const year of [2008, 2012, 2016, 2020, 2024]) expect(text).toContain(String(year));
-  expect(text).toContain("台灣團結聯盟");
-  expect(text).toContain("區域73");
-  const rows = text.trim().split(/\r?\n/);
-  expect(rows.length).toBe(1 + 5 + 6 + 6 + 6 + 4);
-  const svgPromise = page.waitForEvent("download");
-  await page.locator("#parliament-history-svg").click();
-  const svg = await svgPromise;
-  const xml = await readFile(await svg.path(), "utf8");
-  expect(xml).toContain("2012 第8屆");
-  expect(xml).toContain("<svg");
+  await expect(page.locator("#parliament-history-csv,#parliament-history-svg,#parliament-history-png")).toHaveCount(0);
   await page.locator("#parliament-history-view").selectOption("flow");
   await expect(page).toHaveURL(/parliament-view=flow/);
   await page.locator('[data-parliament-year="2020"]').click();

@@ -78,7 +78,7 @@ export function installKnowledge(ctx) {
       ${nav ? '<div class="knowledge-related" aria-label="相關術語">' + nav + "</div>" : ""}
       <footer>${trail.length > 1 ? '<button type="button" data-knowledge-back>返回上層</button>' : ""}
         <button type="button" data-knowledge-pin aria-pressed="${pinned}">${pinned ? "解除固定" : "固定說明"}</button>
-        <a href="${new URL("about/", document.baseURI)}">${version ? "來源 " + ctx.esc(version) : "資料來源"} ↗</a>
+        ${version ? "<span>資料版本 " + ctx.esc(version) + "</span>" : ""}
       </footer>`;
     position();
     if (focus) card.querySelector("[data-knowledge-back], [data-knowledge-pin]").focus({ preventScroll: true });

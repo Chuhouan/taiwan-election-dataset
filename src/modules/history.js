@@ -4,7 +4,7 @@ import { partyIcon, partySwatch } from "../ui/party-emblems.js";
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
   Object.assign(ctx, {
-    nationalHistoryExportXML,
+
     historyPartyColor,
     renderHistory,
     openNationalHistory,
@@ -25,71 +25,6 @@ export function install(ctx) {
     "beforeend",
     `<dialog id="history-dialog" aria-labelledby="history-title"><header class="history-header"><div><span>1996 — 2024 · 全國資料</span><h2 id="history-title">總統直選歷屆結果</h2></div><button id="history-close" aria-label="關閉歷屆總統">×</button></header><div class="history-body"><div class="history-topline"><div><b>總統選舉趨勢</b><p>得票率與投票率分別採用各屆有效票、選舉人數為分母。</p></div><label>觀察指標<select id="history-metric"><option value="winner">當選得票率</option><option value="turnout">投票率</option><option value="margin">前兩名差距</option><option value="structure">候選人得票結構</option></select></label></div><div id="history-years" class="history-years" aria-label="選舉年份"></div><div class="history-grid"><section class="history-chart-panel"><div class="history-chart-heading"><b id="history-chart-title"></b><span id="history-chart-unit"></span></div><svg id="history-chart" viewBox="0 0 900 430" role="img" aria-label="歷屆總統選舉全國統計圖"></svg><p id="history-method" class="history-method"></p></section><aside id="history-detail" class="history-detail"></aside></div><footer class="history-source">資料：<a href="https://db.cec.gov.tw/ElecTable" target="_blank" rel="noopener">中央選舉委員會選舉資料庫 ↗</a> · 全國票數與縣市加總核對；2008、2012、2024另抽查中選會公告。僅比較全國，未假設歷史行政區對應。</footer></div></dialog>`,
   );
-  ctx
-    .$("#history-close")
-    .insertAdjacentHTML(
-      "beforebegin",
-      '<div class="history-downloads"><button id="history-csv">CSV</button><button id="history-svg">SVG</button><button id="history-png">PNG</button></div>',
-    );
-  ctx.$("#history-csv").onclick = () => {
-    if (!ctx.historyAsset) return;
-    ctx.csvTable(
-      [
-        "年份",
-        "候選人",
-        "政黨",
-        "票數",
-        "得票率",
-        "有效票",
-        "投票數",
-        "選舉人數",
-        "投票率",
-        "全國當選",
-      ],
-      ctx.historyAsset.elections.flatMap((e) =>
-        e.candidates.map((c) => [
-          e.year,
-          c.name,
-          c.party,
-          c.votes,
-          c.share,
-          e.validVotes,
-          e.cast,
-          e.eligible,
-          e.turnout,
-          c.elected ? "是" : "否",
-        ]),
-      ),
-      "臺灣總統1996-2024全國結果.csv",
-    );
-  };
-  function nationalHistoryExportXML() {
-    if (!ctx.historyAsset) return null;
-    return ctx.standaloneSVGPanel(
-      ctx.$("#history-chart"),
-      "臺灣總統直選 · " + ctx.$("#history-chart-title").textContent,
-      "1996–2024 · 全國統計；各屆分母詳見CSV",
-    );
-  }
-  ctx.$("#history-svg").onclick = () => {
-    const xml = ctx.nationalHistoryExportXML();
-    if (xml)
-      ctx.saveBlob(
-        new Blob([xml], { type: "image/svg+xml;charset=utf-8" }),
-        "臺灣總統歷屆-" +
-          ctx.$("#history-metric").selectedOptions[0].textContent +
-          ".svg",
-      );
-  };
-  ctx.$("#history-png").onclick = () => {
-    const xml = ctx.nationalHistoryExportXML();
-    if (xml)
-      ctx.downloadPNG(
-        xml,
-        "臺灣總統歷屆-" +
-          ctx.$("#history-metric").selectedOptions[0].textContent,
-      );
-  };
   function historyPartyColor(p) {
     if (p.includes("民主進步")) return "#16804f";
     if (p.includes("國民黨")) return "#2758b5";

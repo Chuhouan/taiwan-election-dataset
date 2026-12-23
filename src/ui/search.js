@@ -13,7 +13,6 @@ export function installSearch(ctx) {
   const tools = [["票源與貢獻", "contribution-open", "比較票源集中與淨領先"],
     ["條件篩選", "conditions-open", "以得票率、投票率及差距組合條件"],
     ["A/B 群組比較", "groups-open", "比較兩組地區的加總結果"],
-    ["資料與方法", "methods-open", "查閱來源、分母和術語"],
     ["收藏與最近檢視", "saved-views-open", "還原本機保存的分析"],
     ["歷屆選舉", "history-open", "比較歷屆全國結果"]];
   const show = () => {
@@ -100,9 +99,7 @@ export function installSearch(ctx) {
         !(ctx.goToProductMode && id === "saved-views-open")).map(([label, id, detail]) => ({
         label, detail,
         action: () => {
-          if (ctx.goToProductMode && id === "methods-open")
-            location.assign(new URL("about/", document.baseURI));
-          else ctx.$("#" + id)?.click();
+          ctx.$("#" + id)?.click();
         },
       })),
     ]);

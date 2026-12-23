@@ -126,11 +126,6 @@ export function install(ctx) {
     ctx.state.drawer = ["table", "compare"].includes(p.get("drawer"))
       ? p.get("drawer")
       : null;
-    ctx.$("#export-scope").value = ["range", "selected", "all"].includes(
-      p.get("export"),
-    )
-      ? p.get("export")
-      : "range";
     const names = ctx.ballotNames();
     ctx.state.candidate = names.includes(p.get("candidate")) ? p.get("candidate") : names[0] || "";
     ctx.state.otherCandidate = names.includes(p.get("candidate-b")) ? p.get("candidate-b") : names[1] || "";
@@ -197,7 +192,6 @@ export function install(ctx) {
       sort: ctx.state.sort,
       distribution: ctx.state.distribution,
       drawer: ctx.state.drawer || "",
-      export: ctx.$("#export-scope").value,
       relative: ctx.relativeMaps ? "1" : "",
       labels: ctx.state.labels ? "" : "0",
       detail: document.body.classList.contains("detail-closed") ? "0" : "1",

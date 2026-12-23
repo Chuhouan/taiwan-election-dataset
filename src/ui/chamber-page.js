@@ -170,7 +170,7 @@ export async function renderChamber(
         <h1>${esc(title)} · 議席分布</h1></div><nav>
         <a href="${esc(back)}">選舉結果 ↗</a>
         ${family === "ly" && year === "2024" ? '<a href="explore/?e=legislator&chart=small&detail=0">席次試算 ↗</a>' : ""}
-        <button id="poll-copy">複製連結</button></nav></header>`) +
+        </nav></header>`) +
       `
       <div class="hem-tools">
         <select id="hem-family" aria-label="議會類別">${options(Object.entries(institutions), family)}</select>
@@ -258,17 +258,6 @@ export async function renderChamber(
         area,
       );
     if (area) $("#hem-area").onchange = (ev) => go(active, ev.target.value);
-    const copyButton = $("#poll-copy");
-    if (copyButton)
-      copyButton.onclick = async (ev) => {
-        const btn = ev.currentTarget;
-        try {
-          await navigator.clipboard.writeText(location.href);
-          btn.textContent = "已複製";
-        } catch {
-          window.prompt("複製連結", location.href);
-        }
-      };
     const order = $("#hem-order"),
       search = $("#hem-search"),
       read = $(".hem-read");
@@ -312,7 +301,6 @@ export async function renderChamber(
           ...(order.value === "kind" ? { "seat-order": "kind" } : {}),
         }),
       );
-      $("#poll-copy").textContent = "複製連結";
     }
     function display(s, group = filter) {
       const key = group?.dataset.party != null ? "party" : "kind";

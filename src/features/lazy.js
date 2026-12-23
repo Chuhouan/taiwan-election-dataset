@@ -165,7 +165,7 @@ export function installLazyFeatures(ctx) {
       "parliamentHistory",
     );
     add(
-      document.querySelector("#detail-export").parentElement,
+      document.querySelector(".detail-footer"),
       "village-open",
       "村里細查 ↗",
       "villages",

@@ -11,8 +11,7 @@ export function install(ctx) {
     renderArchiveDetail,
     openArchiveEntry,
     openArchive,
-    archiveExportName,
-    archiveExportXML,
+
     parseArchiveRoute,
     serializeArchiveRoute,
     archiveComparableKind,
@@ -40,7 +39,7 @@ export function install(ctx) {
     );
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<dialog id="archive-dialog" aria-labelledby="archive-title"><header class="archive-header"><div><span>HISTORICAL ELECTION RECORDS</span><h2 id="archive-title">歷史選舉資料室</h2></div><div><button id="archive-national">總統歷屆圖表</button><button id="archive-close" aria-label="關閉歷史資料室">×</button></div></header><div class="archive-controls"><label>年份<select id="archive-year"></select></label><label>選舉層級<select id="archive-category"><option value="">全部</option><option>中央</option><option>地方</option></select></label><label>職位<select id="archive-office"></select></label><span id="archive-catalog-count"></span></div><div class="archive-workspace"><aside class="archive-catalog-panel"><div class="archive-pane-label">選擇一組選舉資料</div><div id="archive-entries"></div></aside><section class="archive-results-panel"><div class="archive-result-heading"><div><span id="archive-year-label"></span><h3 id="archive-office-label">選擇選舉資料</h3></div><div class="archive-downloads"><button id="archive-county-history" hidden>縣市跨屆比較 ↗</button><button id="archive-csv">CSV</button><button id="archive-svg">SVG</button><button id="archive-png">PNG</button></div></div><div class="archive-scope-controls"><label class="sr-only" for="archive-county">原始縣市</label><select id="archive-county"><option value="">全部原始縣市</option></select><input id="archive-search" type="search" aria-label="搜尋歷史選區、地名或候選人" placeholder="搜尋選區、地名或候選人"><span id="archive-scope-count"></span></div><div class="archive-analysis"><aside class="archive-contest-panel"><div id="archive-contests"></div><div class="archive-pager"><button id="archive-prev" aria-label="上一頁">←</button><span id="archive-page"></span><button id="archive-next" aria-label="下一頁">→</button></div></aside><section id="archive-detail" aria-live="polite"><p>按需載入歷史結果…</p></section></div></section></div><footer class="archive-footer"><span>資料：中選會原始 CSV 快照 · 保留當屆行政區、選區及當選狀態</span><details><summary>統計口徑與來源</summary><div id="archive-method"></div></details></footer></dialog>`,
+    `<dialog id="archive-dialog" aria-labelledby="archive-title"><header class="archive-header"><div><span>HISTORICAL ELECTION RECORDS</span><h2 id="archive-title">歷史選舉資料室</h2></div><div><button id="archive-national">總統歷屆圖表</button><button id="archive-close" aria-label="關閉歷史資料室">×</button></div></header><div class="archive-controls"><label>年份<select id="archive-year"></select></label><label>選舉層級<select id="archive-category"><option value="">全部</option><option>中央</option><option>地方</option></select></label><label>職位<select id="archive-office"></select></label><span id="archive-catalog-count"></span></div><div class="archive-workspace"><aside class="archive-catalog-panel"><div class="archive-pane-label">選擇一組選舉資料</div><div id="archive-entries"></div></aside><section class="archive-results-panel"><div class="archive-result-heading"><div><span id="archive-year-label"></span><h3 id="archive-office-label">選擇選舉資料</h3></div><div class="archive-downloads"><button id="archive-county-history" hidden>縣市跨屆比較 ↗</button></div></div><div class="archive-scope-controls"><label class="sr-only" for="archive-county">原始縣市</label><select id="archive-county"><option value="">全部原始縣市</option></select><input id="archive-search" type="search" aria-label="搜尋歷史選區、地名或候選人" placeholder="搜尋選區、地名或候選人"><span id="archive-scope-count"></span></div><div class="archive-analysis"><aside class="archive-contest-panel"><div id="archive-contests"></div><div class="archive-pager"><button id="archive-prev" aria-label="上一頁">←</button><span id="archive-page"></span><button id="archive-next" aria-label="下一頁">→</button></div></aside><section id="archive-detail" aria-live="polite"><p>按需載入歷史結果…</p></section></div></section></div><footer class="archive-footer"><span>資料：中選會原始 CSV 快照 · 保留當屆行政區、選區及當選狀態</span><details><summary>統計口徑與來源</summary><div id="archive-method"></div></details></footer></dialog>`,
   );
 
   function archiveCandidateElected(candidate, contest) {
@@ -193,12 +192,8 @@ export function install(ctx) {
     if (!c) {
       ctx.$("#archive-detail").innerHTML =
         '<p class="archive-empty">沒有符合目前搜尋的選舉區。</p>';
-      ctx.$("#archive-svg").disabled = true;
-      ctx.$("#archive-png").disabled = true;
       return;
     }
-    ctx.$("#archive-svg").disabled = false;
-    ctx.$("#archive-png").disabled = false;
     const allocation = c.allocatedSeats != null,
       multi = c.officialResult
         ? c.officialResult.elected_names.length > 1
@@ -436,9 +431,6 @@ export function install(ctx) {
     ctx.$("#archive-entries .active")?.scrollIntoView({ block: "nearest" });
     ctx.archiveData = null;
     ctx.$("#archive-county-history").hidden = true;
-    ctx.$("#archive-csv").disabled = true;
-    ctx.$("#archive-svg").disabled = true;
-    ctx.$("#archive-png").disabled = true;
     ctx.$("#archive-contests").innerHTML = "";
     ctx.$("#archive-detail").innerHTML =
       '<p class="archive-empty">載入 ' + ctx.esc(entry.office) + "…</p>";
@@ -458,7 +450,6 @@ export function install(ctx) {
       if (request !== ctx.archiveRequest || !ctx.$("#archive-dialog").open)
         return;
       ctx.archiveData = asset;
-      ctx.$("#archive-csv").disabled = false;
       ctx.$("#archive-county-history").hidden =
         !ctx.archiveComparableKind(asset);
       ctx.$("#archive-year-label").textContent =
@@ -651,142 +642,7 @@ export function install(ctx) {
       ctx.renderArchiveContests();
       ctx.updateHash();
     };
-  function archiveExportName(figure = false) {
-    const c = ctx.archiveData?.contests.find(
-        (c) => c.id === ctx.archiveState.contest,
-      ),
-      scope = figure
-        ? c?.name
-        : ctx.archiveState.county ||
-          (ctx.archiveData?.contests.length === 1
-            ? ctx.archiveData.contests[0].name
-            : "");
-    return (
-      "歷史選舉-" +
-      (ctx.archiveData?.election_date ||
-        ctx.archiveData?.year ||
-        "年份待核實") +
-      "-" +
-      ctx.archiveData?.office +
-      (scope ? "-" + scope : "")
-    ).replace(/[\\/:*?"<>|]/g, "-");
-  }
-  ctx.$("#archive-csv").onclick = () => {
-    if (!ctx.archiveData) return;
-    ctx.csvTable(
-      [
-        "資料ID",
-        "年份",
-        "職位",
-        "原始選區",
-        "地區代碼",
-        "候選人號次",
-        "候選人或政黨",
-        "來源政黨",
-        "票數",
-        "得票占比",
-        "票數分母",
-        "無效票",
-        "投票數",
-        "選舉人數",
-        "投票率",
-        "來源當選標記",
-        "官方分配席次",
-        "核對狀態",
-        "來源資料夾",
-        "來源SHA256",
-        "票數分母來源",
-        "概況原碼",
-        "公告核對當選",
-        "公告核對來源",
-        "投票日期",
-      ],
-      ctx
-        .archiveFilteredContests()
-        .flatMap((c) =>
-          c.candidates.map((r) => [
-            ctx.archiveData.id,
-            ctx.archiveData.year || "待核實",
-            ctx.archiveData.office,
-            c.name,
-            c.scope.join(":"),
-            r.ballot,
-            r.name,
-            r.party,
-            r.votes,
-            r.share ?? "",
-            c.validVotes,
-            c.invalidVotes ?? "",
-            c.cast ?? "",
-            c.eligible ?? "",
-            c.turnout ?? "",
-            r.electedFlag,
-            r.seats ?? "",
-            c.verified ? "原始加總核對通過" : c.issues.join("；"),
-            ctx.archiveData.sources.map((s) => s.directory).join("；"),
-            JSON.stringify(ctx.archiveData.sources.map((s) => s.sha256)),
-            c.validVotesBasis,
-            c.profileScope?.join(":") || "",
-            c.officialResult
-              ? ctx.archiveCandidateElected(r, c)
-                ? "是"
-                : "否"
-              : "",
-            c.officialResult?.source || "",
-            ctx.archiveData.election_date || "",
-          ]),
-        ),
-      ctx.archiveExportName() + ".csv",
-    );
-  };
-  function archiveExportXML() {
-    const c = ctx.archiveData?.contests.find(
-      (c) => c.id === ctx.archiveState.contest,
-    );
-    if (!c) return null;
-    return ctx.standaloneSVGPanel(
-      ctx.$("#archive-chart"),
-      ctx.archiveYearName(ctx.archiveData.year || "unknown") +
-        " · " +
-        ctx.archiveData.office +
-        " · " +
-        c.name,
-      "當屆原始選區；" +
-        (c.validVotesBasis === "candidate_sum" ? "候選人票合計 " : "有效票 ") +
-        ctx.fmt(c.validVotes) +
-        "；圈選章為當選者、◆ 婦女保障、? 來源同票待抽籤；歷史邊界未套用現今地圖" +
-        (c.issues.length ? "；待核對：" + c.issues.join("；") : ""),
-      {
-        metadata: {
-          election_id: ctx.archiveData.id,
-          source_version: ctx.dataVersionLabel(),
-          sources: ctx.archiveData.sources,
-          scope: c.scope,
-          ticketScope: c.ticketScope,
-          profileScope: c.profileScope,
-          validVotesBasis: c.validVotesBasis,
-          verified: c.verified,
-          issues: c.issues,
-          comparability_status: ctx.archiveData.comparability_status,
-          officialResult: c.officialResult || null,
-          election_date: ctx.archiveData.election_date || null,
-          date_source: ctx.archiveData.date_source || null,
-        },
-      },
-    );
-  }
-  ctx.$("#archive-svg").onclick = () => {
-    const xml = ctx.archiveExportXML();
-    if (xml)
-      ctx.saveBlob(
-        new Blob([xml], { type: "image/svg+xml;charset=utf-8" }),
-        ctx.archiveExportName(true) + ".svg",
-      );
-  };
-  ctx.$("#archive-png").onclick = () => {
-    const xml = ctx.archiveExportXML();
-    if (xml) ctx.downloadPNG(xml, ctx.archiveExportName(true));
-  };
+
   function parseArchiveRoute(p) {
     if (!p.has("archive")) {
       if (ctx.$("#archive-dialog").open) ctx.$("#archive-dialog").close();

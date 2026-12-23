@@ -10,10 +10,10 @@ export function installSavedViews(ctx) {
   let library = readSavedViews(localStorage);
   const $ = ctx.$;
   $(".research-menu-items").insertAdjacentHTML("beforeend", '<div class="research-section"><strong>分析工作階段</strong><button id="saved-views-open">收藏與最近檢視</button></div>');
-  document.body.insertAdjacentHTML("beforeend", '<dialog id="saved-views-dialog" class="saved-views-dialog"><header class="filter-title"><h2>分析收藏</h2><button id="saved-views-close" aria-label="關閉收藏">×</button></header><p>收藏與最近檢視只保存在這個瀏覽器。分享連結可以在其他瀏覽器還原，無須本機收藏。</p><form id="save-view-form"><label>分析名稱<input id="saved-view-name" maxlength="80" required placeholder="例如：三方競爭，北部鄉鎮"></label><button type="submit">收藏目前分析</button></form><div id="saved-view-list"></div><h3>最近檢視</h3><div id="recent-view-list"></div><h3>分析起點</h3><div id="analysis-recipes"></div><footer><button id="clear-recent-views">清除最近檢視</button></footer></dialog>');
+  document.body.insertAdjacentHTML("beforeend", '<dialog id="saved-views-dialog" class="saved-views-dialog"><header class="filter-title"><h2>分析收藏</h2><button id="saved-views-close" aria-label="關閉收藏">×</button></header><p>收藏與最近檢視只保存在這個瀏覽器。</p><form id="save-view-form"><label>分析名稱<input id="saved-view-name" maxlength="80" required placeholder="例如：三方競爭，北部鄉鎮"></label><button type="submit">收藏目前分析</button></form><div id="saved-view-list"></div><h3>最近檢視</h3><div id="recent-view-list"></div><h3>分析起點</h3><div id="analysis-recipes"></div><footer><button id="clear-recent-views">清除最近檢視</button></footer></dialog>');
   const persist = () => {
     try { localStorage.setItem(KEY, JSON.stringify(library)); }
-    catch { ctx.toast("瀏覽器儲存空間不可用，分享連結仍可使用。"); }
+    catch { ctx.toast("瀏覽器儲存空間不可用。"); }
   };
   const open = (hash) => {
     $("#saved-views-dialog").close();
@@ -29,14 +29,12 @@ export function installSavedViews(ctx) {
       button.onclick = () => open(item.hash);
       row.append(button);
       if (saved) {
-        const input = document.createElement("input"), share = document.createElement("button"), remove = document.createElement("button");
+        const input = document.createElement("input"), remove = document.createElement("button");
         input.value = item.name; input.maxLength = 80; input.setAttribute("aria-label", "重新命名收藏");
         input.onchange = () => { item.name = input.value.trim() || item.name; persist(); render(); };
-        share.textContent = "複製連結";
-        share.onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname + item.hash); ctx.toast("已複製「" + item.name + "」的分析連結"); } catch { ctx.toast("請開啟收藏後從網址列複製連結。"); } };
         remove.textContent = "刪除";
         remove.onclick = () => { library.saved.splice(index, 1); persist(); render(); };
-        row.append(input, share, remove);
+        row.append(input, remove);
       }
       host.append(row);
     });

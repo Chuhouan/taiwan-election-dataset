@@ -146,10 +146,8 @@ for (const width of [1280,1440]) {
     await snap("hsinchu");
     await page.locator("#county-history-plus").click();
     await expect(page.locator(".history-county-shape.selected")).toHaveCount(3);
-    await page.context().grantPermissions(["clipboard-read","clipboard-write"],{origin:baseURL});
-    await page.locator("#county-history-dialog .history-copy").click();
-    await expect(page.locator("#county-history-dialog .history-copy")).toHaveText("已複製連結");
-    const link=await page.evaluate(()=>navigator.clipboard.readText());
+    const link = page.url();
+    await expect(page.locator(".history-copy")).toHaveCount(0);
     expect(new URL(link).searchParams.get("history-camera")).toMatch(/^1\.5,/);
     const fresh=await browser.newPage({viewport, reducedMotion:"reduce"});
     try {

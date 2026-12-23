@@ -61,9 +61,9 @@ test("knowledge navigation, language, and night theme survive the normal entry p
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
   await expect(page.locator("#home-title")).toHaveText("2024 总统选举");
   await page.goto("/about/");
-  await expect(page.getByRole("heading", { name: "资料与方法", level: 1 })).toBeVisible();
-  await expect(page.locator(".reference-formulas details")).toHaveCount(6);
-  await expect(page.locator(".reference-formulas details[open]")).toContainText("该项投票的有效票");
+  await expect(page.locator(".election-picker")).toBeVisible();
+  await expect(page.locator("[data-workspace=about]")).toHaveCount(0);
+  await page.locator(".election-picker").press("Escape");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
   await page.locator("#theme-toggle").click();
   await page.reload();

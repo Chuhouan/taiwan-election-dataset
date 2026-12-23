@@ -8,9 +8,7 @@ export function installExperienceWorkflow(ctx) {
   shell.append($(".atlas-modes"), $(".toolbar"), $(".atlas-mode-tools"));
   const mapNames = {territory:"第一名",support:"支持度",difference:"領先差",scale:"票數規模",bivariate:"雙指標"};
   for (const button of ctx.$$("[data-map-mode]")) button.textContent = mapNames[button.dataset.mapMode];
-  const menu = $(".workspace-more > div");
-  for (const id of ["copy-link", "copy-summary"]) menu.append($("#" + id));
-  $(".workspace-more > summary").textContent = "顯示與分享";
+  $(".workspace-more > summary").textContent = "顯示設定";
   $("#research-summary").textContent = "分析工具";
   $(".workspace-actions").insertBefore($("#compare-open"), $(".workspace-more"));
   const baseline = document.createElement("details");
@@ -37,23 +35,19 @@ export function installExperienceWorkflow(ctx) {
   const desktop = matchMedia("(min-width: 1024px)");
   actions.prepend($("#conditions-open"));
   actions.append($(".research-menu"));
-  $("#compare-open").before($("#copy-link"));
   const research = $('[data-research-section="篩選與比較"]');
   const positionActions = () => {
-    $("#copy-link").textContent = desktop.matches ? "複製分析連結" : "分享";
-    $(".workspace-more > summary").textContent = desktop.matches ? "顯示與分享" : "顯示設定";
+    $(".workspace-more > summary").textContent = "顯示設定";
     if (desktop.matches) {
       research.querySelector("strong").after($("#compare-open"));
       actions.prepend($("#conditions-open"));
-      menu.prepend($("#copy-link"));
     } else {
       actions.prepend($("#conditions-open"));
-      $(".workspace-more").before($("#copy-link"), $("#compare-open"));
+      $(".workspace-more").before($("#compare-open"));
     }
   };
   positionActions();
   desktop.addEventListener("change", positionActions);
-  $("#copy-link").title = "複製目前視圖連結";
   $("#conditions-open").textContent = "篩選";
   $("#groups-open").textContent = "A/B 分組";
   $(".workspace-heading").append($(".map-toolbar"));

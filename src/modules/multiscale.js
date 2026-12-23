@@ -13,7 +13,7 @@ export function install(ctx) {
     renderScale,
     loadScaleCounty,
     openScale,
-    scaleExportXML,
+
     parseScaleRoute,
     serializeScaleRoute,
   });
@@ -37,7 +37,7 @@ export function install(ctx) {
     );
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<dialog id="scale-dialog" aria-labelledby="scale-title"><header class="history-header"><div><span>2024 總統選舉 · 縣市／鄉鎮／村里</span><h2 id="scale-title">從平均到地區差異</h2></div><div class="history-downloads"><button id="scale-csv">CSV</button><button id="scale-svg">SVG</button><button id="scale-png">PNG</button><button id="scale-close" aria-label="關閉多尺度統計">×</button></div></header><div class="scale-toolbar"><label>縣市<select id="scale-county"></select></label><label>鄉鎮市區<select id="scale-town"></select></label><label>指標<select id="scale-metric"><option value="share">候選人得票率</option><option value="turnout">投票率</option><option value="enp">有效候選人數 ENP</option><option value="hhi">得票集中度 HHI</option></select></label><label id="scale-candidate-label">候選人<select id="scale-candidate"><option>賴清德</option><option>侯友宜</option><option>柯文哲</option></select></label><label>坐標範圍<select id="scale-range"><option value="focus">聚焦資料分布</option><option value="full">完整理論範圍</option></select></label></div><div class="scale-body"><div id="scale-scope" class="scale-scope"></div><svg id="scale-chart" role="group" aria-label="縣市鄉鎮村里同尺度分布比較"></svg><div id="scale-readout" class="scale-readout" aria-live="polite"></div><details class="scale-method"><summary>讀圖與統計口徑</summary><p>每點為一個官方統計單位，縱向只用於避讓；方形為特殊／合併統計組。每列的中位數和四分位數採地區等權，菱形則以該列全部原始票數與分母加總後計算，兩者不相同。不同列範圍逐步縮小，不能跨列再加總。</p><p>ENP = 1/Σp²；HHI = Σp²，p為三組候選人有效票占比。投票率分母為選舉人數；分母為零的單位不計比率。地區得票不能直接推論個人偏好、轉投或因果關係。</p></details><footer class="history-source">中選會2024最終結果 · 村里／特殊組與上層票數、投票數及選舉人數逐級核對。按縣市載入，圖形僅描述目前選舉，不假設跨屆下級行政區可比。</footer></div></dialog>`,
+    `<dialog id="scale-dialog" aria-labelledby="scale-title"><header class="history-header"><div><span>2024 總統選舉 · 縣市／鄉鎮／村里</span><h2 id="scale-title">從平均到地區差異</h2></div><div class="history-downloads"><button id="scale-close" aria-label="關閉多尺度統計">×</button></div></header><div class="scale-toolbar"><label>縣市<select id="scale-county"></select></label><label>鄉鎮市區<select id="scale-town"></select></label><label>指標<select id="scale-metric"><option value="share">候選人得票率</option><option value="turnout">投票率</option><option value="enp">有效候選人數 ENP</option><option value="hhi">得票集中度 HHI</option></select></label><label id="scale-candidate-label">候選人<select id="scale-candidate"><option>賴清德</option><option>侯友宜</option><option>柯文哲</option></select></label><label>坐標範圍<select id="scale-range"><option value="focus">聚焦資料分布</option><option value="full">完整理論範圍</option></select></label></div><div class="scale-body"><div id="scale-scope" class="scale-scope"></div><svg id="scale-chart" role="group" aria-label="縣市鄉鎮村里同尺度分布比較"></svg><div id="scale-readout" class="scale-readout" aria-live="polite"></div><details class="scale-method"><summary>讀圖與統計口徑</summary><p>每點為一個官方統計單位，縱向只用於避讓；方形為特殊／合併統計組。每列的中位數和四分位數採地區等權，菱形則以該列全部原始票數與分母加總後計算，兩者不相同。不同列範圍逐步縮小，不能跨列再加總。</p><p>ENP = 1/Σp²；HHI = Σp²，p為三組候選人有效票占比。投票率分母為選舉人數；分母為零的單位不計比率。地區得票不能直接推論個人偏好、轉投或因果關係。</p></details><footer class="history-source">中選會2024最終結果 · 村里／特殊組與上層票數、投票數及選舉人數逐級核對。按縣市載入，圖形僅描述目前選舉，不假設跨屆下級行政區可比。</footer></div></dialog>`,
   );
   ctx.$(".scale-toolbar").insertAdjacentHTML("beforeend", '<label>分布權重<select id="scale-weight"><option value="regions">地區等權</option><option value="votes">有效票加權</option></select></label>');
   ctx.$(".scale-method").insertAdjacentHTML("beforeend", '<p>有效票加權時，分位數取有效票權重累積達到25／50／75%的第一個觀測值，不插值；零權重與缺值排除。每點仍為一個統計單位，點的縱向密度不代表票數。菱形始終由原始票數與分母聚合計算。</p>');
@@ -549,90 +549,7 @@ export function install(ctx) {
       ctx.scaleState.selection = "";
       ctx.renderScale();
     };
-  ctx.$("#scale-csv").onclick = () => {
-    if (!ctx.scalePayload) return;
-    ctx.csvTable(
-      [
-        "層級",
-        "統計單位ID",
-        "地區",
-        "得票率參照候選人",
-        "參照候選人票數",
-        "賴清德票數",
-        "侯友宜票數",
-        "柯文哲票數",
-        "有效票",
-        "投票數",
-        "選舉人數",
-        "指標",
-        "指標值",
-        "特殊統計組",
-        "資料版本",
-        "分布權重",
-      ],
-      ctx
-        .scaleRows()
-        .flatMap((row) =>
-          row.units.map((u) => [
-            row.level,
-            u.id,
-            u.name,
-            ctx.scaleState.metric === "share" ? ctx.scaleState.candidate : "",
-            ctx.scaleState.metric === "share"
-              ? u.votes[ctx.scaleState.candidate] || 0
-              : "",
-            u.votes["賴清德"] || 0,
-            u.votes["侯友宜"] || 0,
-            u.votes["柯文哲"] || 0,
-            u.valid,
-            u.cast,
-            u.eligible,
-            ctx.scaleState.metric,
-            ctx.scaleValue(u) ?? "",
-            u.special ? "是" : "否",
-            "CEC 2024 final",
-            ctx.scaleState.weight,
-          ]),
-        ),
-      "臺灣2024-多尺度統計.csv",
-    );
-  };
-  function scaleExportXML() {
-    if (!ctx.scalePayload) return null;
-    return ctx.standaloneSVGPanel(
-      ctx.$("#scale-chart"),
-      "2024 總統 · 多尺度統計 · " +
-        ctx.$("#scale-metric").selectedOptions[0].textContent +
-        " · " +
-        (ctx.scaleState.metric === "share" ? ctx.scaleState.candidate : ""),
-      ctx.$("#scale-scope").textContent +
-        "；每列範圍不同，不跨列合計。" +
-        (ctx.scaleState.metric === "enp"
-          ? " ENP=1/Σp²，p為候選人有效票占比。"
-          : ctx.scaleState.metric === "hhi"
-            ? " HHI=Σp²，p為候選人有效票占比。"
-            : ""),
-    );
-  }
-  ctx.$("#scale-svg").onclick = () => {
-    const xml = ctx.scaleExportXML();
-    if (xml)
-      ctx.saveBlob(
-        new Blob([xml], { type: "image/svg+xml;charset=utf-8" }),
-        "臺灣2024多尺度統計-" +
-          ctx.$("#scale-metric").selectedOptions[0].textContent +
-          ".svg",
-      );
-  };
-  ctx.$("#scale-png").onclick = () => {
-    const xml = ctx.scaleExportXML();
-    if (xml)
-      ctx.downloadPNG(
-        xml,
-        "臺灣2024多尺度統計-" +
-          ctx.$("#scale-metric").selectedOptions[0].textContent,
-      );
-  };
+
   function parseScaleRoute(p) {
     if (!p.has("scale-county") || ctx.state.e!=="president") {
       if (ctx.$("#scale-dialog").open) ctx.$("#scale-dialog").close();

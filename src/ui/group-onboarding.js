@@ -5,7 +5,6 @@ export function installGroupOnboarding(ctx) {
     host.dataset.phase = phase;
     ctx.$("#groups-panel > p").textContent = "下一次點選將加入或移出 " + ctx.activeGroup.toUpperCase() + " 組。每地限一組，統計範圍不變。";
     ctx.$(".group-names").hidden = !a.count && !b.count;
-    ctx.$("#groups-export").parentElement.hidden = phase === "empty";
     const visible = new Set(ctx.scoped().map(ctx.keyOf));
     const cards = ["a", "b"].map((g) => {
       const result = g === "a" ? a : b, hidden = ctx.groupSelection[g].filter((key) => !visible.has(key)).length;

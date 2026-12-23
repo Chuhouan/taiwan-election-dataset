@@ -64,7 +64,7 @@ export async function openRegister(ctx) {
       <button type="reset">重設</button><output aria-live="polite">讀取中…</output>
     </form>
     <div class="er-main"><section aria-label="目錄條目"></section><article aria-live="polite"></article></div>
-    <footer>按票種或案件列項，非場次。不含村里長、鄉鎮市長及鄉鎮市民代表。早期仍有缺漏。<a href="./register/notices.json" download>公告索引 ↓</a><a href="./election-gaps.json" download>缺項 ↓</a><a href="./election-index.json" download>目錄 JSON ↓</a></footer>`;
+    <footer>按票種或案件列項，非場次。不含村里長、鄉鎮市長及鄉鎮市民代表。早期仍有缺漏。</footer>`;
   document.body.append(dialog);
   dialog.showModal();
   $(".er-close").onclick = () => dialog.close();
@@ -95,7 +95,7 @@ export async function openRegister(ctx) {
         .map(([k, v]) => `<div><dt>${k}</dt><dd>${count(v)}</dd></div>`)
         .join("")}</dl>
       <p>依公告結果判定。各案門檻依當時規定，缺值以「—」表示。</p>
-      ${r.ballot ? `<a class="er-action" href="./about/?ballot=${encodeURIComponent(r.ballot)}">公投詳情與分區結果 ↗</a>` : ""}`;
+      ${r.ballot ? `<a class="er-action" href="./explore/?referendum=1&amp;ballot=${encodeURIComponent(r.ballot)}">公投詳情與分區結果 ↗</a>` : ""}`;
   }
   function allocation(r) {
     const totals = [1, 2, 3].map((i) =>
@@ -191,7 +191,7 @@ export async function openRegister(ctx) {
       ${r.note ? `<p>${esc(r.note)}</p>` : ""}
       ${r.pollSummary ? `<p>選舉人數 ${count(r.pollSummary.eligible)} · 投票數 ${count(r.pollSummary.cast)} · 投票率 ${percent(r.pollSummary.cast, r.pollSummary.eligible)}</p>` : Number.isFinite(r.reportedTurnout) ? `<p>官方公布投票率 ${r.reportedTurnout.toFixed(2)}%</p>` : ""}
       ${r.poll ? `<p>選舉人數 ${count(r.poll[0])} · 投票數 ${count(r.poll[1])} · 無效票 ${count(r.poll[2])} · 投票率 ${percent(r.poll[1], r.poll[0])}</p>` : ""}
-      <nav>${ext(r.source, r.mirror ? "政大典藏選舉資料" : r.local ? "中選會選舉目錄" : "原始來源")} ${r.extra ? ext(r.extra, esc(r.extraLabel || "補充來源")) : ""} ${(r.references || []).map(([url, label]) => ext(url, esc(label))).join(" ")} ${r.file ? `<a href="./register/${r.file}" download>選區 JSON ↓</a>` : ""}</nav>`;
+      <nav>${ext(r.source, r.mirror ? "政大典藏選舉資料" : r.local ? "中選會選舉目錄" : "原始來源")} ${r.extra ? ext(r.extra, esc(r.extraLabel || "補充來源")) : ""} ${(r.references || []).map(([url, label]) => ext(url, esc(label))).join(" ")} </nav>`;
     if (r.votes || r.file || r.parts) {
       try {
         const data = r.parts ? Object.fromEntries((await Promise.all([r,...records.filter(item=>item.id===r.rerun)].map(item=>loadElectionContests(ctx.loadJSON,item)))).flat()

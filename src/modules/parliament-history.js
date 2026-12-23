@@ -32,7 +32,7 @@ export function install(ctx) {
     renderParliamentHistory,
     parseParliamentHistoryRoute,
     serializeParliamentHistoryRoute,
-    parliamentHistoryExportXML,
+
   });
   ctx.parliamentHistory = null;
   ctx.parliamentHistoryYear = 2024;
@@ -44,7 +44,7 @@ export function install(ctx) {
     .insertAdjacentHTML("beforeend", '<button id="parliament-history-open">歷屆席次</button>');
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<dialog id="parliament-history-dialog" aria-labelledby="parliament-history-title"><header class="history-header"><div><span>2008 — 2024 · 第7–11屆立委 · 各屆選舉當選結果</span><h2 id="parliament-history-title">立委席次組成與跨屆對照</h2></div><div class="history-downloads"><button id="parliament-history-csv">CSV</button><button id="parliament-history-svg">SVG</button><button id="parliament-history-png">PNG</button><button id="parliament-history-close" aria-label="關閉歷屆席次">×</button></div></header><div class="parliament-history-toolbar"><label>視圖<select id="parliament-history-view"><option value="chamber">議會席次圖</option><option value="flow">組成對照圖</option></select></label><div id="parliament-history-years" class="history-years" aria-label="選舉年份"></div><button id="parliament-history-play" aria-pressed="false">播放跨屆動畫</button><label>播放速度<select id="parliament-history-speed"><option value="2400">慢 · 2.4秒</option><option value="1600" selected>標準 · 1.6秒</option><option value="1000">快 · 1秒</option></select></label></div><div class="parliament-history-body"><svg id="parliament-history-chart" viewBox="0 0 1100 560" role="img" aria-label="立委歷屆席次組成圖"></svg><aside id="parliament-history-detail" class="parliament-history-detail"></aside></div><p id="parliament-history-method" class="history-method"></p><footer class="history-source">資料：中選會各屆選舉資料庫原始候選人、政黨分配及當選名單；每屆按區域73、不分區34、平地3、山地3核對合計113席。<a href="https://db.cec.gov.tw/ElecTable" target="_blank" rel="noopener">中央選舉委員會選舉資料庫 ↗</a></footer></dialog>`,
+    `<dialog id="parliament-history-dialog" aria-labelledby="parliament-history-title"><header class="history-header"><div><span>2008 — 2024 · 第7–11屆立委 · 各屆選舉當選結果</span><h2 id="parliament-history-title">立委席次組成與跨屆對照</h2></div><div class="history-downloads"><button id="parliament-history-close" aria-label="關閉歷屆席次">×</button></div></header><div class="parliament-history-toolbar"><label>視圖<select id="parliament-history-view"><option value="chamber">議會席次圖</option><option value="flow">組成對照圖</option></select></label><div id="parliament-history-years" class="history-years" aria-label="選舉年份"></div><button id="parliament-history-play" aria-pressed="false">播放跨屆動畫</button><label>播放速度<select id="parliament-history-speed"><option value="2400">慢 · 2.4秒</option><option value="1600" selected>標準 · 1.6秒</option><option value="1000">快 · 1秒</option></select></label></div><div class="parliament-history-body"><svg id="parliament-history-chart" viewBox="0 0 1100 560" role="img" aria-label="立委歷屆席次組成圖"></svg><aside id="parliament-history-detail" class="parliament-history-detail"></aside></div><p id="parliament-history-method" class="history-method"></p><footer class="history-source">資料：中選會各屆選舉資料庫原始候選人、政黨分配及當選名單；每屆按區域73、不分區34、平地3、山地3核對合計113席。<a href="https://db.cec.gov.tw/ElecTable" target="_blank" rel="noopener">中央選舉委員會選舉資料庫 ↗</a></footer></dialog>`,
   );
 
   const chamberBody = ctx.$(".parliament-history-body");
@@ -410,53 +410,6 @@ export function install(ctx) {
     stopPlay();
     ctx.parliamentHistoryView = ev.target.value;
     ctx.renderParliamentHistory();
-  };
-
-  ctx.$("#parliament-history-csv").onclick = () => {
-    if (!ctx.parliamentHistory) return;
-    ctx.csvTable(
-      ["年份", "屆次", "選舉日期", "政黨或類別", "總席次", "區域73", "不分區34", "平地原住民3", "山地原住民3", "與上屆同黨增減", "席次分母", "來源"],
-      ctx.parliamentHistory.terms.flatMap((t) =>
-        t.parties.map((p) => [
-          t.year,
-          "第" + t.term + "屆",
-          t.election,
-          p.party,
-          p.seats,
-          p.regional,
-          p.list,
-          p.plain,
-          p.mountain,
-          previousDelta(t, p.party) ?? "",
-          113,
-          "CEC " + t.year + " final · " + t.sourceFolder,
-        ]),
-      ),
-      "臺灣立委2008-2024席次組成.csv",
-    );
-  };
-
-  function parliamentHistoryExportXML() {
-    if (!ctx.parliamentHistory) return null;
-    const t = term();
-    return ctx.standaloneSVGPanel(
-      ctx.$("#parliament-history-chart"),
-      "立委席次組成 · " +
-        (ctx.parliamentHistoryView === "flow" ? "2008–2024 第7–11屆對照" : t.year + " 第" + t.term + "屆"),
-      "各屆選舉當選結果，113席；政黨組成對照不推論選民轉移。資料：中央選舉委員會。",
-    );
-  }
-  ctx.$("#parliament-history-svg").onclick = () => {
-    const xml = ctx.parliamentHistoryExportXML();
-    if (xml)
-      ctx.saveBlob(
-        new Blob([xml], { type: "image/svg+xml;charset=utf-8" }),
-        "臺灣立委歷屆席次-" + ctx.parliamentHistoryView + ".svg",
-      );
-  };
-  ctx.$("#parliament-history-png").onclick = () => {
-    const xml = ctx.parliamentHistoryExportXML();
-    if (xml) ctx.downloadPNG(xml, "臺灣立委歷屆席次-" + ctx.parliamentHistoryView);
   };
 
   function parseParliamentHistoryRoute(p) {

@@ -3,8 +3,7 @@ export function install(ctx) {
   Object.assign(ctx, {
     announceAnalysisState,
     presentAccessibility,
-    csvTable,
-    renderComparisonExport,
+
     addNoDataPattern,
     resetElectionAnalysis,
   });
@@ -135,101 +134,14 @@ export function install(ctx) {
     },
     true,
   );
-  function csvTable(header, rows, filename) {
-    if (__ATLAS_MAINLAND__) header = header.map(ctx.editionText);
-    const csv =
-      "\ufeff" +
-      [header, ...rows]
-        .map((r) =>
-          r
-            .map((value) => {
-              let text = String(value ?? "");
-              if (typeof value === "string" && /^[=+@-]/.test(text))
-                text = "'" + text;
-              return '"' + text.replaceAll('"', '""') + '"';
-            })
-            .join(","),
-        )
-        .join("\r\n");
-    ctx.saveBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), filename);
-  }
+
   ctx
     .$("#contribution-dialog .dialog-header")
     .insertAdjacentHTML(
       "beforeend",
-      '<button id="export-contribution">匯出貢獻 CSV</button>',
+      '',
     );
-  ctx.$("#export-contribution").onclick = () =>
-    ctx.csvTable(
-      [
-        "地區ID",
-        "地區",
-        "候選人A",
-        "候選人B",
-        "A票數",
-        "全國貢獻(%)",
-        "累積貢獻(%)",
-        "A-B淨領先票",
-        "較全國優勢(pp)",
-      ],
-      ctx
-        .contributionRows()
-        .map((d) => [
-          ctx.keyOf(d.r),
-          ctx.areaName(d.r, true),
-          ctx.$("#contribution-a").value,
-          ctx.$("#contribution-b").value,
-          d.av,
-          d.contribution,
-          d.cumulative,
-          d.net,
-          d.advantage,
-        ]),
-      "臺灣選舉-貢獻分析.csv",
-    );
-  function renderComparisonExport() {
-    if (
-      ctx.state.drawer === "compare" &&
-      (ctx.state.pins.length || ctx.aggregateCurrentSelection())
-    ) {
-      ctx
-        .$("#compare-content")
-        .insertAdjacentHTML(
-          "beforeend",
-          '<button id="export-comparison">匯出目前比較CSV</button>',
-        );
-      ctx.$("#export-comparison").onclick = () => {
-        const rs = ctx.comparisonRecords();
-        ctx.csvTable(
-          [
-            "地區ID",
-            "地區",
-            "候選人",
-            "政黨",
-            "票數",
-            "得票率",
-            "有效票",
-            "投票率",
-            "前兩名差距(pp)",
-          ],
-          rs.flatMap((r) =>
-            r.candidates.map((c) => [
-              r.aggregateName ? "selection" : ctx.keyOf(r),
-              r.aggregateName || ctx.areaName(r, true),
-              c.name,
-              c.party,
-              c.votes,
-              (c.votes / r.total) * 100,
-              r.total,
-              ctx.turnoutOf(r),
-              ctx.marginOf(r),
-            ]),
-          ),
-          "臺灣選舉-地區比較.csv",
-        );
-      };
-    }
-  }
+
   function addNoDataPattern(svg) {
     const defs = svg
         .selectAll("defs.no-data-defs")

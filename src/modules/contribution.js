@@ -453,7 +453,7 @@ export function install(ctx) {
       .$("#compare-content")
       .insertAdjacentHTML(
         "afterbegin",
-        '<div class="comparison-chart-controls"><label>圖形<select id="comparison-view"><option value="bars">並列橫條</option><option value="dumbbell">兩地區啞鈴</option></select></label><label id="comparison-metric-label">指標<select id="comparison-metric"><option value="share">候選人得票率</option><option value="turnout">投票率</option><option value="valid">有效票</option><option value="margin">前兩名差距</option></select></label><label id="comparison-pair-a-label">地區A<select id="comparison-pair-a"></select></label><label id="comparison-pair-b-label">地區B<select id="comparison-pair-b"></select></label><button id="comparison-svg">圖表 SVG</button></div><div class="comparison-visuals"><svg id="comparison-chart" role="img" aria-label="多地區選舉統計比較"></svg><div class="comparison-table-wrap"></div></div>',
+        '<div class="comparison-chart-controls"><label>圖形<select id="comparison-view"><option value="bars">並列橫條</option><option value="dumbbell">兩地區啞鈴</option></select></label><label id="comparison-metric-label">指標<select id="comparison-metric"><option value="share">候選人得票率</option><option value="turnout">投票率</option><option value="valid">有效票</option><option value="margin">前兩名差距</option></select></label><label id="comparison-pair-a-label">地區A<select id="comparison-pair-a"></select></label><label id="comparison-pair-b-label">地區B<select id="comparison-pair-b"></select></label></div><div class="comparison-visuals"><svg id="comparison-chart" role="img" aria-label="多地區選舉統計比較"></svg><div class="comparison-table-wrap"></div></div>',
       );
     ctx.$(".comparison-table-wrap").append(ctx.$(".compare-matrix"));
     if (!ctx.hasSharedBallot()) ctx.comparisonView = "bars";
@@ -501,20 +501,7 @@ export function install(ctx) {
       ctx.updateHash();
     };
     ctx.drawComparisonChart(rs);
-    ctx.$("#comparison-svg").onclick = () =>
-      ctx.saveBlob(
-        new Blob(
-          [
-            ctx.standaloneSVGPanel(
-              ctx.$("#comparison-chart"),
-              ctx.CFG[ctx.state.e].year+" "+ctx.CFG[ctx.state.e].title + " · 地區比較",
-              "依原始票數計算；比率先加總再計算；資料來源為中選會最終結果",
-            ),
-          ],
-          { type: "image/svg+xml;charset=utf-8" },
-        ),
-        "臺灣選舉-地區比較.svg",
-      );
+
     if (baseline)
       ctx.$("#compare-baseline").onchange = (ev) => {
         ctx.compareBaseline = ev.target.checked;

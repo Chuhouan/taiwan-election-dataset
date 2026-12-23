@@ -35,7 +35,7 @@ export function installProductPage(ctx) {
   mainLink.href = page === "home" ? exploreURL("map") : url("./");
   if (page !== "home") mainLink.textContent = "返回首頁";
   const title = "臺灣選舉觀測";
-  const heading = page === "about" ? "資料與方法" : page === "explore" ? pageNames[productMode()] : "";
+  const heading = page === "explore" ? pageNames[productMode()] : "";
   document.title = heading ? heading + "｜" + title : title;
   $(".brand b").textContent = title;
   const nav = document.createElement("div");
@@ -52,7 +52,6 @@ export function installProductPage(ctx) {
     ["history","歷屆比較","explore/?mode=history&national-history=2024"],
     ["seats","議會席次","explore/?e=legislator&results=1&chamber=1"],
     ["referendum","公投與複決","explore/?referendum=1"],
-    ["about","資料與方法","about/"],
   ]) {
     const link = document.createElement("a");
     link.href = url(path);
@@ -185,50 +184,6 @@ export function installProductPage(ctx) {
     status.hidden = false;
   }
 
-  if (page === "about") {
-    document.body.classList.remove("loading");
-    document.body.setAttribute("aria-busy", "false");
-    $(".app-header").insertAdjacentHTML("afterend", `
-      <main class="atlas-about">
-        <div class="reference-origin">
-        <h1>資料與方法</h1>
-        <section><h2>原始資料與授權</h2>
-          <p><a href="${url("party-art/SOURCES.md")}">政黨標章與圈選章來源 ↗</a><a href="${url("candidate-art/SOURCES.md")}">人物肖像來源 ↗</a><a class="desktop-font-source" hidden href="${url("type/LICENSE.txt")}">桌面字型來源與授權 ↗</a></p>
-          <details class="coverage-table"><summary>封面影像授權</summary>
-    <p><a href="https://commons.wikimedia.org/wiki/File:Lee_Teng-hui_official_portrait.png">李登輝官方肖像</a> · 李登輝基金會 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。封面肖像經縮放、遮罩及調色。眼神跟隨滑鼠為網頁互動效果，原照為靜態照片。</p>
-    <p>總統府 · 政府網站資料開放宣告（各原圖附授權）<br>
-    <a href="https://commons.wikimedia.org/wiki/File:陳水扁總統.jpg">陳水扁</a>、<a href="https://commons.wikimedia.org/wiki/File:蔡英文官方元首肖像照.png">蔡英文</a>、<a href="https://commons.wikimedia.org/wiki/File:賴清德總統.jpg">賴清德（駐日代表處）</a>、<a href="https://commons.wikimedia.org/wiki/File:Ma_Ying-jeou_MOFA_Presidential_Portrait_2008.png">馬英九（外交部）</a>。</p>
-    <p><a href="https://commons.wikimedia.org/wiki/File:Presidential_office_building_(Taipei,_Taiwan_2017)_(38638559425).jpg">Presidential office building (Taipei, Taiwan 2017)</a> · Paul Arps · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>，裁切、灰階及網點處理。</p>
-          </details>
-          <details class="coverage-table"><summary>收錄範圍、欄位與統計例外</summary>
-            <table><thead><tr><th>選舉</th><th>資料層級與限制</th></tr></thead><tbody>
-            <tr><td>2004 總統</td><td>臺東縣 15 鄉鎮採鄉鎮原表，逐組與村里加總及投票概況核對。投開票所歸屬有差異，不用於這些地區的彙總。</td></tr>
-            <tr><td>2008 政黨票</td><td>367 鄉鎮有得票資料。投票數、無效票及選舉人數未提供，投票率不計算，下載留空。</td></tr>
-            <tr><td>2022 縣市長</td><td>22 縣市、368 鄉鎮市區，納入 <a href="${url("explore/?mode=history&archive=a2677522590ddf3&archive-year=2022")}">嘉義市 12 月 18 日重行選舉 ↗</a>。</td></tr>
-            <tr><td>歷屆地圖</td><td>依名稱及改制沿革對應現行範圍，包括臺南市中區、西區合併。僅供定位，未核驗鄉鎮界不作跨屆差值。</td></tr>
-            </tbody></table><a href="${url("elections-history.json")}">歷屆原值與核對記錄 JSON ↗</a></details>
-          <div id="about-evidence" aria-live="polite">讀取資料版本…</div>
-          <p><a href="https://db.cec.gov.tw/" target="_blank" rel="noopener">中央選舉委員會選舉資料庫 ↗</a><a href="https://github.com/Chuhouan/taiwan-election-dataset" target="_blank" rel="noopener">原始資料與程式 ↗</a></p>
-        </section>
-        </div>
-        <section class="reference-index"><h2>統計口徑</h2>
-          <div class="reference-formulas">
-          <details open><summary>得票率與投票率</summary><dl><dt>候選人得票率</dt><dd>候選人得票數 ÷ 該項投票的有效票。政黨票另有自己的有效票總數。</dd><dt>投票率</dt><dd>投票數（有效票加無效票）÷ 選舉人數。缺任一數值則留空。</dd></dl></details>
-          <details><summary>票數差與百分點</summary><p>40% 與 35% 相差 5 個百分點。票數差另以兩方原始票數相減。兩個地區合計得票率時，先加總各地票數與有效票，再相除。</p></details>
-          <details><summary>當選、領先與席位</summary><p>地圖的領先者是該地票數最高者。圈選章依公告當選名單標示。議席圖的一點代表一席，依改選當日結果排列。席次占比的分母是該圖所列席次。</p></details>
-          <details><summary>跨屆地區比較</summary><p>比較表標明使用的行政區範圍。只有可對應的地區才計算差值。未提名和缺少原始表的情況分開標記。</p></details>
-          <details><summary>公投同意率與法定門檻</summary><p>同意率＝同意票 ÷ 有效票。門檻如採投票權人數，分母含未投票者。各縣市只顯示本地票數，通過與否以全案公告為準。</p></details>
-          <details><summary>分析範圍與固定查看</summary><p>分析範圍會改變合計和統計圖。固定查看只顯示指定地區的詳情。條件高亮保留原範圍。</p></details>
-          </div></section>
-      </main>`);
-    import("./atlas-library.js").then(({installAtlasLibrary})=>installAtlasLibrary(ctx));
-    ctx.loadJSON("metadata.json").then((metadata) => {
-      $("#about-evidence").textContent = "資料整理 " + metadata.data_updated_at +
-        " · 行政區圖資 " + metadata.boundary_version.administrative + " · " + metadata.verification_status;
-    }).catch(() => { $("#about-evidence").textContent = "資料版本載入失敗。"; });
-    return;
-  }
-
   if (page === "explore") {
     $(".app-header").insertAdjacentHTML("afterend", `
       <section class="atlas-modes">
@@ -237,22 +192,10 @@ export function installProductPage(ctx) {
           ${Object.entries(pageNames).map(([key, label]) =>
             '<a data-product-mode="' + key + '">' + label + '</a>').join("")}
         </nav>
-        <a href="${url("about/")}">資料來源與術語 ↗</a>
       </section>`);
     root.dataset.mode = productMode();
     $(".map-workspace").insertAdjacentHTML("beforeend", '<div class="home-map-status" id="workspace-load-error" role="status" hidden></div>');
     ctx.presentProductError = () => showLoadError($("#workspace-load-error"));
-    $("#copy-link").insertAdjacentHTML("afterend", '<button type="button" id="copy-summary" title="複製目前選舉、圖表與分析範圍的文字摘要">複製摘要</button>');
-    $("#copy-summary").onclick = async () => {
-      if (!ctx.data) return;
-      const summary = ctx.shareSummary();
-      try {
-        await navigator.clipboard.writeText(__ATLAS_MAINLAND__ ? ctx.editionText(summary) : summary);
-        ctx.toast("已複製分析摘要");
-      } catch {
-        ctx.toast(summary);
-      }
-    };
     $(".atlas-modes").insertAdjacentHTML("afterend", `
       <section class="atlas-mode-tools">
         <div data-mode-tools="history">
@@ -331,7 +274,7 @@ export function installProductPage(ctx) {
       <p><a id="home-place-preview" href="#home-place">查看行政類型對照 ↓</a></p>
       <details id="home-close-races"><summary>本屆前十個最接近的鄉鎮</summary><ol></ol></details>
       <div id="home-evidence"></div>
-      <footer><span id="home-geographic-result"></span><a href="${url("about/")}">關於本網 · 資料來源與術語 ↗</a></footer>
+      <footer><span id="home-geographic-result"></span></footer>
     </section>`);
   import("./home-observation.js").then(({ installHomeObservation }) => {
     installHomeObservation(ctx);

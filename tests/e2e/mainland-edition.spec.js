@@ -1,5 +1,4 @@
 import { expect,test } from "@playwright/test";
-import {readFile} from "node:fs/promises";
 
 test.use({channel:"chrome",reducedMotion:"reduce"});
 test.skip(process.env.ATLAS_PREVIEW_PORT!=="4174","Requires the separate mainland preview");
@@ -50,26 +49,6 @@ test("covers, history and analysis use edition wording with unchanged routes",as
   await office.selectOption("總統副總統");
   await expect(office).toHaveValue("總統副總統");
   await page.goto("/about/");
-  await expect(page.locator(".reference-origin")).toContainText("台湾地区选举事务机构");
-});
-
-test("CSV and SVG exports use edition labels and preserve evidence",async ({page})=>{
-  await page.goto("/#e=president&m=winner&l=county");
-  await expect(page.locator("#scope-summary")).toContainText("22／22");
-  await page.locator("#download").click();
-  await page.locator('#csv-form input[value="range"]').check();
-  const csvEvent=page.waitForEvent("download");
-  await page.locator("#csv-confirm").click();
-  const csv=await csvEvent;
-  const lines=(await readFile(await csv.path(),"utf8")).split("\r\n");
-  expect(lines).toHaveLength(67);
-  expect(lines[0]).toContain("候选人");
-  expect(lines[0]).toContain("source_version");
-  expect(lines[1]).toContain("賴清德");
-  const svgEvent=page.waitForEvent("download");
-  await page.locator("#image-export").selectOption("svg");
-  const svg=await readFile(await (await svgEvent).path(),"utf8");
-  expect(svg).toContain("台湾地区领导人选举");
-  expect(svg).toContain("<metadata");
-  expect(svg).toContain("<path");
+  await expect(page.locator(".election-picker")).toBeVisible();
+  await expect(page.locator("[data-workspace=about]")).toHaveCount(0);
 });

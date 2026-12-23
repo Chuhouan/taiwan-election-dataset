@@ -4,7 +4,22 @@ import { capabilitiesFor } from "../core/capabilities.js";
 // in single views, and automatic only when showing two views side by side.
 export function installViewScope(ctx) {
   const $ = ctx.$;
-  const states = new Map();
+  const storageKey = "atlas-view-scopes-v1";
+  let states;
+  try {
+    states = new Map(JSON.parse(localStorage.getItem(storageKey) || "[]"));
+  } catch {
+    states = new Map();
+  }
+  function remember(snapshot = capture()) {
+    if (!ctx.data || ctx.dualMode || ctx.atlasView === "compare") return;
+    states.set(ctx.state.e + "/" + ctx.state.chart, snapshot);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify([...states]));
+    } catch {
+      // Keep the in-page states usable when storage is disabled or full.
+    }
+  }
   let prior = null;
   const fields = [
     "level",
@@ -108,9 +123,8 @@ export function installViewScope(ctx) {
   ctx.activateViewScope = (chart) => {
     if (!ctx.atlasDesktop.matches || ctx.dualMode || chart === ctx.state.chart)
       return;
-    const current = ctx.state.e + "/" + ctx.state.chart;
     const snapshot = capture();
-    states.set(current, snapshot);
+    remember(snapshot);
     prior = { e: ctx.state.e, chart: ctx.state.chart, snapshot };
     const target = states.get(ctx.state.e + "/" + chart) || cleanScope(chart);
     restore(target);
@@ -120,7 +134,7 @@ export function installViewScope(ctx) {
   panel.className = "view-scope-tools";
   panel.innerHTML =
     '<label>範圍 <select aria-label="目前視圖的地區" id="chart-region"></select></label><button type="button" id="take-view-scope" hidden>套用上一視圖範圍</button>';
-  $(".map-toolbar").prepend(panel);
+  $(".analysis-state").append(panel);
   const region = $("#chart-region"),
     copy = $("#take-view-scope");
   const installOptions = () => {
@@ -202,6 +216,7 @@ export function installViewScope(ctx) {
       (ctx.isLeg() && ctx.state.chart === "small") ||
       (ctx.catalogElection() && !ctx.catalogElection().geo);
     if (panel.hidden) return;
+    remember();
     installOptions();
     region.value = ctx.state.county;
     const from =

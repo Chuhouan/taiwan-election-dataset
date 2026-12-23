@@ -356,3 +356,71 @@ html:root[data-page] body.result-page {
   font-family: var(--v6-type);
   font-weight: 550;
 }
+
+/* The selected result's seat diagram belongs to the scope summary. */
+.poll-seat-arc {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+  overflow: visible;
+}
+.poll-seat-arc circle[data-seat] { cursor: pointer; }
+.poll-seat-arc circle:is([aria-pressed="true"],:focus-visible,:hover) {
+  stroke: var(--v6-ink);
+  stroke-width: 3px;
+}
+.indirect-ballot {
+  margin: 22px 0;
+}
+.indirect-ballot figcaption {
+  margin-bottom: 9px;
+  color: var(--v6-quiet);
+}
+.indirect-track {
+  display: flex;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.indirect-track span + span { border-left: 2px solid var(--v6-paper); }
+.indirect-ballot ul {
+  display: flex;
+  gap: 12px 28px;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+}
+.indirect-ballot li { display: inline-flex; align-items: center; gap: 8px; }
+.indirect-ballot li i { width: 9px; height: 9px; background: var(--vote-color); border-radius: 50%; }
+
+#poll-page.poll-with-portrait .poll-mast {
+  position: relative;
+  isolation: isolate;
+  align-items: end;
+  overflow: hidden;
+  min-height: 270px;
+  padding: 28px 35% 30px 32px;
+  background:
+    radial-gradient(ellipse at 79% 50%, color-mix(in srgb, var(--v6-ink) 19%, transparent), transparent 56%),
+    linear-gradient(115deg, var(--v6-paper), var(--panel));
+  border-bottom: 1px solid var(--v6-rule);
+}
+.recall-portrait {
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  right: clamp(18px, 5vw, 76px);
+  height: min(97%, 295px);
+  width: 34%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: grayscale(1);
+  opacity: .88;
+  mask-image: linear-gradient(to bottom, #000 67%, transparent);
+}
+@media (max-width: 650px) {
+  #poll-page.poll-with-portrait .poll-mast { padding-inline-start: 12px; min-height: 220px; }
+  .recall-portrait { height: min(94%, 226px); right: 4px; }
+}

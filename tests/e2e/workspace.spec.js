@@ -57,14 +57,6 @@ test("deep link restores full reproducible route", async ({ page }) => {
   await expect(page.locator("#detail-title")).toHaveText("松山區");
   expect(new URL(page.url()).hash).toBe(hash);
 });
-test("publication downloads current analysis as SVG", async ({ page }) => {
-  // Export remains part of the hash-addressed research workspace.
-  await page.goto("/#e=president&l=county&chart=map");
-  await expect(page.locator("body")).toHaveAttribute("aria-busy", "false");
-  const download = page.waitForEvent("download");
-  await page.locator("#image-export").selectOption("svg");
-  expect((await download).suggestedFilename()).toMatch(/\.svg$/);
-});
 for (const [width, height] of [
   [1280, 800],
   [1440, 900],

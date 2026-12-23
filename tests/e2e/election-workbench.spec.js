@@ -161,12 +161,8 @@ test("referendums and recalls keep verdicts and never become candidates, even fr
     await expect(scope).toContainText(/通[過过]/);
     await expect(scope.locator("img,.elected-mark")).toHaveCount(0);
     await expect(page.locator(".atlas-tabs:visible")).toHaveCount(0);
-    const download = page.waitForEvent("download", { timeout: 6000 });
-    await page
-      .locator(id === "general-22" ? "#rf-download" : ".poll-mast button")
-      .first()
-      .click();
-    expect((await download).suggestedFilename()).toBe(id + ".csv");
+    await expect(page.locator("#rf-download,#rf-link,#poll-copy,[download]")).toHaveCount(0);
+    if (id === "recall-0") await expect(page.locator(".recall-portrait")).toBeVisible();
   }
 });
 
@@ -193,4 +189,16 @@ test("results and maps preserve a viewed county without changing the entire elec
   await expect(page.locator(".scope-statistics")).toContainText("368／368");
   await page.reload();
   await expect(page.locator(".scope-statistics")).toContainText("368／368");
+});
+
+test("indirect elections show a ballot composition using all cast votes", async ({ page }) => {
+  await page.goto("/explore/?e=catalog-indirect-1990-03-21");
+  const composition = page.locator(".indirect-ballot");
+  await expect(composition).toBeVisible();
+  await expect(composition).toContainText("668");
+  await expect(composition).toContainText("641");
+  await expect(composition).toContainText("95.96%");
+  await expect(composition).toContainText("27");
+  await expect(composition).toContainText("4.04%");
+  await expect(page.locator("#poll-copy,[download]")).toHaveCount(0);
 });

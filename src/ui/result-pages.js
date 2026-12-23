@@ -4,7 +4,8 @@ import { electedMark } from "./elected-mark.js";
 import { locationAliases } from "../data/election-workbench.js";
 import { pollURL } from "./election-entry.js";
 import "../styles/result-pages.css";
-import { chamberFamily, jurisdiction } from "../data/chambers.js";
+import recallPortraits from "../data/recall-portraits.json" with { type: "json" };
+import { chamberFamily, chamberLayout } from "../data/chambers.js";
 
 const num = (n) => (Number.isFinite(n) ? n.toLocaleString("en-US") : "待核");
 const pct = (a, b) =>
@@ -79,11 +80,14 @@ export function renderResults(
     $("button").onclick = () => ctx.$(".election-lookup").click();
     return;
   }
-  const family=chamberFamily(e);
+  const family = chamberFamily(e);
   if(family && q.get("chamber")==="1") {
     return import("./chamber-page.js").then(m=>m.renderChamber(ctx,page,{entry:e,index,rows,q}));
   }
   const title = e.workbench.title;
+  const subject = type === "recall" ? e.name.match(/(?:立法委員|議員|市長)(.+)罷免案$/)?.[1] : "";
+  const portrait = recallPortraits[subject];
+  if (portrait) page.classList.add("poll-with-portrait");
   page.dataset.presentation = type;
   const area = q.get("election-region");
   for (const row of rows) {
@@ -105,8 +109,6 @@ export function renderResults(
     (r) => r.workbench.election && r.workbench.election === e.workbench.parent,
   );
   const previous = previousElection(index, e);
-  const about = new URL("about/", document.baseURI);
-  about.searchParams.set("register", e.id);
   const siblings = index.filter(
     (r) =>
       r !== e &&
@@ -129,13 +131,14 @@ export function renderResults(
   ].filter(([url]) => /^https?:\/\//.test(url));
   document.title = e.date + " · " + title + "｜臺灣選舉觀測";
   page.innerHTML =
-    '<header class="poll-mast"><div><time>' +
+    '<header class="poll-mast">' +
+    (portrait ? '<img class="recall-portrait" src="' + esc(portrait) +
+      '" alt="' + esc(subject) + '" decoding="async">' : "") +
+    '<div><time>' +
     esc(e.date.replaceAll("-", " / ")) +
     "</time><h1>" +
     esc(title) +
     "</h1></div><nav>" +
-    (family ? '<a class="chamber-link" aria-expanded="false" href="'+esc(pollURL(e,{results:1,chamber:1}))+'">議席分布圖</a>' :
-      chamberFamily(previous) ? link(previous,"原屆改選席次圖",{results:1,chamber:1,council:e.workbench.areas[0]||""}):"") +
     baseLink +
     (parent
       ? link(parent, "同屆縣市長結果", {
@@ -148,7 +151,7 @@ export function renderResults(
           "election-region": "嘉義市",
         })
       : "") +
-    '<button id="poll-copy">複製連結</button></nav></header>' +
+    "</nav></header>" +
     (inconsistent
       ? '<p class="poll-note">' +
         inconsistent +
@@ -191,9 +194,7 @@ export function renderResults(
         siblings.map((r) => link(r, r.name)).join("") +
         "</nav>"
       : "") +
-    '<footer><small>資料來源</small><a href="' +
-    esc(about.href) +
-    '">目錄與原表 ↗</a>' +
+    "<footer><small>資料來源</small>" +
     sources
       .map(
         ([href, text]) =>
@@ -205,128 +206,15 @@ export function renderResults(
       )
       .join("") +
     "</footer>";
-  $("#poll-copy").onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(location.href);
-      $("#poll-copy").textContent = "已複製";
-    } catch {
-      window.prompt("複製連結", location.href);
-    }
-  };
-  const main = $("#poll-visual");
-  if (family) {
-    const control = $(".chamber-link");
-    const panel = document.createElement("section");
-    panel.className = "poll-inline-chamber";
-    panel.dataset.presentation = "chamber";
-    panel.hidden = true;
-    main.before(panel);
-    let displayed;
-    control.onclick = async event => {
-      if (event?.metaKey || event?.ctrlKey || event?.shiftKey || event?.altKey) return;
-      event?.preventDefault();
-      panel.hidden = !panel.hidden;
-      control.setAttribute("aria-expanded", String(!panel.hidden));
-      control.textContent = panel.hidden ? "議席分布圖" : "收起議席圖";
-      if (panel.hidden) return;
-      const link = new URL(control.href);
-      if (displayed !== link.href) {
-        panel.textContent = "載入議席…";
-        displayed = link.href;
-        try {
-          const { renderChamber } = await import("./chamber-page.js");
-          await renderChamber(ctx, panel, { entry: e, index, rows, q: link.searchParams, inline: true });
-        } catch {
-          panel.textContent = "載入議席失敗，請重新開啟。";
-          displayed = null;
-        }
-      }
-    };
-    if (q.get("show-chamber")==="1") queueMicrotask(()=>control.click());
+  if (portrait) {
+    const photo = $(".recall-portrait");
+    photo.addEventListener("error", () => {
+      photo.remove();
+      page.classList.remove("poll-with-portrait");
+    }, { once: true });
+    $("footer").insertAdjacentHTML("beforeend", '<a href="./candidate-art/recall/SOURCES.md">肖像來源 ↗</a>');
   }
-  const csv = document.createElement("button");
-  csv.textContent = "下載本項 CSV";
-  const display = (s) => ctx.editionText?.(s) || s;
-  if (type !== "notice") $("#poll-copy").before(csv);
-  csv.onclick = () => {
-    const file = e.id + ".csv";
-    const base = ["投票日", "名稱", "地區", "來源"];
-    if (type === "recall") {
-      const { yes, no, invalid, eligible } = e.total;
-      ctx.csvTable(
-        [...base, "同意", "不同意", "無效票", "選舉人數", "公告結果"],
-        [
-          [
-            e.date,
-            display(title),
-            display(e.workbench.areas.join("、")),
-            e.source,
-            yes,
-            no,
-            invalid,
-            eligible,
-            display(e.passed ? "通過" : "未通過"),
-          ],
-        ],
-        file,
-      );
-      return;
-    }
-    const data = rows.filter(
-      (r, i) =>
-        !$("#poll-list") || $("#poll-list button[data-row='" + i + "']"),
-    );
-    ctx.csvTable(
-      [
-        ...base,
-        list || allocation ? "政黨" : "候選人",
-        "推薦政黨",
-        "票數",
-        "分母",
-        "分母票數",
-        "比例 (%)",
-        ...(list || allocation ? ["分配席次"] : ["當選標記"]),
-        ...(allocation ? ["不分區", "僑選"] : []),
-        "備註",
-      ],
-      data.flatMap((r) =>
-        votes(r).map((c) => {
-          const cast = r.voteShareBasis === "cast",
-            d = r.partial ? null : cast ? r.cast : r.valid;
-          const record =
-            r.repeat ||
-            e.parts?.find((p) => p.workbench.areas.includes(r.county)) ||
-            e;
-          return [
-            record.date,
-            display(title),
-            display(placename(r)),
-            record.source,
-            c.name,
-            list || allocation ? "" : c.party,
-            c.votes,
-            display(
-              r.partial
-                ? "待核"
-                : cast
-                  ? "投票數（含無效票）"
-                  : allocation
-                    ? "計票基礎"
-                    : r.issues?.length
-                      ? "候選人票數合計"
-                      : "有效票",
-            ),
-            d,
-            d && c.votes != null ? (100 * c.votes) / d : null,
-            list || allocation ? c.seats : c.elected ? display("是") : "",
-            ...(allocation ? [c.listed, c.overseas] : []),
-            display([e.note, ...(r.issues || [])].filter(Boolean).join(" · ")),
-          ];
-        }),
-      ),
-      file,
-    );
-  };
+  const main = $("#poll-visual");
   main.dataset.presentation = type;
   main.dataset.units = rows.length;
   function meter(amount, total, tint, limit) {
@@ -442,7 +330,7 @@ export function renderResults(
         : "");
     return;
   }
-  function seats(pairs, label) {
+  function seats(pairs, label, marks = []) {
     const counts = new Map();
     for (const [name, n] of pairs)
       if (n) counts.set(short(name), (counts.get(short(name)) || 0) + n);
@@ -465,8 +353,22 @@ export function renderResults(
       sorted
         .map(([p, n]) => "<span>" + party(p) + " <b>" + n + "</b></span>")
         .join("") +
-      "</nav></section>"
+      "</nav>" + (marks.length ? seatDiagram(marks, total) : "") + "</section>"
     );
+  }
+  function seatDiagram(marks, total) {
+    const ordered = marks.slice().sort((a, b) =>
+      short(a.party).localeCompare(short(b.party), "zh-Hant"),
+    );
+    const { slots, radius } = chamberLayout(total, false);
+    return '<svg class="poll-seat-arc" viewBox="0 0 900 470" role="group" aria-label="表列當選席次，每點一席">' +
+      ordered.map(({party, row, name}, i) => {
+        const {x, y} = slots[i];
+        return '<circle cx="' + x + '" cy="' + y + '" r="' + radius +
+          '" fill="' + color(party) + '"' + (row == null ? "" : ' tabindex="0" role="button" data-seat="' + row + '"') +
+          ' aria-label="' + esc(name || short(party)) + '"><title>' +
+          esc(name || short(party)) + '</title></circle>';
+      }).join("") + '</svg>';
   }
   const allocation = type === "allocation",
     list = type === "party";
@@ -497,6 +399,22 @@ export function renderResults(
       '<i style="width:'+unit(c.votes,basis)+';background:'+color(c.party)+'" title="'+esc(c.name)+' '+pct(c.votes,basis)+'"></i>'
     ).join("")+'</div>';
   }
+  function indirectBallot(r) {
+    if (!r.cast || r.partial || r.invalid == null ||
+        r.candidates.some(c => !Number.isFinite(c.votes)) ||
+        r.candidates.reduce((sum, c) => sum + c.votes, r.invalid) !== r.cast)
+      return "";
+    const pieces = [...votes(r).map(c => [c.name, c.votes, color(c.party)]),
+      ["無效票", r.invalid, "var(--poll-quiet)"]];
+    return '<figure class="indirect-ballot"><figcaption>投票組成 · 以全部 ' + num(r.cast) +
+      ' 張投票為分母</figcaption><div class="indirect-track" aria-hidden="true">' +
+      pieces.map(([, count, tint]) =>
+        '<span style="flex:' + count + ';background:' + tint + '"></span>').join("") +
+      '</div><ul>' + pieces.map(([name, count, tint]) =>
+        '<li><i style="--vote-color:' + tint + '"></i><span>' + esc(name) + '</span><b>' +
+        num(count) + ' 票</b><strong>' + pct(count, r.cast) + '</strong></li>').join("") +
+      '</ul></figure>';
+  }
   function sheet(r) {
     const basis = r.voteShareBasis === "cast" ? r.cast : r.valid;
     const share = !r.partial && !!basis;
@@ -514,7 +432,7 @@ export function renderResults(
     const withSeats = allocation || (list && r === rows[0]);
     const heading =
       type === "indirect"
-        ? "國民大會代表間接投票"
+        ? (e.id === "indirect-control-1987" ? "省市議會間接投票" : "國民大會代表間接投票")
         : allocation
           ? "分配基礎"
           : list && r === rows[0]
@@ -563,6 +481,7 @@ export function renderResults(
           ? fact("參選人數", "1 人")
           : "") +
       "</div>" +
+      (type === "indirect" ? indirectBallot(r) : "") +
       (r.repeat ? link(r.repeat, "重行選舉 · " + r.repeat.date) : "") +
       (share && !allocation && !list && !r.issues?.length && type !== "indirect"
         ? gap ? splitVote(candidates,basis) : fieldPlot(candidates,elected,basis)
@@ -652,6 +571,7 @@ export function renderResults(
     main.innerHTML = seats(
       rows[0].candidates.map((c) => [c.name, c.seats]),
       "分配席次",
+      family ? rows[0].candidates.flatMap(c => Array.from({ length: c.seats || 0 }, () => ({party: c.name}))) : [],
     );
   if (rows.length === 1) {
     const r = rows[0];
@@ -661,6 +581,7 @@ export function renderResults(
         seats(
           winners(r).map((c) => [c.party, 1]),
           "當選席次",
+          family ? winners(r).map(c => ({party: c.party, name: c.name})) : [],
         ),
       );
     main.insertAdjacentHTML("beforeend", sheet(r));
@@ -743,10 +664,6 @@ export function renderResults(
         "aria-pressed",
         String(rows[Number(btn.dataset.row)] === current),
       );
-    if(family){
-      const council=current&&jurisdiction(e,current);
-      $(".chamber-link").href=pollURL(e,{results:1,chamber:1,...(council?{council}:{})});
-    }
     const mapLink = page.querySelector(".poll-mast a[href*='atlas=1']");
     if (mapLink) {
       const target = {};
@@ -798,9 +715,6 @@ export function renderResults(
     );
     const elected = found.flatMap(winners);
     const available = found.filter((r) => !r.partial && r.valid).length;
-    csv.disabled = !found.length;
-    csv.textContent =
-      found.length === rows.length ? "下載本項 CSV" : "下載篩選結果 CSV";
     $("output").innerHTML =
       "<small>" +
       label +
@@ -817,6 +731,11 @@ export function renderResults(
         : seats(
             elected.map((c) => [c.party, 1]),
             mayor ? "當選人數" : "表列當選席次",
+            !mayor && (family || type === "districts")
+              ? found.flatMap(r => winners(r).map(c => ({
+                  party: c.party, name: placename(r) + " · " + c.name, row: rows.indexOf(r),
+                })))
+              : [],
           ));
     menu.innerHTML = found
       .map((r) => {
@@ -859,37 +778,7 @@ export function renderResults(
       .join("");
     if (!found.includes(current)) current = found[0];
     show(sync);
-    if (type === "districts") {
-      const grid = $(".district-seats") || document.createElement("div");
-      grid.className = "district-seats";
-      grid.setAttribute("aria-label", "當選席位，依選區順序");
-      grid.innerHTML = found
-        .flatMap((r) =>
-          winners(r).map(
-            (c) =>
-              '<button style="--party:' +
-              color(c.party) +
-              '" data-seat="' +
-              rows.indexOf(r) +
-              '" title="' +
-              esc(placename(r) + " · " + c.name + " · " + short(c.party)) +
-              '" aria-label="' +
-              esc(placename(r) + " · " + c.name) +
-              '"></button>',
-          ),
-        )
-        .join("");
-      grid.onclick = (ev) => {
-        const b = ev.target.closest("button");
-        if (b) {
-          const row = menu.querySelector('[data-row="' + b.dataset.seat + '"]');
-          row.click();
-          row.scrollIntoView({ block: "nearest" });
-        }
-      };
-      $("output").after(grid);
-      highlightSeat();
-    }
+    highlightSeat();
     const chosen = menu.querySelector('[aria-pressed="true"]');
     if (chosen) menu.scrollTop = chosen.offsetTop;
   }
@@ -900,6 +789,19 @@ export function renderResults(
         String(rows[Number(b.dataset.seat)] === current),
       );
   }
+  const seatTarget = (event) => {
+    const seat = event.target.closest(".poll-seat-arc [data-seat]");
+    if (!seat) return;
+    const row = menu.querySelector('[data-row="' + seat.dataset.seat + '"]');
+    row?.click();
+    row?.scrollIntoView({ block: "nearest" });
+  };
+  $("output").onclick = seatTarget;
+  $("output").onkeydown = (event) => {
+    if (!["Enter", " "].includes(event.key) || !event.target.matches("[data-seat]")) return;
+    event.preventDefault();
+    seatTarget(event);
+  };
   menu.onclick = (ev) => {
     const button = ev.target.closest("button");
     if (button) {

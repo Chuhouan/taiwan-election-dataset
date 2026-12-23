@@ -43,8 +43,7 @@ export function install(ctx) {
     openCountyHistory,
     openCountyHistoryForElection,
     countyHistoryExportLegend,
-    countyHistoryExportXML,
-    countyHistoryExportName,
+
     parseCountyHistoryRoute,
     serializeCountyHistoryRoute,
   });
@@ -102,7 +101,7 @@ export function install(ctx) {
   document.body.insertAdjacentHTML(
     "beforeend",
     `<dialog id="county-history-dialog" aria-labelledby="county-history-title">
- <header class="history-header"><div><span id="county-history-subtitle">依選票類型比較 · 22縣市統計範圍</span><h2 id="county-history-title">縣市歷史分析</h2></div><div class="history-downloads"><button id="county-history-national">全國結果</button><button id="county-history-csv">CSV</button><button id="county-history-svg">SVG</button><button id="county-history-png">PNG</button><button id="county-history-close" aria-label="關閉縣市歷史">×</button></div></header>
+ <header class="history-header"><div><span id="county-history-subtitle">依選票類型比較 · 22縣市統計範圍</span><h2 id="county-history-title">縣市歷史分析</h2></div><div class="history-downloads"><button id="county-history-national">全國結果</button><button id="county-history-close" aria-label="關閉縣市歷史">×</button></div></header>
  <div class="county-history-toolbar">
   <label>選票<select id="county-history-kind">${Object.entries(
     ctx.COUNTY_HISTORY_TYPES,
@@ -114,7 +113,7 @@ export function install(ctx) {
   <label id="county-history-sort-label">排序<select id="county-history-sort"><option value="geography">地理順序</option><option value="mean">歷屆指標平均值</option><option value="volatility">歷屆指標波動（標準差）</option><option value="votes">最新屆有效票</option></select></label>
 
   <label id="county-history-county-label">縣市<select id="county-history-county"></select></label>
-  <button id="county-history-spatial-csv" hidden>空間 CSV</button><div id="county-history-zoom"><button id="county-history-plus" aria-label="放大歷史地圖">＋</button><button id="county-history-minus" aria-label="縮小歷史地圖">−</button><button id="county-history-reset">全臺</button></div>
+  <div id="county-history-zoom"><button id="county-history-plus" aria-label="放大歷史地圖">＋</button><button id="county-history-minus" aria-label="縮小歷史地圖">−</button><button id="county-history-reset">全臺</button></div>
  </div>
  <div id="county-history-time" class="county-history-time" hidden><button id="county-history-play" aria-label="播放年份B" aria-pressed="false">播放</button><label id="county-history-a-label">年份 A<select id="county-history-a"></select></label><label id="county-history-b-label">年份 B<select id="county-history-b"></select></label><label>播放速度<select id="county-history-speed"><option value="2400">慢 · 2.4秒</option><option value="1400" selected>標準 · 1.4秒</option><option value="900">快 · 0.9秒</option></select></label><span>時間軸</span><input id="county-history-year-slider" type="range" min="0" step="1" aria-label="年份B時間軸"><strong id="county-history-year-output"></strong><label id="county-history-wipe-label" hidden>分割位置<input id="county-history-wipe" type="range" min="0" max="100" step="1" aria-label="擦除比較分割位置"><output id="county-history-wipe-output"></output></label></div>
  <div class="county-history-body"><div id="county-history-legend"></div><div class="county-history-plot"><svg id="county-history-chart" role="group" aria-label="歷史縣市選舉比較"></svg></div><div id="county-history-readout" class="county-history-readout" aria-live="polite"></div><details class="county-history-method"><summary>統計範圍、合併方法與可比性</summary><p id="county-history-method"></p><p>地圖以現今縣市形狀示意統計範圍，不是歷史測量界線。比率均先加總原始票數與分母後計算，不平均下級百分比、不推估選民轉移。未提名與缺資料都不是0%支持率；趨勢斷點及差值空白保留其差異。</p><a href="https://www.moi.gov.tw/News_toggle3.aspx?n=174&sms=9015" target="_blank" rel="noopener">內政部縣市改制說明 ↗</a></details><footer id="county-history-source" class="history-source"></footer></div>
@@ -1487,7 +1486,6 @@ export function install(ctx) {
       spatial = s.view === "spatial";
     if (spatial && s.metric === "winner") s.metric = "turnout";
     ctx.$("#county-history-metric option[value=winner]").disabled = spatial;
-    ctx.$("#county-history-spatial-csv").hidden = !spatial;
     ctx.$("#county-history-kind").value = s.kind;
     for (const key of ["metric", "sort", "a", "b", "county"])
       ctx.$("#county-history-" + key).value = s[key];
@@ -1582,12 +1580,10 @@ export function install(ctx) {
       ctx.renderCountyHistorySwipe(svg);
     else if (ctx.countyHistory.view === "spatial") {
       ctx.countyHistorySpatialCurrent = null;
-      ctx.$("#county-history-spatial-csv").disabled = true;
       if (!ctx.renderCountyHistorySpatial(svg)) {
         ctx.updateHash();
         return;
       }
-      ctx.$("#county-history-spatial-csv").disabled = false;
     } else ctx.renderCountyHistoryTrend(svg);
     ctx.countyHistoryReadout(ctx.countyHistory.county);
     ctx.$("#county-history-method").textContent =
@@ -1627,8 +1623,6 @@ export function install(ctx) {
     const request = ++ctx.countyHistoryRequest,
       kind = ctx.countyHistory.kind;
     ctx.$("#county-history-chart").setAttribute("data-ready", "false");
-    for (const id of ["csv", "svg", "png", "spatial-csv"])
-      ctx.$("#county-history-" + id).disabled = true;
     ctx.countyHistorySpatialCurrent = null;
     ctx.$("#county-history-source").textContent = "";
     ctx.$("#county-history-method").textContent = "資料載入中。";
@@ -1673,8 +1667,6 @@ export function install(ctx) {
           ctx.esc(asset.counties[c]) +
           "</option>",
       ).join("");
-      for (const id of ["csv", "svg", "png"])
-        ctx.$("#county-history-" + id).disabled = false;
       ctx.renderCountyHistory();
     } catch {
       if (request === ctx.countyHistoryRequest)
@@ -1784,56 +1776,7 @@ export function install(ctx) {
   ctx.$("#county-history-speed").onchange = () => {
     if (ctx.countyHistoryTimer) { ctx.countyHistoryStop(); ctx.$("#county-history-play").click(); }
   };
-  ctx.$("#county-history-csv").onclick = () => {
-    if (!ctx.countyHistoryAsset) return;
-    ctx.countyHistoryStop();
-    const rows = ctx.countyHistoryAsset.elections.flatMap((e) =>
-      Object.values(e.units).flatMap((u) =>
-        (ctx.countyHistoryAvailable(u) ? u.candidates : [{}]).map((c) => [
-          ctx.countyHistoryType().title,
-          e.year,
-          u.code,
-          u.name,
-          Object.values(u.originalUnits).join("＋"),
-          c.name ?? "",
-          c.party ?? "",
-          c.votes ?? "",
-          c.share ?? "",
-          u.validVotes ?? "",
-          u.cast ?? "",
-          u.eligible ?? "",
-          u.turnout ?? "",
-          ctx.countyHistoryAvailable(u) ? "可用" : "缺資料",
-          u.missing_reason || "",
-          ctx.countyHistoryAsset.comparability_status,
-          JSON.stringify(e.sourceSHA256),
-        ]),
-      ),
-    );
-    ctx.csvTable(
-      [
-        "選票類型",
-        "年份",
-        "統計縣市ID",
-        "統計縣市",
-        "原始縣市單位",
-        "候選人或政黨",
-        "來源政黨",
-        "票數",
-        "得票率",
-        "有效票",
-        "投票數",
-        "選舉人數",
-        "投票率",
-        "資料狀態",
-        "缺資料說明",
-        "統計對應",
-        "來源檔SHA256",
-      ],
-      rows,
-      "臺灣-" + ctx.countyHistoryType().title + "-縣市歷史結果.csv",
-    );
-  };
+
   function countyHistoryExportLegend() {
     let rows;
     if (ctx.countyHistory.view === "trend")
@@ -1873,105 +1816,7 @@ export function install(ctx) {
       });
     return rows;
   }
-  function countyHistoryExportXML() {
-    if (!ctx.countyHistoryAsset) return null;
-    ctx.countyHistoryStop();
-    const t = ctx.countyHistoryType(),
-      s = ctx.countyHistory,
-      view = {
-        matrix: "歷史矩陣",
-        maps: "雙年份比較",
-        swipe: "擦除比較",
-        trend: "縣市走勢",
-        spatial: "歷屆空間關聯",
-      }[s.view];
-    if (s.view === "spatial")
-      return ctx.standaloneSVGPanel(
-        ctx.$("#county-history-chart"),
-        "臺灣" + t.title + " · 歷屆空間關聯 · " + ctx.countyHistoryLabel(),
-        t.years[0] +
-          "—" +
-          t.years.at(-1) +
-          "；固定共同可用縣市、Rook共邊、列標準化；999次排列、種子2024；不推論個人行為或因果。",
-        {
-          legend: ctx.countyHistoryExportLegend(),
-          metadata: {
-            kind: s.kind,
-            metric: s.metric,
-            sourceVersion: ctx.countyHistoryAsset.version,
-            sources: ctx.countyHistoryAsset.sources,
-            spatial: ctx.countyHistorySpatialMetadata(),
-          },
-        },
-      );
-    return ctx.standaloneSVGPanel(
-      ctx.$("#county-history-chart"),
-      "臺灣" + t.title + " · " + view + " · " + ctx.countyHistoryLabel(),
-      (["matrix", "trend", "spatial"].includes(s.view)
-        ? t.years[0] + "—" + t.years.at(-1)
-        : s.a + " → " + s.b) +
-        "；22縣市統計範圍，現今形狀僅作定位；不將未提名或缺資料補0。" +
-        (s.kind === "legislator-list" ? "政黨票第一名不等於席次當選。" : ""),
-      {
-        legend: ctx.countyHistoryExportLegend(),
-        cleanCopy: (copy) => {
-          const handle = copy.querySelector(".history-swipe-handle");
-          if (handle) {
-            for (const e of handle.querySelectorAll(
-              'circle,text,line[stroke="transparent"]',
-            ))
-              e.remove();
-            handle.removeAttribute("role");
-            handle.removeAttribute("aria-valuenow");
-          }
-          const note = copy.querySelector(".history-swipe-instruction");
-          if (note)
-            note.textContent =
-              "A／B同尺度比較 · 分割位置 " +
-              Math.round(s.wipe) +
-              "% · 離島獨立比例";
-        },
-        metadata: {
-          kind: s.kind,
-          years: t.years,
-          yearA: s.a,
-          yearB: s.b,
-          county: s.county,
-          wipe: s.wipe,
-          metric: s.metric,
-          sourceVersion: ctx.countyHistoryAsset.version,
-          sources: ctx.countyHistoryAsset.sources,
-          method: ctx.countyHistoryAsset.derived_method,
-          spatial:
-            s.view === "spatial"
-              ? ctx.countyHistorySpatialMetadata()
-              : undefined,
-        },
-      },
-    );
-  }
-  function countyHistoryExportName() {
-    return (
-      "臺灣-" +
-      ctx.countyHistoryType().title +
-      "-" +
-      ctx.countyHistory.view +
-      "-" +
-      ctx.countyHistoryLabel()
-    );
-  }
-  ctx.$("#county-history-svg").onclick = () => {
-    const xml = ctx.countyHistoryExportXML();
-    if (xml)
-      ctx.saveBlob(
-        new Blob([xml], { type: "image/svg+xml;charset=utf-8" }),
-        ctx.countyHistoryExportName() + ".svg",
-      );
-  };
-  ctx.$("#county-history-png").onclick = () => {
-    const xml = ctx.countyHistoryExportXML();
-    if (xml) ctx.downloadPNG(xml, ctx.countyHistoryExportName());
-  };
+
   function parseCountyHistoryRoute(p) {
     const changeFirst = p.has("history-a") && p.has("history-b");
     if (!p.has("history-region") && !changeFirst) {

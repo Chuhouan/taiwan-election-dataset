@@ -9,7 +9,6 @@ const research = import("./ui/research.js");
 import { installSavedViews } from "./ui/saved-views.js";
 import { installSearch } from "./ui/search.js";
 import { installOutliers } from "./ui/outliers.js";
-import { installDownloads } from "./ui/downloads.js";
 import { installTheme } from "./ui/theme.js";
 const productPage = import("./ui/product-page.js");
 import { installLanguage } from "./ui/language.js";
@@ -46,7 +45,6 @@ import { install as install2 } from "./modules/workbench.js";
 import { install as install3 } from "./modules/navigation.js";
 import { install as install4 } from "./modules/analysis.js";
 import { install as install5 } from "./modules/parliament.js";
-import { install as install6 } from "./modules/export.js";
 import { install as install7 } from "./modules/statistics.js";
 import { install as install8 } from "./modules/contribution.js";
 import { install as install9 } from "./ui/region-list.js";
@@ -66,6 +64,20 @@ const ctx = createContext({
   createScheduler,
   selectionTransition,
 });
+if (document.documentElement.dataset.page === "about") {
+  const here = new URL(location.href);
+  const route = new URL("explore/", document.baseURI);
+  for (const [key, value] of here.searchParams) {
+    if (key !== "register") route.searchParams.set(key, value);
+  }
+  if (here.searchParams.has("ballot")) route.searchParams.set("referendum", "1");
+  else {
+    const record = here.searchParams.get("register");
+    if (record && record !== "all") route.searchParams.set("contest", record);
+    else route.searchParams.set("choose-election", "1");
+  }
+  location.replace(route);
+}
 const publicHomepage = document.documentElement.dataset.page === "home";
 const desktop = document.documentElement.dataset.page === "explore"
     ? Promise.all([import("./ui/workspace-dock.js"), import("./ui/desktop-experience.js"), import("./ui/atlas-shell.js"), import("./ui/study-page.js")])
@@ -78,7 +90,6 @@ install2(ctx);
 install3(ctx);
 install4(ctx);
 install5(ctx);
-install6(ctx);
 install7(ctx);
 if (publicHomepage) await new Promise((resume) => setTimeout(resume, 0));
 install8(ctx);
@@ -103,7 +114,6 @@ installSavedViews(ctx);
 installSearch(ctx);
 installOutliers(ctx);
 if (desktop) (await desktop)[3].installStudyPages(ctx);
-installDownloads(ctx);
 (await productPage).installProductPage(ctx);
 const language = installLanguage(ctx);
 await language;

@@ -47,15 +47,11 @@ export function installReadingPage(ctx) {
   dockInspection();
   desktop.addEventListener("change", dockInspection);
   ctx.presentAnalysisState = () => {
-    const state = ctx.$(".analysis-state");
-    if (desktop.matches && ctx.state.chart === "map" && !ctx.dualMode) {
-      if (main.nextElementSibling !== state) main.after(state);
-    } else if (state.nextElementSibling !== main) main.before(state);
     const pin = ctx.$("#scope-summary .scope-pin");
     inspector.replaceChildren(...(pin ? [pin] : []));
     inspector.hidden = !pin;
   };
-  main.insertAdjacentHTML("afterend", `<div class="reading-page"><section id="region-results" class="reading-section"><header><span class="section-number">02 / RESULTS</span><div><h2 id="reading-result-title">結果比較</h2><p id="reading-result-note"></p></div></header><div id="reading-results"></div></section><section id="competition-section" class="reading-section"><header><span class="section-number">03 / COMPETITION</span><div><h2>勝負之間，差了多少？</h2><p id="reading-distribution-note"></p></div><div class="reading-modes"><button data-reading-metric="margin" class="active">領先百分點</button><button data-reading-metric="votes">領先票數</button><button data-reading-metric="share">第一名得票率</button></div></header><div id="reading-distribution-legend" class="reading-parties"></div><div id="reading-distribution"></div><p class="reading-method">每一柱為同一區間的地區數，依地區第一名政黨堆疊；地區等權，並非選票規模。點選區間只固定讀數，不改變分析範圍。</p><div id="reading-close-races"></div></section><section id="region-directory" class="reading-section"><header><span class="section-number">04 / REGIONS</span><div><h2>從一個地方開始</h2><p>選取縣市，查看轄內結果。圖形依各縣市輪廓繪製，比例各異。</p></div></header><div id="reading-counties"></div></section><footer class="reading-source">資料：中央選舉委員會 · <span id="source-election"></span>。比率依原始票數計算，地區統計不推論個別選民行為。<button id="reading-methods">資料與方法 ↗</button></footer></div>`);
+  main.insertAdjacentHTML("afterend", `<div class="reading-page"><section id="region-results" class="reading-section"><header><span class="section-number">02 / RESULTS</span><div><h2 id="reading-result-title">結果比較</h2><p id="reading-result-note"></p></div></header><div id="reading-results"></div></section><section id="competition-section" class="reading-section"><header><span class="section-number">03 / COMPETITION</span><div><h2>勝負之間，差了多少？</h2><p id="reading-distribution-note"></p></div><div class="reading-modes"><button data-reading-metric="margin" class="active">領先百分點</button><button data-reading-metric="votes">領先票數</button><button data-reading-metric="share">第一名得票率</button></div></header><div id="reading-distribution-legend" class="reading-parties"></div><div id="reading-distribution"></div><p class="reading-method">每一柱為同一區間的地區數，依地區第一名政黨堆疊；地區等權，並非選票規模。點選區間只固定讀數，不改變分析範圍。</p><div id="reading-close-races"></div></section><section id="region-directory" class="reading-section"><header><span class="section-number">04 / REGIONS</span><div><h2>從一個地方開始</h2><p>選取縣市，查看轄內結果。圖形依各縣市輪廓繪製，比例各異。</p></div></header><div id="reading-counties"></div></section><footer class="reading-source">資料：中央選舉委員會 · <span id="source-election"></span>。比率依原始票數計算，地區統計不推論個別選民行為。</footer></div>`);
   // Below the plot, keep one small reading index in reach, including the return path.
   const chapters = document.createElement("nav");
   chapters.className = "chapter-rail";
@@ -100,7 +96,6 @@ export function installReadingPage(ctx) {
     const menu = ctx.$(".chapter-menu");
     if (menu.open && !menu.contains(event.target)) menu.open = false;
   });
-  ctx.$('#reading-methods').onclick = () => ctx.$('#methods-open').click();
   for (const b of ctx.$$('[data-reading-metric]')) b.onclick = () => { metric=b.dataset.readingMetric; render(); };
   // Allow the primary chart to paint before building the offscreen directory.
   // Navigation and subsequent changes use the latest state, even during first paint.

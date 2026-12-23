@@ -1,5 +1,5 @@
 import "../styles/v6-units.css";
-import { color } from "d3";
+import { color, polygonContains } from "d3";
 import { compactUnitName, textFitsHex } from "./unit-labels.js";
 import { markReadout } from "../data/mark-readout.js";
 /** src/charts/units.js — explicit visualization service dependencies. */
@@ -114,6 +114,132 @@ export function install(ctx) {
     return {nodes,headings,party:true};
   }
 
+  // Put matched districts on one uniform lattice anchored to projected
+  // town centroids. Assign crowded towns first and keep a cell unique.
+  function geographicTowns(rows, width, top, bottom) {
+    const features = ctx.lodFeatures[0];
+    const items = rows.map(row => {
+      const key = ctx.keyOf(row);
+      return { r: row, key, feature: features?.get(key) };
+    });
+    if (!items.length || items.some(d => !d.feature)) return null;
+    const islands = new Map([["09007", 0], ["09020", 1], ["10016", 2]]);
+    const mainland = items.filter(d => !islands.has(d.r.county));
+    const useInsets = !ctx.state.county && mainland.length > 10;
+    const frame = useInsets ? mainland : items;
+    const spacing = Math.sqrt(3);
+    const lattice = (row, col) => ({
+      key: col + "," + row,
+      x: (col + .5 * (row & 1)) * spacing,
+      y: row * 1.5,
+    });
+    const projection = ctx.d3.geoMercator().fitSize(
+      [45, 53], { type: "FeatureCollection", features: frame.map(d => d.feature) },
+    );
+    const path = ctx.d3.geoPath(projection);
+    let mainlandCells = null;
+    if (useInsets && frame.length >= 290) {
+      const counties = ctx.topology.objects.counties.geometries
+        .filter(f => !islands.has(f.properties.COUNTYCODE));
+      const merged = ctx.topojson.merge(ctx.topology, counties);
+      const island = ctx.d3.greatest(merged.coordinates.map(coordinates => ({ type: "Polygon", coordinates })), ctx.d3.geoArea);
+      if (island) {
+        // Fit the lattice to Taiwan's main coastline. Grow only until every
+        // mainland district can occupy a distinct inland cell.
+        for (let extent = 34; extent <= 92; extent++) {
+          projection.fitSize([extent, extent], island);
+          const outline = island.coordinates[0].map(projection);
+          const cells = [];
+          const [lo, hi] = ctx.d3.extent(outline, d => d[0]);
+          for (let j = 0; j <= Math.ceil(extent / 1.5); j++) {
+            for (let i = Math.floor(lo / spacing); i <= Math.ceil(hi / spacing); i++) {
+              const cell = lattice(j, i);
+              if (polygonContains(outline, [cell.x, cell.y])) cells.push(cell);
+            }
+          }
+          if (cells.length >= frame.length) {
+            // Trim only peripheral cells when the projected outline has
+            // more slots than towns, so unused capacity cannot open inland gaps.
+            const anchors = frame.map(d => path.centroid(d.feature));
+            const occupied = new Set(cells.map(cell => cell.key));
+            const nearby = cell => anchors.reduce((min, [x, y]) =>
+              Math.min(min, (cell.x - x) ** 2 + (cell.y - y) ** 2), Infinity);
+            for (const cell of cells) {
+              const row = Math.round(cell.y / 1.5);
+              const col = Math.round(cell.x / spacing - .5 * (row & 1));
+              const adj = col + ((row & 1) ? 1 : -1);
+              const neighbours = [[row, col + 1], [row, col - 1],
+                [row + 1, col], [row + 1, adj], [row - 1, col], [row - 1, adj]];
+              cell.edge = neighbours.reduce((sum, [j, i]) => sum + !occupied.has(i + "," + j), 0);
+              cell.distance = nearby(cell);
+            }
+            mainlandCells = cells
+              .sort((a, b) => a.edge - b.edge || a.distance - b.distance)
+              .slice(0, frame.length);
+            break;
+          }
+        }
+      }
+    }
+    const west = mainlandCells ? ctx.d3.min(mainlandCells, cell => cell.x) : 0;
+    const height = mainlandCells ? ctx.d3.max(mainlandCells, cell => cell.y) : 53;
+    const cost = (d, cell) => (d.ax - cell.x) ** 2 + (d.ay - cell.y) ** 2;
+    for (const d of items) {
+      const inset = useInsets ? islands.get(d.r.county) : undefined;
+      if (inset === undefined) {
+        [d.ax, d.ay] = path.centroid(d.feature);
+      } else {
+        d.ax = west - 13;
+        d.ay = height * (.19 + inset * .26);
+      }
+      if (inset === undefined && mainlandCells) d.cells = mainlandCells.slice();
+      else {
+        const row = Math.round(d.ay / 1.5);
+        const col = Math.round(d.ax / spacing);
+        d.cells = [];
+        const room = inset === undefined ? 10 : 3;
+        for (let j = row - room; j <= row + room; j++) {
+          for (let i = col - room; i <= col + room; i++) d.cells.push(lattice(j, i));
+        }
+      }
+      d.cells.sort((a, b) => cost(d, a) - cost(d, b));
+      d.density = items.filter(other => cost(d, { x: other.ax, y: other.ay }) < 36).length;
+    }
+    const occupied = new Set();
+    for (const d of items.sort((a, b) => b.density - a.density || a.key.localeCompare(b.key))) {
+      d.cell = d.cells.find(cell => !occupied.has(cell.key));
+      if (!d.cell) return null;
+      occupied.add(d.cell.key);
+    }
+    for (let pass = 0; pass < 3; pass++) {
+      for (const d of items) {
+        occupied.delete(d.cell.key);
+        d.cell = d.cells.find(cell => !occupied.has(cell.key));
+        occupied.add(d.cell.key);
+      }
+      for (let i = 0; i < items.length; i++) {
+        const a = items[i];
+        for (let j = 0; j < i; j++) {
+          const b = items[j];
+          if (useInsets && (islands.get(a.r.county) !== islands.get(b.r.county))) continue;
+          if (cost(a, b.cell) + cost(b, a.cell) < cost(a, a.cell) + cost(b, b.cell))
+            [a.cell, b.cell] = [b.cell, a.cell];
+        }
+      }
+    }
+    const [left, right] = ctx.d3.extent(items, d => d.cell.x);
+    const [north, south] = ctx.d3.extent(items, d => d.cell.y);
+    const scale = Math.min((width - 54) / (right - left + 2), (bottom - top) / (south - north + 2), 75);
+    return {
+      geographic: true,
+      nodes: items.map(d => ({
+        r: d.r, key: d.key, radius: scale * .93,
+        x: width / 2 + (d.cell.x - (left + right) / 2) * scale,
+        y: (top + bottom) / 2 + (d.cell.y - (north + south) / 2) * scale,
+      })),
+    };
+  }
+
   function layoutHexUnits(input, cw, ch, top, bottom) {
     let rs = input.slice();
     const countyLayout =
@@ -123,14 +249,17 @@ export function install(ctx) {
         rs.every((r) => r.town === "000" && ctx.COUNTY_TILES[r.county]),
       summary = countyLayout && cw >= 900,
       plotWidth = summary ? cw * 0.57 : cw;
-    if (!countyLayout && !ctx.isLeg() && ctx.chartOptions.hexLayout==="geo" && !ctx.state.county &&
-        rs.length>30 && cw>=765 && rs.every(r=>r.town!=="000")) {
-      const grouped = groupedTowns(rs,cw,top,bottom);
+    if (ctx.chartOptions.hexLayout === "geo" && !countyLayout && !ctx.isLeg()) {
+      const geographic = geographicTowns(rs, cw, top, bottom);
+      if (geographic) return geographic;
+    }
+    if (ctx.chartOptions.hexLayout === "group" && !ctx.state.county && rs.length > 30) {
+      const grouped = groupedTowns(rs, cw, top, bottom);
       if (grouped) return grouped;
     }
-    if (ctx.chartOptions.hexLayout === "geo" && !countyLayout)
+    if (["geo", "group"].includes(ctx.chartOptions.hexLayout) && !countyLayout)
       rs.sort((a,b)=>ctx.COUNTY_ORDER.indexOf(a.county)-ctx.COUNTY_ORDER.indexOf(b.county));
-    if (ctx.chartOptions.hexLayout !== "geo")
+    if (!["geo", "group"].includes(ctx.chartOptions.hexLayout))
       rs.sort((a, b) =>
         ctx.chartOptions.hexLayout === "party"
           ? ctx.d3.ascending(a.candidates[0].party, b.candidates[0].party) ||
@@ -177,6 +306,7 @@ export function install(ctx) {
       );
     return {
       summary,
+      geographicCounty: countyLayout,
       nodes: positions.map((d) => ({
         ...d,
         x: plotWidth / 2 + (d.ux - (minx + maxx) / 2) * rr,
@@ -350,8 +480,11 @@ export function install(ctx) {
       layout = ctx.layoutHexUnits(rs, cw, ch, top, bot);
     nodes = layout.nodes;
     drawCountyNames(svg,layout);
+    const geographic = layout.geographic || layout.geographicCounty;
+    const geographicLayout = ctx.chartOptions.hexLayout === "geo" && geographic;
+    svg.attr("data-hex-geography", geographicLayout ? "relative" : null);
     const geo = ctx.$("#hex-layout option[value=geo]");
-    if (geo) geo.textContent = layout.summary || (!ctx.isLeg() && rs.every(r=>r.town==="000")) ? "相對地理位置" : "依縣市排列";
+    if (geo) geo.textContent = ctx.isLeg() ? "依縣市排列" : "相對地理位置";
     if (layout.summary) ctx.drawHexRanking(svg, rs, cw, top, bot);
     else svg.selectAll(".hex-ranking").remove();
     const joining = stage.selectAll(".unit").data(nodes, (d) => d.key);

@@ -23,7 +23,7 @@ export function install(ctx) {
     );
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<dialog id="spatial-dialog"><header class="spatial-header"><div><span>2024 總統 · 鄉鎮層級</span><h2>鄰接與空間聚集</h2></div><button id="spatial-close" aria-label="關閉空間分析">×</button></header><div class="spatial-toolbar"><label>候選人<select id="spatial-candidate"><option>賴清德</option><option>侯友宜</option><option>柯文哲</option></select></label><label>鄰接<select id="spatial-weights"><option value="rook">Rook · 共邊</option><option value="queen">Queen · 共點或共邊</option></select></label><label>高支持門檻<input id="spatial-threshold" type="number" min="0" max="100" value="40">%</label><button id="spatial-csv">分析 CSV</button><button id="spatial-svg">關聯圖 SVG</button></div><div class="spatial-layout"><aside id="spatial-summary"></aside><section class="spatial-charts"><svg id="spatial-chart" viewBox="0 0 620 350" role="img" aria-label="地區得票率與相鄰地區平均得票率"></svg><svg id="spatial-permutations" viewBox="0 0 620 170" role="img" aria-label="Moran隨機排列參考分布"></svg><div id="spatial-components"></div></section><aside class="spatial-local"><label>鄉鎮<select id="spatial-focus"></select></label><div id="spatial-neighbors"></div></aside></div></dialog>`,
+    `<dialog id="spatial-dialog"><header class="spatial-header"><div><span>2024 總統 · 鄉鎮層級</span><h2>鄰接與空間聚集</h2></div><button id="spatial-close" aria-label="關閉空間分析">×</button></header><div class="spatial-toolbar"><label>候選人<select id="spatial-candidate"><option>賴清德</option><option>侯友宜</option><option>柯文哲</option></select></label><label>鄰接<select id="spatial-weights"><option value="rook">Rook · 共邊</option><option value="queen">Queen · 共點或共邊</option></select></label><label>高支持門檻<input id="spatial-threshold" type="number" min="0" max="100" value="40">%</label></div><div class="spatial-layout"><aside id="spatial-summary"></aside><section class="spatial-charts"><svg id="spatial-chart" viewBox="0 0 620 350" role="img" aria-label="地區得票率與相鄰地區平均得票率"></svg><svg id="spatial-permutations" viewBox="0 0 620 170" role="img" aria-label="Moran隨機排列參考分布"></svg><div id="spatial-components"></div></section><aside class="spatial-local"><label>鄉鎮<select id="spatial-focus"></select></label><div id="spatial-neighbors"></div></aside></div></dialog>`,
   );
   ctx.$(".spatial-header").insertAdjacentHTML(
     "afterend",
@@ -439,57 +439,5 @@ export function install(ctx) {
         }),
     );
   }
-  ctx.$("#spatial-csv").onclick = () => {
-    if (!ctx.spatialStudy) return;
-    ctx.csvTable(
-      [
-        "地區ID",
-        "地區",
-        "候選人",
-        "得票率",
-        "範圍內鄰接平均",
-        "鄰接定義",
-        "Moran_I",
-        "單尾正向排列_p",
-        "參與單位",
-        "排列次數",
-        "圖資版本",
-      ],
-      ctx.spatialStudy.nodes.map((d) => [
-        d.key,
-        ctx.areaName(ctx.records[d.key], true),
-        ctx.$("#spatial-candidate").value,
-        d.value,
-        d.lag,
-        ctx.$("#spatial-weights").value,
-        ctx.spatialStudy.I,
-        ctx.spatialStudy.pUpper,
-        ctx.spatialStudy.n,
-        ctx.spatialStudy.permutations,
-        ctx.spatialPayload.metadata.boundary_version,
-      ]),
-      "臺灣2024-鄉鎮空間分析.csv",
-    );
-  };
-  ctx.$("#spatial-svg").onclick = () => {
-    if (!ctx.spatialStudy) return;
-    ctx.saveBlob(
-      new Blob(
-        [
-          ctx.standaloneSVGPanel(
-            ctx.$("#spatial-chart"),
-            "2024 總統 · 鄰接得票率探索",
-            ctx.$("#spatial-candidate").value +
-              "；" +
-              ctx.$("#spatial-weights").value +
-              "，鄉鎮等權；Moran I " +
-              (ctx.spatialStudy.I?.toFixed(4) || "—") +
-              "；描述性關聯，非因果",
-          ),
-        ],
-        { type: "image/svg+xml;charset=utf-8" },
-      ),
-      "臺灣2024-鄰接關聯.svg",
-    );
-  };
+
 }

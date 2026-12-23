@@ -63,29 +63,9 @@ export function install(ctx) {
         nav.append(ballot);
         const register = document.createElement("a");
         register.className = "history-register";
-        register.href = new URL("about/?register=all", document.baseURI);
+        register.href = new URL("explore/?choose-election=1", document.baseURI);
         register.textContent = "歷屆總目錄";
         nav.append(register);
-        if (name === "county" || name === "national") {
-          const copy = document.createElement("button");
-          copy.className = "history-copy";
-          copy.type = "button";
-          copy.textContent = "複製對比連結";
-          let reset;
-          copy.onclick = async () => {
-            if (name === "county") ctx.countyHistoryStop();
-            ctx.updateHash();
-            try {
-              await navigator.clipboard.writeText(location.href);
-              copy.textContent = "已複製連結";
-            } catch {
-              copy.textContent = "請複製網址列連結";
-            }
-            clearTimeout(reset);
-            reset = setTimeout(() => { copy.textContent = "複製對比連結"; }, 2200);
-          };
-          nav.append(copy);
-        }
         const header=dialog.querySelector("header");
         if(matchMedia("(min-width:1024px)").matches) header.append(nav);
         else header.after(nav);

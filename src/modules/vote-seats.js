@@ -8,7 +8,7 @@ export function install(ctx) {
     selectVoteSeat,
     renderVoteSeats,
     openVoteSeats,
-    voteSeatExportXML,
+
     parseVoteSeatRoute,
     serializeVoteSeatRoute,
   });
@@ -27,7 +27,7 @@ export function install(ctx) {
     );
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<dialog id="vote-seat-dialog" aria-labelledby="vote-seat-title"><header class="history-header"><div><span>2024 第11屆立委 · 各類選票分開觀察</span><h2 id="vote-seat-title">票數與席次的比例</h2></div><div class="history-downloads"><button id="vote-seat-csv">CSV</button><button id="vote-seat-svg">SVG</button><button id="vote-seat-png">PNG</button><button id="vote-seat-close" aria-label="關閉票席結構">×</button></div></header><div class="vote-seat-toolbar"><label>席次類別<select id="vote-seat-system"><option value="list">不分區34席</option><option value="regional">區域73席</option><option value="plain">平地原住民3席</option><option value="mountain">山地原住民3席</option></select></label><label>得票分母<select id="vote-seat-denominator"><option value="all">該類別全部有效票</option><option value="qualified">僅獲分配政黨的有效政黨票</option></select></label><label><input id="vote-seat-expanded" type="checkbox">展開全部政黨</label></div><div class="vote-seat-body"><div id="vote-seat-summary" class="vote-seat-summary"></div><div class="vote-seat-symbols"><span>● 得票占比</span><span>○ 席次占比</span><span>差值＝席次占比 − 得票占比（pp）</span></div><svg id="vote-seat-chart" role="group" aria-label="同一類選票的政黨票席比例對照"></svg><div id="vote-seat-readout" class="vote-seat-readout" aria-live="polite"></div><details class="vote-seat-method"><summary>分母、門檻與統計限制</summary><p id="vote-seat-method"></p><p>區域73席、不分區34席、平地及山地各3席分開比較；不同選票的選舉人範圍與選制不同，不使用同一票數分母解釋完整113席。無黨籍是候選人合計類別，並非同一政黨。票席差是描述性對照，不直接評斷選舉公平或推論投票行為。</p><a href="https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=159&pid=8" target="_blank" rel="noopener">立法院席次與選制說明 ↗</a></details><footer class="history-source">資料：中選會2024最終結果、政黨席次分配及當選名單；按選票類別核對票數與席次。<a href="https://web.cec.gov.tw/central/article/41421" target="_blank" rel="noopener">當選公告 ↗</a></footer></div></dialog>`,
+    `<dialog id="vote-seat-dialog" aria-labelledby="vote-seat-title"><header class="history-header"><div><span>2024 第11屆立委 · 各類選票分開觀察</span><h2 id="vote-seat-title">票數與席次的比例</h2></div><div class="history-downloads"><button id="vote-seat-close" aria-label="關閉票席結構">×</button></div></header><div class="vote-seat-toolbar"><label>席次類別<select id="vote-seat-system"><option value="list">不分區34席</option><option value="regional">區域73席</option><option value="plain">平地原住民3席</option><option value="mountain">山地原住民3席</option></select></label><label>得票分母<select id="vote-seat-denominator"><option value="all">該類別全部有效票</option><option value="qualified">僅獲分配政黨的有效政黨票</option></select></label><label><input id="vote-seat-expanded" type="checkbox">展開全部政黨</label></div><div class="vote-seat-body"><div id="vote-seat-summary" class="vote-seat-summary"></div><div class="vote-seat-symbols"><span>● 得票占比</span><span>○ 席次占比</span><span>差值＝席次占比 − 得票占比（pp）</span></div><svg id="vote-seat-chart" role="group" aria-label="同一類選票的政黨票席比例對照"></svg><div id="vote-seat-readout" class="vote-seat-readout" aria-live="polite"></div><details class="vote-seat-method"><summary>分母、門檻與統計限制</summary><p id="vote-seat-method"></p><p>區域73席、不分區34席、平地及山地各3席分開比較；不同選票的選舉人範圍與選制不同，不使用同一票數分母解釋完整113席。無黨籍是候選人合計類別，並非同一政黨。票席差是描述性對照，不直接評斷選舉公平或推論投票行為。</p><a href="https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=159&pid=8" target="_blank" rel="noopener">立法院席次與選制說明 ↗</a></details><footer class="history-source">資料：中選會2024最終結果、政黨席次分配及當選名單；按選票類別核對票數與席次。<a href="https://web.cec.gov.tw/central/article/41421" target="_blank" rel="noopener">當選公告 ↗</a></footer></div></dialog>`,
   );
   function voteSeatSystem() {
     return ctx.parliamentData.analysis.systems[ctx.voteSeatState.system];
@@ -299,67 +299,7 @@ export function install(ctx) {
     ctx.voteSeatState.expanded = ev.target.checked;
     ctx.renderVoteSeats();
   };
-  ctx.$("#vote-seat-csv").onclick = () => {
-    const s = ctx.voteSeatSystem();
-    ctx.csvTable(
-      [
-        "選舉",
-        "席次類別",
-        "政黨或候選人類別",
-        "得票數",
-        "得票分母",
-        "得票分母口徑",
-        "得票占比(%)",
-        "席次",
-        "席次分母",
-        "席次占比(%)",
-        "票席差(pp)",
-        "來源版本",
-      ],
-      ctx
-        .voteSeatEntries()
-        .map((p) => [
-          "2024立委",
-          s.title,
-          p.party,
-          p.votes,
-          p.denominator,
-          ctx.voteSeatState.denominator,
-          p.voteShare,
-          p.seats,
-          s.seats,
-          p.seatShare,
-          p.gap,
-          "CEC 2024 final",
-        ]),
-      "臺灣2024-票席結構-" + ctx.voteSeatState.system + ".csv",
-    );
-  };
-  function voteSeatExportXML() {
-    if (!ctx.parliamentData?.analysis) return null;
-    return ctx.standaloneSVGPanel(
-      ctx.$("#vote-seat-chart"),
-      "2024 立委 · " + ctx.voteSeatSystem().title + " · 票席結構",
-      "● 得票占比；○ 席次占比。分母：" +
-        (ctx.voteSeatState.denominator === "qualified"
-          ? "獲分配政黨有效票"
-          : "該類別全部有效票") +
-        "；差值為席次占比減得票占比（pp）。",
-    );
-  }
-  ctx.$("#vote-seat-svg").onclick = () => {
-    const xml = ctx.voteSeatExportXML();
-    if (xml)
-      ctx.saveBlob(
-        new Blob([xml], { type: "image/svg+xml;charset=utf-8" }),
-        "臺灣2024票席結構-" + ctx.voteSeatSystem().title + ".svg",
-      );
-  };
-  ctx.$("#vote-seat-png").onclick = () => {
-    const xml = ctx.voteSeatExportXML();
-    if (xml)
-      ctx.downloadPNG(xml, "臺灣2024票席結構-" + ctx.voteSeatSystem().title);
-  };
+
   function parseVoteSeatRoute(p) {
     if (!ctx.isLeg() || !p.has("seat-analysis")) {
       if (ctx.$("#vote-seat-dialog").open) ctx.$("#vote-seat-dialog").close();

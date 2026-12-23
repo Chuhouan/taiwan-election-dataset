@@ -39,18 +39,6 @@ export function installStudyPages(ctx) {
     dialog.classList.add("atlas-study-page");
     const header=dialog.querySelector("header,.dialog-header");
     const close=$("#"+name+"-close");
-    const copy=document.createElement("button");
-    copy.type="button";
-    copy.className="study-copy";
-    copy.textContent="複製分析連結";
-    copy.onclick=async()=>{
-      ctx.updateHash();
-      try {
-        await navigator.clipboard.writeText(location.href);
-        copy.textContent="已複製連結";
-        setTimeout(()=>copy.textContent="複製分析連結",1800);
-      } catch { copy.textContent="請複製網址列連結"; }
-    };
     close.textContent="← 返回地圖與圖表";
     close.setAttribute("aria-label","返回地圖與圖表");
     close.classList.add("study-return");
@@ -64,7 +52,7 @@ export function installStudyPages(ctx) {
     const kicker=document.createElement("small");
     kicker.className="study-scope";
     heading.before(kicker);
-    header.append(copy,close);
+    header.append(close);
     dialog.addEventListener("change",()=>ctx.updateHash());
     dialog.addEventListener("click",event=>{
       if (event.target.closest("button,[role=button]")) ctx.updateHash();

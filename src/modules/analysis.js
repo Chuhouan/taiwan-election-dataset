@@ -474,7 +474,7 @@ export function install(ctx) {
     .$(".analysis-layout")
     .insertAdjacentHTML(
       "beforeend",
-      '<aside id="groups-panel" class="groups-panel" hidden><div class="filter-title"><b>A／B 地區對照</b><button id="groups-close" aria-label="關閉地區對照">×</button></div><p>選擇編輯組別後，在地圖或圖表點選地區。高亮不改變篩選與統計範圍；每個地區只能屬於一組。</p><div class="group-actions"><button id="group-a" aria-pressed="true">編輯 A 組</button><button id="group-b" aria-pressed="false">編輯 B 組</button></div><div id="group-results"></div><div class="group-actions"><button id="groups-clear">清除兩組</button><button id="groups-export">匯出比較 CSV</button><button id="groups-svg">圖表 SVG</button></div></aside>',
+      '<aside id="groups-panel" class="groups-panel" hidden><div class="filter-title"><b>A／B 地區對照</b><button id="groups-close" aria-label="關閉地區對照">×</button></div><p>選擇編輯組別後，在地圖或圖表點選地區。高亮不改變篩選與統計範圍；每個地區只能屬於一組。</p><div class="group-actions"><button id="group-a" aria-pressed="true">編輯 A 組</button><button id="group-b" aria-pressed="false">編輯 B 組</button></div><div id="group-results"></div><div class="group-actions"><button id="groups-clear">清除兩組</button></div></aside>',
     );
   function setGroupsOpen(open) {
     if (open) {
@@ -501,41 +501,7 @@ export function install(ctx) {
     ctx.groupSelection = { a: [], b: [] };
     ctx.updateUI();
   };
-  ctx.$("#groups-export").onclick = () => {
-    const rows = ["a", "b"].flatMap((g) => {
-      const r = ctx.groupAggregate(ctx.groupSelection[g]);
-      return r.candidates.map((c) => [
-        g.toUpperCase(),
-        ctx.groupNames?.[g] || g.toUpperCase() + " 組",
-        r.count,
-        r.total,
-        r.cast,
-        r.eligible,
-        r.turnout ?? "",
-        c.name,
-        c.party,
-        c.votes,
-        c.share ?? "",
-      ]);
-    });
-    ctx.csvTable(
-      [
-        "組別",
-        "組別名稱",
-        "地區數",
-        "有效票",
-        "投票數",
-        "選舉人數",
-        "投票率",
-        "候選人",
-        "政黨",
-        "票數",
-        "得票率",
-      ],
-      rows,
-      "臺灣選舉-AB地區合計.csv",
-    );
-  };
+
   function groupAggregate(keys) {
     const rs = keys.map((k) => ctx.records[k]).filter(ctx.valid),
       total = ctx.d3.sum(rs, (r) => r.total),
@@ -724,24 +690,7 @@ export function install(ctx) {
       }
     });
   }
-  ctx.$("#groups-svg").onclick = () =>
-    ctx.saveBlob(
-      new Blob(
-        [
-          ctx.standaloneSVGPanel(
-            ctx.$("#group-chart"),
-            "2024 總統 · A／B地區加權比較",
-            (ctx.groupNames?.a || "A組") + " " +
-              ctx.groupSelection.a.length +
-              " 地區，" + (ctx.groupNames?.b || "B組") + " " +
-              ctx.groupSelection.b.length +
-              " 地區；各組先加總票數再計算比率",
-          ),
-        ],
-        { type: "image/svg+xml;charset=utf-8" },
-      ),
-      "臺灣選舉-AB比較.svg",
-    );
+
   let hadMarkedRegions = false;
   function updateGroupMarks() {
     if (!ctx.data) return;
@@ -1101,7 +1050,6 @@ export function install(ctx) {
     ctx.$("#scatter").innerHTML = "";
     if (showMap) ctx.updateMap();
     ctx.world?.selectAll(".vote-symbol-layer").remove();
-    ctx.$("#export-scope").options[1].disabled = true;
     ctx
       .$$("button[data-chart]")
       .forEach((b) =>

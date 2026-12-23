@@ -1237,7 +1237,6 @@ export function install(ctx) {
   function renderDrawer() {
     ctx.renderDrawerBase();
     ctx.renderComparisonWorkspace();
-    ctx.renderComparisonExport();
   }
   function renderDrawerBase() {
     const open = !!ctx.state.drawer;
@@ -1644,10 +1643,7 @@ export function install(ctx) {
         ctx.renderList();
       }),
   );
-  ctx.$("#download").onclick = () => ctx.download();
-  ctx.$("#detail-export").onclick = () => ctx.download(true);
-  ctx.$("#methods-open").onclick = () => ctx.$("#methods").showModal();
-  ctx.$("#methods-close").onclick = () => ctx.$("#methods").close();
+
   document.addEventListener("keydown", (ev) => {
     if (
       ev.ctrlKey ||

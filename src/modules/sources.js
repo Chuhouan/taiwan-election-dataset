@@ -98,7 +98,7 @@ export function install(ctx) {
                   "</div></details>",
               )
               .join("") +
-            '</div><button class="membership-export">範圍清單 CSV</button><p>為2024投票所屬清單，不等同測量界線；合併統計組不推估空間範圍。</p>';
+            '</div><p>為2024投票所屬清單，不等同測量界線；合併統計組不推估空間範圍。</p>';
           details.dataset.loaded = "1";
           host.querySelector(".membership-search").oninput = (ev) => {
             const q = ev.target.value.replaceAll("台", "臺").trim();
@@ -114,21 +114,6 @@ export function install(ctx) {
               if (q) town.open = !!matches;
             }
           };
-          host.querySelector(".membership-export").onclick = () =>
-            ctx.csvTable(
-              ["選區ID", "選區", "鄉鎮", "村里或統計單位", "類型", "來源版本"],
-              group.towns.flatMap((t) =>
-                t.units.map((u) => [
-                  key,
-                  scope.name,
-                  t.name,
-                  u.name,
-                  u.special ? "特殊統計組" : "常規村里",
-                  "CEC regional 2024",
-                ]),
-              ),
-              "臺灣2024-" + scope.name + "-所屬村里.csv",
-            );
         } catch (error) {
           host.textContent = "所屬清單載入失敗，請收合後重新展開。";
         }
@@ -136,50 +121,7 @@ export function install(ctx) {
     }
   }
 
-  ctx.loadJSON("metadata.json")
-    .then((meta) => {
-      ctx.siteMetadata = meta;
-      const body = document.querySelector("#methods .dialog-body");
-      body.innerHTML =
-        meta.sections
-          .map(
-            (section) =>
-              "<section><h3>" +
-              ctx.esc(section.title) +
-              "</h3><p>" +
-              ctx.esc(section.body) +
-              "</p></section>",
-          )
-          .join("") +
-        '<div class="source-links">' +
-        meta.sources
-          .map(
-            (source) =>
-              '<a href="' +
-              ctx.esc(source.url) +
-              '" target="_blank" rel="noopener">' +
-              ctx.esc(source.title) +
-              " ↗</a>",
-          )
-          .join("") +
-        "</div><small>資料版本：" +
-        ctx.esc(meta.source_version) +
-        " · 整理日期：" +
-        ctx.esc(meta.data_updated_at) +
-        '</small><section class="lineage-links"><h3>逐資料集來源與可比性</h3><p>A：同一邊界；B：整單位無損聚合；C：估計對應；D：未核驗／不可比。本平台僅對已核驗A／B範圍計算直接差值。缺資料表示來源未提供結果；未提名表示該政黨未參選；無幾何表示可查票數但不在地圖繪製；不可比表示不計算跨屆差值。這些狀態均不等於0票或0%支持。</p><button type="button" id="copy-data-citation">複製資料引用</button> · <a href="dataset-registry.json" download>資料集血緣 JSON</a> · <a href="boundary-registry.json" download>邊界版本 JSON</a> · <a href="crosswalk-registry.json" download>區劃對應 JSON</a></section>';
-      document.querySelector("#copy-data-citation").onclick = async () => {
-        const boundary = meta.boundary_version?.village || meta.boundary_version?.administrative || "依資料集標示",
-          citation = `中央選舉委員會。《歷屆選舉結果資料》[資料集]。資料版本：${meta.source_version}；整理日期：${meta.data_updated_at}；行政區／村里圖資：${boundary}。臺灣選舉觀測 ${ctx.applicationVersion}。存取日期：${new Date().toISOString().slice(0, 10)}。`;
-        try {
-          await navigator.clipboard.writeText(citation);
-          ctx.toast("資料引用已複製");
-        } catch {
-          ctx.toast(citation);
-        }
-      };
-    })
-    .catch(() => {
-      document.querySelector("#methods .dialog-body").textContent =
-        "資料說明載入失敗，請重新整理。";
-    });
+  ctx.loadJSON("metadata.json").then(meta => {
+    ctx.siteMetadata = meta;
+  }).catch(() => {});
 }

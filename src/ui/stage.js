@@ -23,8 +23,6 @@ export function installStage(ctx) {
   $(".toolbar").classList.add("context-bar");
   $(".search-wrap").before($("#breadcrumb"));
   controls.prepend($(".research-menu"));
-  controls.append($("#copy-link"), $("#image-export"));
-  $("#copy-link").textContent = "分享連結";
   for (const side of ["left", "right"]) {
     $("#" + side + "-pane-head").insertAdjacentHTML(
       "beforeend",

@@ -76,7 +76,7 @@ test("referendum gaps use unrounded valid votes and survive a reload",async({pag
 });
 
 test("each distribution counts the same 368 regions as the ternary plot",async({page})=>{
-  await page.goto("/explore/?e=president&l=town&chart=ternary");
+  await page.goto("/explore/?e=president&l=town&chart=ternary&detail=0&ternary-focus=0");
   for(const [width,height] of [[1440,900],[1280,720]]){
     await page.setViewportSize({width,height});
     const bars=page.locator(".ternary-histograms rect");
@@ -120,19 +120,23 @@ test("long archive lists scroll independently without pushing sources off screen
 test("map marks restore from the link, change modes and do not intercept clicks",async ({page})=>{
   await page.goto("/explore/?e=president&l=town&chart=map");
   await expect(page.locator("#map .atlas-relief")).toHaveCount(1);
-  const metric=page.locator("#map-appearance");
-  await metric.selectOption("margin");
+  const style = id => page.locator(`[data-map-style="${id}"]`);
+  await expect(page.locator(".map-style-options button:visible")).toHaveCount(5);
+  await style("margin").click();
   await expect(page.locator("#map")).toHaveAttribute("data-art","margin");
-  await metric.selectOption("dots");
+  await style("dots").click();
   const image=page.locator("#map .art-marks image");
   await expect(image).toHaveAttribute("data-count",/^[1-9]\d{4}$/);
   const dots=await image.getAttribute("data-count");
   await page.reload();
   await expect(image).toHaveAttribute("data-count",dots);
-  await metric.selectOption("peaks");
+  await style("peaks").click();
   await expect(page.locator("#map .art-marks > *").first()).toBeAttached();
   await expect(page.locator("#map .art-marks")).toHaveCSS("pointer-events","none");
-  await metric.selectOption("area");
+  await style("area").click();
+  await style("symbols").click();
+  await expect(style("symbols")).toHaveAttribute("aria-pressed", "true");
+  await style("area").click();
   await expect(page.locator("#map .art-marks")).toHaveCount(0);
 });
 
@@ -164,9 +168,48 @@ test("single views restore their own scope and only copy another scope on reques
   await expect(page.locator("body")).toHaveAttribute("data-chart","bubble");
   await expect(region).toHaveValue("");
   await expect(page.locator("button[data-level=town]")).toBeVisible();
+  await page.reload();
+  await expect(region).toHaveValue("");
   await tab("map").click();
   await expect(page.locator("body")).toHaveAttribute("data-chart","map");
   await expect(region).toHaveValue("63000");
+  await expect(page.locator("button[data-level=town]")).toHaveClass(/active/);
   await tab("hex").click();
   await expect(region).toHaveValue("10018");
+  await expect(page.locator("button[data-level=town]")).toHaveClass(/active/);
+});
+
+test("scope and map styles stay above the map at narrow desktop widths", async ({ page }) => {
+  for (const width of [1100, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto("/explore/?e=president&chart=map&l=town&detail=0");
+    await expect(page.locator(".map-style-options button:visible")).toHaveCount(5);
+    await page.locator(".atlas-tabs [data-chart=hex]").click();
+    await page.locator(".atlas-tabs [data-chart=map]").click();
+    await expect(page.locator("#take-view-scope")).toBeVisible();
+    const bounds = await page.evaluate(() => {
+      const map = document.querySelector("#map").getBoundingClientRect();
+      return [".view-scope-tools", ".map-appearance"].map(selector => {
+        const box = document.querySelector(selector).getBoundingClientRect();
+        return box.bottom <= map.top && box.top >= 0 && box.right <= innerWidth;
+      });
+    });
+    expect(bounds).toEqual([true, true]);
+  }
+});
+
+test("town hexagons use unique cells and place north and south in geographic order", async ({ page }) => {
+  await page.goto("/explore/?e=president&chart=hex&l=town&hex-layout=geo&detail=0");
+  const svg = page.locator("#scatter");
+  await expect(svg).toHaveAttribute("data-hex-geography", "relative");
+  await expect(svg.locator(".unit")).toHaveCount(368);
+  const layout = await svg.locator(".unit").evaluateAll(units => {
+    const marks = units.map(u => u.__data__);
+    const y = county => {
+      const group = marks.filter(m => m.r.county === county);
+      return group.reduce((sum, m) => sum + m.y, 0) / group.length;
+    };
+    return [new Set(marks.map(m => [m.x, m.y].join(","))).size, y("63000") < y("10013")];
+  });
+  expect(layout).toEqual([368, true]);
 });
