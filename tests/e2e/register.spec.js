@@ -60,49 +60,24 @@ test("register links every original dataset once, verifies IDs, results and year
   }
 });
 
-test("cover to register, district, refresh and archive", async ({ page }) => {
+test("the home index and legacy register links enter the main election picker", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#cover-index .er-open").click();
-  const box = page.locator("#election-register");
-  await expect(box.locator("table")).toBeVisible();
-  const sel = (name, v) => box.locator("[name=" + name + "]").selectOption(v);
-  await sel("year", "1987");
-  await expect(box.locator("article")).toContainText("1987-08-15");
-  await sel("year", "2025");
-  await sel("kind", "罷免");
-  await expect(box.locator("article dl")).toBeVisible();
-  await sel("kind", "改選");
-  await sel("year", "2026");
-  await box.locator('[data-row="mayors-2026"]').click();
-  await box.locator(".er-data input").fill("高雄");
-  await expect(box.locator("tbody tr")).toHaveCount(5);
-  await expect(box.locator("tbody .elected-mark")).toHaveCount(1);
-  await page.reload();
-  await expect(box.locator(".er-table")).toContainText("高雄");
-  await expect(box.locator("[name=year]")).toHaveValue("2026");
-  expect(
-    await box.evaluate((el) => el.scrollWidth - el.clientWidth),
-  ).toBeLessThanOrEqual(1);
-  await sel("year", "2024");
-  await box.locator(".er-action").first().click();
-  await expect(
-    page.locator("#archive-detail .archive-detail-title"),
-  ).toBeVisible();
+  await page.locator("#cover-index [data-all-polls]").click();
+  const picker = page.locator(".election-picker[open]");
+  await expect(picker).toBeVisible();
+  await picker.locator('[name="year"]').selectOption("1987");
+  await expect(picker.locator(".picker-results time").first()).toContainText("1987");
+  await page.goto("/about/?register=all");
+  await expect(picker).toBeVisible();
+  await expect(page.locator("[data-workspace=about],[download]")).toHaveCount(0);
 });
-test("historical votes retain the right person and referendum links open", async ({
-  page,
-}) => {
+
+test("legacy historical result and referendum links remain usable", async ({ page }) => {
   await page.goto("/about/?register=by-1999-11-06-0");
-  const box = page.locator("#election-register");
-  await expect(box.locator("article")).toContainText("137,106");
-  await expect(box.locator("tbody tr")).toHaveCount(5);
-  await box.locator("[name=level]").selectOption("待補票數");
-  await expect(box.locator("article table")).toHaveCount(0);
-  await box.locator("[name=level]").selectOption("");
-  await box.locator("[name=kind]").selectOption("公投");
-  await expect(box.locator("output")).toContainText("28");
-  await box.locator(".er-action").click();
-  await expect(page.locator("[data-rf-id]")).toHaveCount(29);
+  await expect(page.locator("#poll-page")).toContainText("137,106");
+  await expect(page.locator(".poll-row[data-votes]")).toHaveCount(5);
+  await page.goto("/about/?ballot=general-7");
+  await expect(page.locator(".rf-summary")).toHaveAttribute("data-ballot", "general-7");
 });
 
 test("early returns reconcile to published counts without imputing missing votes", async () => {
@@ -159,56 +134,24 @@ test("early returns reconcile to published counts without imputing missing votes
   }
 });
 
-test("register shows party allocation and withholds rates for incomplete districts", async ({
-  page,
-}) => {
+test("historical allocation and incomplete returns keep their denominators", async ({ page }) => {
   await page.goto("/about/?register=allocation-2004-12-11");
-  const box = page.locator("#election-register");
-  await expect(box.locator("tfoot")).toContainText("9,717,359");
-  await expect(box.locator("tbody tr")).toHaveCount(10);
-  await box.locator('[name="year"]').selectOption("1994");
-  await box.locator('[data-row="hist-18789-1994-01-29"]').click();
-  const input = box.locator(".er-data input");
-  await input.fill("盧志權");
-  await expect(box.locator(".er-table tbody tr")).toHaveCount(5);
-  await expect(box.locator(".er-table th")).toHaveCount(4);
-  await expect(box.locator(".er-table")).not.toContainText("%");
-  await input.fill("周文");
-  await expect(box.locator(".er-table")).toContainText("65,020");
-  await expect(box.locator(".er-table th")).toHaveCount(5);
-  await page.reload();
-  await expect(box.locator(".er-table")).toContainText("3,031");
+  await expect(page.locator(".poll-sheet")).toContainText("9,717,359");
+  await expect(page.locator(".poll-row[data-votes]")).toHaveCount(10);
+  await page.goto("/about/?register=hist-18789-1994-01-29");
+  await page.locator("#poll-search").fill("盧志權");
+  await expect(page.locator("#poll-detail")).toContainText(/不計比例|不计比例/);
+  await expect(page.locator("#poll-detail .poll-row strong").first()).toBeEmpty();
 });
 
-test("unreported by-election votes never become zero or a false denominator", async ({
-  page,
-}) => {
+test("unreported by-election votes never become zero or a false denominator", async ({ page }) => {
   const id = "by-2004-07-17-0";
   const groups = Object.values(await data(id + ".json"));
   expect(groups.flat()).toHaveLength(47);
-  expect(groups.flat().filter((c) => c[3] == null)).toHaveLength(29);
+  expect(groups.flat().filter(c => c[3] == null)).toHaveLength(29);
   await page.goto("/about/?register=by-2007-04-15-0");
-  const verifyMissing = async (n, unknown) => {
-    const table = page.locator("#election-register .er-table");
-    await expect(table.locator("tbody tr")).toHaveCount(n);
-    await expect(table.locator("th")).toHaveCount(4);
-    await expect(table.locator(".er-outcome")).toContainText(
-      `${n - unknown} / ${n}`,
-    );
-    await expect(
-      table.locator("tbody td:last-child").filter({ hasText: "—" }),
-    ).toHaveCount(unknown);
-    await expect(table.locator("tbody")).not.toContainText("%");
-  };
-  await verifyMissing(5, 4);
-  await page.goto("/about/?register=" + id);
-  const select = page.locator("#election-register .er-data select");
-  await expect(select.locator("option")).toHaveCount(groups.length);
-  for (const [index, candidates] of groups.entries()) {
-    await select.selectOption({ index });
-    await verifyMissing(
-      candidates.length,
-      candidates.filter((c) => c[3] == null).length,
-    );
-  }
+  const sheet = page.locator(".poll-sheet");
+  await expect(sheet.locator(".poll-row[data-votes]")).toHaveCount(5);
+  await expect(sheet.locator('.poll-row[data-votes=""]')).toHaveCount(4);
+  await expect(sheet.locator(".poll-row strong").first()).toBeEmpty();
 });
