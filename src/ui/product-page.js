@@ -44,12 +44,12 @@ export function installProductPage(ctx) {
   const q=new URLSearchParams(readRoute());
   const activePage=page!=="explore" ? page : q.has("referendum") ? "referendum" :
     q.get("mode")==="history" ? "history" : q.get("view")==="compare" ? "compare" :
-    q.get("e")==="legislator" && q.get("chart")==="small" ? "seats" : page;
+    q.get("chamber")==="1" || (q.get("e")==="legislator" && q.get("chart")==="small") ? "seats" : page;
   for (const [key,label,path] of [
     ["home","首頁","./"],["explore","選舉版圖","explore/"],
     ["compare","地區分析","explore/?view=compare&l=county"],
     ["history","歷屆比較","explore/?mode=history&national-history=2024"],
-    ["seats","國會席次","explore/?e=legislator&chart=small&detail=0"],
+    ["seats","議會席次","explore/?e=legislator&results=1&chamber=1"],
     ["referendum","公投與複決","explore/?referendum=1"],
     ["about","資料與方法","about/"],
   ]) {

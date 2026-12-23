@@ -10,6 +10,7 @@ export function installAtlasShell(ctx) {
     media = (ctx.atlasDesktop = matchMedia("(min-width:1024px)")),
     body = document.body;
   const tabs = $(".atlas-tabs");
+  if(ctx.chamberAnchor) tabs.prepend(ctx.chamberAnchor);
   if(ctx.resultsAnchor) tabs.prepend(ctx.resultsAnchor);
   ctx.flatChartTabs = media;
   const distributionMenu = document.createElement("details");

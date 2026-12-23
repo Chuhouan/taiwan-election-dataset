@@ -4,6 +4,7 @@ import { electedMark } from "./elected-mark.js";
 import { locationAliases } from "../data/election-workbench.js";
 import { pollURL } from "./election-entry.js";
 import "../styles/result-pages.css";
+import { chamberFamily, jurisdiction } from "../data/chambers.js";
 
 const num = (n) => (Number.isFinite(n) ? n.toLocaleString("en-US") : "待核");
 const pct = (a, b) =>
@@ -78,6 +79,10 @@ export function renderResults(
     $("button").onclick = () => ctx.$(".election-lookup").click();
     return;
   }
+  const family=chamberFamily(e);
+  if(family && q.get("chamber")==="1") {
+    return import("./chamber-page.js").then(m=>m.renderChamber(ctx,page,{entry:e,index,rows,q}));
+  }
   const title = e.workbench.title;
   page.dataset.presentation = type;
   const area = q.get("election-region");
@@ -129,6 +134,8 @@ export function renderResults(
     "</time><h1>" +
     esc(title) +
     "</h1></div><nav>" +
+    (family ? '<a class="chamber-link" href="'+esc(pollURL(e,{results:1,chamber:1}))+'">議席分布圖 ↗</a>' :
+      chamberFamily(previous) ? link(previous,"原屆改選席次圖",{results:1,chamber:1,council:e.workbench.areas[0]||""}):"") +
     baseLink +
     (parent
       ? link(parent, "同屆縣市長結果", {
@@ -148,6 +155,8 @@ export function renderResults(
         " 個選區原表票數合計不一致，保留逐人票數，暫不計算比例及差距。</p>"
       : "") +
     (e.note ? '<p class="poll-note">' + esc(e.note) + "</p>" : "") +
+    (e.kind==="補選" && !previous && /議員|立法委員|國大代表/.test(e.name) ?
+      '<p class="poll-note">未收錄該屆改選名單，僅列本次補選結果。</p>':"") +
     (e.rerun
       ? '<p class="poll-note">當日 21 縣市，另含 ' +
         link(
@@ -704,6 +713,10 @@ export function renderResults(
         "aria-pressed",
         String(rows[Number(btn.dataset.row)] === current),
       );
+    if(family){
+      const council=current&&jurisdiction(e,current);
+      $(".chamber-link").href=pollURL(e,{results:1,chamber:1,...(council?{council}:{})});
+    }
     const mapLink = page.querySelector(".poll-mast a[href*='atlas=1']");
     if (mapLink) {
       const target = {};

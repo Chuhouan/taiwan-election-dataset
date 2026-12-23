@@ -82,7 +82,7 @@ export async function showElectionEntry(ctx) {
     history.replaceState(null, "", new URL("explore/?" + q, document.baseURI));
   }
   if (
-    canMap &&
+    canMap && q.get("chamber")!=="1" &&
     !part &&
     !q.has("results") &&
     (type !== "party" ||
@@ -108,6 +108,11 @@ export async function showElectionEntry(ctx) {
           ? "候選人得票"
           : "當選名單";
     ctx.resultsAnchor = anchor;
+    if(type==="districts"||type==="party"){
+      ctx.chamberAnchor=anchor.cloneNode();
+      ctx.chamberAnchor.href=pollURL(entry,{results:1,chamber:1});
+      ctx.chamberAnchor.textContent="各級席次圖";
+    }
     return false;
   }
   await ctx.directoryReady;
@@ -137,8 +142,8 @@ export async function showElectionEntry(ctx) {
       if (new Set(rows.map((r) => r.county)).size !== rows.length)
         throw Error("重複計入改選地區");
     }
-    renderResults(ctx, page, { entry, index, type, rows, q, part, canMap });
-    body.dataset.election = canonical;
+    await renderResults(ctx, page, { entry, index, type, rows, q, part, canMap });
+    body.dataset.election = ctx.state.e;
   } catch (err) {
     page.textContent = "結果載入失敗，請重新整理或切換選舉。";
     console.error(err);

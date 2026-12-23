@@ -1,6 +1,5 @@
 /* Desktop plates share a folio header, not a common plot template. */
-.atlas-nav [data-workspace="compare"],
-.atlas-nav [data-workspace="seats"] {
+.atlas-nav [data-workspace="compare"] {
   display: none;
 }
 @media (min-width: 1024px) {
