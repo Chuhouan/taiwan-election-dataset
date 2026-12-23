@@ -133,3 +133,20 @@ test("reading panel can be dragged over geography and restored without changing 
   await page.setViewportSize({width:900,height:720});
   await expect(page.locator(".travelling-lens,.glass-grip,[data-optic]")).toHaveCount(0);
 });
+
+test("search results use one backdrop and restore the input lens when dismissed", async ({page})=>{
+  await page.goto(map+"&r=10018%2F000");
+  const wrap=page.locator(".app-header .search-wrap");
+  const results=page.locator("#search-results");
+  await expect(page.locator(".map-workspace")).not.toHaveCSS("background-image",/radial-gradient/);
+  await expect(wrap).toHaveCSS("backdrop-filter",/atlas-lens/);
+  await page.locator("#search").fill("新竹");
+  await expect(results).toBeVisible();
+  await expect(results).toHaveCSS("backdrop-filter",/atlas-lens/);
+  await expect(wrap).toHaveCSS("backdrop-filter","none");
+  await page.keyboard.press("Escape");
+  await expect(results).not.toBeVisible();
+  await expect(wrap).toHaveCSS("backdrop-filter",/atlas-lens/);
+  await page.locator("#research-summary").click();
+  await expect(page.locator(".research-menu-items")).toHaveCSS("backdrop-filter",/atlas-lens/);
+});

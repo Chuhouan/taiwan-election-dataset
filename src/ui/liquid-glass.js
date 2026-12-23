@@ -4,10 +4,19 @@ const ns = "http://www.w3.org/2000/svg";
 const targets = [
   ".cover-right", ".cover-enter", ".app-header", ".app-header .election-select",
   ".app-header .search-wrap", ".map-controls", "#atlas-plate", ".bubble-reading",
-  ".election-picker", ".distribution-choices", "#search-results", ".scoreboard",
+  "dialog:not(.atlas-history-page)", ".distribution-choices", ".search-results", ".scoreboard",
   ".workspace-more>div", ".research-menu-items", "#metric-popover",
-  ".travelling-lens", "#ternary-navigation", "#legend", "#election-register",
+  ".travelling-lens", "#ternary-navigation", "#legend", ".atlas-preview",
+  ".knowledge-popover", ".atlas-short-readout", ".metric-info-popover", ".map-tooltip",
+  ".village-tip", ".village-legend", ".drawer", ".command-panel", ".cover-reading",
+  ".map-toolbar .segmented.small", ".map-toolbar #labels-toggle",
+  ".workspace-context", ".analysis-state", ".regions-sidebar", ".detail-sidebar",
+  "#conditions", "#groups-panel", ".pane-head", ".chart-stage-caption",
+  ".history-header", ".county-history-header", ".archive-header", ".rf-head", ".al-rail",
 ].join(",");
+// Full-width rails must not become containing blocks for fixed menus.
+const rails=".app-header,.workspace-context,.analysis-state,.pane-head,.chart-stage-caption,.history-header,.county-history-header,.archive-header,.rf-head,.al-rail,.regions-sidebar,.detail-sidebar,#conditions,#groups-panel";
+const overlays="dialog,.distribution-choices,.search-results,.scoreboard,.workspace-more>div,.research-menu-items,.knowledge-popover,.atlas-short-readout,.metric-info-popover,.map-tooltip,.village-tip,.drawer,.atlas-preview,.command-panel";
 const enabled = matchMedia("(min-width:1024px) and (not (prefers-reduced-transparency:reduce)) and (forced-colors:none)");
 const contrast = matchMedia("(prefers-contrast:more)");
 const motion = matchMedia("(pointer:fine) and (hover:hover) and (prefers-reduced-motion:no-preference)");
@@ -22,13 +31,13 @@ const svg = (tag, attrs) => {
 // frosted centre. The displacement falls to zero at the inner join.
 function opticalField(w,h,radius) {
   const canvas = document.createElement("canvas");
-  const resolution = Math.min(1, 560/Math.max(w,h), 240/Math.min(w,h));
+  const resolution = Math.min(1, 960/Math.max(w,h), 480/Math.min(w,h));
   const cols = canvas.width = Math.ceil(w*resolution);
   const rows = canvas.height = Math.ceil(h*resolution);
   const ctx = canvas.getContext("2d");
   const img = ctx.createImageData(cols,rows), pixels = img.data;
   const r = Math.min(w/2,h/2,radius);
-  const lip = Math.min(r,Math.max(10,Math.min(w,h)*.085),30);
+  const lip = Math.min(r,Math.max(6,Math.min(w,h)*.043),12);
   for (let j=0,k=0;j<rows;j++) {
     const y=(j+.5)*h/rows-h/2, dy=Math.abs(y)-h/2+r;
     for (let i=0;i<cols;i++,k+=4) {
@@ -36,18 +45,32 @@ function opticalField(w,h,radius) {
       const nx=Math.max(dx,0), ny=Math.max(dy,0);
       const length=Math.sqrt(nx*nx+ny*ny);
       const t=Math.min(1,Math.max(0,(r-length)/lip));
-      const offset=length ? 126*Math.pow(1-t,2)*(1+1.85*t)/length : 0;
+      // A steep falloff folds a narrow strip of the actual scene into
+      // the rim. The flat centre receives no geometric displacement.
+      const offset=length ? 126*(1-t*t)*(1-t*t)/length : 0;
       pixels[k]=128-Math.sign(x)*nx*offset;
       pixels[k+1]=128-Math.sign(y)*ny*offset;
-      pixels[k+2]=255*t*t*t*(4-3*t);
+      const blend=Math.max(0,(t-.42)/.58);
+      pixels[k+2]=255*blend*blend*(3-2*blend);
       pixels[k+3]=255;
     }
   }
   ctx.putImageData(img,0,0);
-  return {url:canvas.toDataURL(),scale:lip*2.65};
+  return {url:canvas.toDataURL(),scale:lip*3.15};
 }
 
-function refractor(id,w,h,r,cache) {
+// Preserve the colour at the very edge. Limit extremes of luminance only
+// under the text, as a function of the actual pixels behind the pane.
+function setExposure(filter,night) {
+  const menu=filter.hasAttribute("data-menu");
+  const [offset,gain]=night ? (menu ? [.025,.48] : [0,.67]) : (menu ? [.44,.56] : [.27,.73]);
+  const nodes=filter.querySelectorAll("feFuncR,feFuncG,feFuncB");
+  for (const node of nodes) {
+    node.setAttribute("intercept",offset);
+    node.setAttribute("slope",gain);
+  }
+}
+function refractor(id,w,h,r,cache,blur,adjust) {
   const key=[w,h,r].join(":");
   let field=cache.get(key);
   if(!field) {
@@ -63,10 +86,17 @@ function refractor(id,w,h,r,cache) {
     svg("feDisplacementMap",{in:"SourceGraphic",in2:"normal",scale:field.scale,
       xChannelSelector:"R",yChannelSelector:"G",result:"rim"}),
     svg("feColorMatrix",{in:"normal",values:"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0",result:"mask"}),
-    svg("feGaussianBlur",{in:"SourceGraphic",stdDeviation:Math.min(8,r*.28),edgeMode:"duplicate",result:"soft"}),
-    svg("feComposite",{in:"soft",in2:"mask",operator:"in",result:"centre"}),
+    svg("feGaussianBlur",{in:"SourceGraphic",stdDeviation:blur,edgeMode:"duplicate",result:"soft"}),
+    svg("feComposite",{in:adjust?"balanced":"soft",in2:"mask",operator:"in",result:"centre"}),
     svg("feComposite",{in:"centre",in2:"rim",operator:"over"})
   );
+  if (adjust) {
+    filter.toggleAttribute("data-menu",adjust==="menu");
+    const balance=svg("feComponentTransfer",{in:"soft",result:"balanced"});
+    for(const channel of ["R","G","B"]) balance.append(svg("feFunc"+channel,{type:"linear"}));
+    filter.insertBefore(balance,filter.children[4]);
+    setExposure(filter,document.documentElement.dataset.theme==="night");
+  }
   return filter;
 }
 
@@ -210,6 +240,7 @@ function mount() {
     entry.filter?.remove();
     active.delete(node);
     node.removeAttribute("data-optic");
+    node.removeAttribute("data-refracts");
     for (const key of ["--refraction",...lighting]) node.style.removeProperty(key);
   }
 
@@ -220,8 +251,11 @@ function mount() {
       const box=borderBoxSize[0];
       const w=Math.round(box.inlineSize), h=Math.round(box.blockSize);
       const radius=parseFloat(getComputedStyle(node).borderTopLeftRadius);
-      const strip=node.matches(".app-header");
-      if (!node.isConnected || w<16 || h<16 || (!strip && !radius) ||
+      const strip=node.matches(rails);
+      const overlay=node.matches(overlays);
+      const readout=node.matches("#atlas-plate,.bubble-reading,#legend");
+      const blur=overlay ? 12 : readout ? 5 : 1.6;
+      if (!node.isConnected || w<16 || h<16 || (!strip && !radius) || node.matches(".atlas-history-page") ||
           (node.id==="legend" && !node.closest(".seats-overview"))) {
         release(node); continue;
       }
@@ -231,12 +265,13 @@ function mount() {
       entry={w,h,radius};
       active.set(node,entry);
       node.dataset.optic = strip ? "bar" : "glass";
-      if (!strip && canBend && w*h<1100000) {
+      if (!strip && canBend && w*h<1800000) {
         try {
           const id="atlas-lens-"+(++next);
-          entry.filter=refractor(id,w,h,radius,fields);
+          entry.filter=refractor(id,w,h,radius,fields,blur,overlay ? "menu" : readout ? "readout" : null);
           host.append(entry.filter);
-          node.style.setProperty("--refraction","url(#"+id+") saturate(135%)");
+          node.setAttribute("data-refracts","");
+          node.style.setProperty("--refraction","url(#"+id+") saturate(116%)");
         } catch { /* The default CSS blur remains available. */ }
       }
       if (pointer) request();
@@ -276,6 +311,11 @@ function mount() {
   const dispose=[...document.querySelectorAll(".atlas-nav,.atlas-tabs")].map(installRail);
   const plate=document.getElementById("atlas-plate");
   if(plate) dispose.push(installGrip(plate));
+  const theme=new MutationObserver(()=>{
+    const night=document.documentElement.dataset.theme==="night";
+    for(const entry of active.values()) if(entry.filter) setExposure(entry.filter,night);
+  });
+  theme.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   watch(document.body);
   const changes=new MutationObserver(records=>{
     for(const record of records) {
@@ -299,8 +339,11 @@ function mount() {
     last={x,y};
     const writes=[];
     for(const [node,entry] of active) {
+      if (node.closest("details:not([open])")) continue;
       const box=node.getBoundingClientRect();
       if (!box.width || box.bottom<0 || box.top>innerHeight) continue;
+      if (node.dataset.optic==="bar" && !node.matches(".app-header,.workspace-context,.analysis-state") &&
+          (x<box.left-90 || x>box.right+90 || y<box.top-90 || y>box.bottom+90)) continue;
       const u=(x-box.left)/box.width, v=(y-box.top)/box.height;
       const clamp=t=>Math.max(.01,Math.min(.99,t));
       const X=Math.round(100*clamp(.74*u+.26*x/innerWidth));
@@ -350,7 +393,7 @@ function mount() {
   tracking();
   motion.addEventListener("change",tracking);
   return ()=>{
-    changes.disconnect();observer.disconnect();
+    theme.disconnect();changes.disconnect();observer.disconnect();
     motion.removeEventListener("change",tracking);
     document.removeEventListener("pointermove",move,true);
     document.documentElement.removeEventListener("pointerleave",leave);
