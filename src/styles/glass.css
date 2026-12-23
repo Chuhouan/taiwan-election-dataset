@@ -514,11 +514,16 @@
   :root[data-page]:not([data-page=legacy]) {
     --display-script:"Atlas Kai",var(--v6-type);
     &:lang(zh-Hans) {--display-script:"Atlas Simplified Kai",var(--v6-type)}
+    --display-numerals:"Georgia","Times New Roman",serif;
     .app-header .brand b,.cover-name strong {font-family:var(--display-script)!important;letter-spacing:.025em!important}
     .app-header .brand b {font-size:21px!important}
-    :is(.cover-rate span,.plate-lead b,.chamber-count,.poll-facts strong,.rf-ballots b,.al-bound,.seat-total) {
-      font-family:"Atlas Figures",var(--v6-type)!important;font-weight:790!important;
-      font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.047em!important
+    :is(.poll-facts strong,.plate-ticket b,.cover-votes b) {
+      font-family:"Atlas Figures",var(--v6-type)!important;
+      font-variant-numeric:lining-nums tabular-nums;
+    }
+    :is(.cover-rate span,.plate-lead b,.chamber-count,.rf-ballots b,.al-bound,.seat-total,.history-big,.hem-total) {
+      font-family:var(--display-numerals)!important;font-weight:700!important;
+      font-variant-numeric:lining-nums proportional-nums;letter-spacing:-.04em!important
     }
     :is(.plate-tally,.cover-votes,.poll-row,.rf-ballots,.plate-ticket) {font-variant-numeric:tabular-nums}
     #chart-question,#plate-numbers header strong {font-weight:690!important;letter-spacing:.012em!important}

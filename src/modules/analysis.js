@@ -67,7 +67,7 @@ export function install(ctx) {
   };
   ctx.evaluateConditions = (first = ctx.filterSpec, second = ctx.filterSpec2, relation = ctx.filterInter) => {
     const { g1, g2 } = ctx.conditionGroups(first, second);
-    const countyLevel = ctx.state.level === "county" && !ctx.state.county;
+    const countyLevel = ctx.state.level === "county";
     const rs = Object.values(ctx.records).filter(r => ctx.valid(r) && (countyLevel ? r.town === "000" : r.town !== "000") &&
       (!ctx.state.county || r.county === ctx.state.county));
     const matches = rs.filter(r => {
@@ -820,7 +820,6 @@ export function install(ctx) {
       ctx.state.brushed = ctx.filterSpec.mode === "highlight" ? ctx.conditionBase.slice() : [];
       return;
     }
-    if (ctx.state.county) ctx.state.level = "town";
     const { rs, matches, base, result: evaluated } = ctx.evaluateConditions();
     if (ctx.filterSpec.mode === "highlight") {
       ctx.conditionHighlight = matches;

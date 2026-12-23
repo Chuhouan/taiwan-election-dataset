@@ -589,3 +589,14 @@ html[data-page]
     z-index: 13;
   }
 }
+
+@media(min-width:1024px) {
+  .app-header .atlas-nav {
+    box-sizing:border-box;
+    flex-shrink:0;
+    padding-inline:clamp(10px,1vw,20px);
+  }
+  .app-header[data-optic] .atlas-nav:has(.travelling-lens)::before {inset-inline:0!important}
+  .app-header .election-select,.app-header .search-wrap {min-width:0!important}
+  .app-header .atlas-nav a[data-lit] {background-clip:padding-box}
+}

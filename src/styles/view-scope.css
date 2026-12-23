@@ -1,0 +1,50 @@
+@media (min-width: 1024px) {
+  [data-page="explore"] .map-toolbar .segmented.small {
+    display: inline-flex;
+    flex: none;
+  }
+  [data-page="explore"] .map-toolbar:has(.view-scope-tools) {
+    gap: 8px;
+  }
+  .view-scope-tools:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .view-scope-tools label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--v6-quiet);
+    font-size: 13px;
+  }
+  .view-scope-tools #chart-region {
+    max-width: 115px;
+  }
+  #take-view-scope {
+    border: 1px solid var(--v6-rule);
+    border-radius: 16px;
+    padding: 5px 9px;
+    color: var(--v6-accent);
+    background: var(--panel);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .map-toolbar .map-appearance:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--v6-ink);
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+    padding: 2px 4px 2px 10px;
+    border-radius: 22px;
+    background: var(--tint);
+    border: 1px solid var(--v6-rule);
+  }
+  .map-toolbar .map-appearance select {
+    max-width: 150px !important;
+  }
+}

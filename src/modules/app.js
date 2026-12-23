@@ -663,6 +663,7 @@ export function install(ctx) {
         (b.onclick = () => {
           const baseline = b.closest("details");
           if (baseline) baseline.open = false;
+          ctx.activateViewScope?.("map");
           ctx.state.candidate = b.dataset.national;
           ctx.mapEncoding = "area";
           ctx.state.metric = "share";
@@ -1572,6 +1573,7 @@ export function install(ctx) {
       finally { button?.removeAttribute("aria-busy"); }
       if (request !== ctx.chartRequestId) return;
     }
+    ctx.activateViewScope?.(chart);
     if (distribution) ctx.state.distribution = distribution;
     ctx.state.chart = chart;
     ctx.visualScheduler.schedule("chart");

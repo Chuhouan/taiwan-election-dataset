@@ -59,7 +59,7 @@ export function installSearch(ctx) {
       candidateItems.push({ label: c.name, party: c.party, detail: !ctx.hasSharedBallot() ? ctx.areaName(r) : c.party, action: () => {
         if (ctx.openSearchCandidate) ctx.openSearchCandidate(c);
         else if (!ctx.hasSharedBallot()) ctx.selectRegion(ctx.isLeg() || ctx.catalogElection() ? ctx.keyOf(r) : r.county+"/000");
-        else { ctx.state.chart="map"; ctx.mapEncoding="area";ctx.state.candidate = c.name; ctx.state.metric = "share"; ctx.updateUI(); }
+        else { ctx.activateViewScope?.("map"); ctx.state.chart="map"; ctx.mapEncoding="area";ctx.state.candidate = c.name; ctx.state.metric = "share"; ctx.updateUI(); }
       } });
     }
     section("候選人", candidateItems);
@@ -84,6 +84,7 @@ export function installSearch(ctx) {
                 "#e=president&history-a=2020&history-b=2024&history-county=" +
                 (ctx.state.county || "63000");
             else {
+              ctx.activateViewScope?.("map");
               ctx.state.chart = "map";
               ctx.setMapMode(mode);
             }

@@ -103,7 +103,7 @@ export function install(ctx) {
         (ctx.isLeg()
           ? r.town === "000"
           : ctx.state.county
-            ? r.county === ctx.state.county && r.town !== "000"
+            ? r.county === ctx.state.county && (ctx.state.level === "county" ? r.town === "000" : r.town !== "000")
             : ctx.state.level === "town"
               ? r.town !== "000"
               : r.town === "000") &&

@@ -17,6 +17,13 @@ export function installResearch(ctx) {
   const setEncoding = (encoding) => { ctx.mapEncoding = encoding; if(mapStyles[encoding]) ctx.state.metric="winner"; ctx.updateUI(); };
   for (const button of ctx.$$('[data-map-encoding]')) button.onclick = () => setEncoding(button.dataset.mapEncoding);
   $("#dual-map-encoding").onchange = (event) => setEncoding(event.target.value);
+  const appearance = document.createElement("label");
+  appearance.hidden = true;
+  appearance.className = "map-appearance";
+  appearance.innerHTML = '地圖樣式 <select id="map-appearance" aria-label="地圖樣式"><option value="area">地形版圖</option><option value="margin">領先政黨與勝差</option><option value="dots">選票點密度</option><option value="peaks">淨領先票柱</option><option value="symbols">有效票比例圓</option></select>';
+  $(".map-toolbar").append(appearance);
+  const mapAppearance = appearance.querySelector("select");
+  mapAppearance.onchange = (event) => setEncoding(event.target.value);
   $("#cartography-dialog .cartography-options").insertAdjacentHTML("beforeend", '<label>政黨配色<select id="color-mode"><option value="standard">標準政黨色</option><option value="accessible">高辨識替代色</option></select></label>');
   $("#color-mode").onchange = (event) => {
     ctx.colorMode = event.target.value; ctx.lastNational = ""; ctx.lastDetail = ""; ctx.updateUI();
@@ -73,6 +80,19 @@ export function installResearch(ctx) {
     for(const option of $("#dual-map-encoding").options)
       option.hidden=option.disabled=!available(ctx,option.value);
     $("#dual-map-encoding").value = ctx.mapEncoding;
+    appearance.hidden = !ctx.atlasDesktop?.matches || ctx.dualMode || ctx.state.chart!=="map" ||
+      ctx.isLeg() || (ctx.catalogElection() && !ctx.catalogElection().geo);
+    for (const option of mapAppearance.options) {
+      option.disabled = option.value === "symbols" ? ctx.isLeg() : !available(ctx,option.value);
+    }
+    mapAppearance.value=ctx.mapEncoding;
+    const ordinary = mapAppearance.options[0];
+    const label = ["winner","runner"].includes(ctx.state.metric) && !ctx.state.county &&
+      !ctx.filterActive && !ctx.state.brushed.length ? "地形版圖" : "區域著色";
+    if (ordinary.dataset.label!==label) {
+      ordinary.dataset.label=label;
+      ordinary.textContent=label;
+    }
     for (const button of ctx.$$('[data-map-encoding]')) button.classList.toggle("active", button.dataset.mapEncoding === ctx.mapEncoding);
     for (const node of ctx.$$(".map-overlay-key")) node.remove();
     if (ctx.mapEncoding !== "area" && (ctx.dualMode || ctx.state.chart === "map") && !ctx.isLeg()) {

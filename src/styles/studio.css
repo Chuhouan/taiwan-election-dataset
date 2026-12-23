@@ -12,7 +12,7 @@
       --hot:#a6bcff; --tint:#293d66; --sea:#111c31; --sea-light:#1b2b46;
       --nav:#0a1223; --depth:0 16px 44px -12px #05091355;
     }
-    --headline-font:var(--v6-type)!important; --display-weight:700!important;
+    --headline-font:var(--display-script, "Atlas Kai", var(--v6-type))!important; --display-weight:700!important;
     --paper:var(--panel)!important; --surface:var(--canvas)!important;
     --surface-paper:var(--panel)!important; --surface-hover:var(--tint)!important;
     --surface-warm:var(--canvas)!important; --surface-control:var(--canvas)!important;
@@ -25,8 +25,11 @@
     --text-secondary:var(--faint)!important;--text-subtle:var(--faint)!important;
     --v6-edge:clamp(17px,2.2vw,56px)!important;
     body {background:var(--canvas)!important;color:var(--pen);font-variant-numeric:tabular-nums}
-    :is(h1,h2,h3,.stage-identity,.plate-year,.chamber-count,.seat-selection-title,.poll-facts strong,.rf-ballots b,.al-bound,#chart-question,.plate-lead b,.plate-lead span,#plate-numbers header strong) {
-      font-family:var(--v6-type)!important; letter-spacing:-.025em!important; font-weight:700!important;
+    :is(h1,h2,.stage-identity,#chart-question) {
+      font-family:var(--headline-font)!important; letter-spacing:.025em!important; font-weight:var(--display-weight)!important;
+    }
+    :is(h3,.plate-year,.seat-selection-title,.poll-facts strong,.plate-lead span,#plate-numbers header strong) {
+      font-family:var(--v6-type)!important; letter-spacing:0!important; font-weight:650!important;
     }
     :is(button,a,summary,select,input):focus-visible {outline:2px solid var(--hot);outline-offset:2px}
     :is(button,summary,a) {transition:color .13s,background-color .13s,border-color .13s}

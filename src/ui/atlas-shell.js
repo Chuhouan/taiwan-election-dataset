@@ -3,12 +3,15 @@ import { installAtlasPlate } from "./atlas-plate.js";
 import { installAtlasPreviews } from "./atlas-previews.js";
 import { canShowDistribution, distributionViews } from "./workspace.js";
 import "../styles/v6-atlas.css";
+import { installViewScope } from "./view-scope.js";
+import "../styles/view-scope.css";
 import {installCartography} from "../geography/atlas-land.js";
 
 export function installAtlasShell(ctx) {
   const { $ } = ctx,
     media = (ctx.atlasDesktop = matchMedia("(min-width:1024px)")),
     body = document.body;
+  installViewScope(ctx);
   const tabs = $(".atlas-tabs");
   if(ctx.chamberAnchor) tabs.prepend(ctx.chamberAnchor);
   if(ctx.resultsAnchor) tabs.prepend(ctx.resultsAnchor);

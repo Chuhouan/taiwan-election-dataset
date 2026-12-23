@@ -97,6 +97,7 @@ export function installStage(ctx) {
     }
     showInspector();
     ctx.presentAnalysisState?.();
+    ctx.presentViewScope?.();
     settings.present(chart);
     if (ctx.dualMode && chart === "ternary") {
       const tools = $("#right-pane-tools");

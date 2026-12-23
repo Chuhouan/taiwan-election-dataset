@@ -120,19 +120,19 @@ test("long archive lists scroll independently without pushing sources off screen
 test("map marks restore from the link, change modes and do not intercept clicks",async ({page})=>{
   await page.goto("/explore/?e=president&l=town&chart=map");
   await expect(page.locator("#map .atlas-relief")).toHaveCount(1);
-  const metric=page.locator("#metric-mode");
-  await metric.selectOption("art-margin");
+  const metric=page.locator("#map-appearance");
+  await metric.selectOption("margin");
   await expect(page.locator("#map")).toHaveAttribute("data-art","margin");
-  await metric.selectOption("art-dots");
+  await metric.selectOption("dots");
   const image=page.locator("#map .art-marks image");
   await expect(image).toHaveAttribute("data-count",/^[1-9]\d{4}$/);
   const dots=await image.getAttribute("data-count");
   await page.reload();
   await expect(image).toHaveAttribute("data-count",dots);
-  await metric.selectOption("art-peaks");
+  await metric.selectOption("peaks");
   await expect(page.locator("#map .art-marks > *").first()).toBeAttached();
   await expect(page.locator("#map .art-marks")).toHaveCSS("pointer-events","none");
-  await metric.selectOption("winner");
+  await metric.selectOption("area");
   await expect(page.locator("#map .art-marks")).toHaveCount(0);
 });
 
@@ -146,4 +146,27 @@ test("the 113-seat majority line clears each representative",async({page})=>{
   });
   expect(split).toEqual([57,true]);
   await expect(page.locator("body")).not.toContainText("無單一政黨過半");
+});
+
+test("single views restore their own scope and only copy another scope on request", async ({ page }) => {
+  await page.goto("/explore/?e=president&l=town&c=63000&r=63000%2F010&inspect=1");
+  const region = page.locator("#chart-region");
+  const tab = chart => page.locator(`.atlas-tabs [data-chart="${chart}"]`);
+  await expect(region).toHaveValue("63000");
+  await tab("hex").click();
+  await expect(page.locator("body")).toHaveAttribute("data-chart","hex");
+  await expect(region).toHaveValue("");
+  await expect(page.locator("button[data-level=county]")).toBeVisible();
+  await page.locator("#take-view-scope").click();
+  await expect(region).toHaveValue("63000");
+  await page.selectOption("#chart-region","10018");
+  await tab("bubble").click();
+  await expect(page.locator("body")).toHaveAttribute("data-chart","bubble");
+  await expect(region).toHaveValue("");
+  await expect(page.locator("button[data-level=town]")).toBeVisible();
+  await tab("map").click();
+  await expect(page.locator("body")).toHaveAttribute("data-chart","map");
+  await expect(region).toHaveValue("63000");
+  await tab("hex").click();
+  await expect(region).toHaveValue("10018");
 });

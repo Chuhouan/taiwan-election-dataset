@@ -30,8 +30,7 @@
   --font-stack: var(--mainland-type);
   --headline-font: var(--mainland-type);
 }
-/* Desktop text follows the reader's language in both builds. Keep the
-   native labels on the mainland edition's geographic features. */
+/* Desktop text and geographic labels follow the selected language. */
 @media (min-width: 1024px) {
   @font-face {
     font-family: "Atlas Taipei";
@@ -64,13 +63,12 @@
     --display-weight: 500;
   }
 }
-/* Geographic labels retain the atlas's original glyphs. */
 @media (min-width: 1024px) {
   :root[data-edition="mainland"]:lang(zh-Hans) {
-    --atlas-geo-font: "Atlas Taipei", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    --atlas-geo-font: var(--mainland-type);
   }
   :root[data-edition="mainland"]:lang(zh-Hans) body :is(#map .geo-label,#map .district-label,#village-map .village-label,#map .inset-title,.cover-map text:not(.cover-scale),#county-history-chart [data-place-name]) {
-    font-family: "Atlas Figures", "Atlas Taipei", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    font-family: "Atlas Figures", var(--mainland-type);
   }
 }
 @media (min-width: 1024px) {

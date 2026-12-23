@@ -1,4 +1,3 @@
-import { mapStyles } from "../geography/finishes.js";
 export const distributionViews = [
   ["swarm", "蜂群圖", "M2 8h.1M5 6h.1M5 10h.1M8 4h.1M8 8h.1M8 12h.1M11 6h.1M11 10h.1M14 8h.1"],
   ["scatter", "散點圖", "M2 2v12h12M5 11h.1M7 7h.1M10 9h.1M12 5h.1M13 3h.1"],
@@ -208,10 +207,7 @@ export function installWorkspace(ctx) {
       ? advanced
       : ["winner","margin","share","turnout"].includes(option.value) ? basic : secondary
     ).append(option);
-  const styles=document.createElement("optgroup");
-  styles.label="地圖表達";
-  for(const [id,label] of Object.entries(mapStyles)) styles.append(new Option(label,"art-"+id));
-  metric.append(basic,styles,secondary,advanced);
+  metric.append(basic,secondary,advanced);
   const menu = $(".research-menu-items");
   for (const [label, ids] of [
     ["篩選與比較", ["conditions-open", "groups-open", "dual-view"]],
