@@ -146,3 +146,6 @@ delete document.documentElement.dataset.bootLayout;
 ctx.store.commit();
 if (new URLSearchParams(location.search).get("qa") === "release")
   import("./features/qa.js").then((m) => m.install(ctx));
+
+if (document.documentElement.dataset.page !== "legacy")
+  import("./ui/liquid-glass.js").catch(() => { /* keep the static glass finish */ });

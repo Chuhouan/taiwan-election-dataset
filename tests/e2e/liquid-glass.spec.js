@@ -1,0 +1,87 @@
+import {test,expect} from "@playwright/test";
+
+test.use({channel:"chrome",reducedMotion:"no-preference"});
+const map = "/explore/?e=president&l=county";
+
+test("pointer changes the reflection without moving the reading or rebuilding its lens", async ({page})=>{
+  await page.goto(map);
+  const pane=page.locator("#atlas-plate");
+  await expect(pane).toHaveCSS("backdrop-filter",/atlas-lens/);
+  await page.evaluate(()=>document.fonts.ready);
+  const measure=()=>pane.evaluate(el=>{
+    const {x,y,width,height}=el.getBoundingClientRect();
+    const style=getComputedStyle(el);
+    return {x,y,width,height,filter:style.backdropFilter,light:style.backgroundImage,
+      rim:getComputedStyle(el,"::after").backgroundImage,shadow:style.boxShadow};
+  });
+  const box=await pane.boundingBox();
+  await page.mouse.move(box.x+15,box.y+20);
+  await expect.poll(()=>pane.evaluate(el=>el.style.getPropertyValue("--azimuth"))).not.toBe("");
+  const {light,rim,shadow,...before}=await measure();
+  await page.mouse.move(box.x+box.width-18,box.y+box.height-16,{steps:10});
+  await expect.poll(()=>pane.evaluate(n=>parseInt(n.style.getPropertyValue("--light-y")))).toBeGreaterThan(70);
+  const {light:l,rim:r,shadow:s,...after}=await measure();
+  expect(after).toEqual(before);
+  expect(l).not.toEqual(light);
+  expect(r).not.toEqual(rim);
+  expect(s).not.toEqual(shadow);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await expect.poll(()=>pane.evaluate(el=>el.style.getPropertyValue("--azimuth"))).toBe("");
+  const fixed=await measure();
+  await page.mouse.move(box.x+26,box.y+26,{steps:8});
+  expect(await measure()).toEqual(fixed);
+});
+
+test("glass can be disabled and both ends of the year strip fit at 1280",async ({page})=>{
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto("/");
+  await page.locator("#theme-toggle").click();
+  await page.locator(".election-lookup").click();
+  const picker=page.locator(".election-picker");
+  await expect(picker).toHaveCSS("backdrop-filter",/atlas-lens/);
+  await expect(picker.locator(".picker-timeline [data-year]").first()).toBeInViewport({ratio:.99});
+  await expect(picker.locator(".picker-timeline [data-year]").last()).toBeInViewport({ratio:.99});
+  expect(await picker.evaluate(n=>n.scrollWidth-n.clientWidth)).toBeLessThanOrEqual(1);
+  const client=await page.context().newCDPSession(page);
+  await client.send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-transparency",value:"reduce"}]});
+  await expect(page.locator("[data-optic]")).toHaveCount(0);
+  await expect(picker).toHaveCSS("backdrop-filter","none");
+  await picker.locator(".picker-close").click();
+  await expect(picker).not.toBeVisible();
+});
+
+test("the plate bends a test stripe at its rim and leaves the interior undistorted",async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto(map);
+  const pane=page.locator("#atlas-plate");
+  await expect(pane).toHaveCSS("backdrop-filter",/atlas-lens/);
+  await page.evaluate(()=>document.fonts.ready);
+  // The first 12 pixels behind the lip are black. A real displacement
+  // samples the white band further inside the glass. A blur alone cannot.
+  await pane.evaluate(n=>{
+    const bg=document.querySelector(".map-workspace");
+    const top=n.getBoundingClientRect().top-bg.getBoundingClientRect().top;
+    bg.style.setProperty("background","linear-gradient(black "+(top+12)+"px, white 0)","important");
+    n.style.setProperty("background","transparent","important");
+    n.style.setProperty("box-shadow","none","important");
+    for(const child of n.children)child.style.visibility="hidden";
+  });
+  const sample=async()=>{
+    const b=await pane.boundingBox();
+    const png=await page.screenshot({clip:{x:Math.round(b.x+b.width/2),y:Math.round(b.y),width:10,height:60}});
+    return page.evaluate(async data=>{
+      const image=new Image();
+      image.src="data:image/png;base64,"+data;
+      await image.decode();
+      const ctx=document.createElement("canvas").getContext("2d");
+      ctx.drawImage(image,0,0);
+      return [4,45].map(y=>ctx.getImageData(5,y,1,1).data[0]);
+    },png.toString("base64"));
+  };
+  const [lip,inside]=await sample();
+  await pane.evaluate(n=>n.style.setProperty("backdrop-filter","none","important"));
+  const [plain,centre]=await sample();
+  expect(plain).toBeLessThan(25);
+  expect(lip).toBeGreaterThan(200);
+  expect(Math.abs(centre-inside)).toBeLessThan(6);
+});

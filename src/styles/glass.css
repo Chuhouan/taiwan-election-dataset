@@ -116,7 +116,7 @@
       background:var(--lens-glaze),linear-gradient(151deg,transparent 29%,#a2caff0d 48%,transparent 64%),
         color-mix(in srgb,var(--lens-base) var(--cover-opacity),transparent)!important;
       box-shadow:var(--lens-bevel),0 25px 58px -18px #010e2557!important;
-      -webkit-backdrop-filter:var(--lens-blur);backdrop-filter:var(--lens-blur);
+      -webkit-backdrop-filter:var(--lens-blur);backdrop-filter:var(--refraction,var(--lens-blur));
       scrollbar-width:thin;
     }
     #cover-index td a[aria-current] {box-shadow:inset 0 1px #fff6,0 3px 8px #1c349f25;border-radius:9px!important}
@@ -155,9 +155,9 @@
       .research-menu-items,.search-results,#search-results,#metric-popover,
       #conditions,.detail-sidebar,.list-sidebar,#election-register) {
     --rule:var(--lens-divider);--faint:var(--lens-text);--hot:var(--lens-focus);
-    background:var(--lens-glaze),color-mix(in srgb,var(--lens-base) var(--lens-opacity),transparent)!important;
-    box-shadow:var(--lens-bevel),var(--lens-shadow)!important;
-    -webkit-backdrop-filter:var(--lens-blur);backdrop-filter:var(--lens-blur);
+    background:var(--liquid-face,var(--lens-glaze),color-mix(in srgb,var(--lens-base) var(--lens-opacity),transparent))!important;
+    box-shadow:var(--liquid-edge,var(--lens-bevel),var(--lens-shadow))!important;
+    -webkit-backdrop-filter:var(--lens-blur);backdrop-filter:var(--refraction,var(--lens-blur));
   }
   /* Preserve the original text measures while including the rim in the box. */
   #atlas-plate:not([hidden]) {
@@ -174,6 +174,7 @@
       right:calc(max(72px,6.15cqw) - 17px)!important
     }
   }
+  .election-picker .picker-timeline [data-year] {min-inline-size:0!important;min-width:0!important}
   #map-host.seats-overview #legend,.bubble-reading:not([hidden]),.election-picker,#election-register {border-radius:23px!important}
   :is(#ternary-navigation,.map-controls) {border-radius:24px!important}
   :is(.distribution-choices,.workspace-more>div,.research-menu-items,.scoreboard,.search-results,#search-results,#metric-popover) {
@@ -231,6 +232,126 @@
   @media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
     :root[data-page]:not([data-page=legacy]) {--lens-control:var(--panel);--lens-hover:var(--tint);--glass-fill:var(--panel)}
     dialog::backdrop {backdrop-filter:none!important}
+  }
+}
+}
+
+/* The optical finish is progressive. It never filters foreground data or
+   changes the position, scale or scroll dimensions of a target. */
+@layer glass {
+@media screen and (min-width:1024px) {
+  :root[data-page] {
+    --clear-milk:rgb(246 251 255 / .66);
+    --edge-sheen:#ffffffdf;
+    --light-pool:#ffffffb3;
+    --return-light:#9bc8ff73;
+    --low-edge:#47577f40;
+    --focus-ring:#fff9;
+    --optic-shadow:0 18px 42px -17px #16295244,0 4px 10px -5px #13285623;
+    &[data-theme=night] {
+      --clear-milk:rgb(17 32 55 / .70);
+      --edge-sheen:#ffffffa8;
+      --light-pool:#bfdfff2e;
+      --return-light:#93c9ff36;
+      --low-edge:#010d2261;
+      --focus-ring:#f4feff4d;
+      --optic-shadow:0 20px 46px -15px #000916aa,0 4px 16px -5px #01081e4a;
+    }
+  }
+  [data-optic] {
+    --light-x:19%;--light-y:7%;--azimuth:-44deg;
+    --refraction:initial;--shade-x:initial;--shade-y:initial;
+    --optic-pool:radial-gradient(ellipse 63% 46% at var(--light-x) var(--light-y),var(--light-pool),transparent);
+    --optic-skin:var(--optic-pool),
+      radial-gradient(ellipse 70% 50% at calc(100% - var(--light-x)) calc(100% - var(--light-y)),var(--return-light),transparent),
+      linear-gradient(139deg,var(--lens-reflection),transparent 31%,transparent 69%,var(--lens-rim)),var(--clear-milk);
+    --liquid-face:var(--optic-skin);
+    --cast-shade:var(--shade-x,0px) var(--shade-y,5px) 18px -8px rgb(8 32 72 / .20);
+    --liquid-edge:var(--optic-bevel),var(--cast-shade),var(--optic-shadow);
+    --optic-bevel:inset 0 1px 1px var(--edge-sheen),inset 1px 0 1px var(--lens-rim),
+      inset 0 -1px 1px var(--focus-ring),inset -1px 0 2px var(--lens-rim),
+      inset 0 0 6px 1px var(--lens-rim),0 0 0 .65px var(--low-edge);
+  }
+  :root[data-page] :is(#result-cover, .app-header) [data-optic="glass"] {
+    -webkit-backdrop-filter:var(--lens-blur);
+    backdrop-filter:var(--refraction,var(--lens-blur));
+    background:var(--optic-skin)!important;
+    box-shadow:var(--liquid-edge)!important;
+  }
+  /* Cut the centre out of the specular layer. Only the lip catches light.
+     In particular, long list content is not covered by a reflective wash. */
+  [data-optic="glass"]::after {
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+    padding:1.6px;border-radius:inherit;
+    background:conic-gradient(from var(--azimuth) at 50% 50%,
+      white, var(--edge-sheen) 9deg, transparent 50deg, transparent 115deg,
+      var(--return-light) 153deg, var(--edge-sheen) 183deg, transparent 213deg,
+      transparent 304deg,var(--edge-sheen) 349deg,white);
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask-composite:exclude;
+  }
+  #result-cover:has(.cover-right[data-optic]) {
+    /* Broad highlights in the environment give the rim something to bend,
+       even where the glass does not overlap any election geography. */
+    &::before {
+      content:"";position:absolute;pointer-events:none;inset:0 0 0 60%;
+      background:
+        radial-gradient(ellipse 98% 76% at 96% 0%,transparent 72%,#c8f5ff27 84%,#d7fbff50 87%,#8ab9ff14 88%,transparent 94%),
+        radial-gradient(ellipse 130% 81% at 94% 100%,#13386f33 38%,#82c4f578 54%,#c1eaff48 57%,#466ba734 58%,transparent 70%),
+        radial-gradient(ellipse 80% 60% at 88% 78%,#9aabf668,transparent);
+      mask-image:linear-gradient(to right,transparent,#000 20%);
+    }
+    .cover-right[data-optic] {
+      --faint:#344863;
+      --clear-milk:rgb(235 245 255 / .66);
+      --optic-shadow:0 22px 58px -16px #010e2570,0 3px 10px #010e2521;
+      --return-light:#c4ecff77;
+      --light-pool:#ffffff93;
+      --rule:#29436938;
+    }
+    .cover-right::after {padding:2px}
+  }
+  [data-theme=night] #result-cover:has(.cover-right[data-optic]) {
+    &::before {opacity:.73}
+    .cover-right[data-optic] {
+      --faint:#d6e2f3;--clear-milk:rgb(13 28 50 / .59);--rule:#bedbff3d;
+      --light-pool:#b2dcff35;--return-light:#bbccff30
+    }
+  }
+  #result-cover .cover-enter[data-optic] {
+    position:relative;--light-pool:#fff8;--return-light:#98d2ff5c;
+    --clear-milk:#c4e1ffbc;--edge-sheen:#fff;--lens-rim:#ffffffad;
+    color:#0b2847!important;--optic-shadow:0 6px 19px -5px #04132873;
+  }
+  #result-cover .cover-enter[data-optic]:hover {--clear-milk:#d5eeffd6}
+  .app-header[data-optic] {
+    --light-pool:#99cfff33;
+    --optic-pool:radial-gradient(ellipse 22% 200% at var(--light-x) var(--light-y),var(--light-pool),transparent);
+    background:var(--optic-pool),linear-gradient(160deg,#b4d8f71c,transparent 52%),var(--top-base)!important;
+    box-shadow:inset 0 1px #f0f7ff45,inset 0 -1px #96caff43,0 2px 8px #1023530b!important;
+    &::after {content:"";position:absolute;pointer-events:none;inset:auto 0 0;height:1px;
+      background:radial-gradient(ellipse 26% 140% at var(--light-x) 50%,#edfbffe8,transparent)}
+    :is(.election-select,.search-wrap)[data-optic] {
+      --light-pool:#ffffff27;--return-light:#b2daff15;--edge-sheen:#e4f5ff87;
+      --clear-milk:#e4f5ff0a;--lens-rim:#d4ecff17;--lens-reflection:#daeaff13;
+      --optic-shadow:0 4px 8px -4px #06112752;--focus-ring:#b5dbff52;
+      border-color:transparent!important
+    }
+    .election-select {position:relative}
+    :is(.election-select,.search-wrap)[data-optic]:focus-within{border-color:#b5dbffb3!important}
+  }
+  #atlas-plate[data-optic], .bubble-reading[data-optic], #legend[data-optic] {
+    --faint:var(--lens-text);
+    --optic-shadow:0 16px 36px -15px #112d6540,0 3px 7px -3px #12224218;
+  }
+  body[data-chart=map]:has(#atlas-plate[data-optic]):not(.dual-view) #exploration .map-workspace {
+    background:radial-gradient(ellipse 32% 41% at 100% 42%,var(--lens-wash),transparent),
+      radial-gradient(ellipse 27% 50% at 71% 99%,var(--lens-tint),transparent),
+      linear-gradient(124deg,var(--sea),var(--sea-light) 49%,var(--sea) 92%)!important;
+  }
+  :is(.election-picker,#election-register,.research-menu-items,.distribution-choices,#search-results,.scoreboard,#metric-popover)[data-optic] {
+    --clear-milk:color-mix(in srgb,var(--lens-base) 79%,transparent);
+    --faint:var(--lens-text)
   }
 }
 }
