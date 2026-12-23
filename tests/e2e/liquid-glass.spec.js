@@ -85,3 +85,51 @@ test("the plate bends a test stripe at its rim and leaves the interior undistort
   expect(lip).toBeGreaterThan(200);
   expect(Math.abs(centre-inside)).toBeLessThan(6);
 });
+
+test("one lens follows navigation without moving link targets and settles on the current route",async ({page})=>{
+  await page.goto(map);
+  const rail=page.locator(".atlas-nav");
+  const lens=rail.locator(".travelling-lens");
+  await expect(lens).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  const active=rail.locator("a[aria-current]"), other=rail.locator("a").last();
+  const original=await other.boundingBox();
+  const centred=async link=>{
+    const a=await lens.boundingBox(), b=await link.boundingBox();
+    return Math.abs(a.x+a.width/2-b.x-b.width/2)<1;
+  };
+  await other.hover();
+  await expect.poll(()=>centred(other)).toBe(true);
+  expect(await other.boundingBox()).toEqual(original);
+  await page.mouse.move(4,120);
+  await expect.poll(()=>centred(active)).toBe(true);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await other.hover();
+  await expect.poll(()=>centred(other)).toBe(true);
+  expect(await lens.evaluate(el=>el.getAnimations().length)).toBe(0);
+});
+
+test("reading panel can be dragged over geography and restored without changing the selected result",async ({page})=>{
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto(map+"&r=10018%2F000");
+  const pane=page.locator("#atlas-plate"),grip=pane.locator(".glass-grip");
+  await expect(grip).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  const before=await pane.boundingBox(), url=page.url();
+  const start=await grip.boundingBox(), x=start.x+start.width/2,y=start.y+7;
+  await page.mouse.move(x,y);
+  const light=()=>pane.evaluate(n=>parseInt(n.style.getPropertyValue("--light-x")));
+  await expect.poll(light).toBeGreaterThan(57);
+  await page.mouse.down();
+  await page.mouse.move(x-165,y+16,{steps:7});
+  await expect.poll(light).toBeLessThanOrEqual(55);
+  await page.mouse.move(x-370,y+30,{steps:12});
+  await page.mouse.up();
+  expect((await pane.boundingBox()).x).toBeCloseTo(before.x-370,0);
+  await expect(pane.locator("header strong")).toContainText("新竹市");
+  await grip.dblclick();
+  expect(await pane.boundingBox()).toEqual(before);
+  expect(page.url()).toEqual(url);
+  await page.setViewportSize({width:900,height:720});
+  await expect(page.locator(".travelling-lens,.glass-grip,[data-optic]")).toHaveCount(0);
+});

@@ -236,121 +236,200 @@
 }
 }
 
-/* The optical finish is progressive. It never filters foreground data or
-   changes the position, scale or scroll dimensions of a target. */
+/* One floating layer, with a clearer meniscus around the reading area.
+   The coloured environment lies behind the sampled surface, never above
+   the data. No compositing filter is applied to type or election marks. */
 @layer glass {
 @media screen and (min-width:1024px) {
   :root[data-page] {
-    --clear-milk:rgb(246 251 255 / .66);
-    --edge-sheen:#ffffffdf;
-    --light-pool:#ffffffb3;
-    --return-light:#9bc8ff73;
-    --low-edge:#47577f40;
-    --focus-ring:#fff9;
-    --optic-shadow:0 18px 42px -17px #16295244,0 4px 10px -5px #13285623;
+    --core:#f9fcff8a;
+    --glow:#ffffff84;
+    --bounce:#b1eaff57;
+    --rim:#fffffff7;
+    --shade:#27386c33;
+    --outside:#23437d20;
+    --pool:#b6d5fa;
+    --wave:#d1d8f8;
+    --crest:#eefbff;
+    --trough:#8dbdee;
     &[data-theme=night] {
-      --clear-milk:rgb(17 32 55 / .70);
-      --edge-sheen:#ffffffa8;
-      --light-pool:#bfdfff2e;
-      --return-light:#93c9ff36;
-      --low-edge:#010d2261;
-      --focus-ring:#f4feff4d;
-      --optic-shadow:0 20px 46px -15px #000916aa,0 4px 16px -5px #01081e4a;
+      --core:#1122399e;
+      --glow:#ebf9ff23;
+      --bounce:#adcbff12;
+      --rim:#ffffffe8;
+      --shade:#040d2a57;
+      --outside:#02091b7d;
+      --pool:#214474;
+      --wave:#414983;
+      --crest:#457aa8;
+      --trough:#152643;
     }
   }
   [data-optic] {
-    --light-x:19%;--light-y:7%;--azimuth:-44deg;
+    --light-x:17%;--light-y:5%;--azimuth:-44deg;
     --refraction:initial;--shade-x:initial;--shade-y:initial;
-    --optic-pool:radial-gradient(ellipse 63% 46% at var(--light-x) var(--light-y),var(--light-pool),transparent);
-    --optic-skin:var(--optic-pool),
-      radial-gradient(ellipse 70% 50% at calc(100% - var(--light-x)) calc(100% - var(--light-y)),var(--return-light),transparent),
-      linear-gradient(139deg,var(--lens-reflection),transparent 31%,transparent 69%,var(--lens-rim)),var(--clear-milk);
-    --liquid-face:var(--optic-skin);
-    --cast-shade:var(--shade-x,0px) var(--shade-y,5px) 18px -8px rgb(8 32 72 / .20);
-    --liquid-edge:var(--optic-bevel),var(--cast-shade),var(--optic-shadow);
-    --optic-bevel:inset 0 1px 1px var(--edge-sheen),inset 1px 0 1px var(--lens-rim),
-      inset 0 -1px 1px var(--focus-ring),inset -1px 0 2px var(--lens-rim),
-      inset 0 0 6px 1px var(--lens-rim),0 0 0 .65px var(--low-edge);
+    --cast-shade:var(--shade-x,0px) var(--shade-y,6px) 17px -7px var(--shade);
+    --optic-shadow:0 16px 36px -12px var(--shade),0 2px 5px -1px var(--outside);
+    --liquid-edge:var(--cast-shade),var(--optic-shadow),
+      inset 0 1px 1px #fff9,inset 0 -1px 1px #ffffff75,
+      inset 0 0 1px 1px #ffffff28,inset 0 0 7px 1px #ffffff35,
+      inset 0 -7px 13px -9px #c7eeffb0,0 0 0 .55px var(--outside);
+    --liquid-face:
+      radial-gradient(ellipse 55% 38% at var(--light-x) var(--light-y),var(--glow),transparent),
+      radial-gradient(ellipse 61% 40% at calc(100% - var(--light-x)) calc(100% - var(--light-y)),var(--bounce),transparent),
+      linear-gradient(var(--azimuth),#ffffff20,transparent 17%,transparent 82%,#ffffff12),
+      var(--core);
   }
-  :root[data-page] :is(#result-cover, .app-header) [data-optic="glass"] {
+  :root[data-page] :is(#result-cover, .app-header) [data-optic="glass"],.travelling-lens[data-optic] {
     -webkit-backdrop-filter:var(--lens-blur);
     backdrop-filter:var(--refraction,var(--lens-blur));
-    background:var(--optic-skin)!important;
+    background:var(--liquid-face)!important;
     box-shadow:var(--liquid-edge)!important;
   }
-  /* Cut the centre out of the specular layer. Only the lip catches light.
-     In particular, long list content is not covered by a reflective wash. */
   [data-optic="glass"]::after {
     content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
-    padding:1.6px;border-radius:inherit;
+    padding:1.45px;border-radius:inherit;
     background:conic-gradient(from var(--azimuth) at 50% 50%,
-      white, var(--edge-sheen) 9deg, transparent 50deg, transparent 115deg,
-      var(--return-light) 153deg, var(--edge-sheen) 183deg, transparent 213deg,
-      transparent 304deg,var(--edge-sheen) 349deg,white);
+      white,var(--rim) 7deg,transparent 37deg,transparent 76deg,#e2fcff52 94deg,
+      transparent 113deg,transparent 143deg,var(--rim) 179deg,#fff 183deg,transparent 218deg,
+      transparent 258deg,#d0edff52 269deg,transparent 287deg,transparent 320deg,var(--rim) 353deg,white);
     mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
     mask-composite:exclude;
   }
+  /* The curved bands intersect the physical edges of the sheet, changing
+     direction at the lip. Keep the coastline and all insets unobstructed. */
   #result-cover:has(.cover-right[data-optic]) {
-    /* Broad highlights in the environment give the rim something to bend,
-       even where the glass does not overlap any election geography. */
     &::before {
-      content:"";position:absolute;pointer-events:none;inset:0 0 0 60%;
+      content:"";position:absolute;pointer-events:none;inset:0 0 0 51%;
       background:
-        radial-gradient(ellipse 98% 76% at 96% 0%,transparent 72%,#c8f5ff27 84%,#d7fbff50 87%,#8ab9ff14 88%,transparent 94%),
-        radial-gradient(ellipse 130% 81% at 94% 100%,#13386f33 38%,#82c4f578 54%,#c1eaff48 57%,#466ba734 58%,transparent 70%),
-        radial-gradient(ellipse 80% 60% at 88% 78%,#9aabf668,transparent);
-      mask-image:linear-gradient(to right,transparent,#000 20%);
+        radial-gradient(ellipse 105% 87% at 125% 111%,transparent 58%,#bbffff38 67%,#bbfaff91 69%,#5f9bee44 70%,transparent 76%),
+        radial-gradient(ellipse 69% 108% at 106% 121%,#6e74d3 5%,#478dcd 47%,#6bc9e8 55%,#97ecff 57%,#387ec7 57.4%,#245ba9 60%,transparent 70%),
+        radial-gradient(ellipse 97% 93% at 38% -35%,#4873bd55 39%,#90c1ff7a 59%,#bcefff9e 62%,#78a3ef52 62.4%,transparent 70%),
+        linear-gradient(154deg,#102143,#456f9e 35%,#18375a 62%,#2b628f);
+      mask-image:linear-gradient(to right,transparent 9%,#000 39%);
     }
     .cover-right[data-optic] {
-      --faint:#344863;
-      --clear-milk:rgb(235 245 255 / .66);
-      --optic-shadow:0 22px 58px -16px #010e2570,0 3px 10px #010e2521;
-      --return-light:#c4ecff77;
-      --light-pool:#ffffff93;
-      --rule:#29436938;
+      --core:linear-gradient(104deg,#e8f6ff7d,#f4fbff8a 35%,#edf5ff93 75%,#e9fcff6b);
+      --pen:#071934;--faint:#152c48;--hot:#0b2a6c;--rule:#0f285435;
+      --glow:#ffffff6b;--bounce:#d9fdff42;
+      --optic-shadow:0 26px 55px -18px #01091e74,0 3px 9px #010e252b;
+      border-radius:clamp(28px,3.1cqw,55px)!important;
     }
-    .cover-right::after {padding:2px}
+    .cover-right::after {padding:1.85px}
+    .cover-enter[data-optic] {
+      position:relative;--core:#b2dffd2e;--glow:#fff5;--bounce:#aff2ff27;
+      color:white!important;--optic-shadow:0 9px 20px -4px #06173357;
+    }
+    .cover-enter[data-optic]:hover {--core:#d5ecff46}
   }
   [data-theme=night] #result-cover:has(.cover-right[data-optic]) {
-    &::before {opacity:.73}
+    &::before{opacity:.73}
     .cover-right[data-optic] {
-      --faint:#d6e2f3;--clear-milk:rgb(13 28 50 / .59);--rule:#bedbff3d;
-      --light-pool:#b2dcff35;--return-light:#bbccff30
+      --pen:#fff;--faint:#deecff;--core:#081a357d;--rule:#d6eaff48;--hot:#ddf5ff;
+      --glow:#f6fdff2b;--bounce:#9fcfff19;
     }
   }
-  #result-cover .cover-enter[data-optic] {
-    position:relative;--light-pool:#fff8;--return-light:#98d2ff5c;
-    --clear-milk:#c4e1ffbc;--edge-sheen:#fff;--lens-rim:#ffffffad;
-    color:#0b2847!important;--optic-shadow:0 6px 19px -5px #04132873;
-  }
-  #result-cover .cover-enter[data-optic]:hover {--clear-milk:#d5eeffd6}
+
+  /* Navigation sits on one band of light. A single lens moves behind the
+     links, leaving the interactive bounds and text completely stationary. */
   .app-header[data-optic] {
-    --light-pool:#99cfff33;
-    --optic-pool:radial-gradient(ellipse 22% 200% at var(--light-x) var(--light-y),var(--light-pool),transparent);
-    background:var(--optic-pool),linear-gradient(160deg,#b4d8f71c,transparent 52%),var(--top-base)!important;
-    box-shadow:inset 0 1px #f0f7ff45,inset 0 -1px #96caff43,0 2px 8px #1023530b!important;
-    &::after {content:"";position:absolute;pointer-events:none;inset:auto 0 0;height:1px;
-      background:radial-gradient(ellipse 26% 140% at var(--light-x) 50%,#edfbffe8,transparent)}
+    --header-ink:#091c38;
+    --header-flare:#3c6c90;
+    --header-wave:#384e82;
+    background:
+      radial-gradient(ellipse 20% 160% at var(--light-x) var(--light-y),#9edfff36,transparent),
+      radial-gradient(ellipse 32% 460% at 19% -269%,transparent 59%,#b4eaff3b 61%,var(--header-flare) 62%,transparent 76%),
+      radial-gradient(ellipse 37% 530% at 78% 482%,transparent 75%,#80d7ff5e 77%,#87a2ff2e 78%,transparent 87%),
+      linear-gradient(121deg,var(--header-ink),var(--header-wave) 56%,var(--header-ink))!important;
+    box-shadow:inset 0 -1px #96caff36,0 2px 8px #1023530b!important;
+    .atlas-nav:has(.travelling-lens)::before {
+      content:"";position:absolute;inset:8px -10px;pointer-events:none;border-radius:32px;
+      background:linear-gradient(110deg,#edfaff19,#fafcff08 43%,#e8f4ff18);
+      box-shadow:inset 0 1px 1px #ffffff46,inset 0 -1px 1px #ffffff30,0 4px 12px #00133320;
+      z-index:-2;
+    }
+    .atlas-nav a {color:#f0f6ff!important}
+    .atlas-nav a[aria-current] {color:white!important;font-weight:650!important}
+    .atlas-nav a::before {display:none}
     :is(.election-select,.search-wrap)[data-optic] {
-      --light-pool:#ffffff27;--return-light:#b2daff15;--edge-sheen:#e4f5ff87;
-      --clear-milk:#e4f5ff0a;--lens-rim:#d4ecff17;--lens-reflection:#daeaff13;
-      --optic-shadow:0 4px 8px -4px #06112752;--focus-ring:#b5dbff52;
-      border-color:transparent!important
+      --glow:#ffffff23;--bounce:#b2daff15;--rim:#f7fdff99;
+      --core:#12254630;
+      --liquid-edge:inset 0 1px #ffffff43,inset 0 -1px #ffffff35,inset 0 0 6px #dbf6ff24,0 3px 8px #00163525;
+      border-color:transparent!important;
     }
     .election-select {position:relative}
     :is(.election-select,.search-wrap)[data-optic]:focus-within{border-color:#b5dbffb3!important}
+    [data-optic]::after{padding:1px}
   }
-  #atlas-plate[data-optic], .bubble-reading[data-optic], #legend[data-optic] {
+  [data-theme=night] .app-header[data-optic] {--header-wave:#102947;--header-flare:#26517c;--header-ink:#071229}
+  :is(.atlas-nav,.atlas-tabs):has(.travelling-lens) {
+    isolation:isolate;position:relative!important;
+    .travelling-lens {
+      display:block;pointer-events:none;position:absolute;z-index:-1;
+      top:50%;margin-top:-17px;height:34px;border-radius:19px;
+      --core:#e5f4ff30;--glow:#ffffff52;--bounce:#d0fcff22;
+      --liquid-edge:inset 0 1px #ffffff70,inset 0 -1px #ffffff4a,inset 0 0 6px #e8fbff44,0 4px 10px #0f1a3c30;
+      &[hidden]{display:none}
+    }
+    @media(prefers-reduced-motion:no-preference){&:active .travelling-lens{scale:.96}}
+  }
+  .workspace-context .atlas-tabs:has(.travelling-lens) {
+    &>.view-switch:is(.active,:hover),.distribution-menu:is([open],:has(.active))>summary {
+      background:transparent!important;box-shadow:none!important
+    }
+    .travelling-lens {--core:var(--lens-control);--liquid-edge:var(--lens-bevel),0 2px 8px #09245621}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .travelling-lens,.cover-enter[data-optic]{transition:scale .18s cubic-bezier(.2,.85,.36,1.43)}
+    .cover-enter[data-optic]:hover{scale:1.035}
+    .cover-enter[data-optic]:active{scale:.97}
+  }
+  #atlas-plate[data-optic],.bubble-reading[data-optic],#legend[data-optic] {
     --faint:var(--lens-text);
-    --optic-shadow:0 16px 36px -15px #112d6540,0 3px 7px -3px #12224218;
+  }
+  @media (max-width:1200px) {
+    .app-header[data-optic] .atlas-nav:has(.travelling-lens)::before{inset-inline:-7px}
+  }
+  #atlas-plate[data-optic] {
+    border-radius:29px!important;
+    .glass-grip {
+      display:grid;place-items:center;position:absolute;top:0;left:22%;width:56%;min-height:0!important;height:16px!important;
+      padding:0;background:transparent;border:0;cursor:grab;touch-action:none;
+      &::before{content:"";width:36px;height:4px;border-radius:4px;background:currentColor;opacity:.28}
+      &:hover::before{opacity:.63}
+    }
+    #plate-numbers header {cursor:grab}
+
+    @media(prefers-reduced-motion:no-preference) {
+      .glass-grip::before{transition:width .19s ease,opacity .19s ease}
+      &[data-drag] .glass-grip::before{width:54px;opacity:.56}
+    }
+    &[data-drag] {user-select:none;--optic-shadow:0 31px 58px -11px var(--shade),0 4px 14px -2px var(--outside)}
+    &[data-drag] :is(.glass-grip,header){cursor:grabbing}
+    &[data-moved] {
+      --core:color-mix(in srgb,var(--lens-base) 25%,transparent);
+      --glow:#ffffff1a;--bounce:#fff1;
+      --faint:var(--pen);
+      --liquid-edge:var(--cast-shade),var(--optic-shadow),inset 0 1px 1px #ffffff96,
+        inset 0 -1px 1px #fff8,inset 0 0 6px #ffffff50;
+      &::before{
+        content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:-1;
+        background:color-mix(in srgb,var(--lens-base) 57%,transparent);
+        mask-image:linear-gradient(to bottom,transparent,#000 19px,#000 calc(100% - 19px),transparent),
+          linear-gradient(to right,transparent,#000 16px,#000 calc(100% - 16px),transparent);
+        mask-composite:intersect;
+      }
+    }
   }
   body[data-chart=map]:has(#atlas-plate[data-optic]):not(.dual-view) #exploration .map-workspace {
-    background:radial-gradient(ellipse 32% 41% at 100% 42%,var(--lens-wash),transparent),
-      radial-gradient(ellipse 27% 50% at 71% 99%,var(--lens-tint),transparent),
+    background:
+      radial-gradient(ellipse 46% 88% at 119% 16%,transparent 73%,color-mix(in srgb,var(--crest) 49%,transparent) 74%,transparent 86%),
+      radial-gradient(ellipse 43% 98% at 111% 9%,var(--trough) 0%,var(--pool) 67%,var(--crest) 73%,var(--wave) 73.5%,transparent 85%),
+      radial-gradient(ellipse 62% 84% at 111% 139%,var(--pool) 68%,var(--crest) 74%,transparent 75%),
       linear-gradient(124deg,var(--sea),var(--sea-light) 49%,var(--sea) 92%)!important;
   }
   :is(.election-picker,#election-register,.research-menu-items,.distribution-choices,#search-results,.scoreboard,#metric-popover)[data-optic] {
-    --clear-milk:color-mix(in srgb,var(--lens-base) 79%,transparent);
+    --core:color-mix(in srgb,var(--lens-base) 76%,transparent);
     --faint:var(--lens-text)
   }
 }
