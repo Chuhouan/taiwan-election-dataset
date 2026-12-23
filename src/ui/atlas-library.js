@@ -1,4 +1,5 @@
 import "../styles/v6-library.css";
+import { pollID, pollURL } from "./election-entry.js";
 
 // A sparse calendar of actual datasets. A blank date is not a zero vote.
 export function installAtlasLibrary(ctx) {
@@ -26,7 +27,7 @@ export function installAtlasLibrary(ctx) {
     ? ["地區領導人", "政黨票", "區域民意代表", "縣市長"]
     : ["總統副總統", "立委政黨票", "區域立委", "縣市長"];
     host.innerHTML = `<header><strong>選舉索引</strong><nav><a data-all-polls href="./explore/?choose-election=1">全部投票 ↗</a>${ballots}</nav></header>
-      <div class="cover-index-scroll"><table aria-label="常用選舉捷徑"><thead>
+      <div class="cover-index-scroll" tabindex="0" role="region" aria-label="選舉索引，可上下捲動"><table aria-label="常用選舉捷徑"><thead>
       <tr><th scope="col">選舉</th>${years.map(y=>`<th scope="col">${y}</th>`).join("")}</tr>
       </thead><tbody>${groups.map((group,i)=>`<tr><th scope="row">${titles[i]}</th>${years.map(y=>{
         const entry=group.find(([, c])=>c.year===y);
@@ -34,8 +35,19 @@ export function installAtlasLibrary(ctx) {
         const [id,c]=entry;
         const action=c.pres ? "切換封面年份" : "開啟該屆結果";
         return `<td><a data-id="${id}" href="${url(id)}" title="${y} ${titles[i]}" aria-label="${y} ${titles[i]} · ${action}">${mark}</a></td>`;
-      }).join("")}</tr>`).join("")}</tbody></table></div>`;
-    ctx.electionIndex().then(index=>{host.querySelector("[data-all-polls]").textContent="全部 "+index.length+" 項 ↗";});
+      }).join("")}</tr>`).join("")}</tbody></table><div class="cover-index-list" aria-label="全部收錄選舉"></div></div>`;
+    const list = host.querySelector(".cover-index-list");
+    ctx.electionIndex().then(index => {
+      host.querySelector("[data-all-polls]").textContent = "全部 " + index.length + " 項 ↗";
+      list.innerHTML = index.map(entry => {
+        const id = pollID(entry);
+        return '<a data-index-id="' + ctx.esc(id) + '" href="' + ctx.esc(pollURL(entry)) + '">' +
+          '<time datetime="' + ctx.esc(entry.date) + '">' + ctx.esc(entry.date) + '</time>' +
+          '<span>' + ctx.esc(entry.workbench.title) + '</span></a>';
+      }).join("");
+    }).catch(() => {
+      list.textContent = "選舉目錄未能載入，請重新整理。";
+    });
     host.querySelector("[data-all-polls]").onclick=event=>{
       if(event.ctrlKey || event.metaKey || !ctx.$(".election-picker"))return;
       event.preventDefault();ctx.$(".election-lookup").click();

@@ -114,7 +114,24 @@
   #cover-index strong {font-size:var(--atlas-label-size);letter-spacing:.03em}
   #cover-index header a {color:#dbe6df;text-decoration:none;white-space:nowrap}
   #cover-index header a:hover {text-decoration:underline;text-underline-offset:.26em}
-  .cover-index-scroll {overflow-x:auto;scrollbar-width:thin}
+  .cover-index-scroll {
+    max-block-size: clamp(108px, 26cqh, 238px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .cover-index-list a {
+    display: grid;
+    grid-template-columns: 10ch minmax(0, 1fr);
+    gap: .7em;
+    align-items: baseline;
+    padding: .6em .3em;
+    border-bottom: 1px solid var(--rule, currentColor);
+    color: inherit;
+    text-decoration: none;
+  }
+  .cover-index-list a:hover { background: var(--tint); color: var(--hot); }
+  .cover-index-list time { white-space: nowrap; font-variant-numeric: tabular-nums; }
   #cover-index table {border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
   #cover-index :is(td,th) {padding:0;border-bottom:1px solid #d3e7e44a;text-align:center}
   #cover-index th {font-weight:550;padding-block:.28em}

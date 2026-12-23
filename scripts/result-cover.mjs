@@ -110,7 +110,7 @@ export function resultCover(history, counties, topology, mainland = false) {
       ${countyPlate(topology,d)}
     </div>
     <div class="cover-right">
-      <section id="cover-index" aria-label="選舉索引"><a href="./about/">選舉索引 ↗</a></section>
+      <section id="cover-index" aria-label="選舉索引"><a href="./explore/?choose-election=1">選舉索引 ↗</a></section>
       <section class="cover-results" aria-live="polite">${d.results}</section>
     </div>
     <script type="application/json" id="cover-rounds">${JSON.stringify(rounds).replaceAll("<","\\u003c")}</script>
