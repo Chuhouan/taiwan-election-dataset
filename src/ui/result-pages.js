@@ -361,7 +361,7 @@ export function renderResults(
       short(a.party).localeCompare(short(b.party), "zh-Hant"),
     );
     const { slots, radius } = chamberLayout(total, false);
-    return '<svg class="poll-seat-arc" viewBox="0 0 900 470" role="group" aria-label="表列當選席次，每點一席">' +
+    return '<svg class="poll-seat-arc" viewBox="0 0 900 ' + Math.max(470, Math.ceil(454 + radius)) + '" role="group" aria-label="表列當選席次，每點一席">' +
       ordered.map(({party, row, name}, i) => {
         const {x, y} = slots[i];
         return '<circle cx="' + x + '" cy="' + y + '" r="' + radius +

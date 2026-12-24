@@ -136,7 +136,7 @@
   #cover-index :is(td,th) {padding:0;border-bottom:1px solid #d3e7e44a;text-align:center}
   #cover-index th {font-weight:550;padding-block:.28em}
   #cover-index th:first-child {text-align:start;padding:0 .5em 0 0}
-  #cover-index thead th:not(:first-child) {font-size:clamp(8px,.7cqw,13px);padding-inline:.13em}
+  #cover-index thead th:not(:first-child) {font-size:clamp(9px,.8cqw,14px);padding-inline:.07em}
   #cover-index td a {width:100%;min-height:clamp(24px,2.55cqh,28px);display:grid;place-items:center;color:inherit}
   #cover-index td a svg {width:clamp(11px,1.04cqw,18px);height:auto}
   #cover-index td a:is(:hover,:focus-visible,[aria-current=true]) {background:#ffd290;color:#183b43}
@@ -145,6 +145,7 @@
   #result-cover .cover-candidate strong {gap:.28em;white-space:nowrap}
   #result-cover .cover-results li {padding-block:clamp(6px,2.18cqh,29px)}
   #result-cover .cover-results:has(li:nth-child(4)) li {padding-block:clamp(4px,1.1cqh,16px)}
+  #result-cover .cover-results:has(li:nth-child(5)) li {padding-block:.75cqh}
   @container (height < 670px) {
     #result-cover .cover-results li {padding-block:1.3cqh}
     #result-cover .cover-results:has(li:nth-child(5)) li {padding-block:.8cqh}

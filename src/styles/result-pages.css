@@ -365,6 +365,28 @@ html:root[data-page] body.result-page {
   margin-top: 10px;
   overflow: visible;
 }
+/* Full-width ballots share their first row with the seat key. The district
+   sidebar already has its own sizing. */
+@media (min-width: 1024px) {
+  #poll-visual > .poll-seats:has(> .poll-seat-arc) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-rows: 1fr auto 1fr;
+    column-gap: clamp(32px,5vw,110px);
+  }
+  #poll-visual > .poll-seats > strong {align-self:end}
+  #poll-visual > .poll-seats > nav {align-self:start}
+  #poll-visual > .poll-seats > .poll-seat-arc {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    width: clamp(280px,min(42vw,60vh),560px);
+    margin: 0;
+    align-self: center;
+  }
+  #poll-visual > .poll-seats > .poll-seat-arc:not(:has(circle:nth-child(12))) {
+    width: clamp(180px,18vw,260px);
+  }
+}
 .poll-seat-arc circle[data-seat] { cursor: pointer; }
 .poll-seat-arc circle:is([aria-pressed="true"],:focus-visible,:hover) {
   stroke: var(--v6-ink);

@@ -442,7 +442,13 @@
       --core:var(--float-base);
       /* Tone correction is masked to the centre of the optical filter.
          Keep the lip clear, and use a stronger wash only on fallback. */
-      &[data-refracts]{--core:color-mix(in srgb,var(--lens-base) 10%,transparent)}
+      &[data-refracts] {
+        --core:color-mix(in srgb,var(--lens-base) 10%,transparent);
+        /* Opaque enough for lists to read over both portraits and map labels. */
+        &:is(.election-picker,.search-results,.distribution-choices,.research-menu-items,.workspace-more>div) {
+          --core:color-mix(in srgb,var(--lens-base) 76%,transparent);
+        }
+      }
       --faint:var(--pen);
       --muted:var(--pen);
       --ink-2:var(--pen);
@@ -547,7 +553,7 @@
     #map .county-outline {stroke-linejoin:round}
     #map[data-art=dots] :is(.geo,.county-outline) {stroke:#98b2ca!important;stroke-opacity:.53!important}
     #map[data-art=dots] .geo-label {fill:#f0f7ff!important;stroke:#182d41!important;stroke-width:2.5!important;paint-order:stroke}
-    #map[data-art=peaks] .geo-label,#map[data-art=margin] .geo-label {fill:#12243b!important;stroke:#f3f9ffdb!important;stroke-width:2.4!important;paint-order:stroke}
+    #map:is([data-art=peaks],[data-art=margin],[data-art=symbols]) .geo-label {fill:#12243b!important;stroke:#f3f9ffdb!important;stroke-width:2.4!important;paint-order:stroke}
     #map .art-marks {pointer-events:none}
     .map-overlay-key {display:flex!important;align-items:center;gap:10px;max-width:100%!important;margin:0;flex-wrap:wrap;font-size:13px!important}
     .map-overlay-key span {display:inline-flex!important;align-items:center;gap:1px}

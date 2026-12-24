@@ -96,7 +96,7 @@
     .cover-reading:empty {display:none}
     .cover-right {
       background:var(--panel)!important;right:0!important;width:33.5cqw!important;top:0!important;bottom:0!important;
-      padding:clamp(16px,5cqh,70px) 2cqw 2cqh;justify-content:safe center;gap:4cqh!important;overflow:auto;box-sizing:border-box
+      padding:clamp(16px,5cqh,70px) 2cqw 2cqh;justify-content:flex-start;gap:4cqh!important;overflow:auto;box-sizing:border-box
     }
     #cover-index {margin:0!important;background:none!important;color:var(--pen)!important;padding:0!important}
     #cover-index header {align-items:center!important;gap:4px!important;padding-bottom:1.7cqh!important}
@@ -107,7 +107,7 @@
     #cover-index td a {min-height:clamp(25px,3.8cqh,45px)!important;color:var(--faint)!important;border-radius:6px}
     #cover-index td a:is(:hover,[aria-current]) {background:var(--tint)!important;color:var(--hot)!important}
     #cover-index td a[aria-current] {background:#4554d5!important;color:white!important}
-    .cover-results {color:var(--pen)!important;--secondary:var(--faint)!important;flex-shrink:1;min-height:145px}
+    .cover-results {color:var(--pen)!important;--secondary:var(--faint)!important;flex:1 1 0;min-height:145px;display:flex;flex-direction:column;justify-content:safe center}
     .cover-results h2 {border-color:var(--rule)!important;color:var(--pen)!important}
     .cover-results :is(small,.cover-result-units) {color:var(--faint)!important}
     .cover-results li {--bar:5px!important}
@@ -420,8 +420,8 @@
     .field-plot header b {font:650 clamp(16px,1.35vw,25px)/1.38 var(--v6-type);color:#fff;margin-right:5px}
     .field-plot header small {display:block;font-size:13px;color:#bccee7}
     .field-plot header div:first-child b {color:#8ae1eb}
-    .field-bars{display:flex;align-items:stretch;height:clamp(65px,9vh,132px);gap:clamp(2px,.37vw,8px);margin-top:16px}
-    .field-bars button {background:none;border:0;padding:0;flex:1;display:flex;align-items:flex-end;min-width:0}
+    .field-bars{display:flex;align-items:stretch;height:clamp(65px,9vh,132px);gap:clamp(1px,.27vw,5px);margin-top:16px}
+    .field-bars button {background:none;border:0;padding:0;flex:1;display:flex;align-items:flex-end;min-width:0!important}
     .field-bars button i {display:block;width:100%;background:#617698;border-radius:4px 4px 0 0}
     .field-bars button.won i{background:#54bccf}
     .field-bars button.boundary i{box-shadow:inset 0 3px white}

@@ -59,8 +59,8 @@
     font-size: 13px;
   }
   .map-style-options button[aria-pressed="true"] {
-    background: var(--action);
-    color: var(--on-action);
+    background: var(--hot);
+    color: var(--panel);
     border-color: transparent;
   }
   .map-style-options button:disabled {

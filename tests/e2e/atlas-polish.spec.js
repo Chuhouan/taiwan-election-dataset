@@ -12,17 +12,33 @@ for (const [width,height] of [[1280,720],[1440,900],[1920,1080]]) {
     await page.setViewportSize({width,height});
     await open(page,"chart=bubble&l=town");
     await expect(page.locator(".bubble-unit")).toHaveCount(368);
-    for (const layout of ["bar","geo","rank","pack"]) {
-      await page.locator("#bubble-layout").selectOption(layout);
+    for (const layout of ["tall","fit","geo","pack","rank","group"]) {
+      if (layout === "tall" || layout === "fit") {
+        await page.locator("#bubble-canvas").selectOption(layout);
+      } else if (layout === "geo" || layout === "pack") {
+        await page.locator("#bubble-layout").selectOption(layout);
+      } else {
+        const button = page.locator(layout === "rank" ? "#bubble-ranking" : "#bubble-party");
+        await button.click();
+        await expect(button).toHaveAttribute("aria-pressed","true");
+        await expect(page.locator(".bubble-rank-row")).toHaveCount(368);
+      }
       await page.locator("#map-host").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
       await expect.poll(()=>page.evaluate(()=>{
         const units = [...document.querySelectorAll(".bubble-unit")];
         if (units.length !== 368) return ["loading"];
-        return units.filter(unit=>{
-          const rect=unit.querySelector(".unit-shape").getBoundingClientRect();
-          const target=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
-          return target?.closest(".bubble-unit")!==unit;
-        }).map(u=>u.dataset.regionKey);
+        // Check every mark in the tall canvas as well as the single-screen layouts.
+        const hit = new Set();
+        for (let top=0; top<=document.documentElement.scrollHeight; top+=innerHeight/2) {
+          scrollTo({top,behavior:"instant"});
+          for (const unit of units) {
+            const rect=unit.querySelector(".unit-shape").getBoundingClientRect();
+            const target=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+            if (target?.closest(".bubble-unit")===unit) hit.add(unit);
+          }
+        }
+        scrollTo({top:0,behavior:"instant"});
+        return units.filter(u=>!hit.has(u)).map(u=>u.dataset.regionKey);
       }),{message:layout}).toEqual([]);
       if (layout === "geo") {
         const metrics = await page.locator("#scatter").evaluate(svg => {

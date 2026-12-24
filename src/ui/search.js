@@ -1,5 +1,5 @@
 import { partyIcon } from "./party-emblems.js";
-export const searchText = (s) => String(s).replaceAll("臺", "台").replace(/[\s·第選选區区縣县市]/g, "").toLowerCase();
+export const searchText = (s) => String(s).replaceAll("臺", "台").replaceAll("嘉义", "嘉義").replace(/[\s·第選选區区縣县市]/g, "").toLowerCase();
 export function installSearch(ctx) {
   const input = ctx.$("#search"), box = ctx.$("#search-results");
   const searchText = (text) => normalizeSearchText(ctx.normalizeSearchText?.(text) || text);
@@ -33,21 +33,21 @@ export function installSearch(ctx) {
         box.append(button);
       }
     };
-    const exact = s => (ctx.normalizeSearchText?.(s) || s).replaceAll("臺","台").replace(/\s/g,"");
+    const exact = s => (ctx.normalizeSearchText?.(s) || s).replaceAll("臺","台").replaceAll("嘉义","嘉義").replaceAll("县","縣").replace(/\s/g,"");
     const raw = exact(input.value);
     const rank = r => exact(ctx.areaName(r,true))===raw ? 3 : exact(ctx.areaName(r))===raw ? 2 : r.town==="000"?1:0;
     const records = Object.values(ctx.coverRecords?.() || ctx.records).filter((r) => ctx.valid(r) && (!ctx.isLeg() || r.town === "000"));
-    const missingCity = ctx.state.e === "mayor_2022" && /^嘉[义義]市$/.test(raw);
-    if (missingCity) {
+    const rerunCity = ctx.state.e === "mayor_2022" && /^嘉[义義]市$/.test(raw);
+    if (rerunCity) {
       box.dataset.explicitChoice = "true";
       const message = document.createElement("p");
       message.className = "coverage-warning";
       message.setAttribute("role", "status");
-      message.textContent = "嘉義市另行選舉，本批次未收錄。";
+      message.textContent = "嘉義市採 12 月 18 日重行選舉結果，已計入本屆 22 縣市。";
       box.append(message);
       section("歷史資料室", [{label:"嘉義市長重行選舉", detail:"2022.12.18 ↗", action:()=>location.assign(new URL("explore/?mode=history&archive=a2677522590ddf3&archive-year=2022",document.baseURI))}]);
     }
-    section(missingCity ? "其他地區" : "地區", records.filter((r) => searchText(ctx.areaName(r, true)).includes(query))
+    section("地區", records.filter((r) => searchText(ctx.areaName(r, true)).includes(query))
       .sort((a, b) => rank(b)-rank(a))
       .map((r) => ({ label: ctx.areaName(r, true), detail: "檢視結果", action: () => ctx.openSearchRegion ? ctx.openSearchRegion(r) : ctx.selectRegion(ctx.keyOf(r)) })));
     const seen = new Set(), candidateItems = [];
@@ -121,7 +121,7 @@ export function installSearch(ctx) {
       input.setAttribute("aria-activedescendant",next.id);
     } else if(event.key==="Escape" || event.key==="Enter"){
       if(event.key==="Escape")box.hidden=true;
-      else (active||(!box.dataset.explicitChoice && box.querySelector("button")))?.click();
+      else (active || (box.dataset.explicitChoice ? null : box.querySelector("button")))?.click();
       input.removeAttribute("aria-activedescendant");
     }
   };

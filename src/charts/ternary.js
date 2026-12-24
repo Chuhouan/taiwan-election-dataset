@@ -504,8 +504,11 @@ export function install(ctx) {
       !ctx.state.brushEnabled && leftEdge>panelWidth+panelX+48;
     const flankWidth = Math.min(252, cw*.18);
     const flankX = cw-panelX-flankWidth;
-    const flankY = top+34;
-    const flankH = Math.min(94,(ch-flankY-118)/3);
+    const flankY = top + (ch < 400 ? 20 : 34);
+    // The three rows end at 3h + 47. Reserve a measured footer for the
+    // zoom control without dropping the entire distribution at 720px.
+    const footer = ch < 400 ? 110 : 118;
+    const flankH = Math.min(94,(ch-flankY-footer)/3);
     const flank = canRead && desktop && camera[0]===1 && !camera[1] && !camera[2] &&
       !ctx.chartOptions.ternaryFocus && flankX>cx+side/2+65 && flankH>=57 && nodes.length>=10;
     let locateShare;
@@ -677,6 +680,8 @@ export function install(ctx) {
     ctx.drawCallouts(svg, compact ? annotated.slice(0, 1) : annotated, { left: 26, right: cw - 26, top: top + 12, bottom: bottom - 10,
       obstacles: [
         ...focusedTicks,
+        ...(portraits && !ctx.chartOptions.ternaryFocus && camera[0]===1
+          ? vs.slice(1).map(([x,y])=>({x:x-96,y:y+8,w:192,h:44})) : []),
         ...(flank?[{x:flankX-5,y:flankY-20,w:flankWidth+10,h:flankH*3+74}]:[]),
         { x: nx*baseK*camera[0]+baseX*camera[0]+camera[1]*cw-9,
           y: ny*baseK*camera[0]+baseY*camera[0]+camera[2]*ch-9,w:18,h:18 },

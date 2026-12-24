@@ -5,20 +5,27 @@ test.use({channel:"chrome",reducedMotion:"reduce"});
 test("explicit city searches cannot pick the county instead", async ({page}) => {
   await page.goto("/explore/?e=mayor_2022&l=county");
   const scope=page.locator("#scope-summary"), search=page.locator("#search");
-  await expect(scope).toContainText("不含嘉義市");
+  const errors=[];
+  page.on("pageerror",error=>errors.push(error.message));
+  const rerun=/嘉[義义]市[採采] 12\.18 重行[結结]果/;
+  await expect(scope).toContainText(rerun);
   for (const q of ["嘉义市","嘉義市"]) {
     await search.fill(q);
-    await expect(page.locator("#search-results")).toContainText("未收錄");
+    await expect(page.locator("#search-results")).toContainText("12 月 18 日");
     await search.press("Enter");
-    await expect(scope).not.toContainText("正在查看");
+    await expect(page).not.toHaveURL(/[?&]r=/);
   }
   await search.fill("嘉義縣");
   await search.press("Enter");
-  await expect(scope).toContainText("正在查看：嘉義縣");
-  await expect(scope).toContainText("21／21");
+  expect(errors).toEqual([]);
+  await expect(page).toHaveURL(/r=10010%2F000/);
+  await expect(page.locator("#plate-numbers")).toContainText(/嘉[義义][縣县]/);
+  await expect(scope).toContainText("22／22");
   await expect(page.locator("#zoom-value")).toHaveText("1.0×");
-  await page.selectOption("#election","president");
-  await expect(scope).not.toContainText("不含嘉義市");
+  await page.locator(".election-lookup").click();
+  await page.locator('.picker-results [data-picker-id="president"]').click();
+  await expect(page.locator("#election")).toHaveValue("president");
+  await expect(scope).not.toContainText(rerun);
 });
 
 test("filtered inset totals and key agree with the analysis scope", async ({page}) => {

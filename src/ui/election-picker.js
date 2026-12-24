@@ -44,9 +44,15 @@ export function installElectionPicker(ctx, trigger, page) {
   function render() {
     const {type,year,region,query} = Object.fromEntries(new FormData(form));
     const aliases = locationAliases(region);
+    const terms = norm(query.trim()).split(/\s+/).filter(Boolean);
     const universe = list.filter(item=>(!type || item.workbench.type===type) &&
       (!region || item.workbench.areas.some(name=>aliases.includes(name))) &&
-      norm(query.trim()).split(/\s+/).every(token=>norm(item.date + " " + item.workbench.type+" "+item.kind+" "+item.workbench.title + " " + item.name + " " + item.workbench.areas.join(" ")).includes(token)));
+      (!terms.length || matches(item, terms)));
+    function matches(item, words) {
+      const text = norm([item.date, item.workbench.type, item.kind, item.workbench.title,
+        item.name, ...item.workbench.areas].join(" "));
+      return words.every(word => text.includes(word));
+    }
     filtered = universe.filter(item=>item.date.startsWith(year));
     for (const tab of dialog.querySelectorAll("[data-picker-type]"))
       tab.setAttribute("aria-pressed",String(tab.dataset.pickerType===type));
@@ -68,6 +74,10 @@ export function installElectionPicker(ctx, trigger, page) {
           (i%4===0 && i<years.length-2 || i===years.length-1 ? y:"")+'</span></button>';
       }).join("")+'</div>';
     output.textContent = filtered.length + " 筆";
+    if (!filtered.length) {
+      results.textContent = "沒有符合的選舉，請調整條件或清除篩選。";
+      return;
+    }
     results.innerHTML = filtered.slice(0,limit).map(item=>{
       const id = item.workbench.election || catalogId(item.id);
       return `<a href="${ctx.esc(href(id,region))}" data-picker-id="${ctx.esc(id)}"${ctx.state.e===id ? ' aria-current="true"' : ""}><time>${ctx.esc(item.date)}</time><strong>${ctx.esc(item.workbench.title)}</strong><small>${ctx.esc(item.status)}</small></a>`;
@@ -108,7 +118,7 @@ export function installElectionPicker(ctx, trigger, page) {
   };
   if (presets.has("choose-election")) trigger.click();
   form.onsubmit = e => e.preventDefault();
-  form.oninput = () => { limit=75; render(); };
+  form.oninput = () => { limit=75; render(); results.scrollTop = 0; };
   dialog.querySelector(".picker-close").onclick = () => dialog.close();
   results.onclick = event => {
     if (event.target.closest(".picker-more")) { limit+=75; render(); return; }

@@ -269,7 +269,7 @@ export function installDesktopExperience(ctx) {
       seats ? "國會席次如何分布？" : chart === "map" ? mapQuestions[metric] || questions.map : chart === "hex" ? "每格一個" + unit + "，比較各地結果" : chart==="scatter" ? statisticalQuestion[distribution] || questions.scatter : questions[chart];
     if (innerWidth >= 1024) {
       const titles = {
-        map: unit + " · " + (mapStyles[ctx.mapEncoding] || (["share","advantage","bivariate"].includes(metric) ? candidate + " " : "") +
+        map: unit + " · " + (ctx.mapEncoding === "symbols" ? "有效票比例圓" : mapStyles[ctx.mapEncoding] || (["share","advantage","bivariate"].includes(metric) ? candidate + " " : "") +
           (metric === "difference" ? candidate + " − " + ctx.state.otherCandidate :
             ({winner:"第一名政黨",runner:"第二名政黨",share:"得票率"}[metric] || ctx.metricDefinition().title))),
         hex: unit + " · 等權格網", bubble: unit + " · 有效票規模", ternary: "三方得票率",

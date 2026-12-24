@@ -119,7 +119,7 @@ export function installLinkedReading(ctx) {
     previousKey = key;
   };
   const selector =
-    "#map .geo,#scatter [data-region-key],.bubble-rank-row,#map-notes [data-region-key],.region-row,.district-geo";
+    "#map .geo,#map .vote-symbol,#scatter [data-region-key],.bubble-rank-row,#map-notes [data-region-key],.region-row,.district-geo";
   document.addEventListener("pointerover", (event) => {
     if (stationary(event)) return;
     const node = pointTarget(event,event.target.closest?.(selector)),

@@ -209,7 +209,7 @@ export async function renderChamber(
           <g fill="none" stroke="currentColor" pointer-events="none">
           ${rings.map((r) => '<path d="' + arc(r) + '" stroke-width="' + radius * 2.36 + '" opacity=".05"/>').join("")}
           <path d="${arc(rings.at(-1) + radius + 15)}" opacity=".32"/>
-          ${threshold ? '<path class="hem-cut" d="M450 ' + (450 - rings.at(-1) - radius - 18) + " V" + (450 - rings[0] + radius + 16) + '" stroke-width="2" stroke-dasharray="5 5" aria-label="過半 ' + cut + ' 席"/>' : ""}
+          ${threshold ? '<path class="hem-cut" role="img" d="M450 ' + (450 - rings.at(-1) - radius - 18) + " V" + (450 - rings[0] + radius + 16) + '" stroke-width="2" stroke-dasharray="5 5" aria-label="過半 ' + cut + ' 席"/>' : ""}
           </g>
           <text class="hem-total" x="450" y="380" text-anchor="middle">${total}</text>
           <text x="450" y="423" text-anchor="middle" font-size="21">${sparse ? "增額選出" : threshold ? "本屆選出" : "已收錄"} · 席</text>

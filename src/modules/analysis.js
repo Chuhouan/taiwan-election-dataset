@@ -700,6 +700,8 @@ export function install(ctx) {
     hadMarkedRegions = active;
     ctx.renderMapGroups();
     if (ctx.isLeg()) return;
+    for (const symbol of ctx.$$("#map .vote-symbol"))
+      symbol.classList.toggle("condition-muted", highlight && !ctx.conditionHighlight.includes(symbol.dataset.regionKey));
     for (const el of ctx.$$("#map .geo,#scatter [data-region-key]")) {
       const key = el.dataset.regionKey || el.dataset.key;
       el.classList.toggle("group-a", ctx.groupSelection.a.includes(key));
@@ -717,7 +719,7 @@ export function install(ctx) {
   }
   function selectGroupTarget(ev) {
     if (ctx.$("#groups-panel").hidden || ctx.isLeg()) return;
-    const el = pointTarget(ev, ev.target.closest?.("#map .geo,#scatter [data-region-key]"));
+    const el = pointTarget(ev, ev.target.closest?.("#map .geo,#map .vote-symbol,#scatter [data-region-key]"));
     if (!el) return;
     const key = el.dataset.regionKey || el.dataset.key,
       r = ctx.records[key];

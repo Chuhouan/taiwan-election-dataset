@@ -1,6 +1,6 @@
 // Resolve overlapping marks in the same screen space in which the user pointed.
 // Read live SVG coordinates during axis transitions; only one transform per layer.
-export function bindPointPicker(ctx, selection, visible = null) {
+export function bindPointPicker(ctx, selection, visible = null, insideOnly = false) {
   const circles = selection.nodes();
   if (!circles.length) return;
   const layer = circles[0].parentNode;
@@ -25,6 +25,11 @@ export function bindPointPicker(ctx, selection, visible = null) {
       const el = points[i], cx = coords[i*2], cy = coords[i*2+1];
       const dx = a*cx + c*cy + e - x, dy = b*cx + d*cy + f - y;
       const distance = dx*dx + dy*dy;
+      if (insideOnly) {
+        if (distance > best + 1e-7) continue;
+        const screenRadius = Math.hypot(a,b) * el.r.baseVal.value;
+        if (distance > screenRadius * screenRadius) continue;
+      }
       if (distance < best - 1e-7) { best = distance; hits = [el]; }
       else if (Math.abs(distance - best) < 1e-7) hits.push(el);
     }
@@ -46,7 +51,7 @@ export function pointTarget(event, target) {
   if (!target || event.type==="keydown" || (event.type==="click" && !event.detail)) return target;
   if (resolved.has(event)) return resolved.get(event);
   const layer = target.parentNode;
-  if (!layer?.resolvePress || !target.matches(".scatter-dot,.ternary-dot,.accessible-symbol,.ternary-extreme")) return target;
+  if (!layer?.resolvePress || !target.matches(".scatter-dot,.ternary-dot,.accessible-symbol,.ternary-extreme,.vote-symbol")) return target;
   const pick = target.resolvePoint || layer.querySelector(".scatter-dot,.ternary-dot")?.resolvePoint;
   if (!pick) return target;
   const hits = event.type === "click" ? layer.resolvePress(event) : pick(event.clientX,event.clientY);

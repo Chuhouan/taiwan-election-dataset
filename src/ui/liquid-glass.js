@@ -37,9 +37,20 @@ function opticalField(w,h,radius) {
   const ctx = canvas.getContext("2d");
   const img = ctx.createImageData(cols,rows), pixels = img.data;
   const r = Math.min(w/2,h/2,radius);
+  // The centre of every straight row is identical. Copy the first finished
+  // row rather than recomputing the distance field on every pixel.
+  let straightRow = -1;
   const lip = Math.min(r,Math.max(6,Math.min(w,h)*.043),12);
   for (let j=0,k=0;j<rows;j++) {
     const y=(j+.5)*h/rows-h/2, dy=Math.abs(y)-h/2+r;
+    if (dy <= 0) {
+      if (straightRow >= 0) {
+        pixels.copyWithin(k, straightRow, straightRow + cols * 4);
+        k += cols * 4;
+        continue;
+      }
+      straightRow = k;
+    }
     for (let i=0;i<cols;i++,k+=4) {
       const x=(i+.5)*w/cols-w/2, dx=Math.abs(x)-w/2+r;
       const nx=Math.max(dx,0), ny=Math.max(dy,0);

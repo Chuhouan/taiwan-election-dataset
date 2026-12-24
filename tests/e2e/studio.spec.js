@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 
+const cn = process.env.ATLAS_PREVIEW_PORT === "4174";
 test.use({channel:"chrome",reducedMotion:"reduce"});
 test.afterEach(async ({page})=>{
   if(!page.isClosed()) expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -9,7 +10,10 @@ test("eight cover bars select their own results, then the catalogue filters by y
   await page.goto("/");
   const years = page.locator(".cover-series button");
   await expect(years).toHaveCount(8);
-  for (const [i,name] of ["李登輝","陳水扁","陳水扁","馬英九","馬英九","蔡英文","蔡英文","賴清德"].entries()){
+  const names = cn
+    ? ["李登辉","陈水扁","陈水扁","马英九","马英九","蔡英文","蔡英文","赖清德"]
+    : ["李登輝","陳水扁","陳水扁","馬英九","馬英九","蔡英文","蔡英文","賴清德"];
+  for (const [i,name] of names.entries()){
     await years.nth(i).click();
     await expect(years.nth(i)).toHaveAttribute("aria-pressed","true");
     await expect(page.locator("#cover-election")).toContainText(String(1996+i*4));
@@ -48,11 +52,11 @@ test("inspection and direct candidate comparison keep the county in place",async
 test("combined seats use all 113 members and reset without changing the chamber",async ({page})=>{
   await page.goto("/explore/?e=legislator&chart=small");
   const party = page.locator("#legend [data-seat-party]");
-  await party.filter({hasText:"國民黨"}).click();
+  await party.filter({hasText:cn ? "国民党" : "國民黨"}).click();
   const summary = page.locator(".seat-sum");
-  await expect(summary).toContainText("試算 52 / 113 席");
-  await party.filter({hasText:"民眾黨"}).click();
-  await expect(summary).toContainText("試算 60 / 113 席");
+  await expect(summary).toContainText(cn ? "试算 52 / 113 席" : "試算 52 / 113 席");
+  await party.filter({hasText:cn ? "民众党" : "民眾黨"}).click();
+  await expect(summary).toContainText(cn ? "试算 60 / 113 席" : "試算 60 / 113 席");
   await expect(page.locator(".seat-dot.seat-trial-off")).toHaveCount(53);
   await expect(page.locator(".seat-dot.seat-muted")).toHaveCount(0);
   await summary.locator("button").click();
@@ -212,4 +216,97 @@ test("town hexagons use unique cells and place north and south in geographic ord
     return [new Set(marks.map(m => [m.x, m.y].join(","))).size, y("63000") < y("10013")];
   });
   expect(layout).toEqual([368, true]);
+});
+
+test("crowded ballots keep every column in the plot and the last bar opens its own result", async ({page}) => {
+  for (const width of [1100,1280]) {
+    await page.setViewportSize({width,height:720});
+    for (const [key,n] of [["dbf33acb7a3fdbef8add05a981734a75",32], ["hist-18789-1990-01-20",28]]) {
+      await page.goto("/explore/?e=catalog-" + key);
+      const bars = page.locator(".field-bars button");
+      await expect(bars).toHaveCount(n);
+      expect(await bars.evaluateAll(items => {
+        const box = items[0].parentElement.getBoundingClientRect();
+        return items.every(b => {
+          const r = b.getBoundingClientRect();
+          return r.width > 0 && r.left >= box.left-1 && r.right <= box.right+1;
+        });
+      })).toBe(true);
+      const name = (await bars.last().getAttribute("aria-label")).split(" · ")[0];
+      await bars.last().click();
+      await expect(page.locator(".poll-row.poll-focused")).toContainText(name);
+    }
+  }
+});
+
+test("three, 34 and 300 seats fit the first viewport along with the ballot total", async ({page}) => {
+  await page.setViewportSize({width:1280,height:720});
+  for (const [key,n] of [["catalog-9f382748c91a4096d8a4f203530a57ab",3],["partylist_2024",34],["catalog-e479e53600167be4d5a9a9ac82948b3b",300]]) {
+    await page.goto("/explore/?e="+key);
+    const seats = page.locator("#poll-visual > .poll-seats .poll-seat-arc circle");
+    await expect(seats).toHaveCount(n);
+    expect(await seats.evaluateAll(dots=>dots.every(dot=>{
+      const box = dot.getBoundingClientRect();
+      return box.top>=0 && box.bottom<=innerHeight && box.left>=0 && box.right<=innerWidth;
+    }))).toBe(true);
+    await expect(page.locator(".poll-sheet").first()).toBeInViewport();
+  }
+});
+
+test("symbol maps follow the metric and labels stay above the marks",async({page})=>{
+  await page.goto("/explore/?e=president&chart=map&m=turnout&l=town&map-encoding=symbols");
+  const symbols=page.locator(".vote-symbol");
+  await expect(symbols).toHaveCount(368);
+  const palette = await symbols.evaluateAll(items => {
+    const labels = document.querySelector("#map .map-labels");
+    return {
+      foreground: !!(items[0].compareDocumentPosition(labels) & Node.DOCUMENT_POSITION_FOLLOWING),
+      paletteSize: new Set(items.map(n=>n.getAttribute("fill"))).size,
+      sameScale: items.every(n=> n.getAttribute("fill") ===
+        document.querySelector('#map .geo[data-key="'+n.dataset.regionKey+'"]').getAttribute("fill")),
+    };
+  });
+  expect(palette.foreground).toBe(true);
+  expect(palette.paletteSize).toBeGreaterThan(10);
+  expect(palette.sameScale).toBe(true);
+});
+
+test("clearing an empty election search restores all results and resets scrolling", async({page})=>{
+  await page.goto("/explore/?choose-election=1");
+  const dialog=page.locator(".election-picker");
+  await expect(dialog.locator("output")).toContainText("292");
+  const results=dialog.locator(".picker-results");
+  await results.evaluate(el=>el.scrollTop=el.scrollHeight);
+  await dialog.locator('[name=query]').fill("zzzz");
+  await expect(dialog.locator("output")).toContainText("0");
+  await expect(results).toContainText(/沒有符合|没有符合/);
+  await dialog.locator("[data-clear]").click();
+  await expect(dialog.locator("output")).toContainText("292");
+  expect(await results.evaluate(el=>el.scrollTop)).toBe(0);
+});
+
+test("proportional circle hover, click and group membership follow the same covered centre", async ({page})=>{
+  await page.setViewportSize({width:1280,height:720});
+  const url="/explore/?e=president&l=town&map-encoding=symbols&detail=0";
+  const district=page.locator('.vote-symbol[data-region-key="63000/030"]');
+  const position=async()=>{
+    await expect(district).toBeVisible();
+    await page.evaluate(()=>document.fonts.ready);
+    await expect(page.locator('.map-workspace[data-layout-ready="true"]')).toBeVisible();
+    const b=await district.boundingBox();
+    return [b.x+b.width/2,b.y+b.height/2];
+  };
+  await page.goto(url);
+  const xy=await position();
+  await page.mouse.move(...xy);
+  const place=cn ? "大安区" : "大安區";
+  await expect(page.locator("#plate-numbers")).toContainText(place);
+  await page.mouse.click(...xy);
+  await page.mouse.move(0,0);
+  await expect(page.locator("#plate-numbers")).toContainText(place);
+  await expect(page.locator("#scope-summary")).toContainText("368／368");
+  await page.goto(url+"&groups=1");
+  await page.mouse.click(...await position());
+  await expect(page.locator("#group-results")).toHaveAttribute("data-phase","partial");
+  await expect(page.locator('[data-group-region="63000/030"]')).toHaveCount(1);
 });

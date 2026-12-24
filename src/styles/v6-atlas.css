@@ -394,6 +394,8 @@
         display: block !important;
         color: var(--v6-quiet);
       }
+      &:is(.conditions-open,.groups-open,.list-open) .north-mark,
+      .map-transformed .north-mark {display:none !important}
       .coastal-wash {
         stroke: #347f8c;
         fill: none;
@@ -989,6 +991,7 @@
       .linked-reading-band,
       .zoom-readout,
       .map-controls,
+      .north-mark,
       #ternary-navigation,
       #dual-map-legend,
       #metric-formula,

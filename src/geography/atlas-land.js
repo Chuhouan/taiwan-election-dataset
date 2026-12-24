@@ -14,6 +14,9 @@ const anchors = {
 
 export function installCartography(ctx) {
   const { atlasDesktop } = ctx;
+  // The language layer owns the translated text. Rewrite only when the
+  // underlying short or full name actually changes.
+  const labelSources = new WeakMap();
   ctx.placeCountyNames = (labels,boxes) => {
     const {transform:t,state:s} = ctx;
     if (!atlasDesktop.matches || !labels[0]?.classList.contains("county-label")) return;
@@ -38,7 +41,10 @@ export function installCartography(ctx) {
       const half=label.length*size*.535+3, box=[x-half,y-size*.65-2,x+half,y+size*.65+2];
       if (box[0]<3||box[2]>ctx.w-3||box[1]<1||box[3]>ctx.h-1||
         boxes.some(([a,b,c,d])=>box[0]<c&&box[2]>a&&box[1]<d&&box[3]>b)) continue;
-      if(n.textContent!==label)n.textContent=label;
+      if (labelSources.get(n) !== label) {
+        if (n.textContent !== label) n.textContent = label;
+        labelSources.set(n, label);
+      }
       n.style.fontSize=size+"px";
       n.setAttribute("transform","translate("+t.invertX(x)+","+t.invertY(y+size*.34)+") scale("+1/t.k+")");
       n.classList.toggle("selected-label",active);

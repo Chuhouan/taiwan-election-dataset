@@ -4,12 +4,20 @@ function randomFor(key) {
   for (const char of key) seed=Math.imul(seed ^ char.charCodeAt(0),16777619);
   return () => ((seed=(Math.imul(seed,1664525)+1013904223)>>>0) / 4294967296);
 }
-export function density(ctx,group,rows) {
+export async function density(ctx,group,rows) {
+  // Keep point counts, seed and paint order independent of scheduling.
+  let lastYield = performance.now();
+  const pause = () => globalThis.scheduler?.yield?.() ?? new Promise(resolve => setTimeout(resolve, 0));
   const canvas=document.createElement("canvas"), scale=3;
   canvas.width=ctx.w*scale; canvas.height=ctx.h*scale;
   const paint=canvas.getContext("2d");
   const points=[],shuffle=randomFor("order");
   for (const {r,path,f,key} of rows) {
+    if (performance.now() - lastYield > 12) {
+      await pause();
+      if (!group.node().isConnected) return;
+      lastYield = performance.now();
+    }
     const shape=new Path2D(path(f)),[[x,y],[right,bottom]]=path.bounds(f);
     const rnd=randomFor(key);
     for (const c of r.candidates) {
@@ -27,12 +35,28 @@ export function density(ctx,group,rows) {
   paint.scale(scale,scale);
   paint.globalAlpha=.94;
   for(let i=points.length-1;i>=0;i--){
+    if (i % 512 === 0 && performance.now() - lastYield > 12) {
+      await pause();
+      if (!group.node().isConnected) return;
+      lastYield = performance.now();
+    }
     const j=Math.floor(shuffle()*(i+1)),[x,y,ink]=points[j];
     points[j]=points[i];
     paint.fillStyle=ink;paint.beginPath();paint.arc(x,y,.89,0,Math.PI*2);paint.fill();
   }
-  group.append("image").attr("width",ctx.w).attr("height",ctx.h)
-    .attr("data-count",points.length).attr("href",canvas.toDataURL());
+  // Encode the full-resolution PNG off the interaction path.
+  const blob = await new Promise(resolve => canvas.toBlob(resolve));
+  if (!group.node().isConnected) return;
+  if (!blob) throw new Error("Density layer could not be encoded");
+  const url = await new Promise((resolve,reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+  if (group.node().isConnected)
+    group.append("image").attr("width",ctx.w).attr("height",ctx.h)
+      .attr("data-count",points.length).attr("href",url);
 }
 export function peaks(ctx,group,rows) {
   const marks=rows.filter(({r})=>r.candidates.length>1).map(({r,path,f})=>{

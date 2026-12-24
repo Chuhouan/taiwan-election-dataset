@@ -1,7 +1,7 @@
 import { pointTarget } from "../charts/point-picking.js";
 export function installSelection(ctx) {
   const targetSelector =
-    "#map .geo,#scatter [data-region-key],#scatter [data-region-keys],.bubble-rank-row,#map-notes [data-region-key],.region-row,.district-geo";
+    "#map .geo,#map .vote-symbol,#scatter [data-region-key],#scatter [data-region-keys],.bubble-rank-row,#map-notes [data-region-key],.region-row,.district-geo";
   let index = new Map(),
     marked = new Set(),
     hover = [];

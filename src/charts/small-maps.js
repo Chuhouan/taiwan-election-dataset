@@ -239,6 +239,14 @@ export function install(ctx) {
       }
     }
     if (!publication) ctx.readSmallRegion = r=>hover(r ? ctx.keyOf(r) : ctx.state.key || "");
+    // Every panel uses the same viewport. Rebuild once per draw so a resize,
+    // a change of scope or a new geography cannot reuse a stale outline.
+    const shapes = new Map();
+    const projection = ctx.d3.geoMercator().fitExtent(
+      [[ctx.state.county ? 8 : Math.min(90, pw * 0.24), 5], [pw - 20, ph - 8]],
+      fc(main),
+    );
+    const mainlandPath = ctx.d3.geoPath(projection);
     panels.forEach((p, i) => {
       const x = i * pw,
         g = svg
@@ -401,17 +409,8 @@ export function install(ctx) {
         .attr("height", ph)
         .attr("fill", "transparent");
       layers.push(layer);
-      const projection = ctx.d3.geoMercator().fitExtent(
-          [
-            [ctx.state.county ? 8 : Math.min(90, pw * 0.24), 5],
-            [pw - 20, ph - 8],
-          ],
-          fc(main),
-        ),
-        paths = {};
-      main.forEach(
-        (f) => (paths[f.properties.COUNTYCODE] = ctx.d3.geoPath(projection)),
-      );
+      const paths = {};
+      main.forEach((f) => (paths[f.properties.COUNTYCODE] = mainlandPath));
       if (!ctx.state.county) {
         drawShore(ctx, layer, ctx.d3.geoPath(projection));
         ctx.drawSmallIslands(layer, paths, pw, ph);
@@ -428,7 +427,10 @@ export function install(ctx) {
           regions.get(key).push(this);
         })
         .attr("data-region-key", ctx.geoKey)
-        .attr("d", (f) => paths[f.properties.COUNTYCODE](f))
+        .attr("d", (f) => {
+          if (!shapes.has(f)) shapes.set(f, paths[f.properties.COUNTYCODE](f));
+          return shapes.get(f);
+        })
         .attr("fill", (f) => {
           const r = ctx.records[ctx.geoKey(f)];
           if (!r || !r.total) return "url(#"+missingId+")";

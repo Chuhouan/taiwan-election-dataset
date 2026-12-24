@@ -504,7 +504,7 @@
   @media (max-width: 1240px) {
     body[data-atlas-view="compare"] #atlas-comparison {
       --ac-layout: 27px minmax(94px, 1.4fr) minmax(132px, 2fr)
-        minmax(97px, 1.1fr) minmax(67px, 0.8fr) minmax(72px, 0.9fr)
+        minmax(107px, 1.1fr) minmax(67px, 0.8fr) minmax(72px, 0.9fr)
         minmax(58px, 0.7fr);
       .ac-body {
         grid-template-columns: 32% minmax(0, 1fr);
@@ -513,10 +513,8 @@
       .ac-frame {
         padding-inline: 2.3vw;
       }
-      .ac-person,
-      .ac-cols {
-        font-size: 13px;
-      }
+      .ac-row, .ac-cols {column-gap: .4vw}
+      .ac-person, .ac-cols {font-size: clamp(12px,1.07vw,13px)}
       .ac-lead {
         gap: 0.2em;
       }

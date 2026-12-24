@@ -1,3 +1,4 @@
+import { bindPointPicker, pointTarget } from "../charts/point-picking.js";
 import { artColor, renderArt } from "../geography/finishes.js";
 import { partyIcon } from "../ui/party-emblems.js";
 import { prepareTip, placeTip } from "../ui/plot-tip.js";
@@ -411,14 +412,14 @@ export function install(ctx) {
           ctx.showTooltip(ev, ctx.records[key], key);
           if (ctx.hoveredLabelKey !== key) {
             ctx.hoveredLabelKey = key;
-            ctx.updateCartographicLabels();
+            ctx.updateCartographicLabels(true);
           }
         })
         .on("pointerleave", (event) => {
           ctx.$("#map-tooltip").hidden = true;
           if (event.relatedTarget?.closest?.(".geo")) return;
           ctx.hoveredLabelKey = "";
-          ctx.updateCartographicLabels();
+          ctx.updateCartographicLabels(true);
         })
         .on("click", (ev, f) => {
           ev.stopPropagation();
@@ -617,16 +618,26 @@ export function install(ctx) {
         rows = features.map((f) => ({ f, key: ctx.geoKey(f), r: ctx.records[ctx.geoKey(f)] })).filter((d) => included.has(d.key)),
         max = ctx.d3.max(rows, (d) => d.r.total) || 1;
       ctx.voteSymbolRadius = ctx.d3.scaleSqrt().domain([0, max]).range([0, 32]);
-      ctx.world.append("g").attr("class", "vote-symbol-layer").selectAll("circle").data(rows.sort((a, b) => b.r.total - a.r.total)).join("circle")
+      const symbols = ctx.world.insert("g", ".map-labels").attr("class", "vote-symbol-layer").selectAll("circle").data(rows.sort((a, b) => b.r.total - a.r.total)).join("circle")
         .attr("class", "vote-symbol").attr("data-region-key", (d) => d.key)
         .attr("cx", (d) => ctx.geoByKey[d.key].path.centroid(d.f)[0])
         .attr("cy", (d) => ctx.geoByKey[d.key].path.centroid(d.f)[1])
         .attr("r", (d) => ctx.voteSymbolRadius(d.r.total) / ctx.transform.k)
-        .attr("fill", (d) => ctx.color(d.r.candidates[0].party)).attr("fill-opacity", .70)
+        .attr("fill", (d) => ctx.fill(d.r, d.key)).attr("fill-opacity", .70)
         .attr("vector-effect", "non-scaling-stroke")
-        .on("pointermove", (event, d) => ctx.showTooltip(event, d.r, d.key))
+        .on("pointermove", (event) => {
+          const d = pointTarget(event, event.currentTarget).__data__;
+          ctx.setRegionHover?.(d.key);
+          ctx.showTooltip(event, d.r, d.key);
+        })
         .on("pointerleave", () => { ctx.$("#map-tooltip").hidden = true; })
-        .on("click", (_, d) => ctx.selectRegion(d.key));
+        .on("click", (event) => {
+          const mark = pointTarget(event, event.currentTarget);
+          if (mark) ctx.selectRegion(mark.dataset.regionKey);
+        });
+      // Z order protects the smallest symbols visually. It must not decide
+      // which of two overlapping circles the reader is pointing at.
+      bindPointPicker(ctx, symbols, null, true);
     }
     renderArt(ctx);
     if (refreshLabels) ctx.updateLabels();

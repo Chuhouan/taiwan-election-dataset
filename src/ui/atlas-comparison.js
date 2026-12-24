@@ -550,7 +550,7 @@ export function installAtlasComparison(ctx) {
       empty.append(button);
       fragment.append(empty);
     }
-    $('label[for="ac-field"]').textContent="範圍內 "+rows.length+" "+unit+" 分布";
+    $('label[for="ac-field"]').textContent=unit+"分布";
     $("#ac-local-count").textContent=shown.length===rows.length?"":"僅本表 "+shown.length+" / "+rows.length;
     list.replaceChildren(fragment);
     if (was?.size) {

@@ -76,7 +76,7 @@ export function renderArt(ctx){
   }
   import("./vote-marks.js").then(({density,peaks})=>{
     if(!group.node()?.isConnected || geometryCache.get(world.node())!==signature) return;
-    if(mode==="dots") density(ctx,group,rows);
+    if(mode==="dots") return density(ctx,group,rows);
     else {
       peaks(ctx,group,rows);
       const key=ctx.$(ctx.dualMode?"#dual-map-legend .map-overlay-key":"#legend .map-overlay-key");

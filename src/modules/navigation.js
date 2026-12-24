@@ -416,7 +416,7 @@ export function install(ctx) {
       attributes:true,attributeFilter:["lang"],
     });
   }
-  function updateCartographicLabels() {
+  function updateCartographicLabels(hoverOnly = false) {
     if (!ctx.world) return;
     const threshold =
         ctx.state.cartography.labels === "rich"
@@ -430,58 +430,62 @@ export function install(ctx) {
         (ctx.transform.k >= threshold ||
           ctx.state.county ||
           ctx.state.brushed.length);
-    ctx.world
-      .select(".town-geometries")
-      .attr(
-        "display",
-        ctx.state.level === "town" && !ctx.isLeg() ? "" : "none",
-      );
-    ctx.world
-      .select(".town-geometries")
-      .selectAll("path")
-      .attr("display", "")
-      .style(
-        "stroke-width",
-        ctx.state.cartography.boundaries === "town"
-          ? ".7px"
-          : ctx.state.cartography.boundaries === "subtle"
-            ? ".25px"
-            : ctx.transform.k < 2 && !ctx.state.county
-              ? "0"
-              : ".7px",
-      );
-    ctx.world
-      .selectAll(".county-outline")
-      .style(
-        "stroke-opacity",
-        ctx.state.cartography.boundaries === "subtle" ? 0.45 : 1,
-      );
-    ctx.world
-      .select(".county-geometries")
-      .attr(
-        "display",
-        ctx.isLeg() || ctx.state.level === "county" || ctx.catalogElection() && !ctx.towns.length ? "" : "none",
-      );
-    if (ctx.state.chart === "map" && !ctx.isLeg())
-      ctx.$("#view-description").textContent =
-        (ctx.catalogElection()?.hasDistrictRows && ctx.state.level === "town"
-          ? ctx.towns.length ? "選區結果" : "依縣市位置查找選區"
-          : ctx.state.level === "county"
-          ? "縣市統計"
-          : detailed
-            ? "鄉鎮市區統計"
-            : "鄉鎮得票填色 · 縣市輪廓概覽") +
-        " · " +
-        ({
-          winner: "第一名",
-          runner: "第二名",
-          margin: "前兩名差距",
-          turnout: "投票率",
-          share: ctx.state.candidate + "得票率",
-        }[ctx.state.metric] ||
-          ctx.EXTRA_METRICS[ctx.state.metric]?.title ||
-          "選舉結果");
-    ctx.world.select(".label-leaders").attr("display",ctx.isLeg() ? "none" : null);
+    // A pointer move changes label priority only. Do not invalidate the
+    // geometry, localized captions and legend for every district crossed.
+    if (!hoverOnly) {
+      ctx.world
+        .select(".town-geometries")
+        .attr(
+          "display",
+          ctx.state.level === "town" && !ctx.isLeg() ? "" : "none",
+        );
+      ctx.world
+        .select(".town-geometries")
+        .selectAll("path")
+        .attr("display", "")
+        .style(
+          "stroke-width",
+          ctx.state.cartography.boundaries === "town"
+            ? ".7px"
+            : ctx.state.cartography.boundaries === "subtle"
+              ? ".25px"
+              : ctx.transform.k < 2 && !ctx.state.county
+                ? "0"
+                : ".7px",
+        );
+      ctx.world
+        .selectAll(".county-outline")
+        .style(
+          "stroke-opacity",
+          ctx.state.cartography.boundaries === "subtle" ? 0.45 : 1,
+        );
+      ctx.world
+        .select(".county-geometries")
+        .attr(
+          "display",
+          ctx.isLeg() || ctx.state.level === "county" || ctx.catalogElection() && !ctx.towns.length ? "" : "none",
+        );
+      if (ctx.state.chart === "map" && !ctx.isLeg())
+        ctx.$("#view-description").textContent =
+          (ctx.catalogElection()?.hasDistrictRows && ctx.state.level === "town"
+            ? ctx.towns.length ? "選區結果" : "依縣市位置查找選區"
+            : ctx.state.level === "county"
+            ? "縣市統計"
+            : detailed
+              ? "鄉鎮市區統計"
+              : "鄉鎮得票填色 · 縣市輪廓概覽") +
+          " · " +
+          ({
+            winner: "第一名",
+            runner: "第二名",
+            margin: "前兩名差距",
+            turnout: "投票率",
+            share: ctx.state.candidate + "得票率",
+          }[ctx.state.metric] ||
+            ctx.EXTRA_METRICS[ctx.state.metric]?.title ||
+            "選舉結果");
+      ctx.world.select(".label-leaders").attr("display",ctx.isLeg() ? "none" : null);
+    }
     if (ctx.isLeg()) {
       ctx.world.selectAll(".geo-label").attr("display","none");
       return;
@@ -495,7 +499,7 @@ export function install(ctx) {
     }).attr("display",null);
     const sizes=pending.nodes().map(el=>el.getComputedTextLength()+14);
     pending.each(function(_,i){this.dataset.labelWidth=sizes[i];});
-    labels.attr("display","none");
+    ctx.world.selectAll('.geo-label:not([display="none"])').attr("display","none");
     const defaultLabels = ctx.world
         .selectAll(
           detailed && ctx.transform.k >= threshold
@@ -648,6 +652,7 @@ export function install(ctx) {
       .attr("stroke-width", 0.8)
       .attr("vector-effect", "non-scaling-stroke");
     if (
+      !hoverOnly &&
       ctx.state.chart === "map" &&
       !ctx.isLeg() &&
       ctx.$("#legend .legend-title") &&
