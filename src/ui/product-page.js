@@ -34,7 +34,7 @@ export function installProductPage(ctx) {
   $(".brand").title = "返回首頁";
   mainLink.href = page === "home" ? exploreURL("map") : url("./");
   if (page !== "home") mainLink.textContent = "返回首頁";
-  const title = "臺灣選舉觀測";
+  const title = "臺灣選舉集";
   const heading = page === "explore" ? pageNames[productMode()] : "";
   document.title = heading ? heading + "｜" + title : title;
   $(".brand b").textContent = title;
@@ -152,7 +152,7 @@ export function installProductPage(ctx) {
     $(".home-actions").prepend(mainLink);
     mainLink.textContent = "探索鄉鎮市區　→";
   }
-  $(".brand > span").textContent = "TAIWAN ELECTION DATA ATLAS";
+  $(".brand > span").textContent = "TAIWAN ELECTION COLLECTION";
   $(".app-header").insertAdjacentHTML("afterend", '<div class="desktop-note" role="status">分析介面適用於寬度 1024 像素以上的視窗。</div>');
   ctx.presentPageArrival = () => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !document.referrer) return;

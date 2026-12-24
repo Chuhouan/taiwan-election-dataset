@@ -122,6 +122,8 @@ export function installLanguage(ctx) {
     dictionary.clear();
     simplifiedMode = simplified;
     root.lang = simplified ? "zh-Hans" : "zh-Hant";
+    const appName = document.querySelector('meta[name="application-name"]');
+    if (appName) appName.content = simplified ? "台湾选举集" : "臺灣選舉集";
     if (simplified || __ATLAS_MAINLAND__) {
       replaceTree(root);
       observer.observe(root, {

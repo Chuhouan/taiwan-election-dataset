@@ -126,7 +126,7 @@ export async function renderChamber(
       summary.selected = true;
       ctx.refreshElectionLabel?.();
       document.body.dataset.election = id;
-      document.title = year + " " + title + " · 議席分布｜臺灣選舉觀測";
+      document.title = year + " " + title + " · 議席分布｜臺灣選舉集";
     }
     const options = (items, value) =>
       items

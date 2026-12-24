@@ -245,7 +245,7 @@ export function installDesktopExperience(ctx) {
     document.body.classList.toggle("town-bubble-atlas", townBubble && ctx.chartOptions.bubbleCanvas !== "fit");
     document.body.classList.toggle("town-bubble-fit", townBubble && ctx.chartOptions.bubbleCanvas === "fit");
     const partyBallot = ctx.partyBallot();
-    if(!ctx.presentAtlasShell)document.title = ($(".atlas-study-page[open] h2") || $(".atlas-history-page[open] h2") || $("#view-title")).textContent + "｜臺灣選舉觀測";
+    if(!ctx.presentAtlasShell)document.title = ($(".atlas-study-page[open] h2") || $(".atlas-history-page[open] h2") || $("#view-title")).textContent + "｜臺灣選舉集";
     const seats = ctx.isLeg() && chart === "small";
     const unit = scope.unit;
     const {candidate,distribution} = ctx.state;

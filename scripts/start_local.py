@@ -8,8 +8,8 @@ def status(port):
     try:
         with urlopen(f'http://127.0.0.1:{port}/',timeout=1) as response:
             head=response.read(8192).decode('utf-8',errors='replace')
-            marker='name="application-name" content="Taiwan Election Data Atlas"'
-            return 'atlas' if marker in head or '<title>臺灣選舉觀測</title>' in head else 'occupied'
+            titles = ('<title>臺灣選舉集</title>', '<title>台湾选举集</title>')
+            return 'atlas' if any(title in head for title in titles) else 'occupied'
     except HTTPError:return 'occupied'
     except (URLError,TimeoutError,OSError):
         with socket.socket() as probe:

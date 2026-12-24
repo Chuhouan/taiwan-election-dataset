@@ -153,7 +153,7 @@ for spec, fname in ((mayors, "mayor_county_history.csv"), (party_list, "legislat
 # --------------------------------------------------------------- MANIFEST
 meta = read("metadata.json")
 manifest = {
-    "dataset": "臺灣選舉觀測 · clean release",
+    "dataset": "台湾选举集 · 选举数据集",
     "generated_at": datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
     "license": "CC BY 4.0（本專案整理與衍生欄位）；原始票數與當選結果依中央選舉委員會 Open Data 授權",
     "encoding": "UTF-8 with BOM (UTF-8-SIG)；可直接用 Excel 開啟",

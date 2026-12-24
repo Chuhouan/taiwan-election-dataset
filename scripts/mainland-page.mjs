@@ -19,7 +19,7 @@ export function mainlandPage(html) {
       const original = node.childNodes?.map(child=>child.value || "").join("").trim();
       if (original) attrs.push({name:"value",value:original});
     }
-    const description = node.tagName==="meta" && attrs.some(a=>a.name==="name" && a.value==="description");
+    const description = node.tagName==="meta" && attrs.some(a=>a.name==="name" && ["description","application-name"].includes(a.value));
     for (const attr of attrs) {
       if (presentationAttributes.includes(attr.name) || (description && attr.name==="content"))
         attr.value=simplify(mainlandCopy(attr.value));

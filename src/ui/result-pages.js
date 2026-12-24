@@ -74,7 +74,7 @@ export function renderResults(
   const party = (p) => partyIcon(short(p), ctx.state.e) + esc(short(p));
   const $ = (s) => page.querySelector(s);
   if (!e) {
-    document.title = "選舉索引｜臺灣選舉觀測";
+    document.title = "選舉索引｜臺灣選舉集";
     page.innerHTML =
       "<h1>此項目未列入目前收錄範圍</h1><button>查找其他選舉</button>";
     $("button").onclick = () => ctx.$(".election-lookup").click();
@@ -129,7 +129,7 @@ export function renderResults(
       ]),
     ).entries(),
   ].filter(([url]) => /^https?:\/\//.test(url));
-  document.title = e.date + " · " + title + "｜臺灣選舉觀測";
+  document.title = e.date + " · " + title + "｜臺灣選舉集";
   page.innerHTML =
     '<header class="poll-mast">' +
     (portrait ? '<img class="recall-portrait" src="' + esc(portrait) +

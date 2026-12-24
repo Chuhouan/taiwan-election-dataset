@@ -231,7 +231,7 @@ export function installAtlasShell(ctx) {
       document.title =
         (body.dataset.atlasView==="compare"
           ? $("#ac-heading").textContent
-          : ctx.CFG[ctx.state.e].year+" · "+ctx.CFG[ctx.state.e].title+" · "+$("#chart-question").textContent) + "｜臺灣選舉觀測";
+          : ctx.CFG[ctx.state.e].year+" · "+ctx.CFG[ctx.state.e].title+" · "+$("#chart-question").textContent) + "｜臺灣選舉集";
   };
   media.addEventListener("change", () => ctx.data && ctx.updateUI());
 }

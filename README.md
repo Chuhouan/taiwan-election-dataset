@@ -1,64 +1,53 @@
-# 臺灣選舉觀測
+# 台湾选举集
 
-目前版本 **6.0.0**。桌面版提供選舉版圖、地區分析（/explore/?view=compare）、歷屆比較、國會席次和資料與方法。點選地區可在版圖原位閱讀，選擇轄內鄉鎮才會縮小統計範圍。地區分析可搜尋、排序或按分布區間縮小表格，並返回原圖。選舉資料沿用 [4.7 資料說明](docs/Sol-4.7交付清单.md)。
+从一张地图查看台湾历届选举结果，比较同一地区在不同年份的得票率、投票率和领先差距。也可以直接查一场补选、一次罢免，或一项公投的表决结果。
 
-線上版本：<https://chuhouan.github.io/taiwan-election-dataset/>（推送到 `main` 後由 GitHub Actions 自動建置、核驗並發佈）。不需安裝任何環境即可直接在瀏覽器使用。
+**[打开台湾选举集](https://chuhouan.github.io/taiwan-election-dataset/)**　·　[全部选举](https://chuhouan.github.io/taiwan-election-dataset/explore/?choose-election=1)　·　[历届比较](https://chuhouan.github.io/taiwan-election-dataset/explore/?mode=history&national-history=2024)　·　[下载数据集](dataset/README.md)
 
-乾淨資料集：[`dataset/`](dataset/README.md) —— **1994–2024 全量選舉**（村里長除外），含可直接 SQL 查詢的 `taiwan_elections.sqlite`（7,592 個選舉區、43,033 筆候選人結果）、投開票所明細 `elections_stations.csv.gz`（725,526 列，含鄉鎮村里與各候選人票數），以及 2024 總統／立委、歷屆縣市長等主題 CSV。全部與原始中選會核驗對帳（可比對票數 0 不符），每份檔案附 SHA256。
+[![2024 年台湾地区领导人选举，乡镇市区得票领先分布与全台结果](docs/atlas-preview.png)](https://chuhouan.github.io/taiwan-election-dataset/explore/?e=president&l=town)
 
-桌面選舉資料視覺化工作台，使用2024總統及第11屆立委結果。本地網址：http://127.0.0.1:4173
+## 从哪里开始
 
-## 本地啟動
+| 想查看的内容 | 直接打开 | 操作 |
+| --- | --- | --- |
+| 一地的开票结果 | [选举版图](https://chuhouan.github.io/taiwan-election-dataset/explore/?e=president&l=town) | 搜索地区或点击地图，查看各组票数、得票率与票差。固定查看不会改变统计范围。 |
+| 哪些地区竞争最接近 | [地区分析](https://chuhouan.github.io/taiwan-election-dataset/explore/?view=compare&l=town) | 按胜差排序，或选择分布区间，再对照实际相差的票数。 |
+| 三组候选人的支持比例 | [三方竞争](https://chuhouan.github.io/taiwan-election-dataset/explore/?chart=ternary&l=town) | 每个点代表一个地区。越靠近某个顶点，该组在当地的得票率越高。 |
+| 同一县市的跨届变化 | [新竹市 · 2020 与 2024](https://chuhouan.github.io/taiwan-election-dataset/explore/?mode=history&history-region=maps&history-county=10018&history-a=2020&history-b=2024&history-metric=dpp) | 并排查看两届原值与百分点变化，切换年份、县市或指标。 |
+| 各党获得多少席 | [议会席位](https://chuhouan.github.io/taiwan-election-dataset/explore/?e=legislator&results=1&chamber=1) | 每个圆点代表一席。点击查看当选人，选择多个政党可合计席位。 |
+| 议案是否通过 | [公投与复决](https://chuhouan.github.io/taiwan-election-dataset/explore/?referendum=1) | 按案查看同意票、不同意票及当次适用的通过门槛。 |
 
-Windows可雙擊`Start-Local.cmd`，自動啟動本地服務並開啟瀏覽器；重複開啟會沿用同一服務。需要Python 3，網站執行不需額外套件。也可執行`python scripts/start_local.py --no-browser`，只啟動服務。
+## 收录范围
 
-在此目錄執行 `python scripts/serve.py --port 4173`，再以桌面瀏覽器開啟上述網址。資料與圖形程式均存放本機，不需要帳號或資料庫。修改樣式或 JavaScript 後執行 `python scripts/build_static.py` 更新樣式與快取版本。
+网站总目录从 1987 年起，收录台湾地区领导人、民意代表、县市长及议员等选举，以及补选、重行选举、公投、复决与罢免。当前共有 **292 个目录条目**。其中 10 项仅有部分票数，3 项票数待补，详见[缺项记录](dist/election-gaps.json)。
 
-新版首頁以全國結果及縣市地圖為主，從頁首或地區詳情進入 `/explore/` 分析台。`/about/` 集中資料來源與術語。既有含 `#e=…` 的分享連結會開啟原工作台並還原分析狀態。頁首可切換繁簡與夜間護眼，偏好保存在同一瀏覽器。
+1996 至 2024 年的八届台湾地区领导人选举可按全台或县市比较。历史县市改制涉及合并时，先加总各地票数与分母，再计算比率。未提名、资料缺失和边界不可比均不按零处理。只有汇总记录的场次直接展示结果，无法确认历史边界时不绘制分区地图。
 
-開發需要Node.js 22.12以上：`npm ci` 安裝鎖定依賴，`npm run dev` 即時預覽，`npm run build` 更新 `dist`；`build_static.py` 亦會轉交同一個Vite建置。直接使用隨附的 `dist` 預覽只需Python 3。
+## 数据与引用
 
-## 4.7 的功能改造
+开票结果主要来自[台湾地区选举事务机构数据库](https://db.cec.gov.tw/ElecTable)及各地选举公告。网站的“显示设置 → 数据来源与边界”可查看统计范围、核对状态和原始文件信息。
 
-- 雙視圖各有獨立工具與圖例，按實際尺寸重排；縣市對照保留全臺背景與加權讀數。
-- 條件篩選、框選分析、高亮、固定檢視及A/B分組分開顯示；可單獨清除，A/B可命名並下載地區明細。
-- 版圖、勝差透明度、票量圓一鍵切換；高辨識配色以等面積符號輔助區分政黨。
-- 地區／選區／候選人／功能分類搜尋；分析收藏、最近檢視與配方只存本瀏覽器；專注模式保留完整分析狀態。
-- 來源證據鏈可查詢檔案、SHA、邊界版本與可比性；歷史統計單位變更、變化箭頭、矩陣排序和趨勢縮圖可查。
-- 「歷屆席次」以原始CEC名單核對2008–2024五屆立委113席，提供議會半圓跨屆動畫與五屆組成對照色帶；只描述政黨席次組成，不推論選民轉移。
-- 地圖探索可切換歷屆總統（1996–2024）、縣市長（2014／2018／2022）與立委政黨票（2008–2024），並細到鄉鎮市區層級，與 2024 同一張地圖呈現；各屆逐鄉鎮核對票數（有效票＝候選人票數合計＝縣市加總＝全國），改制鄉鎮（如臺南中區＋西區→中西區）依沿革併入，未對應者另列。
-- 地圖指標在底部資訊列附公式與單位；條件篩選以可讀DSL顯示並可單鍵清除；國會半圓標示57席過半門檻。
-- 村里與鄉鎮／縣市對照，多尺度有效票加權分位數；IQR／Z離群探索及具種子、條件排列、多重檢定校正的局部空間分析。這些都是地區描述統計，不推論個人或因果。
-- CSV先明確選集合；出版氣泡有矢量排行；三位總統候選人的同集合、共同0–65%色階地圖可批次輸出ZIP。SVG保留完整排行metadata和來源版本。
+[独立数据集](dataset/)覆盖 1994 至 2024 年，提供 SQLite、CSV 和投开票所明细。其时间范围和收录层级与网站目录不同。引用时请注明选举日期、票种、地区层级、原始来源及所用版本。
 
-收藏和最近檢視不會上傳到外部服務，可在收藏面板刪除或清空。複製分析URL不依賴收藏資料。已選地區不會自動放大或出現矩形選取框。
+- [字段、查询示例和使用限制](dataset/README.md)
+- [文件清单与校验码](dataset/MANIFEST.json) · [票数核对记录](dataset/reconcile-report.json)
+- [人物照片来源](public/candidate-art/SOURCES.md) · [政党标志来源](public/party-art/SOURCES.md)
 
-## 本輪檢查
+## 本地运行
 
-`npm test` 執行公式與狀態測試；`npm run test:desktop` 執行本輪桌面滑鼠流程、網址還原、統計口徑、出版排版與視覺案例。此測試使用本機Chrome及4173預覽；第一次建立或刻意改版時才對視覺案例使用 `--update-snapshots`，平常保留基準比較。不要同時在同一目錄啟動多個Playwright程序，以免共用的trace目錄互相清除。
+需要 Node.js 22.12 或更高版本和 Python 3。仓库已包含预览所需数据，无须重新整理原始开票表。
 
-本機Windows Chrome已實際檢查PNG中文字。macOS字體設有fallback，沒有宣稱完成macOS實機驗收。歷史下級邊界、投開票所定位和新增選舉資料仍依正式來源另行處理。
+```sh
+npm ci
+npm run build:mainland
+npm run preview:mainland
+```
 
-## 功能
+打开 [本机预览](http://127.0.0.1:4174/)。GitHub Pages 发布同一套大陆用语版，输出目录为 `dist-cn/`。原版可独立执行 `npm run build` 和 `python scripts/serve.py`，使用 `dist/` 与端口 `4173`。
 
-地理圖可縮放、搜尋及選取；另有等格圖、按票數計算面積的氣泡、三方圖、並列地圖、蜂群和可配置散點。總統選舉支援框選、條件篩選、雙視圖、加權合計、地區比較和選票貢獻分析。立委支援73區域選區及2024年當選的完整113席。網址記錄分析狀態；CSV、SVG、PNG提供明確範圍與來源。
+```sh
+npm test
+npm run test:data
+```
 
-## 資料與限制
-
-選票與當選資料來自中央選舉委員會原始CSV；[官方當選公告](https://web.cec.gov.tw/central/article/41421)與[選區範圍](https://data.gov.tw/dataset/170247)。總統行政區使用 Taiwan Atlas 作定位。區域立委地圖將2024村里歸屬與[官方2023年歷史村里圖資](https://data.gov.tw/dataset/130549)合併為73個投票村里範圍，是簡化後的資料呈現，並非法定測量界線。離島分幅比例不同。投開票所範圍與歷史鄉鎮、村里對應尚未確認，沒有據此推估。歷史縣市依內政部整個縣市改制沿革統一22個統計範圍；2010年前臺中、臺南、高雄縣市先加總，再計算比率。現今縣市形狀僅作示意，不冒充歷史測量界線。
-
-## 驗證與後續
-
-`python scripts/verify_all.py` 檢查選票、席次、選區連結與簡化邊界；`python scripts/verify-prototype.py` 檢查框選合計和氣泡面積。資料清查、桌面驗收及尚未完成的歷史比較工作見 [修改项目表](docs/修改项目表.md)。
-
-另有1996–2024八屆總統全國及統一縣市分析，含歷史矩陣、雙年差值與縣市走勢。2024總統與73區域立委均可進入村里細查；特殊或合併統計組只列結果，不估計範圍。多尺度統計分開呈現地區等權分布與加總票數後比率。票席結構保留四類立委選票各自分母，名單當選人的政黨票與個人票分開。
-
-「歷史選舉 → 縣市歷史」亦有2008–2024五屆立委政黨票、2014／2018／2022縣市長，可切換矩陣、同尺度雙年地圖、擦除比較、走勢與共同縣市空間關聯。縣市長不合併不同地方選舉的候選人；2022 嘉義市重行選舉另列於資料室，未併入 11 月版圖，政黨未提名保留NA。空間關聯固定共同可用集合及Rook拓撲，不補造離島鄰接。174 組中央及地方原始結果另在資料室按需查詢，保留來源狀態、舊行政碼和公告校正。
-
-資料更新時，依需要執行prepare_villages.py、prepare_legislator_villages.py、prepare_district_membership.py、history_counties.py和parliament.py，最後執行metadata.py、build_static.py以及 `python scripts/export_dataset.py`（重建 `dataset/` 乾淨 CSV）。這些整理腳本需要原始CSV保留在來源目錄；直接本地預覽不需重新整理資料。parliament.py同時重建四類票席資料；parliament_history.py另建2008–2024五屆席次組成，逐屆核對113席與各類別席次。
-
-「選舉索引」提供 17 組版圖，歷史資料室另可查原始選區，兩者範圍重疊。公投與複決按案查詢，保留投票當年行政區和各案通過標準。第 1 至 6 案按原 25 縣市列示。第 7 至 22 案及修憲複決可切換 22 縣市圖。原始 CSV 提供的 15 案可再下探鄉鎮市區，新竹市地方公投可查 3 個行政區。另 5 案地方公投僅列公告彙總。
-
-執行 `python scripts/build_referendum.py` 可從原始目錄重建 `public/referendum.json`，其中各案附來源，原始 CSV 附檔案雜湊。歷史資料由 archive.py 整理原始選區，再自動執行 archive_supplements.py 納入 23 組補選與嘉義市長重行選舉。archive_evidence.py保留官方日期及公告校正；history_elections.py建立縣市長／政黨票系列；history_adjacency.py由已核驗鄉鎮共邊產生固定縣市拓撲。地圖探索的歷屆縣市／鄉鎮記錄由 `scripts/export_explorer_history.py` 從原始CEC CSV直接彙整至鄉鎮層並輸出 `dist/elections-history.json`（含逐屆 reconcile 對帳）。verify_history_series.py獨立重讀原始CSV核票數、分母和SHA256，verify_history_browser.py及verify_history_spatial.py核對原生瀏覽器紀錄，verify_history_publication.py檢查實際下載。歷史鄉鎮村里及區域立委的地理對應仍需逐項官方證據，不能僅按同名同碼直接比較。
-
-新增統計核驗：verify_multiscale.py、verify_vote_seats.py；瀏覽器實際下載的測試CSV路徑記錄於對應docs驗收JSON。尚未完成項目與最新證據以docs/新版深度审计项目表.md為準。
+项目代码采用 [MIT 许可](LICENSE)。数据、照片、标志、地图和字体分别适用各自的来源及授权条款。

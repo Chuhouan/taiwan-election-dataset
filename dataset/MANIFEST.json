@@ -1,5 +1,5 @@
 {
-  "dataset": "臺灣選舉觀測 · clean release",
+  "dataset": "台湾选举集 · 选举数据集",
   "generated_at": "2026-12-12T00:09:01+08:00",
   "license": "CC BY 4.0（本專案整理與衍生欄位）；原始票數與當選結果依中央選舉委員會 Open Data 授權",
   "encoding": "UTF-8 with BOM (UTF-8-SIG)；可直接用 Excel 開啟",

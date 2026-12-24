@@ -25,7 +25,7 @@ export function install(ctx) {
     host.append(dialog);
     dialog.classList.add("atlas-history-page");
     document.body.classList.add("has-history-workspace");
-    document.title = dialog.querySelector("h2").textContent + "｜臺灣選舉觀測";
+    document.title = dialog.querySelector("h2").textContent + "｜臺灣選舉集";
     window.scrollTo({top:0,behavior:"instant"});
     const scroll = window.scrollY;
     dialog.show();
@@ -79,12 +79,12 @@ export function install(ctx) {
             document.body.classList.remove("has-history-workspace");
             ctx.presentAtlasShell?.();
             if(ctx.syncAtlasTitle)ctx.syncAtlasTitle();
-            else document.title = ctx.$("#view-title").textContent+"｜臺灣選舉觀測";
+            else document.title = ctx.$("#view-title").textContent+"｜臺灣選舉集";
             ctx.scheduleCanvasReflow?.();
           }
         });
       }
-      if(name===active) document.title=dialog.querySelector("h2").textContent+"｜臺灣選舉觀測";
+      if(name===active) document.title=dialog.querySelector("h2").textContent+"｜臺灣選舉集";
       for (const button of nav.querySelectorAll("[data-history-workspace]")) {
         const selected = button.dataset.historyWorkspace === active;
         button.classList.toggle("active", selected);

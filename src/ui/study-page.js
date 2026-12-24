@@ -60,7 +60,7 @@ export function installStudyPages(ctx) {
     dialog.addEventListener("close",()=>{
       if(dialog.open)return;
       const current=$(".atlas-study-page[open] h2") || $(".atlas-history-page[open] h2") || $("#view-title");
-      document.title=current.textContent+"｜臺灣選舉觀測";
+      document.title=current.textContent+"｜臺灣選舉集";
       ctx.updateHash();
     });
     dialog.addEventListener("keydown",event=>{
@@ -83,7 +83,7 @@ export function installStudyPages(ctx) {
       dialog.scrollTop=0;
     }
     apply(name);
-    document.title=dialog.querySelector("h2").textContent+"｜臺灣選舉觀測";
+    document.title=dialog.querySelector("h2").textContent+"｜臺灣選舉集";
     ctx.updateHash();
   };
 

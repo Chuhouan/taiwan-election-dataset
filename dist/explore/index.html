@@ -3,17 +3,26 @@
   <head>
     <base href="../" />
     <meta charset="utf-8" />
+    <script>
+      try {
+        const root = document.documentElement;
+        const mainland = root.dataset.edition === "mainland";
+        const preferred = localStorage.getItem(mainland ? "atlas-mainland-language" : "atlas-language") || root.lang;
+        if (preferred !== root.lang) root.dataset.languageLoading = "";
+      } catch {}
+    </script>
+    <style>html[data-language-loading] body { visibility: hidden }</style>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="application-name" content="Taiwan Election Data Atlas" />
+    <meta name="application-name" content="臺灣選舉集" />
     <link rel="icon" href="./vote-stamp.svg" type="image/svg+xml" />
-    <title>臺灣選舉觀測</title>
+    <title>臺灣選舉集</title>
     <noscript><style>
       #theme-toggle, #language-toggle, .map-workspace, .home-how { display: none }
       .home-summary { grid-column: 1 / -1 }
     </style></noscript>
     <meta
       name="description"
-      content="探索2024總統與區域立委的地理分布、得票結構及地區差異。"
+      content="查詢臺灣歷屆選舉、公投與罷免結果，從地圖比較各地得票率、投票率和議席分布。"
     />
     <script>
       const path = location.pathname.replace(/\/$/, "");
@@ -62,22 +71,23 @@
           document.documentElement.dataset.bootLayout = "wide";
       } catch {}
     </script>
-    <script type="module" crossorigin src="./assets/index-CPSwmwlj.js"></script>
+    <script type="module" crossorigin src="./assets/index-B-xFe_QP.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/preload-helper-PPVm8Dsz.js">
-    <link rel="modulepreload" crossorigin href="./assets/point-picking-EuzQGRgn.js">
-    <link rel="modulepreload" crossorigin href="./assets/scope-D2EFpnhn.js">
-    <link rel="modulepreload" crossorigin href="./assets/party-symbols-DJS3L85_.js">
+    <link rel="modulepreload" crossorigin href="./assets/point-picking-B60LYLU-.js">
     <link rel="modulepreload" crossorigin href="./assets/party-emblems-tpRCoL6h.js">
+    <link rel="modulepreload" crossorigin href="./assets/finishes-BPiLnvKz.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-d3-CvcQzpUK.js">
+    <link rel="modulepreload" crossorigin href="./assets/shore-CK4I1oWB.js">
     <link rel="modulepreload" crossorigin href="./assets/capabilities-MRayXP1N.js">
-    <link rel="modulepreload" crossorigin href="./assets/vendor-d3-D2f8k_U4.js">
-    <link rel="modulepreload" crossorigin href="./assets/product-route-DjWbpNl9.js">
-    <link rel="modulepreload" crossorigin href="./assets/workspace-CqExRXKF.js">
-    <link rel="modulepreload" crossorigin href="./assets/seat-layout-DSpU8jiI.js">
+    <link rel="modulepreload" crossorigin href="./assets/product-route-DreODyeu.js">
+    <link rel="modulepreload" crossorigin href="./assets/workspace-CWEDmpTu.js">
+    <link rel="modulepreload" crossorigin href="./assets/seat-layout-CBDrL20E.js">
     <link rel="modulepreload" crossorigin href="./assets/elected-mark-CX2KBAFS.js">
-    <link rel="modulepreload" crossorigin href="./assets/candidate-portraits-CGmXTIuN.js">
+    <link rel="modulepreload" crossorigin href="./assets/candidate-portraits-DnHjKbmB.js">
     <link rel="modulepreload" crossorigin href="./assets/motion-BNq_LSdn.js">
-    <link rel="modulepreload" crossorigin href="./assets/geography-evidence-B0B0xv6V.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-Dd0PpojR.css">
+    <link rel="modulepreload" crossorigin href="./assets/scope-D2EFpnhn.js">
+    <link rel="modulepreload" crossorigin href="./assets/chamber-layout-CMGiNIvw.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BccwzJYU.css">
   </head>
   <body>
     <header class="app-header">
@@ -85,11 +95,11 @@
         ><svg class="atlas-sign" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5">
           <circle cx="16" cy="16" r="13.5" />
           <path d="M16 2.5v27m0-13.5-9.55 9.55" />
-        </svg><b>臺灣選舉觀測</b><span>TAIWAN ELECTIONS</span></a
+        </svg><b>臺灣選舉集</b><span>TAIWAN ELECTION COLLECTION</span></a
       >
       <nav>
         <span class="nav-active">選舉結果</span
-        ><button id="methods-open">資料與方法 ↗</button>
+        >
       </nav>
       <div class="header-end"><i></i> 2024 · 官方最終結果</div>
       <button id="theme-toggle" type="button" aria-pressed="false">
@@ -148,9 +158,7 @@
       <div id="breadcrumb" class="breadcrumb"></div>
       <div class="toolbar-actions">
         <button id="compare-open">地區對照 <span id="pin-count">0 / 3</span></button
-        ><button id="download" title="匯出目前範圍所有候選人結果">
-          ↓ 匯出 CSV
-        </button>
+        >
       </div>
     </section>
     <section class="scoreboard" aria-label="全國選舉概況">
@@ -279,7 +287,7 @@
             TAIWAN · EPSG:4326
           </div>
           <div class="zoom-readout">
-            <span id="zoom-value">1.0×</span><span>Ctrl＋滾輪縮放 · 拖曳平移</span>
+            <span id="zoom-value">1.0×</span><span>Ctrl＋滾輪縮放</span>
           </div>
           <div id="map-context" class="map-context"></div>
           <div class="legend-card" id="legend"></div>
@@ -312,7 +320,7 @@
         <div id="detail-chart" class="detail-chart"></div>
         <div class="detail-footer">
           <span id="detail-note"></span
-          ><button id="detail-export">↓ 匯出</button>
+          >
         </div>
       </aside>
     </main>
@@ -347,12 +355,5 @@
       <div id="compare-content" class="compare-content" hidden></div>
     </section>
     <div id="toast" class="toast" role="status" hidden></div>
-    <dialog id="methods">
-      <div class="dialog-header">
-        <h2>資料與方法</h2>
-        <button id="methods-close" aria-label="關閉資料說明">×</button>
-      </div>
-      <div class="dialog-body"><p>載入資料版本與方法…</p></div>
-    </dialog>
   </body>
 </html>
