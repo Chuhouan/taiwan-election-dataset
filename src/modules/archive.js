@@ -97,7 +97,7 @@ export function install(ctx) {
     const counts = new Map();
     for (const { office } of entries)
       counts.set(office, (counts.get(office) || 0) + 1);
-    ctx.$("#archive-catalog-count").textContent = entries.length + " 組資料";
+    ctx.$("#archive-catalog-count").textContent = entries.length + " / " + ctx.archiveCatalog.entries.length + " 組原始表";
     ctx.$("#archive-entries").innerHTML =
       entries
         .map(

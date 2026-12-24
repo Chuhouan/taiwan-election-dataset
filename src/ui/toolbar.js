@@ -229,7 +229,9 @@ export function install(ctx) {
       // read on each disk/grid cell just to set one active tab stop.
       const items = svg.id === "scatter" && ["bubble","hex"].includes(ctx.state.chart)
         ? [...svg.querySelectorAll('.unit[role="button"][tabindex]')]
-        : ctx.chartKeyboardItems(svg);
+        : svg.id === "scatter" && ctx.state.chart === "small" && ctx.smallMaps.camera[0] === 1
+          ? [...svg.querySelectorAll('.small-geo[role="button"][tabindex]')]
+          : ctx.chartKeyboardItems(svg);
       if (!items.length) continue;
       const focused = items.find((el) => el === document.activeElement),
         selected = items.find(

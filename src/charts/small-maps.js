@@ -120,6 +120,9 @@ export function install(ctx) {
     });
   }
 
+  // One viewport cache per chart instance. Projection, LOD and geography
+  // must agree before a geometry can be reused. Never cache votes or events.
+  let sheet;
   function drawSmallMultiples(
     target = null,
     dimensions = null,
@@ -137,7 +140,7 @@ export function install(ctx) {
     if (desktop && ctx.altMode==="small") svg.selectAll(".small-panel").each(function(){
       previous.set(this.dataset.candidate,Number(this.dataset.columnX));
     });
-    svg.selectAll("*").remove();
+    svg.node().replaceChildren();
     if (!publication) ctx.altMode = "small";
     const national = ctx.records["00000/000"],
       scope =
@@ -239,14 +242,24 @@ export function install(ctx) {
       }
     }
     if (!publication) ctx.readSmallRegion = r=>hover(r ? ctx.keyOf(r) : ctx.state.key || "");
-    // Every panel uses the same viewport. Rebuild once per draw so a resize,
-    // a change of scope or a new geography cannot reuse a stale outline.
-    const shapes = new Map();
-    const projection = ctx.d3.geoMercator().fitExtent(
-      [[ctx.state.county ? 8 : Math.min(90, pw * 0.24), 5], [pw - 20, ph - 8]],
-      fc(main),
-    );
-    const mainlandPath = ctx.d3.geoPath(projection);
+    const size = [pw, ph, ctx.state.county, ctx.state.level, desktop, publication].join("/");
+    if (!sheet || sheet.size !== size || sheet.topology !== ctx.topology ||
+        sheet.features.length !== features.length || features.some((f,i)=>f!==sheet.features[i])) {
+      const projection = ctx.d3.geoMercator().fitExtent(
+        [[ctx.state.county ? 8 : Math.min(90, pw * 0.24), 5], [pw - 20, ph - 8]], fc(main));
+      const paths = {}, mainlandPath = ctx.d3.geoPath(projection);
+      main.forEach(f => paths[f.properties.COUNTYCODE] = mainlandPath);
+      const background = ctx.d3.create("svg:g");
+      if (!ctx.state.county) {
+        drawShore(ctx, background, mainlandPath);
+        ctx.drawSmallIslands(background, paths, pw, ph);
+      }
+      sheet = { size, projection, layers:[], topology:ctx.topology, features, background:background.node(),
+        shapes:new Map(features.map(f=>[f,paths[f.properties.COUNTYCODE](f)])) };
+    }
+    const { shapes, background, projection } = sheet;
+    // Finish all heading text measurements before mounting the heavy path groups.
+    const mounts=[];
     panels.forEach((p, i) => {
       const x = i * pw,
         g = svg
@@ -409,27 +422,28 @@ export function install(ctx) {
         .attr("height", ph)
         .attr("fill", "transparent");
       layers.push(layer);
-      const paths = {};
-      main.forEach((f) => (paths[f.properties.COUNTYCODE] = mainlandPath));
-      if (!ctx.state.county) {
-        drawShore(ctx, layer, ctx.d3.geoPath(projection));
-        ctx.drawSmallIslands(layer, paths, pw, ph);
+      // Reuse the projected paths. Rebind votes and listeners for the active view.
+      let surface = sheet.layers[i];
+      if (!surface || surface.group.node().childElementCount < features.length) {
+        const group=ctx.d3.create("svg:g");
+        if (background.childElementCount) group.node().append(background.cloneNode(true));
+        const marks=group.selectAll(".small-geo").data(features).join("path")
+          .attr("data-region-key", ctx.geoKey)
+          .attr("d", f => shapes.get(f))
+          .attr("pointer-events","visibleFill")
+          .attr("stroke","#fff")
+          .attr("stroke-width",desktop && pw<220 ? .22 : .4)
+          .attr("vector-effect","non-scaling-stroke")
+          .attr("role","button");
+        surface=sheet.layers[i]={group,marks};
       }
-      layer
-        .selectAll(".small-geo")
-        .data(features)
-        .join("path")
+      const tint = signed ? null : ctx.d3.interpolateRgb("#e8eef4",ctx.color(p.party));
+      surface.marks
         .attr("class", "small-geo")
-        .attr("pointer-events","visibleFill")
         .each(function(f){
           const key=ctx.geoKey(f);
           if (!regions.has(key)) regions.set(key,[]);
           regions.get(key).push(this);
-        })
-        .attr("data-region-key", ctx.geoKey)
-        .attr("d", (f) => {
-          if (!shapes.has(f)) shapes.set(f, paths[f.properties.COUNTYCODE](f));
-          return shapes.get(f);
         })
         .attr("fill", (f) => {
           const r = ctx.records[ctx.geoKey(f)];
@@ -440,21 +454,14 @@ export function install(ctx) {
             ? differenceScale(v)
             : ctx.relativeMaps
               ? relativeScale(v)
-              : ctx.d3.interpolateRgb(
-                  "#e8eef4",
-                  ctx.color(p.party),
-                )(Math.min(v / 100, 1));
+              : tint(Math.min(v / 100, 1));
         })
         .attr("opacity", (f) =>
           ctx.state.brushed.length && !ctx.state.brushed.includes(ctx.geoKey(f))
             ? 0.12
             : 1,
         )
-        .attr("stroke","#fff")
-        .attr("stroke-width",desktop && pw<220 ? .22 : .4)
-        .attr("vector-effect", "non-scaling-stroke")
-        .attr("tabindex", 0)
-        .attr("role", "button")
+        .attr("tabindex", -1)
         .attr(
           "aria-label",
           (f) =>
@@ -463,8 +470,14 @@ export function install(ctx) {
             p.name +
             " " +
             format(ctx.records[ctx.geoKey(f)],p),
-        )
-        .on("pointermove", (ev, f) => {
+        );
+      mounts.push([layer.node(),surface.group.node()]);
+      const feature = ev => ev.target.closest?.(".small-geo")?.__data__;
+      layer
+        .on("pointermove", ev => {
+          const f = feature(ev);
+          if (!f) return;
+          if (desktop && activeKey===ctx.geoKey(f)) return;
           hover(ctx.geoKey(f));
           const region=ctx.records[ctx.geoKey(f)];
           if(desktop && ctx.showLinkedReading) ctx.showLinkedReading(region);
@@ -474,8 +487,13 @@ export function install(ctx) {
           hover(ctx.state.key || "");
           ctx.$("#map-tooltip").hidden = true;
         })
-        .on("click", (_, f) => ctx.selectRegion(ctx.geoKey(f), false))
-        .on("keydown", (ev, f) => {
+        .on("click", ev => {
+          const f=feature(ev);
+          if (f) ctx.selectRegion(ctx.geoKey(f), false);
+        })
+        .on("keydown", ev => {
+          const f=feature(ev);
+          if (!f) return;
           if (ev.key === "Enter" || ev.key === " ") {
             ev.preventDefault();
             ctx.selectRegion(ctx.geoKey(f), false);
@@ -547,6 +565,7 @@ export function install(ctx) {
         ctx.d3.zoomIdentity.translate(tx * (pw - 12), ty * ph).scale(k),
       );
     });
+    for (const [container, group] of mounts) container.append(group);
     hover(ctx.state.key || "");
     if (publication) return;
     ctx.$("#legend").innerHTML =
@@ -557,7 +576,7 @@ export function install(ctx) {
         ? '<div class="small-diff-ramp"><span>B 較高 ≤−50</span><i></i><span>≥+50 A 較高（百分點）</span></div>'
         : "");
     ctx.$("#view-description").textContent =
-      "同步縮放、平移與讀數 · " +
+      "同步縮放與讀數 · " +
       (ctx.smallMaps.difference ? "含 A−B 百分點差值" : "同投影、共同色階");
     ctx.$("#chart-coordinate").textContent = "SMALL MULTIPLES / SHARED CAMERA";
   }

@@ -85,7 +85,7 @@ export function installWorkspace(ctx) {
   };
   pane.insertAdjacentHTML(
     "beforeend",
-    '<div id="ternary-navigation" class="ternary-navigation" hidden><span>拖曳平移 · Ctrl＋滾輪縮放</span><button type="button" data-ternary-nav="out" aria-label="縮小三方圖">−</button><button type="button" data-ternary-nav="in" aria-label="放大三方圖">＋</button><button type="button" data-ternary-nav="reset" aria-label="重設三方圖視角">⌂</button></div>',
+    '<div id="ternary-navigation" class="ternary-navigation" role="group" aria-label="三方圖縮放" title="拖曳平移 · Ctrl＋滾輪縮放" hidden><span>拖曳平移 · Ctrl＋滾輪縮放</span><button type="button" data-ternary-nav="out" aria-label="縮小三方圖">−</button><button type="button" data-ternary-nav="in" aria-label="放大三方圖">＋</button><button type="button" data-ternary-nav="reset" aria-label="重設三方圖視角">⌂</button></div>',
   );
   for (const button of ctx.$$("[data-ternary-nav]"))
     button.onclick = () => ctx.ternaryZoomAction?.(button.dataset.ternaryNav);

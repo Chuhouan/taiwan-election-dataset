@@ -612,25 +612,53 @@ export function install(ctx) {
     const g = ctx.geoByKey[k];
     ctx.world.select(".selected-outline").attr("d", null);
     ctx.world.selectAll(".vote-symbol-layer").remove();
+    ctx.$("#symbol-neighbours")?.remove();
     if (ctx.mapEncoding === "symbols" && !ctx.isLeg()) {
       const features = ctx.state.level === "county" ? ctx.counties : ctx.towns,
         included = new Set(ctx.scoped().map(ctx.keyOf)),
         rows = features.map((f) => ({ f, key: ctx.geoKey(f), r: ctx.records[ctx.geoKey(f)] })).filter((d) => included.has(d.key)),
         max = ctx.d3.max(rows, (d) => d.r.total) || 1;
       ctx.voteSymbolRadius = ctx.d3.scaleSqrt().domain([0, max]).range([0, 32]);
+      const nearby = document.createElement("aside");
+      nearby.id = "symbol-neighbours";
+      nearby.hidden = true;
+      ctx.$(".map-bottom").append(nearby);
+      let hovered;
+      function readNeighbours(mark) {
+        if (!ctx.atlasDesktop?.matches || ctx.dualMode || hovered === mark) return;
+        hovered = mark;
+        const {x,y,r} = mark.__data__, k = ctx.transform.k;
+        const matches = rows.map(other=>({other,d:Math.hypot(x-other.x,y-other.y)*k}))
+          .filter(({other,d})=>other.r!==r && d<ctx.voteSymbolRadius(r.total)+ctx.voteSymbolRadius(other.r.total))
+          .sort((a,b)=>a.d-b.d);
+        nearby.hidden = !matches.length;
+        nearby.replaceChildren();
+        if (!matches.length) return;
+        const title = document.createElement("strong");
+        title.textContent = ctx.areaName(r,true)+" · 重疊 "+matches.length+" 區"+(matches.length>4 ? "（最近 4 區）" : "");
+        nearby.append(title);
+        for(const {other} of matches.slice(0,4)) {
+          const line = document.createElement("span"), count = document.createElement("b");
+          count.textContent = ctx.fmt(other.r.total)+" 票";
+          line.append(ctx.areaName(other.r,true),count);
+          nearby.append(line);
+        }
+      }
       const symbols = ctx.world.insert("g", ".map-labels").attr("class", "vote-symbol-layer").selectAll("circle").data(rows.sort((a, b) => b.r.total - a.r.total)).join("circle")
         .attr("class", "vote-symbol").attr("data-region-key", (d) => d.key)
-        .attr("cx", (d) => ctx.geoByKey[d.key].path.centroid(d.f)[0])
-        .attr("cy", (d) => ctx.geoByKey[d.key].path.centroid(d.f)[1])
+        .attr("cx", (d) => d.x = ctx.geoByKey[d.key].path.centroid(d.f)[0])
+        .attr("cy", (d) => d.y = ctx.geoByKey[d.key].path.centroid(d.f)[1])
         .attr("r", (d) => ctx.voteSymbolRadius(d.r.total) / ctx.transform.k)
         .attr("fill", (d) => ctx.fill(d.r, d.key)).attr("fill-opacity", .70)
         .attr("vector-effect", "non-scaling-stroke")
         .on("pointermove", (event) => {
-          const d = pointTarget(event, event.currentTarget).__data__;
+          const mark = pointTarget(event, event.currentTarget);
+          const d = mark.__data__;
+          readNeighbours(mark);
           ctx.setRegionHover?.(d.key);
           ctx.showTooltip(event, d.r, d.key);
         })
-        .on("pointerleave", () => { ctx.$("#map-tooltip").hidden = true; })
+        .on("pointerleave", () => { nearby.hidden=true; hovered=null; ctx.$("#map-tooltip").hidden = true; })
         .on("click", (event) => {
           const mark = pointTarget(event, event.currentTarget);
           if (mark) ctx.selectRegion(mark.dataset.regionKey);

@@ -183,6 +183,7 @@ export function install(ctx) {
     if (ctx.catalogElection() && ctx.state.chart === "map") add(capabilitiesFor(ctx.state.e).note, "coverage-note");
     if (scope.pending) {
       add("席次資料載入中", "scope-chip");
+      ctx.presentAnalysisState?.();
       ctx.$("#selection-bar").textContent = "";
       return;
     }
@@ -195,6 +196,8 @@ export function install(ctx) {
       } : null);
     if (ctx.state.inspection && ctx.valid(ctx.records[ctx.state.key]))
       add(`正在查看：${ctx.areaName(ctx.records[ctx.state.key], true)} ×`, "scope-chip scope-pin", ctx.clearInspection);
+    // Dock only when the scope has been rebuilt. A chart-only redraw has no new pin to move.
+    ctx.presentAnalysisState?.();
     const dsl = [];
     const groupDSL = (spec) => {
       const parts = [];

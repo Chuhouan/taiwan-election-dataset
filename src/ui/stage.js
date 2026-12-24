@@ -94,12 +94,15 @@ export function installStage(ctx) {
       } else if (!button.disabled) button.title = button.dataset.purpose;
     }
     showInspector();
-    ctx.presentAnalysisState?.();
     ctx.presentViewScope?.();
     settings.present(chart);
     if (ctx.dualMode && chart === "ternary") {
       const tools = $("#right-pane-tools");
       if (ternaryNavigation.parentElement !== tools) tools.prepend(ternaryNavigation);
+    } else if (chart === "ternary" && ctx.atlasDesktop?.matches && ctx.goToProductMode) {
+      // Keep controls clear of the right vertex, including when the inspector is open.
+      const tools = $("#ternary-view");
+      if (ternaryNavigation.parentElement !== tools) tools.append(ternaryNavigation);
     } else if (ternaryNavigation.previousSibling !== navigationHome) {
       navigationHome.after(ternaryNavigation);
     }
@@ -115,9 +118,9 @@ export function installStage(ctx) {
       const animate = () => {
         animation = target.animate(
           product && chart !== "map"
-            ? [{ opacity: 0.7, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }]
+            ? [{ opacity: .55 }, { opacity: 1 }]
             : [{ opacity: 0.78 }, { opacity: 1 }],
-          product ? { duration: 240, easing: "cubic-bezier(.22,.61,.36,1)", id: "atlas-view-enter" }
+          product ? { duration: 185, easing: "cubic-bezier(.22,.61,.36,1)", id: "atlas-view-enter" }
             : parseFloat(getComputedStyle(stage).getPropertyValue("--motion-panel")),
         );
       };

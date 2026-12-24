@@ -11,6 +11,8 @@ for (const [width,height] of [[1280,720],[1440,900],[1920,1080]]) {
   test("bubble centers identify their own district at " + width, async ({page}) => {
     await page.setViewportSize({width,height});
     await open(page,"chart=bubble&l=town");
+    await expect(page.locator("#bubble-layout")).toHaveValue("geo");
+    await page.locator("#bubble-layout").selectOption("county");
     await expect(page.locator(".bubble-unit")).toHaveCount(368);
     for (const layout of ["tall","fit","geo","pack","rank","group"]) {
       if (layout === "tall" || layout === "fit") {
@@ -71,7 +73,7 @@ test("county change recalculates the filtered population and restores it through
   await expect(scope).toContainText("24／368");
   await page.locator("#search").fill("臺北市");
   await page.locator("#search-results button").filter({hasText:"臺北市"}).first().click();
-  await expect(scope).toContainText("正在查看：臺北市");
+  await expect(page.locator("#inspection-status-slot .scope-pin")).toContainText("正在查看：臺北市");
   await expect(scope).toContainText("24／368");
   await page.reload();
   await expect(scope).toContainText("24／368");

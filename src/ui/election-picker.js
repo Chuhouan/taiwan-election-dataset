@@ -73,7 +73,7 @@ export function installElectionPicker(ctx, trigger, page) {
           (!count && year!==y?"disabled":"")+'><i style="height:'+count*100/peak+'%"></i><span>'+
           (i%4===0 && i<years.length-2 || i===years.length-1 ? y:"")+'</span></button>';
       }).join("")+'</div>';
-    output.textContent = filtered.length + " 筆";
+    output.textContent = filtered.length + " / " + list.length + " 項";
     if (!filtered.length) {
       results.textContent = "沒有符合的選舉，請調整條件或清除篩選。";
       return;

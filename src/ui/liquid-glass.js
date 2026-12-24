@@ -309,13 +309,15 @@ function mount() {
   }
   function light(event) {
     if (!motion.matches || event.pointerType!=="mouse") return;
-    point = {target:event.target,x:event.clientX,y:event.clientY};
+    const glass = event.target.closest?.(localControls);
+    if (!glass && !frame && !lit) return;
+    point = {target:glass,x:event.clientX,y:event.clientY};
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      const target = point.target.closest?.(localControls);
+      const target = point.target;
       if (target!==lit) clearLight();
-      if (!target) return;
+      if (!target?.isConnected) return;
       const rect = target.getBoundingClientRect();
       lit = target;
       lit.dataset.lit = "";

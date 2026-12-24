@@ -1,3 +1,4 @@
+import "./styles/precision.css";
 import "./styles/glass.css";
 import "./styles/studio.css";
 const reading = import("./ui/reading-page.js");

@@ -284,6 +284,7 @@ export function renderResults(
       pct(measure(e), eligible) +
       "</h2>" +
       meter(measure(e), eligible, "var(--poll-yes)", threshold) +
+      '<div class="recall-denominator">'+num(measure(e))+(modern?" 票":" 人")+" ／ "+num(eligible)+" 人</div>" +
       "<p>門檻 " +
       threshold +
       "% · " +
@@ -361,10 +362,12 @@ export function renderResults(
       short(a.party).localeCompare(short(b.party), "zh-Hant"),
     );
     const { slots, radius } = chamberLayout(total, false);
-    return '<svg class="poll-seat-arc" viewBox="0 0 900 ' + Math.max(470, Math.ceil(454 + radius)) + '" role="group" aria-label="表列當選席次，每點一席">' +
+    const pointRadius=innerWidth >= 1024 && total <= 6 ? 52 : radius;
+    return '<svg class="poll-seat-arc" viewBox="0 0 900 ' + Math.max(470, Math.ceil(454 + pointRadius)) + '" role="group" aria-label="表列當選席次，每點一席">' +
+      (total <= 11 && total > 1 && innerWidth >= 1024 ? '<path class="seat-guide" d="M95 450 A355 355 0 0 1 805 450"/>' : "") +
       ordered.map(({party, row, name}, i) => {
         const {x, y} = slots[i];
-        return '<circle cx="' + x + '" cy="' + y + '" r="' + radius +
+        return '<circle cx="' + x + '" cy="' + y + '" r="' + pointRadius +
           '" fill="' + color(party) + '"' + (row == null ? "" : ' tabindex="0" role="button" data-seat="' + row + '"') +
           ' aria-label="' + esc(name || short(party)) + '"><title>' +
           esc(name || short(party)) + '</title></circle>';
@@ -384,7 +387,7 @@ export function renderResults(
     const next = candidates.find(c => !c.elected);
     if (elected.length < 2 || !next || !last || candidates.length > 70 ||
         !candidates.every(c => Number.isFinite(c.votes)) || !candidates[0].votes) return "";
-    const badge = (c, label) => '<div><small>'+label+'</small><b>'+esc(c.name)+'</b> '+num(c.votes)+' 票</div>';
+    const badge = (c, label) => '<div><small>'+label+' · 第 '+(candidates.findIndex(row=>row.votes===c.votes)+1)+' 名'+(candidates.filter(row=>row.votes===c.votes).length>1?"（同票）":"")+'</small><b>'+esc(c.name)+'</b> '+num(c.votes)+' 票</div>';
     return '<section class="field-plot" aria-label="個人得票排序">' +
       '<header>'+badge(last,"當選者最低票")+'<div><small>相差票數</small><b>'+num(Math.abs(last.votes-next.votes))+'</b></div>'+
       badge(next,"未當選者最高票")+'</header><div class="field-bars">'+candidates.map((c,i) => {
@@ -414,6 +417,19 @@ export function renderResults(
         '<li><i style="--vote-color:' + tint + '"></i><span>' + esc(name) + '</span><b>' +
         num(count) + ' 票</b><strong>' + pct(count, r.cast) + '</strong></li>').join("") +
       '</ul></figure>';
+  }
+  // Compare a single ballot with its own allocation only. Missing seats
+  // are not zero, and district/indigenous seats never enter this denominator.
+  function listComparison(r, rows, basis) {
+    if (!matchMedia("(min-width:1024px)").matches || !basis || r.partial || r.issues?.length ||
+        !rows.every(c=>Number.isInteger(c.votes)&&Number.isInteger(c.seats)) ||
+        rows.reduce((s,c)=>s+c.votes,0)!==basis) return "";
+    const total=rows.reduce((s,c)=>s+c.seats,0);
+    if (!total) return "";
+    const bar=(n,d,tint)=>'<span><i style="width:'+unit(n,d)+';background:'+tint+'"></i><b>'+pct(n,d)+'</b></span>';
+    return '<section class="list-comparison"><header><strong>政黨</strong><span>得票率 · '+num(basis)+' 票</span><span>分配占比 · '+total+' 席</span></header>'+
+      rows.filter(c=>c.seats>0).map(c=>'<div><strong>'+party(c.name)+'</strong>'+bar(c.votes,basis,color(c.name))+bar(c.seats,total,color(c.name))+'</div>').join("")+
+      '<small>列出獲配政黨 · 得票率按全部有效票計算</small></section>';
   }
   function sheet(r) {
     const basis = r.voteShareBasis === "cast" ? r.cast : r.valid;
@@ -481,6 +497,7 @@ export function renderResults(
           ? fact("參選人數", "1 人")
           : "") +
       "</div>" +
+      (list && withSeats ? listComparison(r,candidates,basis) : "") +
       (type === "indirect" ? indirectBallot(r) : "") +
       (r.repeat ? link(r.repeat, "重行選舉 · " + r.repeat.date) : "") +
       (share && !allocation && !list && !r.issues?.length && type !== "indirect"
@@ -548,9 +565,32 @@ export function renderResults(
     );
   }
   if (!rows.length) throw Error("Missing returns");
+  let linked;
+  const clear = () => {
+    if (!linked) return;
+    linked.bar.classList.remove("reading");
+    linked.row?.classList.remove("reading");
+    linked.status.textContent="點選直條定位候選人";
+    linked=null;
+  };
   main.onpointerover = main.onfocusin = (event) => {
-    const bar = event.target.closest("[data-rank]");
-    if (bar) bar.closest(".field-plot").querySelector("[role=status]").textContent = bar.getAttribute("aria-label");
+    const el = event.target.closest("[data-rank],.poll-row[data-votes]");
+    if (!el || el===linked?.bar || el===linked?.row) return;
+    clear();
+    const panel=el.closest(".poll-sheet");
+    if (!panel?.querySelector(".field-plot")) return;
+    const rows=[...panel.querySelectorAll(".poll-row[data-votes]")];
+    const index=el.dataset.rank ?? rows.indexOf(el);
+    const bar=panel.querySelector('[data-rank="'+index+'"]');
+    if (!bar) return;
+    const row=rows[index],status=panel.querySelector(".field-plot [role=status]");
+    bar.classList.add("reading");
+    row?.classList.add("reading");
+    status.textContent=bar.getAttribute("aria-label");
+    linked={bar,row,status};
+  };
+  main.onpointerout = main.onfocusout = event => {
+    if (!event.relatedTarget?.closest?.("[data-rank],.poll-row[data-votes]")) clear();
   };
   main.onclick = event => {
     const bar = event.target.closest("[data-rank]");

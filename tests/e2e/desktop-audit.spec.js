@@ -95,7 +95,14 @@ for (const [width,height] of [[1280,720],[1440,900]]) {
     await expect(page.locator("#linked-reading")).toContainText(name);
     await page.mouse.click(info.target.x,info.target.y);
     await page.mouse.move(0,0);
-    await expect(page.locator("#scope-summary")).toContainText(name);
+    const inspected = page.locator("#inspection-status-slot .scope-pin");
+    await expect(inspected).toContainText(name);
+    await page.setViewportSize({width:width-12,height});
+    await expect(page.locator(".map-workspace[data-layout-ready=true]")).toBeVisible();
+    await expect(inspected).toContainText(name);
+    await inspected.click();
+    await expect(inspected).toHaveCount(0);
+    await expect(page.locator("#scope-summary")).toContainText("368／368");
   });
 }
 
@@ -117,6 +124,6 @@ test("coincident scatter centers offer both districts without changing the range
   await expect(choices).toHaveCount(2);
   await expect(choices.filter({hasText:"松山區"})).toBeVisible();
   await choices.filter({hasText:"大同區"}).click();
-  await expect(page.locator("#scope-summary")).toContainText("大同區");
+  await expect(page.locator("#inspection-status-slot .scope-pin")).toContainText("大同區");
   await expect(page.locator("#scope-summary")).toContainText("368／368");
 });

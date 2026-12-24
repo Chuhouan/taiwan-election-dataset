@@ -393,6 +393,7 @@ export function installAtlasComparison(ctx) {
       ["valid", "有效票"],
       ["turnout", "投票率"],
     ];
+    $("#ac-rows").dataset.sort = column;
     $("#ac-cols").innerHTML =
       "<span>序</span>" +
       cols

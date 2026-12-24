@@ -15,7 +15,7 @@ export function install(ctx) {
     ternarySize: "fixed",
     density: true,
     densityMode: "contour",
-    bubbleLayout: "county",
+    bubbleLayout: matchMedia("(min-width:1024px)").matches ? "geo" : "county",
     bubbleCanvas: "tall",
     bubbleParty: false,
     hexLayout: "geo",
@@ -423,7 +423,7 @@ export function install(ctx) {
       densityMode: mode,
       bubbleCompactView: p.get("bubble-panel") === "rank" || p.get("bubble-layout") === "bar" ? "rank" : "chart",
       bubbleParty: p.get("bubble-group") === "party" || p.get("bubble-layout") === "bar",
-      bubbleLayout: ["pack","geo"].includes(p.get("bubble-layout")) ? p.get("bubble-layout") : "county",
+      bubbleLayout: ["pack","geo","county"].includes(p.get("bubble-layout")) ? p.get("bubble-layout") : p.has("bubble-canvas") ? "county" : (matchMedia("(min-width:1024px)").matches ? "geo" : "county"),
       bubbleCanvas: p.get("bubble-canvas") === "fit" ? "fit" : "tall",
       hexLayout: ["group", "party", "margin", "votes"].includes(p.get("hex-layout"))
         ? p.get("hex-layout")

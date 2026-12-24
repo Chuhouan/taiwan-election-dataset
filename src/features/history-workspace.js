@@ -60,11 +60,16 @@ export function install(ctx) {
         ballot.className="history-referendum";
         ballot.textContent="公投與複決";
         ballot.onclick=()=>ctx.openReferendumPage();
-        nav.append(ballot);
+        if (!matchMedia("(min-width:1024px)").matches) nav.append(ballot);
         const register = document.createElement("a");
         register.className = "history-register";
         register.href = new URL("explore/?choose-election=1", document.baseURI);
-        register.textContent = "歷屆總目錄";
+        register.textContent = "選舉總目錄 ↗";
+        register.onclick = event => {
+          if (event.ctrlKey || event.metaKey || !document.querySelector(".election-picker")) return;
+          event.preventDefault();
+          ctx.$(".election-lookup").click();
+        };
         nav.append(register);
         const header=dialog.querySelector("header");
         if(matchMedia("(min-width:1024px)").matches) header.append(nav);

@@ -401,10 +401,20 @@ export function install(ctx) {
           const turnout=comparisonMetric==="turnout", margin=comparisonMetric==="margin";
           const numerator=turnout ? unit.cast : margin ? unit.candidates[0].votes - unit.candidates[1].votes :
             unit.candidates.find(c=>c.party===ctx.countyHistoryParty[comparisonMetric])?.votes;
-          return year+" · "+ctx.fmt(numerator)+" ／ "+ctx.fmt(turnout ? unit.eligible : unit.validVotes)+" · "+v.toFixed(4)+(margin?" 個百分點":"%");
+          const denominator=turnout ? unit.eligible : unit.validVotes;
+          const parts=Number.isFinite(numerator)&&denominator>0 ? ctx.fmt(numerator)+" ／ "+ctx.fmt(denominator)+" · " : "";
+          return year+" · "+parts+v.toFixed(4)+(margin?" 個百分點":"%");
         };
         note.title=raw(comparison.a,aUnit,aValue)+"\n"+raw(comparison.b,bUnit,bValue);
         pair.append(note);
+        const method=ctx.$("#county-history-readout details");
+        if(method){
+          const values=document.createElement("div");
+          values.className="pair-fractions";
+          values.textContent=note.title;
+          method.querySelector("summary").after(values);
+          method.querySelector("summary").textContent="原始比率與統計範圍";
+        }
         status.title += "\n" + note.textContent + "\n" + note.title;
         if (comparison.view === "trend") status.textContent += " · 原值計算";
       }

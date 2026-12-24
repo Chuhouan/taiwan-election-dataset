@@ -33,7 +33,15 @@ export function installResearch(ctx) {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.mapStyle = encoding;
-    button.textContent = label;
+    const glyph = {
+      area: "M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2ZM7 3v12m6-10v12",
+      margin: "M2 15h16M4 11V7m6 4V3m6 8V9",
+      dots: "M4 5h.1M9 8h.1M15 4h.1M4 14h.1M12 15h.1M16 11h.1",
+      peaks: "M2 17h16M5 17V9h3v8m3 0V3h3v14",
+      symbols: "M11 7a4 4 0 1 1 8 0 4 4 0 0 1-8 0M1 12a5 5 0 1 1 10 0 5 5 0 0 1-10 0",
+    };
+    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="'+(encoding==="dots"?3:1.55)+'"><path d="'+glyph[encoding]+'"/></svg>';
+    button.append(label);
     button.onclick = () => setEncoding(encoding);
     return button;
   });
@@ -97,7 +105,7 @@ export function installResearch(ctx) {
       !ctx.filterActive && !ctx.state.brushed.length ? "地形版圖" : "區域著色";
     if (mapButtons[0].dataset.label !== label) {
       mapButtons[0].dataset.label = label;
-      mapButtons[0].textContent = label;
+      mapButtons[0].lastChild.textContent = label;
     }
     for (const button of ctx.$$('[data-map-encoding]')) button.classList.toggle("active", button.dataset.mapEncoding === ctx.mapEncoding);
     for (const node of ctx.$$(".map-overlay-key")) node.remove();

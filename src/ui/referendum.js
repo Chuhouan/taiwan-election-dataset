@@ -42,7 +42,9 @@ function headline(item) {
   const legacy=item.kind==="general" && item.number<=6;
   const ruleValue=legacy?turnout(row):electorate(row);
   const threshold=amendment||legacy?50:25;
-  const measure=item.kind==="local"?"":'<div class="rf-threshold"><span>'+(legacy?"投票率":"同意票占"+eligible)+' <b>'+pct(ruleValue)+'</b></span><div><i style="width:'+100*ruleValue+'%"></i><em style="left:'+threshold+'%"></em></div><span>門檻 '+threshold+'%</span></div>';
+  const width = value => Number.isFinite(value) ? 'width:' + Math.min(100,Math.max(0,value*100))+'%' : 'display:none';
+  const ruleTitle=legacy?"投票率":"同意票占"+eligible;
+  const measure=item.kind==="local"?"":'<div class="rf-threshold"><span>'+ruleTitle+' <b>'+pct(ruleValue)+'</b></span><div><i style="'+width(ruleValue)+'"></i><em style="left:'+threshold+'%"></em></div><span>門檻 '+(amendment?'&gt; ':'≥ ')+threshold+'%</span></div>';
   return `<div class="rf-context">
       <span>${esc(item.date.replaceAll("-", " / "))}</span>　${rowName(item)} · 第 ${item.number} 案
       <strong>${item.passed ? "通過" : "未通過"}</strong>
@@ -54,7 +56,8 @@ function headline(item) {
       <span>有效票 ${count(total)}</span>
       <div><span>${count(row.no)} 票</span><b>${pct(1 - agree(row))}</b><span>不同意</span></div>
     </div>
-    <div class="rf-scale" aria-hidden="true"><i style="width:${100 * agree(row)}%"></i></div></div>
+    <div class="rf-scale" aria-hidden="true" ${Number.isFinite(agree(row))?"":"hidden"}><i style="${width(agree(row))}"></i></div>
+    <div class="rf-rail-labels" aria-hidden="true" hidden><span>0%</span><span>50%</span><span>100%</span></div></div>
     <div class="rf-law">
     ${measure}
     <p class="rf-criterion">${criterion(item)}</p>

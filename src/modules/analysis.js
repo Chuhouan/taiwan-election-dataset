@@ -237,6 +237,10 @@ export function install(ctx) {
               : ["#chart-options", "#relative-control"];
     if (ctx.goToProductMode) ctx.$(".map-workspace").style.setProperty("--chart-controls-top",
       (ctx.$(".map-toolbar").getBoundingClientRect().bottom - workspaceTop + 8) + "px");
+    // The national grid uses a rail left of the cells, outside their vertical extent.
+    if (ctx.atlasDesktop?.matches && ctx.state.chart === "hex" && !ctx.isLeg() &&
+        ctx.state.level === "town" && !ctx.state.county && ctx.chartOptions.hexLayout === "geo" &&
+        document.body.matches(".detail-closed[data-hex-rail=true]:not(.conditions-open)")) return 0;
     if (!ctx.goToProductMode) selectors.push("#brush-toggle");
     const bottom = Math.max(
       0,

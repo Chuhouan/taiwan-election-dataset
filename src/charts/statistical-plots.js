@@ -78,7 +78,7 @@ export function install(ctx) {
       svg = ctx.d3.select("#scatter").attr("viewBox", `0 0 ${cw} ${ch}`);
     const previous = new Map(svg.selectAll(".dumbbell-row").nodes()
       .map(el=>[el.dataset.regionKey,Number(el.dataset.rowY)]));
-    svg.selectAll("*").remove();
+    svg.node().replaceChildren();
     const mode = ctx.state.distribution,
       candidate = ctx.state.candidate,
       other = ctx.statsOther,
@@ -209,31 +209,48 @@ export function install(ctx) {
           ctx.$("#clear-brush").click();
         else ctx.selectSubrange(b.map(ctx.keyOf));
       }
+      // Keep the parent distribution on the same y axis. The foreground
+      // is the exact intersection, including selections spanning several bins.
+      const subset = selected.size || ctx.filterActive;
+      const foreground = b => subset ? selectedCount(b) : b.length;
+      if (subset) {
+        const ghost=svg.append("g").attr("class","histogram-universe").attr("pointer-events","none");
+        ghost.selectAll("rect").data(active.filter(b=>b.length)).join("rect")
+          .attr("x",b=>x(b.x0)+pad/2).attr("width",Math.max(1,width-pad))
+          .attr("y",b=>y(b.length)).attr("height",b=>bottom-y(b.length))
+          .attr("fill","var(--tint)").attr("stroke","var(--faint)").attr("stroke-opacity",.54);
+      }
       const bars=svg.selectAll(".histogram-bin").data(active).join("rect")
         .attr("class","histogram-bin").attr("data-count",b=>b.length)
         .attr("x",b=>x(b.x0)+pad/2).attr("width",Math.max(1,width-pad))
         .attr("y",b=>y(b.length)).attr("height",b=>bottom-y(b.length))
-        .attr("fill",b=>b.length===peak?plotColor:"url(#share-wash)")
-        .attr("opacity",b => selected.size && !selectedCount(b) ? .28 : 1)
-        .attr("stroke",b => selectedCount(b) ? "var(--ink)" : "none").attr("stroke-width",1.5)
+        .attr("fill",b=>subset?"transparent":b.length===peak?plotColor:"url(#share-wash)")
+        .attr("data-selected",foreground)
+        .attr("stroke","none").attr("cursor","pointer")
         .attr("aria-pressed",b=>String(!!b.length && selectedCount(b)===b.length))
         .attr("role","button").attr("tabindex",b=>b.length?0:-1).attr("aria-label",valueText)
         .on("click",(_,b)=>selectBin(b))
         .on("keydown",(ev,b)=>{if(["Enter"," "].includes(ev.key)){ev.preventDefault();selectBin(b);}});
       const readout=svg.append("text").attr("class","scatter-label bin-readout")
         .attr("text-anchor","end").attr("x",right).attr("y",top-16);
-      const inspect = (_,b) => readout.text(valueText(b));
+      if(subset) svg.append("g").attr("class","histogram-active").attr("pointer-events","none")
+        .selectAll("rect").data(active.filter(foreground)).join("rect")
+        .attr("x",b=>x(b.x0)+pad/2).attr("width",Math.max(1,width-pad))
+        .attr("y",b=>y(foreground(b))).attr("height",b=>bottom-y(foreground(b)))
+        .attr("fill",plotColor);
+      const inspect = (_,b) => readout.text(valueText(b)+(subset ? " · 已選 "+foreground(b) : ""));
       bars.on("pointerenter focus",inspect).on("pointerleave blur",()=>readout.text(""));
       const values=svg.append("g").attr("class","bin-totals").attr("pointer-events","none");
       for(const bin of active.filter(b=>b.length)){
         values.append("text").attr("text-anchor","middle").attr("class",bin.length===peak?"bin-peak":null)
-          .attr("x",x(bin.x0)+width/2).attr("y",y(bin.length)-10).text(bin.length);
+          .attr("x",x(bin.x0)+width/2).attr("y",y(bin.length)-10)
+          .text(subset && foreground(bin) && width>44 ? foreground(bin)+"/"+bin.length : bin.length);
       }
       ctx.$("#legend").innerHTML =
         '<div class="legend-title">' +
         ctx.esc(subject) +
         ' · 地區分布</div><div class="legend-foot">' +
-        (selected.size ? '目前選取 '+ selected.size +' 個地區，切換圖表會保留。 <button type="button" class="hist-reset">清除區間篩選</button>' :
+        (subset ? '輪廓為原範圍 · 實色選取 '+ selected.size +' 個地區，切換圖表會保留。 <button type="button" class="hist-reset">清除區間篩選</button>' :
           '選取柱形以篩選地區。切換圖表可查看這些地區。') + '</div>';
       const reset=ctx.$("#legend .hist-reset");
       if(reset) reset.onclick=()=>ctx.$("#clear-brush").click();
@@ -255,7 +272,7 @@ export function install(ctx) {
               max: values.at(-1),
             };
           },
-        ),
+        ).sort((a,b)=>b.median-a.median || a.county.localeCompare(b.county)),
         bx = ctx.d3
           .scaleBand()
           .domain(groups.map((d) => d.county))
@@ -639,7 +656,7 @@ export function install(ctx) {
       ? svg.selectAll(".scatter-dot").nodes() : [];
     ctx.d3.selectAll(savedDots).interrupt("coordinates").remove();
     svg.selectAll("*").interrupt();
-    svg.selectAll("*").remove();
+    svg.node().replaceChildren();
     if (!publication) { ctx.altMode = "scatter-continuous"; svg.attr("data-scatter-election",ctx.state.e); }
     const rs = ctx.scoped(),
       left = 70,
@@ -714,6 +731,7 @@ export function install(ctx) {
       const button = ctx.$("#scatter-focus");
       button.hidden=!canFocus;
       button.textContent = focus ? "顯示全部" : "聚焦點群";
+      button.dataset.viewport = focus ? "focus" : "full";
       button.title = "各軸按第 5 至 95 百分位留邊放大，分析範圍不變";
       button.setAttribute("aria-pressed",String(!!focus));
       let status = button.nextElementSibling;
@@ -723,6 +741,10 @@ export function install(ctx) {
         button.after(status);
       }
       status.hidden = !focus && rs.length === visible.length;
+      if (focus) {
+        const pinned = eligible.find(r=>ctx.keyOf(r)===ctx.state.key);
+        if (pinned && !inside(pinned)) button.title = "顯示全部並找回固定地區";
+      }
       status.textContent="顯示 "+visible.length+"／"+rs.length+
         (ctx.state.key && rs.some(r=>ctx.keyOf(r)===ctx.state.key) && !visible.some(r=>ctx.keyOf(r)===ctx.state.key) ? " · 固定地區未顯示" : "");
       if(canFocus) {
@@ -732,6 +754,18 @@ export function install(ctx) {
         gauge.style.background="linear-gradient(to right,var(--v6-rule) "+a*100+"%,currentColor "+a*100+"% "+b*100+"%,var(--v6-rule) "+b*100+"%)";
         status.prepend(gauge);
       }
+    }
+    // A locator for BOTH axes, including custom log scales. It never
+    // changes the filter or removes records from the statistics.
+    if (focus) {
+      const [x0,x1]=x.windowBounds || [0,1], [y0,y1]=y.windowBounds || [0,1];
+      const locator=ctx.d3.select("#scatter-focus + .scatter-count").insert("svg",":first-child")
+        .attr("viewBox","0 0 44 28").attr("width",44).attr("height",28)
+        .attr("aria-label","聚焦區域在完整座標中的位置").attr("role","img");
+      locator.append("rect").attr("width",44).attr("height",28).attr("rx",3).attr("fill","var(--rule)");
+      locator.append("rect").attr("x",1+42*x0).attr("y",1+26*(1-y1))
+        .attr("width",42*(x1-x0)).attr("height",26*(y1-y0))
+        .attr("fill","var(--hot)").attr("fill-opacity",.32).attr("stroke","var(--hot)");
     }
     const clipId = publication
       ? "publication-scatter-clip"

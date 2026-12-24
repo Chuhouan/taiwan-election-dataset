@@ -359,9 +359,9 @@ export function install(ctx) {
       // should not participate in layout for the next set of controls.
       const staged = ctx.motionCross && ctx.pushChartRoute && ctx.goToProductMode &&
         ctx.state.level === "town" && !ctx.dualMode && !ctx.isLeg() &&
-        ["hex","bubble","map"].includes(ctx.state.chart) && !ctx.state.county &&
+        ["hex","bubble","map","small","ternary"].includes(ctx.state.chart) && !ctx.state.county &&
         !ctx.filterActive && !ctx.state.brushed.length;
-      if (staged && ["hex","bubble-workspace"].includes(ctx.altMode)) {
+      if (staged && ["hex","bubble-workspace","small","ternary"].includes(ctx.altMode)) {
         ctx.$("#scatter").replaceChildren();
         ctx.altMode = "";
       }
@@ -375,7 +375,7 @@ export function install(ctx) {
       const layoutBeforeControls = ctx.canvasLayoutSignature;
       const plotAfterLayout = !!ctx.goToProductMode && ctx.state.chart!=="map" && hasResults;
       const splitMap = staged && hasResults && ctx.state.chart === "map" && !!ctx.world;
-      const splitPaint = splitMap || (staged && plotAfterLayout && ["bubble","hex"].includes(ctx.state.chart));
+      const splitPaint = splitMap || (staged && plotAfterLayout && ["bubble","hex","small","ternary"].includes(ctx.state.chart));
       if(plotAfterLayout){
         ctx.prepareChartOptions();
         ctx.prepareStatisticsControls();
@@ -432,7 +432,10 @@ export function install(ctx) {
             target.removeAttribute("hidden");
             ctx.updateMap();
             ctx.refreshLinkedMarks?.();
-          } else paintPlot();
+          } else {
+            paintPlot();
+            if (chart === "small" || chart === "ternary") target.dataset.renderReady="true";
+          }
           document.body.dataset.renderMs = (performance.now() - started).toFixed(2);
           ctx.finishVisualUpdate?.();
           requestAnimationFrame(ctx.updateChartTabStops);
@@ -1129,7 +1132,7 @@ export function install(ctx) {
         (chart==="scatter" && !ctx.drawStatScatter)) {
       if (ctx.loadingPlot !== chart) {
         ctx.loadingPlot = chart;
-        ctx.d3.select("#scatter").selectAll("*").remove();
+        ctx.$("#scatter").replaceChildren();
         ctx.ensureFeature(chart).then(() => {
           if (ctx.state.chart === chart) ctx.updateUI();
         }, () => { /* ensureFeature reports the load error and permits retry. */ }).finally(() => {

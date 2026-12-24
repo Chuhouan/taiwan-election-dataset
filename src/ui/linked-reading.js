@@ -73,10 +73,12 @@ export function installLinkedReading(ctx) {
       place.textContent = ctx.dualMode ? "兩圖共用選舉與分析範圍" : "";
       votes.textContent = ctx.dualMode ? "移到任一地區，同步查看兩側讀數" : "";
       panes.replaceChildren();
+      delete host.dataset.reading;
       previousKey = "";
       return;
     }
     const key = ctx.keyOf(r);
+    host.dataset.reading = key === ctx.state.key ? "pin" : "hover";
     place.textContent = ctx.areaName(r, true);
     votes.textContent =
       (key === ctx.state.key ? "固定查看 · " : ctx.records[ctx.state.key]

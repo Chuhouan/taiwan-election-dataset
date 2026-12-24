@@ -475,13 +475,31 @@ export function install(ctx) {
     }
     const stage = svg.select(".alternative-stage");
     let nodes = [];
-    const top = ctx.chartToolsBottom() + 30,
+    const top = ctx.chartToolsBottom() + (ctx.atlasDesktop?.matches && !ctx.dualMode && ctx.chartOptions.hexLayout==="geo" ? 9 : 30),
       bot = ch - (ctx.dualMode ? 95 : 12),
       layout = ctx.layoutHexUnits(rs, cw, ch, top, bot);
     nodes = layout.nodes;
     drawCountyNames(svg,layout);
     const geographic = layout.geographic || layout.geographicCounty;
     const geographicLayout = ctx.chartOptions.hexLayout === "geo" && geographic;
+    svg.selectAll(".tile-counts").remove();
+    if (geographicLayout && layout.geographic && !ctx.dualMode &&
+        document.body.matches(".detail-closed[data-hex-rail=true]:not(.conditions-open)") && cw >= 940 && ctx.atlasDesktop?.matches &&
+        !ctx.state.county && ctx.state.metric === "winner") {
+      const counts=ctx.d3.rollups(rs.filter(r=>r.total && r.candidates[0]),group=>group.length,r=>r.candidates[0].party)
+        .sort((a,b)=>b[1]-a[1]);
+      const ledger=svg.append("g").attr("class","tile-counts").attr("pointer-events","none")
+        .attr("transform","translate("+(cw-Math.min(310,cw*.25))+","+Math.max(48,ch*.24)+")");
+      const span=cw*.19;
+      ledger.append("text").attr("font-size",14).text("各地第一名政黨");
+      counts.slice(0,Math.max(1,Math.floor((ch*.7-15)/54))).forEach(([party,n],i)=>{
+        const line=ledger.append("g").attr("transform","translate(0,"+(i*54+40)+")");
+        line.append("text").attr("font-size",15).text(party);
+        line.append("text").attr("text-anchor","end").attr("x",span).attr("font-size",24).text(n);
+        line.append("rect").attr("y",10).attr("height",4).attr("width",span).attr("fill","var(--rule)");
+        line.append("rect").attr("y",10).attr("height",4).attr("width",span*n/rs.length).attr("fill",ctx.color(party));
+      });
+    }
     svg.attr("data-hex-geography", geographicLayout ? "relative" : null);
     const geo = ctx.$("#hex-layout option[value=geo]");
     if (geo) geo.textContent = ctx.isLeg() ? "依縣市排列" : "相對地理位置";

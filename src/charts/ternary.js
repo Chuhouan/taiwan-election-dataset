@@ -22,7 +22,7 @@ export function install(ctx) {
     const oldFocus = svg.attr("data-focus");
     svg.selectAll("*").interrupt();
     svg.on(".zoom", null);
-    svg.selectAll("*").remove();
+    svg.node().replaceChildren();
     const camera = ctx.ternaryCamera || [1, 0, 0];
     const focusedTicks=[];
     let baseK = 1,

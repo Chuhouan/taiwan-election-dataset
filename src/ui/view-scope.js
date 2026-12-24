@@ -92,7 +92,7 @@ export function installViewScope(ctx) {
       (level) => level !== "district",
     );
     const level =
-      levels.includes("county") && ["hex", "bubble"].includes(chart)
+      levels.includes("county") && chart === "hex"
         ? "county"
         : levels.at(-1) || "town";
     Object.assign(snap.state, {

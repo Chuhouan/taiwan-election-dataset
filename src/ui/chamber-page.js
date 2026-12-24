@@ -204,13 +204,14 @@ export async function renderChamber(
       <div class="hem-body">
        <div class="hem-plot">
         <div class="hem-types">${kinds.length === 1 ? "<small>" + esc(kinds[0][0]) + " · 每點一席</small>" : kinds.map(([k, n], i) => '<button data-kind="' + i + '" aria-pressed="false">' + esc(k) + " <b>" + n + "</b></button>").join("")}</div>
-        <div class="hem-house">
+        <div class="hem-house" data-size="${total<=11?"small":"full"}">
         <svg viewBox="0 0 900 490" role="group" aria-label="${esc(title)}，每點一席，共 ${total} 席">
           <g fill="none" stroke="currentColor" pointer-events="none">
           ${rings.map((r) => '<path d="' + arc(r) + '" stroke-width="' + radius * 2.36 + '" opacity=".05"/>').join("")}
           <path d="${arc(rings.at(-1) + radius + 15)}" opacity=".32"/>
           ${threshold ? '<path class="hem-cut" role="img" d="M450 ' + (450 - rings.at(-1) - radius - 18) + " V" + (450 - rings[0] + radius + 16) + '" stroke-width="2" stroke-dasharray="5 5" aria-label="過半 ' + cut + ' 席"/>' : ""}
           </g>
+          ${threshold ? '<path d="M444 '+(450-rings[0]+radius+16)+'h12l-6 9Z" fill="currentColor" pointer-events="none"/>' : ""}
           <text class="hem-total" x="450" y="380" text-anchor="middle">${total}</text>
           <text x="450" y="423" text-anchor="middle" font-size="21">${sparse ? "增額選出" : threshold ? "本屆選出" : "已收錄"} · 席</text>
           <g class="hem-dots"></g>
@@ -220,6 +221,7 @@ export async function renderChamber(
         <div class="hem-read" aria-live="polite"></div>
        </div>
        <aside class="hem-legend">
+        <div class="hem-spectrum" aria-hidden="true">${parties.map(([p,n])=>'<i style="flex:'+n+';background:'+palette.get(p)+'"></i>').join("")}</div>
         <div class="hem-row"><span>黨籍 · 可多選</span><span>席次</span><span>占比</span></div>
         ${parties
           .map(

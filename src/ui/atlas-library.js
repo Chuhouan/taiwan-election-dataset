@@ -28,13 +28,13 @@ export function installAtlasLibrary(ctx) {
     : ["總統副總統", "立委政黨票", "區域立委", "縣市長"];
     host.innerHTML = `<header><strong>選舉索引</strong><nav><a data-all-polls href="./explore/?choose-election=1">全部投票 ↗</a>${ballots}</nav></header>
       <div class="cover-index-scroll" tabindex="0" role="region" aria-label="選舉索引，可上下捲動"><table aria-label="常用選舉捷徑"><thead>
-      <tr><th scope="col">選舉</th>${years.map(y=>`<th scope="col">${y}</th>`).join("")}</tr>
+      <tr><th scope="col">選舉</th>${years.map(y=>`<th scope="col"><span>${y}</span></th>`).join("")}</tr>
       </thead><tbody>${groups.map((group,i)=>`<tr><th scope="row">${titles[i]}</th>${years.map(y=>{
         const entry=group.find(([, c])=>c.year===y);
         if (!entry) return '<td class="cover-index-empty"><span aria-hidden="true">·</span></td>';
         const [id,c]=entry;
         const action=c.pres ? "切換封面年份" : "開啟該屆結果";
-        return `<td><a data-id="${id}" href="${url(id)}" title="${y} ${titles[i]}" aria-label="${y} ${titles[i]} · ${action}">${mark}</a></td>`;
+        return `<td><a data-id="${id}" href="${url(id)}" title="${y} ${titles[i]} · ${action}" aria-label="${y} ${titles[i]} · ${action}">${c.pres ? mark : '<svg class="index-open" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M4 12l8-8M4 4h8v8" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>'}</a></td>`;
       }).join("")}</tr>`).join("")}</tbody></table><div class="cover-index-list" aria-label="全部收錄選舉"></div></div>`;
     const list = host.querySelector(".cover-index-list");
     ctx.electionIndex().then(index => {

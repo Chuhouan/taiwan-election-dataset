@@ -116,30 +116,9 @@ export function installAtlasShell(ctx) {
       true,
     );
   }
-  // On a fresh map visit, lead with the Taiwan silhouette. Respect existing
-  // bubble deep links (including the former unparameterised ranking layout).
-  let bubbleVisited =
-    ctx.initialRoute.has("bubble-layout") ||
-    ctx.initialRoute.get("chart") === "bubble";
   $(".atlas-tabs").addEventListener(
     "click",
     (ev) => {
-      if (
-        media.matches &&
-        !bubbleVisited &&
-        ev.target.closest('[data-chart="bubble"]') &&
-        !ctx.dualMode
-      ) {
-        bubbleVisited = true;
-        if (
-          !ctx.isLeg() &&
-          !ctx.state.county &&
-          !ctx.chartOptions.bubbleParty
-        ) {
-          ctx.chartOptions.bubbleLayout = "county";
-          $("#bubble-layout").value = "county";
-        }
-      }
       if (body.dataset.atlasView === "compare" && ev.target.closest("button"))
         ctx.setAtlasView("plot");
     },
@@ -152,7 +131,12 @@ export function installAtlasShell(ctx) {
       else dock.prepend(question);
     }
     const compare = media.matches && ctx.atlasView === "compare";
-    if (ctx.state.chart === "bubble") bubbleVisited = true;
+    body.dataset.hexLayout = ctx.chartOptions.hexLayout;
+    body.dataset.unitLevel = ctx.state.level;
+    // Reserve the side rail before measuring the plot, including on a direct load.
+    body.dataset.hexRail = String(ctx.state.chart === "hex" && ctx.state.level === "town" &&
+      !ctx.state.county && !ctx.isLeg() && ctx.chartOptions.hexLayout === "geo" &&
+      !ctx.filterActive && !ctx.state.brushed.length && ctx.scoped().length > 10);
     if (!media.matches) delete body.dataset.atlasView;
     else body.dataset.atlasView = compare ? "compare" : "plot";
     $("#exploration").inert = compare;
