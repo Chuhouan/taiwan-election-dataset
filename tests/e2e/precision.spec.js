@@ -12,6 +12,7 @@ test("year headings have air and every index entry remains reachable", async ({p
     parseFloat(getComputedStyle(el).fontSize)>=12 &&
     (!i || el.getBoundingClientRect().left - all[i-1].getBoundingClientRect().right >= 2)
   ))).toBeTruthy();
+  await page.locator("#cover-index .index-modes button").last().click();
   await page.locator("#cover-index [data-index-id]").last().scrollIntoViewIfNeeded();
   expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight)).toBe(true);
 });

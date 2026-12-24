@@ -3,9 +3,23 @@ import {test,expect} from "@playwright/test";
 test.use({channel:"chrome",reducedMotion:"no-preference"});
 const map = "/explore/?e=president&l=county";
 
+// A readout only needs a refracting background once it leaves the margin.
+async function undock(page,pane) {
+  await page.evaluate(()=>document.fonts.ready);
+  const grip=pane.locator(".glass-grip");
+  await expect(grip).toBeVisible();
+  await grip.hover();
+  const b=await grip.boundingBox();
+  await page.mouse.move(b.x+b.width/2,b.y+6);
+  await page.mouse.down();
+  await page.mouse.move(b.x+b.width/2-46,b.y+6,{steps:5});
+  await page.mouse.up();
+  await expect(pane).toHaveAttribute("data-moved","");
+}
 test("pointer moves only the hovered glass highlight without moving or rebuilding the lens", async ({page})=>{
   await page.goto(map);
   const pane=page.locator("#atlas-plate");
+  await undock(page,pane);
   await expect(pane).toHaveCSS("backdrop-filter",/atlas-lens/);
   await page.evaluate(()=>document.fonts.ready);
   const measure=()=>pane.evaluate(el=>{
@@ -39,6 +53,7 @@ test("glass can be disabled and both ends of the year strip fit at 1280",async (
   await page.locator(".election-lookup").click();
   const picker=page.locator(".election-picker");
   await expect(picker).toHaveCSS("backdrop-filter",/atlas-lens/);
+  await picker.locator(".picker-years summary").click();
   await expect(picker.locator(".picker-timeline [data-year]").first()).toBeInViewport({ratio:.99});
   await expect(picker.locator(".picker-timeline [data-year]").last()).toBeInViewport({ratio:.99});
   expect(await picker.evaluate(n=>n.scrollWidth-n.clientWidth)).toBeLessThanOrEqual(1);
@@ -54,6 +69,7 @@ test("the plate bends a test stripe at its rim and leaves the interior undistort
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto(map);
   const pane=page.locator("#atlas-plate");
+  await undock(page,pane);
   await expect(pane).toHaveCSS("backdrop-filter",/atlas-lens/);
   await page.evaluate(()=>document.fonts.ready);
   // The first 12 pixels behind the lip are black. A real displacement

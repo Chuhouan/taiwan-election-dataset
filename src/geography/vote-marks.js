@@ -21,7 +21,7 @@ export async function density(ctx,group,rows) {
     const shape=new Path2D(path(f)),[[x,y],[right,bottom]]=path.bounds(f);
     const rnd=randomFor(key);
     for (const c of r.candidates) {
-      const ink=ctx.d3.interpolateRgb(ctx.color(c.party),"#efffff")(.32);
+      const ink=document.documentElement.dataset.theme==="night" ? ctx.d3.interpolateRgb(ctx.color(c.party),"#efffff")(.32) : ctx.color(c.party);
       for(let i=0;i<Math.round(c.votes/500);i++){
         for(let j=0;j<512;j++) {
           const px=x+rnd()*(right-x),py=y+rnd()*(bottom-y);
@@ -42,7 +42,7 @@ export async function density(ctx,group,rows) {
     }
     const j=Math.floor(shuffle()*(i+1)),[x,y,ink]=points[j];
     points[j]=points[i];
-    paint.fillStyle=ink;paint.beginPath();paint.arc(x,y,.89,0,Math.PI*2);paint.fill();
+    paint.fillStyle=ink;paint.beginPath();paint.arc(x,y,.75,0,Math.PI*2);paint.fill();
   }
   // Encode the full-resolution PNG off the interaction path.
   const blob = await new Promise(resolve => canvas.toBlob(resolve));

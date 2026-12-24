@@ -374,7 +374,9 @@ export function install(ctx) {
         .attr("width", rampWidth)
         .attr("height", desktop ? 5 : 7)
         .attr("fill", "url(#" + rampId + ")");
-      for (const [dx, text, anchor] of [
+      // The group caption carries the common domain. Only the first ramp
+      // and the separately-scaled difference panel need repeated endpoints.
+      if (!desktop || !i || p.difference) for (const [dx, text, anchor] of [
         [
           -rampWidth / 2 - 8,
           p.difference ? "≤−50 個百分點" : ctx.relativeMaps ? "−25 個百分點" : "0%",

@@ -27,7 +27,7 @@ for (const width of [1280, 1440]) {
       );
       const start = await county.boundingBox();
       await county.click();
-      await expect(page.locator("#plate-numbers")).toContainText("彰化縣");
+      await expect(page.locator("#plate-numbers")).toContainText(/彰化[县縣]/);
       await expect(page.locator("#plate-numbers")).toContainText("固定查看");
       await expect(page.locator("#scope-summary")).toContainText("22／22");
       await expect(page.locator("#map-host")).not.toHaveClass(
@@ -36,7 +36,7 @@ for (const width of [1280, 1440]) {
       expect(await county.boundingBox()).toEqual(start);
       await page
         .locator("#atlas-plate button")
-        .filter({ hasText: "完整排名" })
+        .filter({ hasText: /完整排名/ })
         .click();
       const row = page.locator('[data-ac-row="10007/000"]');
       await expect(row).toHaveAttribute("aria-pressed", "true");
@@ -53,7 +53,7 @@ for (const width of [1280, 1440]) {
       await expect(second.locator("#ac-total")).toContainText("1／22");
       await second.close();
       await page.locator("#ac-back").click();
-      await expect(page.locator("#plate-numbers")).toContainText("彰化縣");
+      await expect(page.locator("#plate-numbers")).toContainText(/彰化[县縣]/);
       await expect(page.locator("#plate-numbers")).toContainText("固定查看");
       await expect(page.locator("#atlas-comparison")).toBeHidden();
       await expect
@@ -110,7 +110,7 @@ test("geographic bubbles and the local cumulative vote curve use identical denom
       pct = (data.slice(0, n).reduce((s, r) => s + r.total, 0) * 100) / total;
     await page.mouse.move(d.x, d.y);
     await expect(page.locator(".coverage-caption")).toContainText(
-      "前 " + n + " 地區 · 累計 " + pct.toFixed(2) + "%",
+      new RegExp("前 " + n + " 地[區区] · 占[範范][圍围] " + pct.toFixed(2).replace(".","\\.") + "%"),
     );
     await expect(page.locator(".bubble-reading header")).toContainText(
       "第 " + n + " / 368",
@@ -126,6 +126,9 @@ test("the map opens geographic bubbles, with the user's later layout retained", 
     page.locator('.atlas-tabs button[data-chart="' + chart + '"]');
   await tab("bubble").click();
   await expect(page.locator(".bubble-unit")).toHaveCount(368);
+  await expect(page.locator("#bubble-layout")).toHaveValue("geo");
+  await expect(page.locator(".bubble-coverage")).toBeVisible();
+  await page.locator("#bubble-layout").selectOption("county");
   await expect(page.locator("#bubble-layout")).toHaveValue("county");
   await expect(page.locator(".county-bubble-map")).toBeVisible();
   await page.locator("#bubble-layout").selectOption("pack");

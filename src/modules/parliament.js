@@ -1,3 +1,4 @@
+import { chamberLayout } from "../data/chambers.js";
 import { arc as arcShape, rollups } from "d3";
 import "../styles/v6-parliament.css";
 import { partyIcon } from "../ui/party-emblems.js";
@@ -149,28 +150,29 @@ export function install(ctx) {
   // Split each row into two wings. There are exactly 57 seats on the
   // left of the central threshold, with an aisle clear of all hit targets.
   function chamber(width, height, regional = false) {
-    const counts = regional ? [10, 13, 15, 17, 18] : [15, 19, 23, 26, 30];
-    const left = [8, 9, 12, 13, 15];
+    if (!regional) {
+      const plan = chamberLayout(113);
+      const radius = Math.min(width / 2.25, (height - 50) / 1.18);
+      const cx = width / 2, cy = (height + radius * 1.04) / 2;
+      const scale = radius / plan.rings.at(-1);
+      return {
+        cx, cy, radius, seatRadius: plan.radius * scale,
+        rings: plan.rings.map(r => r * scale),
+        slots: plan.slots.map(d => ({
+          ...d, x: cx + (d.x - 450) * scale, y: cy + (d.y - 450) * scale,
+        })),
+      };
+    }
+    const counts = [10, 13, 15, 17, 18];
     const radius = Math.min(width / 2.32, (height - 74) / 1.11);
     const cx = width / 2, cy = (height + 1.11 * radius) / 2 + 8;
     const slots = [];
     counts.forEach((count, row) => {
       const r = radius * (.48 + row * .13);
-      if (regional) {
-        for (let i = 0; i < count; i++) {
-          const angle = Math.PI - (i + .5) * Math.PI / count;
-          slots.push({angle,x:cx + r*Math.cos(angle),y:cy - r*Math.sin(angle)});
-        }
-        return;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.PI - (i + .5) * Math.PI / count;
+        slots.push({angle,x:cx + r*Math.cos(angle),y:cy - r*Math.sin(angle)});
       }
-      [left[row], count - left[row]].forEach((n, wing) => {
-        const gap = Math.asin(radius * .061 / r);
-        for (let i = 0; i < n; i++) {
-          const a = i / (n-1) * (Math.PI / 2 - gap);
-          const angle = wing ? a : Math.PI - a;
-          slots.push({angle, x:cx + r*Math.cos(angle), y:cy - r*Math.sin(angle)});
-        }
-      });
     });
     return {cx, cy, radius, slots:slots.sort((a,b) => b.angle - a.angle)};
   }
@@ -180,7 +182,7 @@ export function install(ctx) {
       .attr("pointer-events","none").attr("transform","translate(" + cx + "," + cy + ")");
     const arc = arcShape().startAngle(-Math.PI/2).endAngle(Math.PI/2);
     for (let i=0;i<5;i++) {
-      const r = (.48 + i*.13) * radius;
+      const r = layout.rings?.[i] ?? (.48 + i*.13) * radius;
       group.append("path").attr("d",arc.innerRadius(r-radius*.052).outerRadius(r+radius*.052)())
         .attr("fill","var(--v6-ink)").attr("fill-opacity",.038);
     }
@@ -284,7 +286,7 @@ export function install(ctx) {
       .attr("data-member-id", (d) => d.id)
       .attr("cx", (d) => d.x)
       .attr("cy", (d) => d.y)
-      .attr("r", desktop ? radius * .043 : Math.max(4, Math.min(14, radius / 26)))
+      .attr("r", desktop ? layout.seatRadius : Math.max(4, Math.min(14, radius / 26)))
       .attr("fill", d => ctx.color(d.party))
       .attr("fill-opacity", d => ctx.seatInFocus(d) ? 1 : .16)
       .attr("stroke", (d) => desktop
@@ -310,7 +312,7 @@ export function install(ctx) {
       .attr("data-seat-kind", (d) => d.kind);
     if (desktop) svg.append("g").attr("pointer-events","none").attr("class","list-seat-rims")
       .selectAll("circle").data(nodes.filter(d => d.kind === "不分區" && ctx.seatInFocus(d)))
-      .join("circle").attr("cx", d=>d.x).attr("cy", d=>d.y).attr("r", radius*.043)
+      .join("circle").attr("cx", d=>d.x).attr("cy", d=>d.y).attr("r", layout.seatRadius ?? radius*.043)
       .attr("fill","none").attr("stroke",d=>ctx.color(d.party)).attr("stroke-width",1.25);
     const animateOrder = desktop && from.size && svg.attr("data-chamber-order") !== String(byKind) &&
         !matchMedia("(prefers-reduced-motion: reduce)").matches;

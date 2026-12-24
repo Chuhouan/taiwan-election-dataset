@@ -15,6 +15,17 @@ export function installAtlasShell(ctx) {
   const tabs = $(".atlas-tabs");
   if(ctx.resultsAnchor) tabs.prepend(ctx.resultsAnchor);
   ctx.flatChartTabs = media;
+  for (const button of tabs.querySelectorAll("button[data-chart]")) {
+    const label = button.querySelector("span");
+    if (!label) continue;
+    button.dataset.short = ({map:"地圖",hex:"等格",bubble:"氣泡",ternary:"三方",small:"並列"})[button.dataset.chart] || "";
+    button.title = label.textContent;
+    const shortLabel = document.createElement("small");
+    shortLabel.className = "tool-name";
+    shortLabel.setAttribute("aria-hidden","true");
+    shortLabel.textContent = button.dataset.short;
+    button.append(shortLabel);
+  }
   const distributionMenu = document.createElement("details");
   distributionMenu.className = "distribution-menu";
   distributionMenu.hidden = true;
@@ -69,16 +80,25 @@ export function installAtlasShell(ctx) {
   installAtlasPreviews(ctx);
   installAtlasPlate(ctx);
   installAtlasComparison(ctx);
+  let previousTable;
+  const tableContext = () => {
+    const {e, county, level, key} = ctx.state;
+    return JSON.stringify([e, county, level, key, ctx.scoped().map(ctx.keyOf)]);
+  };
   ctx.setAtlasView = (next, locate = false) => {
     if (!media.matches || !ctx.data) return;
     if (ctx.atlasView !== next) ctx.pushChartRoute = true;
+    if (ctx.atlasView === "compare" && next !== "compare")
+      previousTable = {scope: tableContext(), y: window.scrollY};
+    const restore = next === "compare" && locate !== "rank" &&
+      previousTable && previousTable.scope === tableContext();
     ctx.atlasView = next;
     ctx.presentAtlasShell();
     ctx.presentViewScope?.();
     ctx.presentResearchWorkspace();
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: restore ? previousTable.y : 0, behavior: "instant" });
     ctx.updateHash();
-    if (next === "compare" && locate) ctx.locateAtlasComparison(locate);
+    if (next === "compare" && locate && !restore) ctx.locateAtlasComparison(locate);
     if (next === "plot") {
       ctx.scheduleCanvasReflow();
       ctx.showLinkedReading?.(ctx.records[ctx.state.key]);
@@ -131,6 +151,9 @@ export function installAtlasShell(ctx) {
       else dock.prepend(question);
     }
     const compare = media.matches && ctx.atlasView === "compare";
+    body.classList.toggle("has-geo-plate", !!ctx.canShow("map") && ctx.catalogElection()?.geo !== false);
+    body.dataset.plotType = ctx.state.chart==="scatter"? ctx.state.distribution:ctx.state.chart;
+    body.dataset.plotMetric = ctx.state.metric;
     body.dataset.hexLayout = ctx.chartOptions.hexLayout;
     body.dataset.unitLevel = ctx.state.level;
     // Reserve the side rail before measuring the plot, including on a direct load.
@@ -193,6 +216,8 @@ export function installAtlasShell(ctx) {
       ctx.resultsAnchor.href=returns.href;
     }
     $(".plate-year").innerHTML = "<b>" + cfg.year + "</b>" + ctx.esc(cfg.title);
+    const smallName=$("#small-view-tab .tool-name");
+    if (smallName) smallName.textContent=ctx.isLeg()?"席位":"並列";
     ctx.refreshAtlasPlate();
     if (compare) ctx.renderAtlasComparison();
     ctx.syncAtlasTitle();

@@ -52,6 +52,7 @@ export function installViewScope(ctx) {
     groups: { a: [...ctx.groupSelection.a], b: [...ctx.groupSelection.b] },
     filterActive: ctx.filterActive,
     encoding: ctx.mapEncoding,
+    areaMetric: ctx.previousMetric,
     contextCounty: ctx.contextCounty,
     previousRange: ctx.previousRange,
   });
@@ -129,6 +130,7 @@ export function installViewScope(ctx) {
     const target = states.get(ctx.state.e + "/" + chart) || cleanScope(chart);
     restore(target);
     ctx.mapEncoding = target.encoding;
+    ctx.previousMetric = target.areaMetric || "winner";
   };
   const panel = document.createElement("div");
   panel.className = "view-scope-tools";
@@ -177,6 +179,16 @@ export function installViewScope(ctx) {
     if (ctx.state.chart === "map" && ctx.zoom)
       ctx.zoomTo(ctx.d3.zoomIdentity, false);
     ctx.updateUI();
+  };
+  ctx.viewSelectionOnMap = async () => {
+    if (ctx.dualMode || !ctx.canShow("map")) return;
+    const target = states.get(ctx.state.e + "/map");
+    if (target?.groups?.a?.length || target?.groups?.b?.length) {
+      ctx.toast("請先清除地圖的 A/B 分組");
+      return;
+    }
+    await ctx.selectChart("map");
+    if (ctx.state.chart === "map" && prior?.chart === "scatter") copy.click();
   };
   copy.onclick = () => {
     if (!prior || prior.e !== ctx.state.e) return;

@@ -38,7 +38,10 @@ export function install(ctx) {
     const years = ctx.historyAsset.elections,
       selected = years.find((d) => d.year === ctx.historyYear) || years.at(-1);
     ctx.historyYear = selected.year;
-    ctx.$("#history-years").innerHTML = years
+    const yearRow = ctx.$("#history-years");
+    if (ctx.atlasDesktop?.matches) ctx.$("#history-chart").after(yearRow);
+    else ctx.$("#history-dialog .history-grid").before(yearRow);
+    yearRow.innerHTML = years
       .map(
         (d) =>
           '<button data-history-year="' +
@@ -118,6 +121,8 @@ export function install(ctx) {
         .range([84, chartWidth - 48]),
       bottom = chartHeight - 52,
       top = 48;
+    yearRow.style.setProperty("--axis-start", (84-x.step()/2)/chartWidth*100+"%");
+    yearRow.style.setProperty("--axis-end", (48-x.step()/2)/chartWidth*100+"%");
     const metric = {
       winner: "當選得票率",
       turnout: "投票率",
@@ -167,6 +172,7 @@ export function install(ctx) {
       .append("g")
       .attr("class", "history-axis")
       .attr("transform", `translate(0,${bottom})`)
+      .classed("history-axis-year",true)
       .call(ctx.d3.axisBottom(x).tickSize(0).tickPadding(14))
       .call((g) => g.select(".domain").remove());
     if (ctx.historyMetric === "structure") {

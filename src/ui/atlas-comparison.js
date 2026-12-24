@@ -111,7 +111,7 @@ export function installAtlasComparison(ctx) {
       <div class="ac-title">
         <div><h1 id="ac-heading">地區對照</h1><span id="ac-election"></span></div>
         <div class="ac-top">
-          <small id="ac-local-count" aria-live="polite"></small><label class="ac-search">
+          <label class="ac-search">
             <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8.5" cy="8.5" r="6.2"/><path d="M13 13l5 5"/></svg>
             <input id="ac-query" maxlength="100" type="search" aria-label="在本表中尋找地區" placeholder="搜尋表內地區" autocomplete="off">
           </label>
@@ -552,7 +552,6 @@ export function installAtlasComparison(ctx) {
       fragment.append(empty);
     }
     $('label[for="ac-field"]').textContent=unit+"分布";
-    $("#ac-local-count").textContent=shown.length===rows.length?"":"僅本表 "+shown.length+" / "+rows.length;
     list.replaceChildren(fragment);
     if (was?.size) {
       const moves = shown.map((d) => [
@@ -595,6 +594,8 @@ export function installAtlasComparison(ctx) {
       focused = pin?.key || "";
     }
     pin?.el?.setAttribute("aria-pressed", "true");
+    const targetName = {map:"地圖",hex:"等格",bubble:"氣泡",ternary:"三方",small:"並列",scatter:"分布圖"}[ctx.state.chart]||"圖表";
+    $("#ac-back").textContent=pin ? "在"+targetName+"查看"+ctx.areaName(pin.r)+" ↗" : "返回"+targetName;
     locate.disabled = !pin;
     locate.textContent = pin
       ? shown.includes(pin)

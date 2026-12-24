@@ -120,6 +120,17 @@ export function install(ctx) {
 </dialog>`,
   );
   const matrixPlot = ctx.$(".county-history-plot");
+  const dialog=ctx.$("#county-history-dialog");
+  const expandTime=document.createElement("button");
+  expandTime.id="expand-years";
+  expandTime.setAttribute("aria-expanded","false");
+  expandTime.setAttribute("aria-controls","history-ruler");
+  expandTime.textContent="時間軸";
+  ctx.$("#county-history-zoom").before(expandTime);
+  expandTime.onclick=()=>{
+    expandTime.setAttribute("aria-expanded",String(dialog.classList.toggle("show-years")));
+    renderRuler();
+  };
   ctx.$("#county-history-time").insertAdjacentHTML("beforeend",
     '<span id="county-history-comparability" role="status"></span>');
   // Both handles use the same change handlers as the selectors. Keep the
@@ -433,7 +444,24 @@ export function install(ctx) {
           } else {
             node.textContent = index < 2 && comparisonMetric === "margin" && isNumber ? value.split(" ")[0] : value;
           }
+          if (isNumber && (index===2 || comparisonMetric==="margin")) {
+            const suffix=document.createElementNS(node.namespaceURI,"tspan");
+            suffix.setAttribute("class","history-map-unit");
+            suffix.setAttribute("dx",4);
+            suffix.textContent="個百分點";
+            node.append(suffix);
+          }
           node.setAttribute("font-size", isNumber && comparisonMetric !== "winner" ? 30 : 16);
+          const unit=[aUnit,bUnit][index];
+          let subline="";
+          if(index===2)subline=numeric?"按未取整比率計算":"";
+          else if(ctx.countyHistoryAvailable(unit) && isNumber) {
+            const candidate=unit.candidates.find(c=>c.party===ctx.countyHistoryParty[comparisonMetric]);
+            const turnout=comparisonMetric==="turnout";
+            const votes=turnout?unit.cast:comparisonMetric==="margin"?unit.candidates[0].votes-unit.candidates[1].votes:candidate?.votes;
+            if(Number.isFinite(votes))subline=(candidate?.name||"")+"  "+ctx.fmt(votes)+" ／ "+ctx.fmt(turnout?unit.eligible:unit.validVotes)+(turnout?" 選舉人":" 有效票");
+          }
+          node.parentNode.querySelector(".history-raw").textContent=subline;
           const units = Object.values([aUnit, bUnit][index]?.originalUnits || {});
           const label = units.length > 1 ? units.join("＋") : place;
           node.previousElementSibling.textContent = label + (isNumber && (index === 2 || comparisonMetric === "margin") ? " · 個百分點" : "")+(index===2&&numeric?" · 原值計算":"");
@@ -1123,7 +1151,7 @@ export function install(ctx) {
   function renderCountyHistoryMaps(svg) {
     const width = Math.max(1000, ctx.$("#county-history-chart").clientWidth),
       height = Math.max(340, ctx.$("#county-history-chart").clientHeight),
-      mapHeight = height - 36,
+      mapHeight = height - 48,
       defs = svg.select("defs"),
       layers = [],
       panels = [],
@@ -1160,14 +1188,15 @@ export function install(ctx) {
     specs.forEach((spec, i) => {
       const g = svg.append("g").attr("transform", `translate(${i * span},0)`);
       const head = g.append("g").attr("class", "history-panel-title");
+      head.append("text").attr("class","history-raw").attr("x",14).attr("y",66).attr("font-size",13);
       head.append("text").attr("x", 14).attr("y", 17).attr("font-size", 12)
         .text(spec.difference ? "B − A · 變化" : (i ? "B" : "A") + " · " + ctx.countyHistoryLabel());
-      head.append("text").attr("x", 12).attr("y", 53).attr("class", "history-edition")
+      head.append("text").attr("x", 12).attr("y", 38).attr("class", "history-edition")
         .attr("font-size", spec.difference ? 25 : 39)
         .text(spec.difference ? ctx.countyHistory.b + " − " + ctx.countyHistory.a : spec.year);
       head.append("text").attr("x", pw - 7).attr("y", 17).attr("font-size", 12).attr("text-anchor", "end");
       head.append("text").attr("class", "history-map-value").attr("text-anchor", "end")
-        .attr("x", pw - 7).attr("y", 52);
+        .attr("x", pw - 7).attr("y", 40);
       const id = "history-map-clip-" + i;
       defs
         .append("clipPath")
@@ -1177,7 +1206,7 @@ export function install(ctx) {
         .attr("y", 35)
         .attr("width", pw)
         .attr("height", mapHeight - 35);
-      const viewport = g.append("g").attr("transform", "translate(0,28)").attr("clip-path", `url(#${id})`);
+      const viewport = g.append("g").attr("transform", "translate(0,40)").attr("clip-path", `url(#${id})`);
       viewport
         .append("rect")
         .attr("y", 35)
@@ -1496,6 +1525,8 @@ export function install(ctx) {
       spatial = s.view === "spatial";
     if (spatial && s.metric === "winner") s.metric = "turnout";
     ctx.$("#county-history-metric option[value=winner]").disabled = spatial;
+    dialog.dataset.layout=s.view;
+    dialog.classList.toggle("winner-pair",s.metric==="winner");
     ctx.$("#county-history-kind").value = s.kind;
     for (const key of ["metric", "sort", "a", "b", "county"])
       ctx.$("#county-history-" + key).value = s[key];

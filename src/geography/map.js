@@ -78,7 +78,8 @@ export function install(ctx) {
     if (host.clientWidth < 1 || host.clientHeight < 1) return;
     const compactMap = ctx.dualMode && host.clientWidth < 450,
       singleMap = !ctx.dualMode && ctx.state.chart === "map";
-    const atlasMap = singleMap && ctx.atlasDesktop?.matches && host.clientWidth >= 950;
+    const desktopMap = singleMap && ctx.atlasDesktop?.matches;
+    const atlasMap = desktopMap && host.clientWidth >= 950 && document.body.matches(".detail-closed:not(.conditions-open,.groups-open,.list-open,.focus-mode)");
     const paneTop = ctx.dualMode
       ? Math.max(110, ctx.$("#left-pane-head").getBoundingClientRect().bottom - host.getBoundingClientRect().top + 16)
       : atlasMap ? 12 : 24;
@@ -109,7 +110,7 @@ export function install(ctx) {
     const pr = ctx.d3.geoMercator().fitExtent(
       [
         [narrowInsets ? narrowInsetWidth + 28 : ctx.w * (actualPosition ? .05 : ctx.goToProductMode && singleMap ? 0.11 : 0.22), paneTop],
-        [ctx.w * (narrowInsets ? .96 : actualPosition ? .78 : .87), ctx.h - (atlasMap ? 5 : 18)],
+        [ctx.w * (narrowInsets ? .96 : actualPosition ? .78 : .87), ctx.h - (desktopMap && !ctx.isLeg() ? 63 : 18)],
       ],
       fc(actualPosition ? ctx.counties : main),
     );
@@ -123,10 +124,10 @@ export function install(ctx) {
     // Frame size follows geographic complexity (island count × extent), not equal boxes.
     if (!actualPosition) {
       const ix = narrowInsets ? 10 : ctx.dualMode ? 18 : Math.min(70,ctx.w*.04),
-        iyBase = ctx.dualMode ? paneTop + 15 : atlasMap ? ctx.state.metric==="bivariate"? Math.min(236,ctx.h*.39):Math.min(194,ctx.h*.32) : singleMap ? 24 : 180,
+        iyBase = ctx.dualMode ? paneTop + 15 : atlasMap ? ctx.state.metric==="bivariate"? Math.min(285,ctx.h*.47):Math.min(246,ctx.h*.415) : singleMap ? 24 : 180,
         iwBase = Math.min(190, ctx.w * 0.22),
         availH = ctx.dualMode ? Math.max(210,ctx.h-iyBase-64)
-          : atlasMap ? ctx.h-iyBase-62 : Math.max(246, ctx.h - (singleMap ? 90 : 210));
+          : desktopMap ? ctx.h-iyBase-76 : Math.max(246, ctx.h - (singleMap ? 90 : 210));
       const insetMeta = islandIds.map((id) => {
         const f = ctx.counties.find((x) => x.properties.COUNTYCODE === id),
           bounds = ctx.d3.geoBounds(f),
@@ -148,8 +149,8 @@ export function install(ctx) {
       const insetBox = {};
       let iyCursor = iyBase;
       for (const m of insetMeta) {
-        const minimum = ctx.dualMode ? Math.min(82,(availH-20)/3) : atlasMap ? Math.min(100,availH/3) : compactMap ? 64 : 90,
-          ih = atlasMap ? Math.min(176, minimum + (availH-3*minimum)*m.weight/weightSum) : ctx.dualMode ? minimum + Math.max(0,availH-20-minimum*3)*m.weight/weightSum : Math.max(
+        const minimum = ctx.dualMode ? Math.min(82,(availH-20)/3) : desktopMap ? Math.min(100,availH/3) : compactMap ? 64 : 90,
+          ih = desktopMap ? Math.min(176, minimum + (availH-3*minimum)*m.weight/weightSum) : ctx.dualMode ? minimum + Math.max(0,availH-20-minimum*3)*m.weight/weightSum : Math.max(
             minimum,
             Math.min(150, (availH * m.weight) / weightSum),
           ),

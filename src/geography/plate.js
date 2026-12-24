@@ -10,7 +10,7 @@ export function drawCoast(ctx, projection) {
       .attr("stroke-width",size).attr("stroke-linejoin","round").attr("vector-effect","non-scaling-stroke");
   }
   if(w>=760 && !ctx.dualMode) {
-    const x=w-48,y=ctx.atlasDesktop?.matches ? 118 : 46;
+    const x=w-48,y=ctx.atlasDesktop?.matches ? 56 : 46;
     const rose=ctx.mapSvg.append("g").attr("class","north-mark").attr("aria-hidden","true")
       .attr("pointer-events","none").attr("transform","translate("+x+" "+y+")");
     rose.append("text").attr("y",-21).attr("text-anchor","middle").text("N");

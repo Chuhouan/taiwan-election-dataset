@@ -195,7 +195,7 @@ export function install(ctx) {
         ctx.updateUI();
       } : null);
     if (ctx.state.inspection && ctx.valid(ctx.records[ctx.state.key]))
-      add(`正在查看：${ctx.areaName(ctx.records[ctx.state.key], true)} ×`, "scope-chip scope-pin", ctx.clearInspection);
+      add((ctx.atlasDesktop?.matches ? "固定 " : "正在查看：")+ctx.areaName(ctx.records[ctx.state.key], true)+" ×", "scope-chip scope-pin", ctx.clearInspection);
     // Dock only when the scope has been rebuilt. A chart-only redraw has no new pin to move.
     ctx.presentAnalysisState?.();
     const dsl = [];
@@ -571,7 +571,7 @@ export function install(ctx) {
           .attr("fill-opacity", 0.07)
           .attr("stroke", "#687787")
           .attr("stroke-opacity", 0.2);
-        ctx
+        if (!ctx.atlasDesktop?.matches) ctx
           .$("#legend")
           .insertAdjacentHTML(
             "beforeend",

@@ -41,7 +41,8 @@ export function install(ctx) {
         (Math.max(100, bottom - top - 25) * 2) / Math.sqrt(3),
       ),
       th = (side * Math.sqrt(3)) / 2,
-      cx = cw / 2;
+      cx = !publication && ctx.atlasDesktop?.matches && !ctx.dualMode && !ctx.chartOptions.ternaryFocus && cw>=920
+        ? Math.max(cw/2,Math.min(cw*.61,cw-side/2-125)) : cw/2;
     const desktop = !publication && ctx.atlasDesktop?.matches;
     const portraits = desktop && !ctx.dualMode && cw >= 920;
     function portrait(parent, i, x, y, size) {
@@ -493,7 +494,7 @@ export function install(ctx) {
     }
     // Grow the results column only in the clear margin to the left of the simplex.
     // On pan/zoom the data always take priority.
-    const panelWidth = Math.max(242, Math.min(305, cw * .204));
+    const panelWidth = Math.max(210, Math.min(275, cw * .185));
     const panelX = Math.round(cw*.035), panelY = top + 14;
     const rowH = Math.max(55, Math.min(92, (bottom-panelY-54)/3));
     const panelBottom = panelY + 54 + rowH * 3;
@@ -502,27 +503,27 @@ export function install(ctx) {
     const leftEdge = originX - Math.min(side*k/2,(panelBottom-originY)/Math.sqrt(3));
     const canRead = !ctx.dualMode && !publication && cw>=1070 && panelBottom<=bottom + 1 &&
       !ctx.state.brushEnabled && leftEdge>panelWidth+panelX+48;
-    const flankWidth = Math.min(252, cw*.18);
-    const flankX = cw-panelX-flankWidth;
-    const flankY = top + (ch < 400 ? 20 : 34);
+    const flankX = panelX + panelWidth + 24;
+    const flankWidth = Math.min(165, leftEdge-flankX-30);
+    const flankY = panelY+14;
     // The three rows end at 3h + 47. Reserve a measured footer for the
     // zoom control without dropping the entire distribution at 720px.
     const footer = ch < 400 ? 110 : 118;
-    const flankH = Math.min(94,(ch-flankY-footer)/3);
+    const flankH = rowH;
     const flank = canRead && desktop && camera[0]===1 && !camera[1] && !camera[2] &&
-      !ctx.chartOptions.ternaryFocus && flankX>cx+side/2+65 && flankH>=57 && nodes.length>=10;
+      !ctx.chartOptions.ternaryFocus && flankWidth>=100 && flankH>=55 && nodes.length>=10;
     let locateShare;
     if (flank) {
       const panel=svg.append("g").attr("class","ternary-histograms")
         .attr("transform","translate("+flankX+","+flankY+")").attr("pointer-events","none");
-      panel.append("text").attr("font-size",17).attr("font-weight",650).text("各地得票率分布");
-      panel.append("text").attr("y",23).attr("class","caption").text("每格 5 個百分點 · 柱高為地區數");
+      panel.append("text").attr("font-size",17).attr("font-weight",650).text("地區分布");
+      panel.append("text").attr("y",23).attr("class","caption").text("每格 5 個百分點");
       const bins = cs.map(c=>ctx.d3.bin().domain([0,100]).thresholds(ctx.d3.range(5,100,5))(
         nodes.map(d=>ctx.shareOf(d.r,c.name)).filter(Number.isFinite)));
       const peak = Math.max(1,...bins.flat().map(b=>b.length));
       const markers=bins.map((series,i)=>{
         const row=panel.append("g").attr("transform","translate(0,"+(33+i*flankH)+")");
-        row.append("text").attr("y",16).attr("font-size",14).text(cs[i].name);
+
         row.selectAll("rect").data(series).join("rect").attr("fill",ctx.color(cs[i].party))
           .attr("x",(_,j)=>flankWidth*j/20).attr("width",flankWidth/20-1.5).attr("rx",1.5)
           .attr("y",b=>flankH-6-(flankH-28)*b.length/peak).attr("height",b=>(flankH-28)*b.length/peak);

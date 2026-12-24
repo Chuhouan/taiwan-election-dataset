@@ -36,8 +36,8 @@ export function installAtlasPreviews(ctx) {
       caption.textContent = sketch.metric;
       preview.replaceChildren(sketch.svg, caption);
       const box = button.getBoundingClientRect();
-      preview.style.left = Math.max(12, box.left + box.width / 2 - 116) + "px";
-      preview.style.top = box.bottom + 3 + "px";
+      preview.style.left = box.right + 15 + "px";
+      preview.style.top = Math.min(innerHeight - 198, box.top) + "px";
       preview.hidden = false;
     }, 310);
   }

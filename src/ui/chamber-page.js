@@ -143,14 +143,25 @@ export async function renderChamber(
         .join("");
     const named = seats.filter((s) => s.name).length;
     const total = seats.length;
-    const parties = counts(seats, "party"),
+    const parties = counts(seats, "party").sort(([a], [b]) => benchIndex(a) - benchIndex(b)),
       kinds = counts(seats, "kind");
     let ci = 0;
     const palette = new Map(
-      parties.map(([p]) => [p, colors[p] || extra[ci++ % extra.length]]),
+      parties.map(([p]) => [p, ctx.COLORS?.[p] ? ctx.color(p) : colors[p] || extra[ci++ % extra.length]]),
     );
     const threshold = hasThreshold(active);
     const { slots, radius, rings, cut } = chamberLayout(total, threshold);
+    const rimRadius = rings.at(-1) + radius + 12;
+    const rimPoint = a => (450 - Math.cos(a) * rimRadius) + " " + (450 - Math.sin(a) * rimRadius);
+    let start = 0;
+    const segments = parties.map(([party, n]) => {
+      const gap = Math.min(.004, n / total * .4);
+      const a = Math.PI * start / total + gap;
+      start += n;
+      const b = Math.PI * start / total - gap;
+      return '<path d="M' + rimPoint(a) + ' A' + rimRadius + ' ' + rimRadius + ' 0 0 1 ' + rimPoint(b) +
+        '" stroke="' + palette.get(party) + '" stroke-width="6"/>';
+    }).join("");
     const sparse = year === "1989" && family === "ly";
     const notes = sources.flatMap((e) => (e.note ? [e.note] : []));
     if (named < total)
@@ -208,7 +219,7 @@ export async function renderChamber(
         <svg viewBox="0 0 900 490" role="group" aria-label="${esc(title)}，每點一席，共 ${total} 席">
           <g fill="none" stroke="currentColor" pointer-events="none">
           ${rings.map((r) => '<path d="' + arc(r) + '" stroke-width="' + radius * 2.36 + '" opacity=".05"/>').join("")}
-          <path d="${arc(rings.at(-1) + radius + 15)}" opacity=".32"/>
+          <g class="hem-arc">${segments}</g>
           ${threshold ? '<path class="hem-cut" role="img" d="M450 ' + (450 - rings.at(-1) - radius - 18) + " V" + (450 - rings[0] + radius + 16) + '" stroke-width="2" stroke-dasharray="5 5" aria-label="過半 ' + cut + ' 席"/>' : ""}
           </g>
           ${threshold ? '<path d="M444 '+(450-rings[0]+radius+16)+'h12l-6 9Z" fill="currentColor" pointer-events="none"/>' : ""}
@@ -405,6 +416,7 @@ export async function renderChamber(
           : "");
     }
     function draw() {
+      $(".hem-arc").style.display = order.value === "kind" ? "none" : "";
       const orderBy =
         order.value === "kind"
           ? kinds
@@ -495,6 +507,11 @@ export async function renderChamber(
       coalition.clear();
       pinned = null;
       search.value = "";
+      if (order.value !== "party") {
+        order.value = "party";
+        draw();
+        return;
+      }
       sync();
       display();
     };

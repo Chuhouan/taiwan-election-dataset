@@ -105,7 +105,7 @@ export function installExperienceWorkflow(ctx) {
       $("#research-summary").textContent = "分析工具";
       const {chart} = ctx.state;
       $(".metric-selector").hidden = ctx.dualMode || !["map","hex","bubble"].includes(chart);
-      const inline = chart==="map" && ["winner","runner"].includes(ctx.state.metric) && ctx.mapEncoding==="area";
+      const inline = chart==="map" && !ctx.dualMode && (ctx.atlasDesktop?.matches || (["winner","runner"].includes(ctx.state.metric) && ctx.mapEncoding==="area"));
       if(inline && legendSlot.parentElement!==$(".workspace-heading > div:first-child")) $(".workspace-heading > div:first-child").append(legendSlot);
       if(!inline && legendSlot.parentElement!==$(".map-workspace")) $("#primary-chart-controls").after(legendSlot);
       if ((["scatter","map","hex","ternary"].includes(chart) || (chart==="small" && !ctx.isLeg())) && !ctx.dualMode) {

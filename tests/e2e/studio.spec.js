@@ -23,10 +23,11 @@ test("eight cover bars select their own results, then the catalogue filters by y
   const dates = page.locator(".picker-results time");
   await expect(dates.first()).toBeVisible();
   const total = await dates.count();
+  await page.locator(".picker-years summary").click();
   await page.locator('.picker-timeline [data-year="2024"]').click();
   await expect(dates.first()).toBeVisible();
   expect((await dates.allTextContents()).every(d=>d.startsWith("2024"))).toBe(true);
-  await page.locator(".picker-timeline [data-clear]").click();
+  await page.locator(".picker-clear").click();
   await expect(dates).toHaveCount(total);
 });
 
@@ -183,7 +184,7 @@ test("single views restore their own scope and only copy another scope on reques
   await expect(page.locator("button[data-level=town]")).toHaveClass(/active/);
 });
 
-test("scope and map styles stay above the map at narrow desktop widths", async ({ page }) => {
+test("scope stays above the map and floating styles clear its land at narrow desktop widths", async ({ page }) => {
   for (const width of [1100, 1280, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto("/explore/?e=president&chart=map&l=town&detail=0");
@@ -195,7 +196,9 @@ test("scope and map styles stay above the map at narrow desktop widths", async (
       const map = document.querySelector("#map").getBoundingClientRect();
       return [".view-scope-tools", ".map-appearance"].map(selector => {
         const box = document.querySelector(selector).getBoundingClientRect();
-        return box.bottom <= map.top && box.top >= 0 && box.right <= innerWidth;
+        const coast = Math.max(...[...document.querySelectorAll("#map .geo")].map(n=>n.getBoundingClientRect().bottom));
+        return box.top >= 0 && box.right <= innerWidth &&
+          (selector===".view-scope-tools" ? box.bottom<=map.top : box.top>=coast-1 && box.bottom<=map.bottom);
       });
     });
     expect(bounds).toEqual([true, true]);
@@ -280,7 +283,7 @@ test("clearing an empty election search restores all results and resets scrollin
   await dialog.locator('[name=query]').fill("zzzz");
   await expect(dialog.locator("output")).toContainText("0");
   await expect(results).toContainText(/沒有符合|没有符合/);
-  await dialog.locator("[data-clear]").click();
+  await dialog.locator(".picker-clear").click();
   await expect(dialog.locator("output")).toContainText("292");
   expect(await results.evaluate(el=>el.scrollTop)).toBe(0);
 });

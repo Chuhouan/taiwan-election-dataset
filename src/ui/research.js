@@ -14,7 +14,19 @@ export function installResearch(ctx) {
   $("#workspace-table-open").onclick = () => { ctx.state.drawer = "table"; ctx.updateUI(); };
   $("#metric-popover").insertAdjacentHTML("beforeend", '<div class="map-encoding-switch" role="group" aria-label="地圖表達"><button data-map-encoding="area">版圖</button><button data-map-encoding="margin">勝差</button><button data-map-encoding="symbols">票量</button></div>');
   $("#left-pane-tools").insertAdjacentHTML("beforeend", '<label id="dual-encoding-label">表達<select id="dual-map-encoding"><option value="area">版圖</option><option value="margin">領先政黨與勝差</option><option value="dots">選票點密度</option><option value="peaks">淨領先票柱</option><option value="symbols">票量圓</option></select></label>');
-  const setEncoding = (encoding) => { ctx.mapEncoding = encoding; if(mapStyles[encoding]) ctx.state.metric="winner"; ctx.updateUI(); };
+  // Fixed-encoding views temporarily borrow the winner palette. Preserve
+  // the analytical metric when returning to an area or proportional map.
+  const setEncoding = (encoding) => {
+    if (!available(ctx,encoding)) return;
+    if (mapStyles[encoding]) {
+      if (!mapStyles[ctx.mapEncoding]) ctx.previousMetric = ctx.state.metric;
+      ctx.state.metric = "winner";
+    } else if (mapStyles[ctx.mapEncoding] && ctx.previousMetric && ctx.canUseMetric(ctx.previousMetric)) {
+      ctx.state.metric = ctx.previousMetric;
+    }
+    ctx.mapEncoding = encoding;
+    ctx.updateUI();
+  };
   for (const button of ctx.$$('[data-map-encoding]')) button.onclick = () => setEncoding(button.dataset.mapEncoding);
   $("#dual-map-encoding").onchange = (event) => setEncoding(event.target.value);
   const appearance = document.createElement("div");
@@ -41,12 +53,13 @@ export function installResearch(ctx) {
       symbols: "M11 7a4 4 0 1 1 8 0 4 4 0 0 1-8 0M1 12a5 5 0 1 1 10 0 5 5 0 0 1-10 0",
     };
     button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="'+(encoding==="dots"?3:1.55)+'"><path d="'+glyph[encoding]+'"/></svg>';
-    button.append(label);
+    button.title = label;
+    button.append(({margin:"勝差",dots:"點密度",peaks:"淨領先票",symbols:"比例圓"})[encoding] || label);
     button.onclick = () => setEncoding(encoding);
     return button;
   });
   appearance.lastElementChild.append(...mapButtons);
-  $(".analysis-state").append(appearance);
+  $("#map-host").append(appearance);
   $("#cartography-dialog .cartography-options").insertAdjacentHTML("beforeend", '<label>政黨配色<select id="color-mode"><option value="standard">標準政黨色</option><option value="accessible">高辨識替代色</option></select></label>');
   $("#color-mode").onchange = (event) => {
     ctx.colorMode = event.target.value; ctx.lastNational = ""; ctx.lastDetail = ""; ctx.updateUI();
@@ -73,6 +86,7 @@ export function installResearch(ctx) {
   ctx.parseResearchRoute = (p) => {
     ctx.contextCounty = ctx.data.counties[p.get("context-county")] ? p.get("context-county") : "";
     ctx.mapEncoding = ["area", "margin", "symbols","dots","peaks"].includes(p.get("map-encoding")) ? p.get("map-encoding") : "area";
+    ctx.previousMetric = p.get("area-metric") || "winner";
     ctx.colorMode = p.get("color-mode") === "accessible" ? "accessible" : "standard";
     $("#color-mode").value = ctx.colorMode;
     ctx.groupNames = { a: p.get("group-name-a") || "A 組", b: p.get("group-name-b") || "B 組" };
@@ -82,6 +96,7 @@ export function installResearch(ctx) {
   ctx.serializeResearchRoute = (p) => {
     if (ctx.contextCounty) p.set("context-county", ctx.contextCounty);
     if (ctx.mapEncoding !== "area") p.set("map-encoding", ctx.mapEncoding);
+    if (mapStyles[ctx.mapEncoding] && ctx.previousMetric && ctx.previousMetric !== "winner") p.set("area-metric",ctx.previousMetric);
     if (ctx.colorMode !== "standard") p.set("color-mode", ctx.colorMode);
     for (const group of ["a", "b"])
       if (ctx.groupNames[group] !== group.toUpperCase() + " 組") p.set("group-name-" + group, ctx.groupNames[group]);
@@ -91,6 +106,8 @@ export function installResearch(ctx) {
   ctx.presentResearchWorkspace = () => {
     if (!ctx.data) return;
     document.body.dataset.colorMode = ctx.colorMode;
+    document.body.dataset.fixedEncoding = String(!!mapStyles[ctx.mapEncoding] && (ctx.state.chart==="map" || ctx.dualMode));
+    document.body.dataset.artStyle = ctx.mapEncoding;
     for(const option of $("#dual-map-encoding").options)
       option.hidden=option.disabled=!available(ctx,option.value);
     $("#dual-map-encoding").value = ctx.mapEncoding;
@@ -98,7 +115,7 @@ export function installResearch(ctx) {
       ctx.isLeg() || ctx.atlasView === "compare" || (ctx.catalogElection() && !ctx.catalogElection().geo);
     for (const button of mapButtons) {
       const encoding = button.dataset.mapStyle;
-      button.disabled = !available(ctx, encoding);
+      button.disabled = button.hidden = !available(ctx, encoding);
       button.setAttribute("aria-pressed", String(encoding === ctx.mapEncoding));
     }
     const label = ["winner","runner"].includes(ctx.state.metric) && !ctx.state.county &&
@@ -112,7 +129,9 @@ export function installResearch(ctx) {
     if (ctx.mapEncoding !== "area" && (ctx.dualMode || ctx.state.chart === "map") && !ctx.isLeg()) {
       const legend = ctx.dualMode ? $("#dual-map-legend") : $("#legend"), note = document.createElement("div");
       note.className = "map-overlay-key";
-      note.textContent = captions[ctx.mapEncoding] || "圓面積 ∝ 有效票數";
+      note.textContent = captions[ctx.mapEncoding] || "圓面積＝有效票 · 底色＝" +
+        ((["share","advantage","bivariate"].includes(ctx.state.metric) ? ctx.state.candidate+" " : "") +
+          ({winner:"第一名政黨",runner:"第二名政黨",difference:ctx.state.candidate+" − "+ctx.state.otherCandidate}[ctx.state.metric] || ctx.metricDefinition().title));
       if(ctx.mapEncoding==="margin"){
         note.innerHTML='<span>勝差（百分點）</span>';
         const colors=[...new Set(ctx.scoped().map(r=>r.candidates[0]?.party).filter(Boolean))].slice(0,5);
@@ -133,7 +152,7 @@ export function installResearch(ctx) {
         legend.replaceChildren();
         for(const [party,name] of set){
           const item=document.createElement("span"),dot=document.createElement("i");
-          dot.style.background=ctx.d3.interpolateRgb(ctx.color(party),"#efffff")(.32);item.className="dot-party";item.append(dot,name);legend.append(item);
+          dot.style.background=document.documentElement.dataset.theme==="night" ? ctx.d3.interpolateRgb(ctx.color(party),"#efffff")(.32) : ctx.color(party);item.className="dot-party";item.append(dot,name);legend.append(item);
         }
       }
       legend.append(note);

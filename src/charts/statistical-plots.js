@@ -85,7 +85,7 @@ export function install(ctx) {
       top = ctx.chartToolsBottom() + 48,
       left = mode === "dumbbell" ? (cw<580 ? 116 : 175) : (cw<580 ? 48 : 75),
       right = cw - (mode==="dumbbell" ? (cw<580 ? 78 : 124) : 35),
-      bottom = ch - (mode === "box" && cw<1100 ? 82 : 56) - (ctx.dualMode ? 17 : 0),
+      bottom = ch - (mode === "box" && cw<1360 ? 82 : 56) - (ctx.dualMode ? 17 : 0),
       x = ctx.d3.scaleLinear().domain([0, 100]).range([left, right]);
     ctx.$("#stats-candidate").value = candidate;
     ctx.$("#stats-other").value = other;
@@ -244,14 +244,18 @@ export function install(ctx) {
       for(const bin of active.filter(b=>b.length)){
         values.append("text").attr("text-anchor","middle").attr("class",bin.length===peak?"bin-peak":null)
           .attr("x",x(bin.x0)+width/2).attr("y",y(bin.length)-10)
-          .text(subset && foreground(bin) && width>44 ? foreground(bin)+"/"+bin.length : bin.length);
+          .text(subset && foreground(bin) && foreground(bin)!==bin.length && width>44 ? foreground(bin)+"/"+bin.length : bin.length);
       }
-      ctx.$("#legend").innerHTML =
-        '<div class="legend-title">' +
-        ctx.esc(subject) +
-        ' · 地區分布</div><div class="legend-foot">' +
-        (subset ? '輪廓為原範圍 · 實色選取 '+ selected.size +' 個地區，切換圖表會保留。 <button type="button" class="hist-reset">清除區間篩選</button>' :
-          '選取柱形以篩選地區。切換圖表可查看這些地區。') + '</div>';
+      const exact=selected.size && active.find(b=>b.length===selected.size && foreground(b)===b.length);
+      const interval=exact ? exact.x0+unit+"–"+exact.x1+unit+" · " : "";
+      const showMap=ctx.atlasDesktop?.matches && !ctx.dualMode && ctx.canShow("map");
+      ctx.$("#legend").innerHTML = '<div class="legend-foot interval-readout">'+
+        (subset ? interval+selected.size+" / "+bins.reduce((n,b)=>n+b.length,0)+
+          ' 地區 <button type="button" class="hist-reset">清除篩選</button>'+
+          (showMap && selected.size ? '<button class="hist-map" type="button">在地圖查看這 '+selected.size+' 區</button>' : '') :
+          '點選直方柱篩選地區')+'</div>';
+      const transfer=ctx.$("#legend .hist-map");
+      if (transfer) transfer.onclick=ctx.viewSelectionOnMap;
       const reset=ctx.$("#legend .hist-reset");
       if(reset) reset.onclick=()=>ctx.$("#clear-brush").click();
     } else if (mode === "box") {
@@ -303,6 +307,12 @@ export function install(ctx) {
         .style("font-size", bx.step() < 26 ? Math.min(12, Math.floor(bx.step())) + "px" : null)
         .attr("dy", bx.step() < 26 ? "0" : bx.step() < 55 ? ".4em" : "1.2em")
         .attr("text-anchor", bx.step() < 26 ? "start" : bx.step() < 55 ? "end" : "middle");
+      if(ctx.atlasDesktop?.matches && bx.step()>=36) {
+        svg.selectAll(".box-size").data(groups).join("text")
+          .attr("class","box-size").attr("text-anchor","middle")
+          .attr("x",d=>bx(d.county)+bx.bandwidth()/2).attr("y",bottom+(bx.step()>=55 ? 42 : 67))
+          .attr("font-size",12).attr("fill","var(--faint)").text(d=>"n="+d.n);
+      }
       const bw=Math.min(47,bx.bandwidth()), off=(bx.bandwidth()-bw)/2;
       const base=ctx.shareOf(ctx.national(),candidate);
       if (Number.isFinite(base) && base<=upper) {
@@ -418,7 +428,7 @@ export function install(ctx) {
       ctx.$("#legend").innerHTML =
         '<div class="legend-title">' +
         ctx.esc(candidate) +
-        ' · 各縣市地區分布</div><div class="legend-foot">箱內線與標值為中位數，箱體為中間一半，兩端為最低與最高值 · 單點表示僅一個地區。' + (bw>=20 && widest ? "箱列小點為各地得票率。" : "") + '</div>';
+        ' · 各縣市地區分布</div><div class="legend-foot">' + (innerWidth>=1024 && !ctx.dualMode ? "兩端為最低與最高值 · n＝1 僅標單點" : "箱內線與標值為中位數，箱體為中間一半，兩端為最低與最高值 · 單點表示僅一個地區。") + (bw>=20 && widest ? " · 小點為各地得票率" : "") + '</div>';
     } else {
       const limit = Math.max(1, Math.min(20, Math.floor((bottom - top) / 28))),
         visible = rs
@@ -745,7 +755,7 @@ export function install(ctx) {
         const pinned = eligible.find(r=>ctx.keyOf(r)===ctx.state.key);
         if (pinned && !inside(pinned)) button.title = "顯示全部並找回固定地區";
       }
-      status.textContent="顯示 "+visible.length+"／"+rs.length+
+      status.textContent="顯示 "+visible.length+"／"+rs.length+(visible.length<rs.length?" · 圖外 "+(rs.length-visible.length):"")+
         (ctx.state.key && rs.some(r=>ctx.keyOf(r)===ctx.state.key) && !visible.some(r=>ctx.keyOf(r)===ctx.state.key) ? " · 固定地區未顯示" : "");
       if(canFocus) {
         const [a,b]=x.windowBounds || [0,1];
@@ -818,26 +828,44 @@ export function install(ctx) {
           .tickSize(-(right - left)),
       )
       .call((g) => g.select(".domain").remove());
-    svg
+    if (publication || !ctx.$("#chart-pane>.plot-axis-select")) svg
       .append("text")
-      .attr("class", "scatter-label")
+      .attr("class", "scatter-label axis-edit")
+      .attr("role","button").attr("tabindex",0)
+      .attr("aria-label","切換Y軸")
+      .on("click keydown",ev=>{
+        if(ev.type==="keydown" && ev.key!=="Enter" && ev.key!==" ")return;
+        ev.preventDefault();
+        const field=ctx.$("#axis-y");
+        field.focus({preventScroll:true});
+        try {field.showPicker?.()} catch { /* Native select stays focused. */ }
+      })
       .attr("x", left)
       .attr("y", top - 41)
       .text(
         ctx.labels[ctx.axes.y] +
           (ctx.axes.y === "share" ? " · " + ctx.state.candidate : "") +
-          (settings.yScale === "log" ? " · 對數" : ""),
+          (settings.yScale === "log" ? " · 對數" : "")+" ▾",
       );
-    svg
+    if (publication || !ctx.$("#chart-pane>.plot-axis-select")) svg
       .append("text")
-      .attr("class", "scatter-label")
+      .attr("class", "scatter-label axis-edit")
+      .attr("role","button").attr("tabindex",0)
+      .attr("aria-label","切換X軸")
+      .on("click keydown",ev=>{
+        if(ev.type==="keydown" && ev.key!=="Enter" && ev.key!==" ")return;
+        ev.preventDefault();
+        const field=ctx.$("#axis-x");
+        field.focus({preventScroll:true});
+        try {field.showPicker?.()} catch { /* Native select stays focused. */ }
+      })
       .attr("x", right)
       .attr("y", bottom + 57)
       .attr("text-anchor", "end")
       .text(
         ctx.labels[ctx.axes.x] +
           (ctx.axes.x === "share" ? " · " + ctx.state.candidate : "") +
-          (settings.xScale === "log" ? " · 對數" : ""),
+          (settings.xScale === "log" ? " · 對數" : "")+" ▾",
       );
     const notes=[];
     if(density) notes.push("等高線：地區密度");
@@ -857,8 +885,18 @@ export function install(ctx) {
           .attr("stroke", "#956b33")
           .attr("stroke-dasharray", "4 4")
           .attr("data-median", median);
+        if(!publication && !ctx.dualMode && cw>=820) {
+          const vertical=k==="x", key=ctx.axes[k];
+          const value=key==="votes" ? ctx.fmt(median)+" 票" : median.toFixed(2)+(key==="margin"?" 個百分點":"%");
+          const label=svg.append("text").attr("class","median-tag")
+            .attr("x",vertical?Math.max(left+85,Math.min(right-85,x(median))):left+8)
+            .attr("y",vertical?top-37:Math.min(bottom-8,Math.max(top+16,y(median)-6)))
+            .attr("text-anchor",vertical?"middle":"start")
+            .attr("pointer-events","none").text("中位數 "+value);
+          if(vertical && x(median)<left+280)label.attr("x",left+280);
+        }
       }
-      notes.push("虛線：範圍中位數（地區等權）");
+      if(ctx.dualMode || cw<820) notes.push("虛線：範圍中位數（地區等權）");
     }
     if (notes.length) svg.append("text").attr("class","scatter-label")
       .attr("x",left).attr("y",top-23).text(notes.join("　·　"));

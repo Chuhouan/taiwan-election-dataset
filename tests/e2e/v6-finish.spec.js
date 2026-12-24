@@ -193,6 +193,7 @@ test("dumbbell order preserves the selected cohort across a reload",async({page}
 
 test("county time rail uses the selected series and hides for categorical data",async({page})=>{
   await page.goto("/explore/?mode=history&history-region=maps&history-county=10018&history-a=2020&history-b=2024&history-metric=dpp");
+  await page.locator("#expand-years").click();
   await expect(page.locator(".edition-series circle")).toHaveCount(8);
   await expect(page.locator('[data-edition-year="2020"]')).toHaveAttribute("data-rate","55.26%");
   await expect(page.locator('[data-edition-year="2024"]')).toHaveAttribute("data-rate","34.79%");

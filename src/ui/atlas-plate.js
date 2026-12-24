@@ -136,8 +136,8 @@ export function installAtlasPlate(ctx) {
         const candidate = datum.candidates.find(c => c.name === ctx.state.candidate);
         html += lead(candidate ? (candidate.votes * 100 / datum.total).toFixed(2) : "—", "%", ctx.state.candidate+" · 得票率",
           '<button class="plate-reset" type="button">回到第一名</button>');
-      } else if (r && metric !== "winner" && ctx.markReadout) {
-        const mark = ctx.markReadout(r);
+      } else if ((r || (primary && metric!=="swing")) && metric !== "winner" && ctx.markReadout) {
+        const mark = ctx.markReadout(datum);
         const value = Number.isFinite(mark.value)
           ? mark.unit === "票"
             ? fmt(mark.value)
@@ -146,7 +146,7 @@ export function installAtlasPlate(ctx) {
         html += lead(
           value, mark.unit, mark.label + (metric === "runner" ? " · 第二名" : ""),
           metric === "bivariate"
-            ? "<span><em>投票率</em>" + ctx.pct(ctx.turnoutOf(r)) + "</span>"
+            ? "<span><em>投票率</em>" + ctx.pct(ctx.turnoutOf(datum)) + "</span>"
             : "",
         );
       } else {
@@ -179,6 +179,19 @@ export function installAtlasPlate(ctx) {
       if (datum.candidates.length > 3) html += '<button class="plate-all" type="button">查看全部 ' + datum.candidates.length + (ctx.partyBallot()?" 個政黨":" 組候選人") + ' ↗</button>';
     }
     numbers.innerHTML = html;
+    if (primary || r) {
+      const count=(r || primary)?.total;
+      if(count && ctx.state.metric!=="validVotes") {
+        const note=document.createElement("span");
+        note.className="plate-valid";note.textContent="有效票 "+fmt(count);
+        numbers.querySelector("header").append(note);
+      }
+    }
+    const emphasis = ctx.state.metric==="winner" && ["area","symbols"].includes(ctx.mapEncoding);
+    numbers.classList.toggle("first-returns",emphasis);
+    if (emphasis && numbers.querySelector(".plate-lead")) {
+      numbers.append(numbers.querySelector(".plate-lead"));
+    }
     const reset = numbers.querySelector(".plate-reset");
     if (reset) reset.onclick = () => {
       const metric = $("#metric-mode");

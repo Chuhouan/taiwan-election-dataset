@@ -17,15 +17,25 @@ export function installElectionPicker(ctx, trigger, page) {
   const timeline = document.createElement("section");
   timeline.className = "picker-timeline";
   timeline.setAttribute("aria-label","各年收錄筆數");
-  form.before(timeline);
+  const yearsPanel = document.createElement("details");
+  yearsPanel.className = "picker-years";
+  yearsPanel.innerHTML = "<summary>年度分布</summary>";
+  yearsPanel.append(timeline);
+  if(innerWidth>=1024) form.after(yearsPanel);
+  else form.after(timeline);
+  const reset = document.createElement("button");
+  reset.type="button";reset.textContent="清除條件";reset.className="picker-clear";
+  reset.onclick=()=>timeline.querySelector("[data-clear]")?.click();
+  form.append(reset);
   timeline.onclick = event => {
     const item = event.target.closest("button");
     if (!item) return;
     if (item.hasAttribute("data-clear")) {
-      for (const input of form.elements) input.value = "";
+      for (const input of form.elements) if (input.name) input.value = "";
     } else {
       form.elements.year.value = form.elements.year.value === item.dataset.year ? "" : item.dataset.year;
     }
+    yearsPanel.open=false;
     limit = 75;
     render();
     results.scrollTop = 0;
@@ -78,9 +88,10 @@ export function installElectionPicker(ctx, trigger, page) {
       results.textContent = "沒有符合的選舉，請調整條件或清除篩選。";
       return;
     }
-    results.innerHTML = filtered.slice(0,limit).map(item=>{
+    results.innerHTML = filtered.slice(0,limit).map((item,i)=>{
       const id = item.workbench.election || catalogId(item.id);
-      return `<a href="${ctx.esc(href(id,region))}" data-picker-id="${ctx.esc(id)}"${ctx.state.e===id ? ' aria-current="true"' : ""}><time>${ctx.esc(item.date)}</time><strong>${ctx.esc(item.workbench.title)}</strong><small>${ctx.esc(item.status)}</small></a>`;
+      const repeated=i>0 && filtered[i-1].date===item.date;
+      return `<a class="${repeated?"same-date":"new-date"}" href="${ctx.esc(href(id,region))}" data-picker-id="${ctx.esc(id)}"${ctx.state.e===id ? ' aria-current="true"' : ""}><time>${ctx.esc(item.date)}</time><strong>${ctx.esc(item.workbench.title)}</strong><small>${ctx.esc(item.status)}</small></a>`;
     }).join("") + (filtered.length>limit ? '<button type="button" class="picker-more">顯示更多</button>' : "");
   }
   const presets = new URLSearchParams(location.search);

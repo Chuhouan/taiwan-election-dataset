@@ -157,7 +157,8 @@ export function renderResults(
         inconsistent +
         " 個選區原表票數合計不一致，保留逐人票數，暫不計算比例及差距。</p>"
       : "") +
-    (e.note ? '<p class="poll-note">' + esc(e.note) + "</p>" : "") +
+    (e.note && type==="indirect" ? '<details class="poll-note"><summary>投票口徑</summary>'+esc(e.note)+'</details>' :
+     e.note ? '<p class="poll-note">' + esc(e.note) + "</p>" : "") +
     (e.kind==="補選" && !previous && /議員|立法委員|國大代表/.test(e.name) ?
       '<p class="poll-note">未收錄該屆改選名單，僅列本次補選結果。</p>':"") +
     (e.rerun
@@ -415,7 +416,7 @@ export function renderResults(
         '<span style="flex:' + count + ';background:' + tint + '"></span>').join("") +
       '</div><ul>' + pieces.map(([name, count, tint]) =>
         '<li><i style="--vote-color:' + tint + '"></i><span>' + esc(name) + '</span><b>' +
-        num(count) + ' 票</b><strong>' + pct(count, r.cast) + '</strong></li>').join("") +
+        num(count) + ' 票</b>' + (pieces.length===2 && name!=="無效票" ? '' : '<strong>' + pct(count, r.cast) + '</strong>') + '</li>').join("") +
       '</ul></figure>';
   }
   // Compare a single ballot with its own allocation only. Missing seats

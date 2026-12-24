@@ -42,7 +42,12 @@ export default defineConfig({
     sourcemap: "hidden",
     target: "es2022",
     rollupOptions: {
-      output: { manualChunks: { "vendor-d3": ["d3", "topojson-client"] } },
+      // Both the async results route and the analysis workspace use this layout.
+      // Keep it independent of the entry module that awaits the results route.
+      output: { manualChunks: {
+        "vendor-d3": ["d3", "topojson-client"],
+        "chamber-layout": ["./src/data/chambers.js"],
+      } },
     },
   },
   test: { include: ["tests/unit/**/*.test.js"], environment: "node" },

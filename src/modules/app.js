@@ -1034,9 +1034,17 @@ export function install(ctx) {
         const index=ctx.state.metric==="winner"?0:1;
         const parties=new Set(ctx.scoped().map(r=>r.candidates[index]?.party).filter(Boolean));
         if(ctx.CFG[ctx.state.e].pres) ctx.national().candidates.forEach(c=>parties.add(c.party));
+        const totals=new Map();
+        for (const row of ctx.scoped()) {
+          const key=row.candidates[index]?.party;
+          totals.set(key,(totals.get(key)||0)+1);
+        }
+        const maximum=Math.max(1,...totals.values());
+        const compactList=ctx.atlasDesktop?.matches && !ctx.dualMode && ctx.state.chart==="map" && ctx.mapEncoding==="area" && parties.size<=4;
         html='<div class="legend-title">'+name+(index?" · 第二名政黨":" · 第一名政黨")+'</div><div class="legend-parties">'+
-          [...parties].map(p=>{
-            const count = ctx.scoped().filter(r=>r.candidates[index]?.party===p).length;
+          [...parties].sort((a,b)=>compactList?(totals.get(b)||0)-(totals.get(a)||0):0).map(p=>{
+            const count = totals.get(p)||0;
+            if(compactList) return '<span class="party-meter"'+(count?' data-party-preview="'+ctx.esc(p)+'"':'')+'>'+partyIcon(p,ctx.state.e)+ctx.esc(p)+'<i style="--strength:'+100*count/maximum+'%;--party:'+ctx.color(p)+'"></i><b>'+count+'</b></span>';
             const preview = count && !ctx.dualMode ? ' data-party-preview="'+ctx.esc(p)+'"' : '';
             return '<span'+preview+'><i style="background:'+ctx.color(p)+'"></i>'+partyIcon(p, ctx.state.e)+ctx.esc(p)+' '+count+'</span>';
           }).join("")+'</div>';

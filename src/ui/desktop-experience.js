@@ -274,7 +274,14 @@ export function installDesktopExperience(ctx) {
             ({winner:"第一名政黨",runner:"第二名政黨",share:"得票率"}[metric] || ctx.metricDefinition().title))),
         hex: unit + " · 等權格網", bubble: unit + " · 有效票規模", ternary: "三方得票率",
         small: seats ? "立法委員席次" : "候選人得票率比較",
-        scatter: $("#distribution-style").selectedOptions[0]?.textContent || "統計分布",
+        scatter: ({
+          histogram: (ctx.hasSharedBallot()?ctx.state.candidate+"得票率":"前兩名差距")+"分布",
+          ecdf:(ctx.hasSharedBallot()?ctx.state.candidate+"得票率":"前兩名差距")+" · 累積地區比例",
+          box:ctx.state.candidate+"得票率 · 縣市內分布",
+          swarm:"前兩名差距分布",
+          dumbbell:"候選人得票率對照",
+          scatter:"地區指標對照",
+        })[distribution] || "統計分布",
       };
       $("#chart-question").textContent = ctx.dualMode ? "地圖與" + titles[chart] : titles[chart];
     }
@@ -301,6 +308,17 @@ export function installDesktopExperience(ctx) {
         (["swarm","dumbbell"].includes(ctx.state.distribution) ? "" : " · " + ctx.state.candidate);
     if (chart === "ternary") encoding = "每點一" + scope.unit + (ctx.dualMode ? " · 越靠近頂點，該候選人占比越高" : " · ◆ 全臺基準 · 越靠近某頂點，該候選人的占比越高");
     if (seats) encoding = ctx.fullParliament ? "每點一席 · 顏色依當選時政黨，輪廓區分席次類別" : "區域類別 73 席 · 全院 113 席";
+    if(innerWidth>=1024 && chart==="scatter") {
+      if(distribution==="scatter") encoding= (ctx.axes.size==="votes" ? "點面積＝有效票" : "等大圓點")+
+        (ctx.scatterSettings.neutral ? " · 中性色" : ctx.axes.color==="county" ? " · 顏色＝所屬縣市" : " · 顏色＝第一名政黨");
+      if(distribution==="histogram") encoding="每格 5 個百分點 · 地區數";
+      if(distribution==="box") encoding="箱體為中間一半 · 箱內線為中位數 · n 為地區數";
+      if(distribution==="swarm") encoding="地區等權 · 縱向僅作避讓";
+      if(distribution==="dumbbell") encoding="";
+      if(distribution==="ecdf") encoding="不高於該值的地區占比 · 地區等權";
+    }
+    if(innerWidth>=1024 && chart==="ternary") encoding="每點一"+scope.unit+" · 越近頂點，該候選人得票率越高";
+    if(innerWidth>=1024 && chart==="hex") encoding= "每格一"+scope.unit+" · "+(ctx.chartOptions.hexLayout==="geo" && ctx.isLeg() ? "依縣市分組" : arrangements[ctx.chartOptions.hexLayout]);
     $("#chart-guide-encoding").textContent = ctx.dualMode ? "左側地圖與右側圖表使用相同地區集合，編碼見各側圖例" : encoding;
     $("#chart-guide-hint").textContent = chart === "scatter" && ctx.state.distribution === "histogram"
       ? "點選柱形會將該區間地區設為分析範圍"

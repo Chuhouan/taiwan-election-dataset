@@ -1,3 +1,4 @@
+import "./styles/reframe.css";
 import "./styles/precision.css";
 import "./styles/glass.css";
 import "./styles/studio.css";

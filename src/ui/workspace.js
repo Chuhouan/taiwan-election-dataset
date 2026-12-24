@@ -115,6 +115,7 @@ export function installWorkspace(ctx) {
     node.before(marker);
     return marker;
   });
+  const axisControls = ["y","x"].map(axis=>$("#axis-"+axis)?.closest("label")).filter(Boolean);
   ctx.presentPaneLayout = () => {
     const dual = ctx.dualMode;
     if (!dual && ctx.state.chart === "map") {
@@ -135,9 +136,21 @@ export function installWorkspace(ctx) {
       if (dual) {
         const target = $(i === 5 ? "#right-pane-tools" : i === 4 ? "#left-pane-focus" : "#left-pane-tools");
         if (node.parentElement !== target) target.append(node);
+      } else if (node.id==="labels-toggle" && ctx.flatChartTabs?.matches && ctx.state.chart==="map" && document.documentElement.dataset.page==="explore"){
+        const tools=$(".map-controls");
+        if(node.parentElement!==tools) tools.prepend(node);
       } else if (node.previousSibling !== homes[i]) homes[i].after(node);
     });
     const flat = !!ctx.flatChartTabs?.matches;
+    const onPlot=flat && !dual && ctx.state.chart==="scatter" && ctx.state.distribution==="scatter" && !$("#axes-control")?.hidden;
+    const axisParent=onPlot ? $("#chart-pane") : $("#axes-control");
+    for(const control of axisControls){
+      control.classList.toggle("plot-axis-select",onPlot);
+      const axis=control.querySelector("select").id.slice(-1);
+      const caption=axis.toUpperCase()+"軸"+(onPlot && ctx.scatterSettings[axis+"Scale"]==="log" ? " · 對數" : "");
+      if(control.firstChild.textContent!==caption)control.firstChild.textContent=caption;
+      if (axisParent && control.parentElement!==axisParent) axisParent.prepend(control);
+    }
     paneChart.value = flat && ctx.state.chart === "scatter"
       ? "distribution:" + ctx.state.distribution
       : ctx.state.chart;

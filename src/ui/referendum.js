@@ -285,6 +285,13 @@ function setup(dialog, data) {
     $("#rf-metric").value = metric;
     $("#rf-sort").value = sort;
     if (mapped) {
+      if (innerWidth>=1024) {
+        const rule=document.createElement("details");
+        rule.className="rf-rule";
+        rule.innerHTML="<summary>通過條件與票數</summary>";
+        rule.append($(".rf-criterion"),$(".rf-stats"));
+        $(".rf-law").append(rule);
+      }
       const plane = document.createElement("div");
       plane.className = "rf-plane";
       plane.innerHTML =

@@ -29,7 +29,7 @@ export function gapBand(gap) {
 export function artColor(ctx,record,key) {
   const color=ctx.fill(record,key);
   if (!mapStyles[ctx.mapEncoding] || !record?.total) return color;
-  if (ctx.mapEncoding==="dots") return "#192d41";
+  if (ctx.mapEncoding==="dots") return document.documentElement.dataset.theme==="night" ? "#192d41" : "#e3ebf0";
   const gap=ctx.marginOf(record);
   if (record.candidates?.length < 2 || !Number.isFinite(gap)) return "url(#map-missing)";
   const mix=ctx.mapEncoding==="peaks" ? .18 : bands[gapBand(gap)];

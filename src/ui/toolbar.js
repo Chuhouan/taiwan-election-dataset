@@ -112,7 +112,7 @@ export function install(ctx) {
     if (ev.target.closest("button")) ctx.researchMenu.open = false;
   });
   ctx.$("#metric-mode").onchange = (ev) => {
-    if (ctx.state.chart === "map") ctx.mapEncoding="area";
+    if (ctx.state.chart === "map" && ctx.mapEncoding !== "symbols") ctx.mapEncoding="area";
     ctx.state.metric = ev.target.value;
     ctx.state.sort = "metric";
     ctx.updateUI();

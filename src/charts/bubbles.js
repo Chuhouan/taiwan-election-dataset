@@ -429,7 +429,7 @@ export function installBubbles(ctx) {
       tall = document.body.classList.contains("town-bubble-atlas") && ch >= 1040,
       coastFrame = coast && !ctx.dualMode && plotWidth >= 900 && ch - top >= 250
         ? outlined
-          ? tall ? {x:plotWidth*.025, y:12, width:plotWidth*.72, height:ch-42}
+          ? tall ? {x:plotWidth*.01, y:12, width:Math.min(plotWidth*.755,plotWidth*.99-276), height:ch-42}
             : {x:plotWidth*(ctx.state.county ? .35 : .255), y:0, width:plotWidth*(ctx.state.county ? .35 : .45), height:ch}
           : {x: plotWidth * .34, y: 10, width: plotWidth * .37, height: ch - 20}
         : null,
@@ -506,7 +506,7 @@ export function installBubbles(ctx) {
     return (rank)=>{
       const d=rows[rank-1]||rows[ranking.halfCount-1];
       const cx=x(d.rank),cy=y(d.cumulative);
-      note.text("前 "+d.rank+" 地區 · 累計 "+d.cumulative.toFixed(2)+"%");
+      note.text("前 "+d.rank+" 地區 · 占範圍 "+d.cumulative.toFixed(2)+"%");
       line.attr("d","M"+cx+","+h+"V"+cy);
       dot.attr("cx",cx).attr("cy",cy);
     };
@@ -543,10 +543,8 @@ export function installBubbles(ctx) {
     const room = plotWidth-rightEdge-48;
     reading.hidden=!coastFrame || room<222 || ch<310 || ctx.chartOptions.bubbleLayout === "county" && !outlined;
     pane.classList.toggle("side-reading", !reading.hidden);
-    const coverage=drawCoverage(svg,ranking,!outlined && !reading.hidden && ctx.atlasDesktop?.matches ? {
-      x:plotWidth*.045, y:top+ch*.13+161,
-      w:Math.min(275,plotWidth*.19), h:Math.min(116,ch-top-ch*.13-161-157),
-    } : null);
+    reading.querySelector(".bubble-curve")?.remove();
+    let coverage;
     if (!reading.hidden) {
       reading.style.width=Math.min(room, Math.max(244, plotWidth*.21))+"px";
       const rows=new Map(ranking.rows.map((d,i)=>[ctx.keyOf(d.r),i+1]));
@@ -576,6 +574,13 @@ export function installBubbles(ctx) {
           '<footer>'+(row.candidates.length>1?'前兩名差距　'+ctx.marginOf(row).toFixed(2)+' 個百分點':'同額競選')+'</footer>';
       };
       ctx.readBubble();
+      if(!outlined && ctx.atlasDesktop?.matches && ch>=435 && rows.size>=5){
+        const width=parseFloat(reading.style.width);
+        const curve=ctx.d3.select(reading).insert("svg",".bubble-jump")
+          .attr("class","bubble-curve").attr("viewBox","0 0 "+width+" 122");
+        coverage=drawCoverage(curve,ranking,{x:3,y:32,w:width-47,h:63});
+        coverage?.(rows.get(ctx.keyOf(last)));
+      }
     } else ctx.readBubble=null;
     const insets = [...new Map(nodes.filter(d=>d.inset).map(d=>[d.inset.county,d.inset])).values()];
     svg.selectAll(":scope > text.bubble-island-name").data(insets,d=>d.county).join("text")

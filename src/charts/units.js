@@ -493,7 +493,11 @@ export function install(ctx) {
       const span=cw*.19;
       ledger.append("text").attr("font-size",14).text("各地第一名政黨");
       counts.slice(0,Math.max(1,Math.floor((ch*.7-15)/54))).forEach(([party,n],i)=>{
-        const line=ledger.append("g").attr("transform","translate(0,"+(i*54+40)+")");
+        const line=ledger.append("g").attr("transform","translate(0,"+(i*54+40)+")")
+          .attr("pointer-events","all")
+          .on("pointerenter",()=>stage.selectAll(".unit").classed("tile-muted",d=>d.r.candidates[0]?.party!==party))
+          .on("pointerleave",()=>stage.selectAll(".unit").classed("tile-muted",false));
+        line.append("rect").attr("width",span).attr("y",-25).attr("height",51).attr("fill","transparent");
         line.append("text").attr("font-size",15).text(party);
         line.append("text").attr("text-anchor","end").attr("x",span).attr("font-size",24).text(n);
         line.append("rect").attr("y",10).attr("height",4).attr("width",span).attr("fill","var(--rule)");
@@ -505,7 +509,7 @@ export function install(ctx) {
     if (geo) geo.textContent = ctx.isLeg() ? "依縣市排列" : "相對地理位置";
     if (layout.summary) ctx.drawHexRanking(svg, rs, cw, top, bot);
     else svg.selectAll(".hex-ranking").remove();
-    const joining = stage.selectAll(".unit").data(nodes, (d) => d.key);
+    const joining = stage.selectAll(".unit").classed("tile-muted",false).data(nodes, (d) => d.key);
     joining
       .exit()
       .transition()
