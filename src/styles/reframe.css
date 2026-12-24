@@ -18,6 +18,25 @@
   .atlas-nav a {font-size:clamp(13px,1.06vw,17px)!important;color:#c0d2da!important;letter-spacing:0!important}
   .atlas-nav a[aria-current],.atlas-nav a:hover {color:white!important}
   .atlas-nav a[aria-current]::after {left:15%!important;right:15%!important;bottom:0!important}
+  :is(.map-toolbar,#primary-chart-controls,#chart-options,.history-workspace,#county-history-dialog) input[type=checkbox]:not([role=switch]), #history-arrows {
+    min-height:16px!important;height:16px!important;width:16px!important;min-width:16px!important;
+    padding:0!important;box-shadow:none!important;accent-color:var(--ink-action)
+  }
+  body:not(.dual-view):is([data-art-style=dots],[data-art-style=peaks]):has(#legend .map-overlay-key) #chart-guide-encoding{display:none!important}
+  #evidence-dialog {
+    width:min(680px,88vw)!important;background:var(--panel)!important;color:var(--pen)!important;
+    padding:22px 26px!important;overflow-wrap:anywhere;
+    &::backdrop{background:#061b2f52}
+    :is(p,summary,label,input,select){font-size:14px!important;line-height:1.55}
+    :is(input,select){width:100%;height:38px!important;padding:4px 10px!important}
+    h3{margin:16px 0 4px;font-size:15px}
+    .evidence-value{margin:4px 0;color:var(--pen)!important}
+    details{border-top:1px solid var(--hair);margin-top:20px;padding-top:12px}
+    summary{color:var(--ink-action);cursor:pointer}
+  }
+  .map-drawing-state{position:absolute;top:12px;right:var(--inset);z-index:4;
+    font:600 14px/1.5 var(--frame-type);padding:5px 14px;color:var(--on-action);background:var(--ink-action);
+    pointer-events:none;border-radius:18px}
   button:focus-visible,select:focus-visible{outline-offset:1px!important}
 }
 .tool-name {display:none}
@@ -246,7 +265,7 @@ body[data-hex-rail=true][data-plot-metric=winner].detail-closed:not(.dual-view,.
   }
   .archive-entry {display:flex!important;flex-wrap:wrap!important;align-items:baseline;gap:4px 8px!important;padding:12px 16px!important;border-bottom:1px solid var(--hair)!important}
   .archive-entry b{flex-basis:100%;font-size:15px!important}
-  .archive-entry em{order:-1;flex:1;font-size:12px!important;overflow-wrap:anywhere;font-weight:500!important;line-height:1.4}
+  .archive-entry em{order:-1;flex:0 1 auto;font-size:12px!important;overflow-wrap:anywhere;font-weight:500!important;line-height:1.4}
   .archive-entry span{order:-2;color:var(--faint)!important}
   .archive-entry small.archive-audit-flag{font-size:12px!important;line-height:1.45;display:block!important}
   .archive-result-heading{gap:12px;flex-wrap:wrap;padding-block:12px!important}

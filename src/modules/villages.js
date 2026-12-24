@@ -706,7 +706,7 @@ export function install(ctx) {
     ctx.$("#village-map").innerHTML = "";
     ctx.$("#village-map").removeAttribute("data-feature-count");
     ctx.$("#village-list").innerHTML = "";
-    ctx.$("#village-detail").textContent = "按需載入目前縣市圖資與選舉結果…";
+    ctx.$("#village-detail").textContent = "載入目前縣市圖資與選舉結果…";
     ctx.$("#village-tip").hidden = true;
     ctx.villageZoom = null;
     try {

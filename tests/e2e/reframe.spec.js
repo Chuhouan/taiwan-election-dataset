@@ -115,3 +115,56 @@ test("north arrow stays clear of the summary in every map style on a short deskt
     })).toBeGreaterThan(10);
   }
 });
+
+test("the 1994 provincial council uses its own counties in both result browsers",async({page})=>{
+  await page.goto("/explore/?e=catalog-965dd1723f99ad9dfd4ab25c946533d0");
+  const districts=page.locator("#poll-list [data-row]");
+  await expect(districts).toHaveCount(21);
+  await expect(districts.first()).toContainText(/[臺台]北[縣县]/);
+  await expect(districts.first()).toContainText("周慧瑛");
+  await expect(districts.nth(1)).toContainText(/宜[蘭兰][縣县]/);
+  await districts.nth(1).click();
+  await expect(page.locator("#poll-detail")).toContainText(/[劉刘]守成/);
+  await page.goto("/explore/?mode=history&archive=a71d8278c977a66&archive-year=1994&archive-county=01002");
+  await expect(page.locator("#archive-detail h3")).toHaveText(/宜[蘭兰][縣县]/);
+  await expect(page.locator("#archive-detail")).toContainText("232,350");
+  await expect(page.locator("#archive-contests button")).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator("#archive-detail h3")).toHaveText(/宜[蘭兰][縣县]/);
+});
+
+test("asynchronous map marks finish after a reload and a rapid style change",async({page})=>{
+  await page.goto("/explore/?l=town&map-encoding=dots");
+  const image=page.locator("#map .art-marks image[data-count]");
+  await expect(image).toHaveAttribute("data-count",/^[1-9]\d{4,}$/,{timeout:15000});
+  await expect(page.locator(".map-drawing-state")).toHaveCount(0);
+  await expect(page.locator("#legend .map-overlay-key")).toBeVisible();
+  await expect(page.locator("#chart-guide-encoding")).not.toBeVisible();
+  await page.reload();
+  await page.locator('[data-map-style=peaks]').click();
+  await expect(page.locator("#map .art-marks path").first()).toBeVisible({timeout:10000});
+  await expect(page.locator(".map-drawing-state")).toHaveCount(0);
+  await expect(image).toHaveCount(0);
+  await page.locator('[data-map-style=area]').click();
+  await expect(page.locator("#map .art-marks")).toHaveCount(0);
+});
+
+test("source details keep raw records behind a disclosure and omit out-of-scope elections",async({page})=>{
+  await page.goto("/explore/?l=town");
+  await expect(page.locator("#analysis-status")).toContainText(/地[圖图]/);
+  await expect(page.locator("#analysis-status")).not.toContainText(/地[圖图]地[圖图]/);
+  await page.locator(".workspace-more summary:visible").first().click();
+  await page.locator("#source-badge").click();
+  await expect(page.locator("#evidence-search")).toHaveValue("");
+  await expect(page.locator("#evidence-dataset")).toHaveValue("president:2024:county");
+  await page.locator("#evidence-search").fill("president:1996:county");
+  await expect(page.locator("#evidence-dataset option")).toHaveCount(1);
+  const detail=page.locator("#evidence-detail");
+  await expect(detail).toContainText(/整[縣县]市/);
+  expect(await detail.innerText()).not.toContain("SHA-256");
+  await detail.locator("summary").click();
+  expect(await detail.innerText()).toContain("SHA-256");
+  await page.locator("#evidence-search").fill("");
+  await expect(page.locator("#evidence-dataset option")).not.toHaveCount(0);
+  expect((await page.locator("#evidence-dataset option").allTextContents()).filter(x=>/村里[長长]|[鄉乡][鎮镇]市[長长]/.test(x))).toEqual([]);
+});

@@ -1642,13 +1642,13 @@ export function install(ctx) {
     ctx.$("#county-history-source").textContent =
       "中選會原始結果 · " +
       elections.length +
-      "屆／" +
+      " 屆 · " +
       available +
-      "個可用縣市結果" +
+      " 筆縣市結果" +
       (available < elections.length * 22
         ? "／" + (elections.length * 22 - available) + "個缺資料"
         : "") +
-      "；保留原始縣市組成、來源檔SHA256。政黨未提名不填0。";
+      " · 未提名不計為零";
     svg.attr("data-ready", "true");
     ctx.countyHistoryResizeSignature = svg.node().clientWidth + "x" + svg.node().clientHeight;
     ctx.updateHash();
@@ -1685,7 +1685,7 @@ export function install(ctx) {
       ctx.countyHistoryCache.set(kind, entry);
     }
     ctx.$("#county-history-readout").textContent =
-      "按需載入" + ctx.countyHistoryType().title + "資料…";
+      "載入" + ctx.countyHistoryType().title + "資料…";
     ctx.d3.select("#county-history-chart").selectAll("*").remove();
     try {
       const asset = await ctx.countyHistoryCache.get(kind).promise;

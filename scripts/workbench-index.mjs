@@ -1,5 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { placeName } from "../src/data/election-workbench.js";
+import { archivePlaceName } from "../src/data/election-workbench.js";
 
 export async function writeElectionIndex(directory) {
   const json = async (file) =>
@@ -55,7 +55,7 @@ export async function writeElectionIndex(directory) {
       throw Error("Conflicting proposal totals: " + election.ballot);
     }
     const regional = sets.flatMap((set) => [
-      ...set.contests.map((contest) => placeName(contest.county)),
+      ...set.contests.map((contest) => archivePlaceName(set.id, contest.county)),
       ...(aggregates[set.id] || []).map((unit) => unit.name),
     ]);
     const areas = [

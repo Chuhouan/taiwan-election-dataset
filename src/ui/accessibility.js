@@ -21,10 +21,10 @@ export function install(ctx) {
   ctx.accessibilityTimer = 0;
   function announceAnalysisState() {
     const election = ctx.$("#election").selectedOptions[0]?.textContent || "",
-      chart =
-        ctx.$('button[data-chart="' + ctx.state.chart + '"]')?.textContent ||
-        "",
-      scope = ctx.$("#scope-summary").textContent.replace(/\s+/g, " ").trim(),
+      tab = ctx.$('button[data-chart="' + ctx.state.chart + '"]'),
+      chart = tab?.querySelector("span")?.textContent || tab?.title || tab?.textContent || "",
+      scope = Array.from(ctx.$("#scope-summary").children, node => node.textContent.trim())
+        .filter(Boolean).join("，"),
       region = ctx.rec();
     const detail =
       ctx.state.key && region

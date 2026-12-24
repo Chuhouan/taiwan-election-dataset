@@ -73,7 +73,7 @@ export async function draw(
       .join("")}
     </svg>
     <div class="rf-ramp"><span>${metric==="turnout"?"投票":"同意"}／${denominator}</span>${uniform ? valid.length ? "同值 "+pct(valid[0]) : "無資料" : `${lo}%<i style="background:linear-gradient(to right,${colors.join(",")})"></i>${hi}%`}${valid.length<rows.length?" · 灰色無資料":""}</div>
-    <small>縣市示意 · Taiwan Atlas 0.0.2 · 離島比例不同</small>`;
+    <small title="Taiwan Atlas 0.0.2">縣市示意 · Taiwan Atlas · 離島比例不同</small>`;
   const info = plane.querySelector(".rf-inspect");
   const list = plane.querySelector(".rf-scroll");
   const buttons = Array.from(plane.querySelectorAll(".rf-row"));

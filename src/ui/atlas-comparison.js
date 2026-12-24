@@ -358,11 +358,10 @@ export function installAtlasComparison(ctx) {
       )
       .join("");
     idle =
-      "橫軸 " +
       label(metric) +
       "（" +
       fields[metric][1] +
-      "） · 柱色為第一名政黨";
+      "） · 地區數按領先政黨分色";
   }
   function showBin(i) {
     preview = i;
@@ -545,7 +544,7 @@ export function installAtlasComparison(ctx) {
         : "沒有符合目前分析條件的地區。";
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = rows.length ? "顯示全部列" : "返回調整條件";
+      button.textContent = rows.length ? "顯示所有地區" : "返回調整條件";
       button.onclick = () =>
         rows.length ? clearLocal() : ctx.setAtlasView("plot");
       empty.append(button);
@@ -601,7 +600,7 @@ export function installAtlasComparison(ctx) {
       ? shown.includes(pin)
         ? "定位 " + pin.name
         : "恢復並定位 " + pin.name
-      : "點列固定地區";
+      : "點選地區可固定";
     hot = "";
     for (const el of list.querySelectorAll(".ac-match"))
       el.classList.remove("ac-match");
@@ -624,8 +623,8 @@ export function installAtlasComparison(ctx) {
         : d === pin
           ? shown.includes(d)
             ? "固定查看"
-            : "固定 · 表外"
-          : "首列";
+            : "已固定 · 不在目前列表"
+          : "預覽";
     const common = ctx.hasSharedBallot(),
       same = ref && (common || (!ctx.isLeg() && ref.r.county === d.r.county));
     const national = common && ctx.records["00000/000"];
@@ -880,7 +879,7 @@ export function installAtlasComparison(ctx) {
         )
         .join("");
     basis = common
-      ? "每列合計 100%"
+      ? "每個地區合計 100%"
       : "得票結構由左至右依次為當地前兩名與其餘合計";
     const previous = pending?.get("ac-subject") ?? subject.value;
     subject.hidden = !common;
@@ -909,7 +908,7 @@ export function installAtlasComparison(ctx) {
       order = 1;
     }
     $("#ac-notes").textContent =
-      "資料來源　中央選舉委員會　·　前兩名票差除以當地有效票，再乘 100 為百分點差。點選區間與搜尋僅限制本表。" +
+      "資料來源　中央選舉委員會　·　前兩名票差除以當地有效票，再乘 100 為百分點差。區間和搜尋只影響此表。" +
       (party ? "政黨票領先地區數與分配席次不同。" : "") +
       (e === "partylist_2008" ? "缺少選舉人數與投票數，投票率不計。" : "") +
       (e === "mayor_2022" ? "嘉義市採 12 月 18 日重行選舉；其餘地區採 11 月 26 日。" : "") +

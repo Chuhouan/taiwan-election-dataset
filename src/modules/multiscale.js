@@ -490,7 +490,7 @@ export function install(ctx) {
     ctx.scalePayload = null;
     ctx.$("#scale-chart").removeAttribute("data-ready");
     ctx.$("#scale-readout").textContent =
-      "按需載入 " + ctx.data.counties[county] + " 村里統計…";
+      "載入 " + ctx.data.counties[county] + " 村里統計…";
     try {
       const payload = await ctx.loadVillagePayload("president", county, "");
       if (request !== ctx.scaleRequest || !ctx.$("#scale-dialog").open) return;

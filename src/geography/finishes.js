@@ -59,11 +59,19 @@ export function renderArt(ctx){
   else if(world.select(".atlas-relief").empty()) relief(ctx);
   const needed=mode==="dots"||mode==="peaks";
   const included=needed ? new Set(ctx.scoped().map(ctx.keyOf)) : new Set();
-  const signature=[mode,state.e,state.level,ctx.colorMode,...included].join("|");
+  const signature=[mode,state.e,state.level,ctx.colorMode,document.documentElement.dataset.theme,...included].join("|");
   if(geometryCache.get(world.node())===signature) return;
   geometryCache.set(world.node(),signature);
   world.selectAll(".art-marks").remove();
+  const host = ctx.$("#map-host");
+  host.querySelector(".map-drawing-state")?.remove();
+  ctx.mapSvg.attr("aria-busy",needed ? "true" : null);
   if(!needed) return;
+  const progress = document.createElement("span");
+  progress.className = "map-drawing-state";
+  progress.setAttribute("role","status");
+  progress.textContent = mode==="dots" ? "正在繪製選票點位…" : "正在繪製票差…";
+  host.append(progress);
   ctx.peakMax=null;
   const group=world.insert("g",".county-borders").attr("class","art-marks")
     .attr("aria-hidden","true").attr("pointer-events","none");
@@ -86,6 +94,11 @@ export function renderArt(ctx){
     if(group.node()?.isConnected && ctx.mapEncoding===mode){
       ctx.mapEncoding="area";
       ctx.updateUI();
+    }
+  }).finally(()=>{
+    if (progress.isConnected) {
+      progress.remove();
+      ctx.mapSvg.attr("aria-busy",null);
     }
   });
 }

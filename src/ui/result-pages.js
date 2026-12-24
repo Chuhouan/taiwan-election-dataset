@@ -1,7 +1,7 @@
 import {candidatePortrait} from "./candidate-portraits.js";
 import { partyIcon } from "./party-emblems.js";
 import { electedMark } from "./elected-mark.js";
-import { locationAliases } from "../data/election-workbench.js";
+import { correctionText, locationAliases } from "../data/election-workbench.js";
 import { pollURL } from "./election-entry.js";
 import "../styles/result-pages.css";
 import recallPortraits from "../data/recall-portraits.json" with { type: "json" };
@@ -364,7 +364,7 @@ export function renderResults(
     );
     const { slots, radius } = chamberLayout(total, false);
     const pointRadius=innerWidth >= 1024 && total <= 6 ? 52 : radius;
-    return '<svg class="poll-seat-arc" viewBox="0 0 900 ' + Math.max(470, Math.ceil(454 + pointRadius)) + '" role="group" aria-label="表列當選席次，每點一席">' +
+    return '<svg class="poll-seat-arc" viewBox="0 0 900 ' + Math.max(470, Math.ceil(454 + pointRadius)) + '" role="group" aria-label="當選席次，每點一席">' +
       (total <= 11 && total > 1 && innerWidth >= 1024 ? '<path class="seat-guide" d="M95 450 A355 355 0 0 1 805 450"/>' : "") +
       ordered.map(({party, row, name}, i) => {
         const {x, y} = slots[i];
@@ -395,7 +395,7 @@ export function renderResults(
         const text=esc(c.name+" · "+num(c.votes)+" 票 · "+pct(c.votes,basis)+" · "+(c.elected?"當選":"未當選"));
         return '<button type="button" data-rank="'+i+'" aria-label="'+text+'" class="'+(c.elected?"won":"lost")+
           (c===last||c===next?" boundary":"")+'"><i style="height:'+unit(c.votes,candidates[0].votes)+'"></i></button>';
-      }).join("")+'</div><div class="field-readout"><span>亮色為當選者</span><span role="status">點選直條定位候選人</span></div></section>';
+      }).join("")+'</div><div class="field-readout"><span>青色為當選者</span><span role="status">點選長條查看候選人</span></div></section>';
   }
   function splitVote(candidates,basis) {
     if (!candidates.every(c=>Number.isFinite(c.votes)) || candidates.reduce((sum,c)=>sum+c.votes,0)!==basis) return "";
@@ -557,7 +557,7 @@ export function renderResults(
       "</div>" +
       (r.correction
         ? "<p>" +
-          esc(r.correction.note) +
+          esc(correctionText(r.correction.note)) +
           ' <a target="_blank" rel="noopener" href="' +
           esc(r.correction.source) +
           '">核對原件 ↗</a></p>'
@@ -571,7 +571,7 @@ export function renderResults(
     if (!linked) return;
     linked.bar.classList.remove("reading");
     linked.row?.classList.remove("reading");
-    linked.status.textContent="點選直條定位候選人";
+    linked.status.textContent="點選長條查看候選人";
     linked=null;
   };
   main.onpointerover = main.onfocusin = (event) => {
@@ -771,7 +771,7 @@ export function renderResults(
         ? ""
         : seats(
             elected.map((c) => [c.party, 1]),
-            mayor ? "當選人數" : "表列當選席次",
+            mayor ? "當選人數" : "當選席次",
             !mayor && (family || type === "districts")
               ? found.flatMap(r => winners(r).map(c => ({
                   party: c.party, name: placename(r) + " · " + c.name, row: rows.indexOf(r),

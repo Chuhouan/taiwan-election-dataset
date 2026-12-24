@@ -1,3 +1,5 @@
+import { archivePlaceName, correctionText, inArchiveScope } from "../data/election-workbench.js";
+
 /** Explicit module installer; dependencies are supplied by the application context. */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -39,7 +41,7 @@ export function install(ctx) {
     );
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<dialog id="archive-dialog" aria-labelledby="archive-title"><header class="archive-header"><div><span>HISTORICAL ELECTION RECORDS</span><h2 id="archive-title">歷史選舉資料室</h2></div><div><button id="archive-national">總統歷屆圖表</button><button id="archive-close" aria-label="關閉歷史資料室">×</button></div></header><div class="archive-controls"><label>年份<select id="archive-year"></select></label><label>選舉層級<select id="archive-category"><option value="">全部</option><option>中央</option><option>地方</option></select></label><label>職位<select id="archive-office"></select></label><span id="archive-catalog-count"></span></div><div class="archive-workspace"><aside class="archive-catalog-panel"><div class="archive-pane-label">原始表組</div><div id="archive-entries"></div></aside><section class="archive-results-panel"><div class="archive-result-heading"><div><span id="archive-year-label"></span><h3 id="archive-office-label">選擇選舉資料</h3></div><div class="archive-downloads"><button id="archive-county-history" hidden>縣市跨屆比較 ↗</button></div></div><div class="archive-scope-controls"><label class="sr-only" for="archive-county">原始縣市</label><select id="archive-county"><option value="">全部原始縣市</option></select><input id="archive-search" type="search" aria-label="搜尋歷史選區、地名或候選人" placeholder="搜尋選區、地名或候選人"><span id="archive-scope-count"></span></div><div class="archive-analysis"><aside class="archive-contest-panel"><div id="archive-contests"></div><div class="archive-pager"><button id="archive-prev" aria-label="上一頁">←</button><span id="archive-page"></span><button id="archive-next" aria-label="下一頁">→</button></div></aside><section id="archive-detail" aria-live="polite"><p>按需載入歷史結果…</p></section></div></section></div><footer class="archive-footer"><span>資料：中選會原始 CSV 快照 · 保留當屆行政區、選區及當選狀態</span><details><summary>統計口徑與來源</summary><div id="archive-method"></div></details></footer></dialog>`,
+    `<dialog id="archive-dialog" aria-labelledby="archive-title"><header class="archive-header"><div><span>HISTORICAL ELECTION RECORDS</span><h2 id="archive-title">歷史選舉資料室</h2></div><div><button id="archive-national">總統歷屆圖表</button><button id="archive-close" aria-label="關閉歷史資料室">×</button></div></header><div class="archive-controls"><label>年份<select id="archive-year"></select></label><label>選舉層級<select id="archive-category"><option value="">全部</option><option>中央</option><option>地方</option></select></label><label>職位<select id="archive-office"></select></label><span id="archive-catalog-count"></span></div><div class="archive-workspace"><aside class="archive-catalog-panel"><div class="archive-pane-label">選舉列表</div><div id="archive-entries"></div></aside><section class="archive-results-panel"><div class="archive-result-heading"><div><span id="archive-year-label"></span><h3 id="archive-office-label">選擇選舉資料</h3></div><div class="archive-downloads"><button id="archive-county-history" hidden>縣市跨屆比較 ↗</button></div></div><div class="archive-scope-controls"><label class="sr-only" for="archive-county">當屆縣市</label><select id="archive-county"><option value="">全部縣市</option></select><input id="archive-search" type="search" aria-label="搜尋歷史選區、地名或候選人" placeholder="搜尋選區、地名或候選人"><span id="archive-scope-count"></span></div><div class="archive-analysis"><aside class="archive-contest-panel"><div id="archive-contests"></div><div class="archive-pager"><button id="archive-prev" aria-label="上一頁">←</button><span id="archive-page"></span><button id="archive-next" aria-label="下一頁">→</button></div></aside><section id="archive-detail" aria-live="polite"><p>載入歷史結果…</p></section></div></section></div><footer class="archive-footer"><span>中選會 · 依當屆行政區與選區列示</span><details><summary>統計口徑與來源</summary><div id="archive-method"></div></details></footer></dialog>`,
   );
 
   function archiveCandidateElected(candidate, contest) {
@@ -97,7 +99,7 @@ export function install(ctx) {
     const counts = new Map();
     for (const { office } of entries)
       counts.set(office, (counts.get(office) || 0) + 1);
-    ctx.$("#archive-catalog-count").textContent = entries.length + " / " + ctx.archiveCatalog.entries.length + " 組原始表";
+    ctx.$("#archive-catalog-count").textContent = entries.length + " / " + ctx.archiveCatalog.entries.length + " 組資料";
     ctx.$("#archive-entries").innerHTML =
       entries
         .map(
@@ -113,11 +115,11 @@ export function install(ctx) {
             "</span><b>" +
             ctx.esc(e.office) +
             "</b>" +
-            (e.sourceFormat || e.office.includes("補選") ||
-            counts.get(e.office) > 1
+            (e.scopeLabel !== "全國" && (e.sourceFormat || e.office.includes("補選") ||
+            counts.get(e.office) > 1)
               ? "<em>" +
                 ctx.esc(
-                  e.scopeLabel || e.sources[0].directory.split("/").at(-1),
+                  e.scopeLabel?.replace("個原始縣市", " 個縣市") || e.sources[0].directory.split("/").at(-1),
                 ) +
                 "</em>"
               : "") +
@@ -127,7 +129,7 @@ export function install(ctx) {
             ctx.fmt(e.candidates) +
             " 候選人／政黨" +
             (e.issues ? " · 有待核對項目" : "") +
-            (e.officialCorrections || e.winnerVerified ? " · 已公告核對" : "") +
+            (e.officialCorrections || e.winnerVerified ? " · 已與公告核對" : "") +
             "</small></button>",
         )
         .join("") ||
@@ -207,7 +209,7 @@ export function install(ctx) {
         ctx.archiveCandidateElected(r, c),
       ).length;
     ctx.$("#archive-detail").innerHTML =
-      '<div class="archive-detail-title"><span>原始統計選舉區</span><h3>' +
+      '<div class="archive-detail-title"><span>當屆選區</span><h3>' +
       ctx.esc(c.name) +
       "</h3><p>" +
       ctx.esc(ctx.archiveData.office) +
@@ -219,7 +221,7 @@ export function install(ctx) {
         ? '<details class="archive-warning"><summary>' +
           (c.stations ? "當選結果核對來源" : "正式公告已校正當選結果") +
           "</summary><p>" +
-          ctx.esc(c.officialResult.note) +
+          ctx.esc(correctionText(c.officialResult.note)) +
           ' <a href="' +
           ctx.esc(c.officialResult.source) +
           '" target="_blank" rel="noopener">選委會資料 ↗</a></p></details>'
@@ -227,7 +229,7 @@ export function install(ctx) {
       (pending
         ? '<div class="archive-warning">來源仍標示 ' +
           pending +
-          " 位候選人同票待抽籤（?）。保留此資料快照，不推定最終當選人。</div>"
+          " 位候選人同票待抽籤，尚未確認最終當選人。</div>"
         : "") +
       (c.issues.length
         ? '<div class="archive-warning">原始資料待核對：' +
@@ -244,10 +246,10 @@ export function install(ctx) {
       (allocation
         ? "分配席次"
         : pending
-          ? "來源當選狀態"
+          ? "當選狀態"
           : c.officialResult
-            ? "公告核對當選"
-            : "來源當選標記") +
+            ? "公告當選人數"
+            : "當選人數") +
       "</span><b>" +
       (pending
         ? "待抽籤"
@@ -257,7 +259,7 @@ export function install(ctx) {
             (allocation ? " 席" : " 人")) +
       '</b></div></div><div class="archive-chart-key">' +
       (allocation
-        ? "橫條：政黨有效票占比；席次依官方分配表"
+        ? "橫條為政黨得票率 · 席次依官方分配表"
         : multi
           ? "橫條為得票率 · 圈選章為當選者　◆ 婦女保障　? 同票待抽籤"
           : "橫條為得票率 · 圈選章為當選者") +
@@ -441,6 +443,8 @@ export function install(ctx) {
         if (!r.ok) throw Error("archive");
         asset = await r.json();
         for (const contest of asset.contests) {
+          contest.name = archivePlaceName(id, contest.name);
+          contest.county = archivePlaceName(id, contest.county);
           if (contest.issues?.length && contest.validVotes !== contest.candidates.reduce((sum,c)=>sum+c.votes,0)) {
             for (const c of contest.candidates) c.share = null;
           }
@@ -450,6 +454,7 @@ export function install(ctx) {
       if (request !== ctx.archiveRequest || !ctx.$("#archive-dialog").open)
         return;
       ctx.archiveData = asset;
+      ctx.archiveState.county = archivePlaceName(id, ctx.archiveState.county);
       ctx.$("#archive-county-history").hidden =
         !ctx.archiveComparableKind(asset);
       ctx.$("#archive-year-label").textContent =
@@ -469,7 +474,7 @@ export function install(ctx) {
         ctx.$("#archive-office-label").after(analysis);
       }
       ctx.$("#archive-county").innerHTML =
-        '<option value="">全部原始縣市</option>' +
+        '<option value="">全部縣市</option>' +
         [...new Set(asset.contests.map((c) => c.county))]
           .map((c) => "<option>" + ctx.esc(c) + "</option>")
           .join("");
@@ -477,7 +482,8 @@ export function install(ctx) {
       ctx.$("#archive-search").value = ctx.archiveState.query;
       ctx.$("#archive-method").innerHTML =
         "<p>" +
-        ctx.esc(asset.sourceFormat === "cand-prof-v1" ? asset.verification_status : ctx.archiveCatalog.policy) +
+        ctx.esc(asset.sourceFormat === "cand-prof-v1" ? asset.verification_status :
+          "當選依開票紀錄及公告認定，包含婦女保障席次。同票待抽籤者不按排名推定當選。政黨席次以分配結果為準。缺少當屆邊界時僅列出結果。") +
         "</p>" +
         (asset.date_source
           ? "<p>投票日期 " +
@@ -490,7 +496,7 @@ export function install(ctx) {
         ctx.esc(asset.comparability_status) +
         "</p>" +
         (asset.year === 2022 && asset.office === "縣市長"
-          ? '<p>本批為11月26日的15縣市；<a href="./explore/?mode=history&amp;archive=a2677522590ddf3&amp;archive-year=2022">查看嘉義市12月18日重行選舉 ↗</a>　<a href="https://web.cec.gov.tw/central/article/36930" target="_blank" rel="noopener">中選會公告 ↗</a></p>'
+          ? '<p>11 月 26 日共 15 縣市。<a href="./explore/?mode=history&amp;archive=a2677522590ddf3&amp;archive-year=2022">查看嘉義市12月18日重行選舉 ↗</a>　<a href="https://web.cec.gov.tw/central/article/36930" target="_blank" rel="noopener">中選會公告 ↗</a></p>'
           : "") +
         "<p>" +
         ctx.fmt(asset.contests.filter((c) => c.verified).length) +
@@ -511,9 +517,10 @@ export function install(ctx) {
               i.candidateCount +
               "名，總票" +
               i.ticketCount +
-              "名。未列入可下載結果。</p>",
+              "名。未列入統計。</p>",
           )
           .join("") +
+        '<details><summary>原始檔案與校驗碼</summary>' +
         asset.sources
           .map(
             (source) =>
@@ -529,8 +536,9 @@ export function install(ctx) {
               "</dl>",
           )
           .join("") +
+        "</details>" +
         (asset.sourceFormat === "cand-prof-v1" ? "<p>cand.csv 提供候選人與號次，prof.csv 依投開票所加總。當選狀態另查選委會，原始空白標記保留。</p>" :
-        '<p>字段依《選舉資料庫格式.odt》，2022職位代碼依官方《選舉種類代碼.xlsx》。<a href="https://db.cec.gov.tw/ElecTable" target="_blank" rel="noopener">中選會資料庫 ↗</a></p>');
+        '<p>欄位依《選舉資料庫格式.odt》，2022職位代碼依官方《選舉種類代碼.xlsx》。<a href="https://db.cec.gov.tw/ElecTable" target="_blank" rel="noopener">中選會資料庫 ↗</a></p>');
       ctx.renderArchiveContests();
       ctx.updateHash();
     } catch {
@@ -551,7 +559,7 @@ export function install(ctx) {
         const r = await fetch("archive-catalog.json");
         if (!r.ok) throw Error("catalog");
         ctx.archiveCatalog = await r.json();
-        ctx.archiveCatalog.entries = ctx.archiveCatalog.entries.filter(e=>!/^(村里長|鄉鎮市民代表|鄉鎮市長)/.test(e.office));
+        ctx.archiveCatalog.entries = ctx.archiveCatalog.entries.filter(e=>inArchiveScope(e.office));
         // Supplemental batches were recorded separately. Present newest first.
         ctx.archiveCatalog.entries.sort((a,b)=>(b.year || 0) - (a.year || 0));
         ctx.$("#archive-year").innerHTML =

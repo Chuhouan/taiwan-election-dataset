@@ -121,7 +121,7 @@ export function install(ctx) {
         .attr("x", 30)
         .attr("y", 60)
         .attr("fill", "#627783")
-        .text("按需載入共同縣市鄰接…");
+        .text("載入共同縣市鄰接…");
       ctx.loadCountyHistoryAdjacency().catch(() => {});
       return false;
     }

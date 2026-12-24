@@ -148,11 +148,14 @@ export function installResearch(ctx) {
       if(ctx.mapEncoding==="peaks" && ctx.peakMax) note.textContent+=" · 最高 "+ctx.fmt(ctx.peakMax)+" 票";
       if(ctx.mapEncoding==="dots" && ctx.scoped().length){
         const set=new Map();
-        for(const r of ctx.scoped()) for(const c of r.candidates) set.set(c.party,c.name);
+        for(const r of ctx.scoped()) for(const c of r.candidates) {
+          if (!set.has(c.party)) set.set(c.party,new Set());
+          set.get(c.party).add(c.name);
+        }
         legend.replaceChildren();
-        for(const [party,name] of set){
+        for(const [party,names] of set){
           const item=document.createElement("span"),dot=document.createElement("i");
-          dot.style.background=document.documentElement.dataset.theme==="night" ? ctx.d3.interpolateRgb(ctx.color(party),"#efffff")(.32) : ctx.color(party);item.className="dot-party";item.append(dot,name);legend.append(item);
+          dot.style.background=document.documentElement.dataset.theme==="night" ? ctx.d3.interpolateRgb(ctx.color(party),"#efffff")(.32) : ctx.color(party);item.className="dot-party";item.append(dot,[...names].join("、"));legend.append(item);
         }
       }
       legend.append(note);

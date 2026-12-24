@@ -1,11 +1,24 @@
-const countyCodes = {
-  "01001":"宜蘭縣", "01002":"花蓮縣", "01003":"南投縣", "01004":"屏東縣", "01005":"苗栗縣",
-  "01006":"桃園縣", "01007":"高雄縣", "01008":"基隆市", "01009":"雲林縣", "01010":"臺中縣",
-  "01011":"臺南縣", "01012":"臺北縣", "01013":"嘉義縣", "01014":"新竹縣", "01015":"彰化縣",
-  "01016":"臺東縣", "01017":"澎湖縣", "01018":"新竹市", "01019":"臺中市", "01020":"嘉義市", "01021":"臺南市",
-};
+// 1994 台灣省議員／區域 elbase.csv. The governor file uses a different codebook.
+const council1994 = [
+  "臺北縣", "宜蘭縣", "桃園縣", "新竹縣", "苗栗縣", "臺中縣", "彰化縣",
+  "南投縣", "雲林縣", "嘉義縣", "臺南縣", "高雄縣", "屏東縣", "臺東縣",
+  "花蓮縣", "澎湖縣", "基隆市", "新竹市", "臺中市", "嘉義市", "臺南市",
+];
 
-export const placeName = name => (countyCodes[name] ?? name).replaceAll("台", "臺");
+export const placeName = name => name.replaceAll("台", "臺");
+export function archivePlaceName(assetId, name) {
+  if (assetId === "a71d8278c977a66" && /^01\d{3}$/.test(name))
+    return council1994[Number(name.slice(2)) - 1] ?? name;
+  return placeName(name).replace(/^(.+?[縣市]) · \1(?=第)/u, "$1 · ");
+}
+export const inArchiveScope = office => !/^(村里長|鄉鎮市民代表|鄉鎮市長)/.test(office);
+
+export function correctionText(note) {
+  return note === "原始CSV將兩人標記當選；依2010-01-15中選會正式公告，只有賴坤成當選。圖表依公告顯示，原始標記保留於CSV。"
+    ? "原表標記兩人當選。依中選會 2010 年 1 月 15 日公告，僅賴坤成當選。"
+    : note;
+}
+
 export const countyOf = name => placeName(name).match(/^(.*?[縣市])(?= · |第|選舉區|$)/)?.[1] || "";
 export const voted = contest => contest.candidates.length > 0 && contest.candidates.every(c => c.votes != null);
 export const validTotal = contest => contest.partial || !contest.valid ? null : contest.valid;
@@ -25,8 +38,8 @@ const fromArchive = (raw, asset) => ({
   archive: asset.id,
   district: raw.scope?.[2],
   township: raw.town,
-  name: placeName(raw.name),
-  county: countyOf(raw.county),
+  name: archivePlaceName(asset.id, raw.name),
+  county: countyOf(archivePlaceName(asset.id, raw.county)),
   valid: raw.validVotes,
   cast: raw.cast,
   eligible: raw.eligible,

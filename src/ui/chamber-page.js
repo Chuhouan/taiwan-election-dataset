@@ -224,7 +224,7 @@ export async function renderChamber(
           </g>
           ${threshold ? '<path d="M444 '+(450-rings[0]+radius+16)+'h12l-6 9Z" fill="currentColor" pointer-events="none"/>' : ""}
           <text class="hem-total" x="450" y="380" text-anchor="middle">${total}</text>
-          <text x="450" y="423" text-anchor="middle" font-size="21">${sparse ? "增額選出" : threshold ? "本屆選出" : "已收錄"} · 席</text>
+          <text x="450" y="423" text-anchor="middle" font-size="21">${sparse ? "增額席次" : threshold ? "本屆席次" : "收錄席次"}</text>
           <g class="hem-dots"></g>
           <g class="hem-labels" pointer-events="none"></g>
         </svg>
@@ -369,7 +369,7 @@ export async function renderChamber(
         read.innerHTML =
           "<div><strong>" +
           (named === total ? "席位詳情" : named + " 席具名") +
-          "</strong><p>移到席位查看資料，點選固定。多選黨籍可試算合計。</p></div>";
+          "</strong><p>點選席位固定查看，選擇多個政黨可合計席次。</p></div>";
         return;
       }
       const portrait = s.name
